@@ -1,14 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="fold" x1="12" y1="4" x2="29" y2="35" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#4744bd"/><stop offset=".36" stop-color="#6457ed"/><stop offset="1" stop-color="#b882fc"/>
+    <linearGradient id="sky" x1=".2" y1=".1" x2=".8" y2=".9">
+      <stop stop-color="#50bcfa"/>
+      <stop offset=".52" stop-color="#b9ecff" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#f3fcff"/>
     </linearGradient>
-    <linearGradient id="edge" x1="20" y1="4" x2="9" y2="35" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#87bcff"/><stop offset=".45" stop-color="#8377ff"/><stop offset="1" stop-color="#5442d9"/>
+    <linearGradient id="west" x1="0" y1=".7" x2="1" y2=".3">
+      <stop stop-color="#127ddd" stop-opacity=".74"/>
+      <stop offset=".47" stop-color="#3dbbff" stop-opacity=".56"/>
+      <stop offset="1" stop-color="#c6f5ff" stop-opacity=".62"/>
     </linearGradient>
-    <linearGradient id="facet"><stop stop-color="#9de0ff"/><stop offset="1" stop-color="#6965ff"/></linearGradient>
+    <linearGradient id="east" x1="0" y1=".7" x2="1" y2=".3">
+      <stop stop-color="#70d0ff"/>
+      <stop offset=".63" stop-color="#2156ce" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#197dda"/>
+    </linearGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2=".9" y2=".8">
+      <stop stop-color="#ff827f"/>
+      <stop offset=".41" stop-color="#ffebea" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#ffabd4"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="0" y1=".6" x2="1" y2=".4">
+      <stop stop-color="#ffb49a"/>
+      <stop offset=".33" stop-color="#ffd7ed" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#fe648e" stop-opacity=".94"/>
+    </linearGradient>
+    <linearGradient id="prism" x1="0" y1=".15" x2=".9" y2=".8">
+      <stop stop-color="#ff9ea6" stop-opacity=".87"/>
+      <stop offset=".48" stop-color="#e4faff" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#58cfff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glint" x1=".32" y1="0" x2=".68" y2="1">
+      <stop stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <g id="brick">
+      <path d="M0 13 12 7 24 13 12 19Z" fill="url(#east)"/>
+      <path d="M0 0 12-6V7L0 13Z" fill="url(#east)"/>
+      <path d="M12-6 24 0V13L12 7Z" fill="url(#west)"/>
+      <path d="M0 13 12 6.5 24 13 12 7.5Z" fill="white"/>
+      <path d="M0 0 12 6V19L0 13Z" fill="url(#west)"/>
+      <path d="M12 6 24 0V13L12 19Z" fill="url(#east)"/>
+      <path d="M0 0 12-6 24 0 12 6Z" fill="url(#sky)"/>
+      <path d="M0 0 12 5 24 0 12 6.4Z" fill="white"/>
+      <path d="M.5 0 12-5.5 2 0V13L.5 12Z M11.5 6H12.5L12 19Z" fill="url(#glint)"/>
+    </g>
   </defs>
-  <path d="M14.2 7a6.5 6.5 0 0 1 11.6 0L38 31a3 3 0 0 1-2.7 4.35h-3a7 7 0 0 1-6.3-3.9Z" fill="url(#fold)"/>
-  <path d="M14.2 7a6.5 6.5 0 0 1 11.6 0c-2.2-2-4.3 2.7-5.8 6L14 27l-4 8.35H4.7A3 3 0 0 1 2 31Z" fill="url(#edge)"/>
-  <path d="M10 35.35c1.45-3 2.3-7 5-9.7 2.55-2.55 6.05-3.1 10-3.1l-3.4 7A10 10 0 0 1 12 35.35Z" fill="url(#facet)"/>
+  <use href="#brick" x="2" y="42"/>
+  <use href="#brick" x="38" y="42"/>
+  <g transform="translate(10 23)">
+    <path d="M0 13 22 2 44 13 22 24Z" fill="#ed618c" fill-opacity=".64"/>
+    <path d="M0 0 22-11 44 0V13L22 2 0 13Z" fill="url(#coral)"/>
+    <path d="M0 13 22 1.5 44 13 22 2.5Z" fill="white"/>
+    <path d="M0 0 22 11V24L0 13Z" fill="url(#rose)"/>
+    <path d="M22 11 44 0V13L22 24Z" fill="url(#coral)"/>
+    <path d="M0 0 22-11 44 0 22 11Z" fill="url(#rose)"/>
+    <path d="M0 0 22 10 44 0 22 11.4Z" fill="white"/>
+    <path d="M.5 0 22-10.5 2 0V13L.5 12Z M21.5 11H22.5L22 24Z" fill="url(#glint)"/>
+  </g>
+  <use href="#brick" x="20" y="10"/>
+  <path d="M20 23 32 17 44 23 32 29Z" fill="url(#prism)"/>
 </svg>
