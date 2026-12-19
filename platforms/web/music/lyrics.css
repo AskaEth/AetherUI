@@ -1,0 +1,119 @@
+/* Aether Music 0.1.0 · 同步歌词 */
+.ae-lyrics .ae-lyrics-announcements {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+.ae-lyrics.ae-card {
+  min-width: 0;
+  padding: min(var(--ae-card-padding), 5%, 20px);
+}
+.ae-lyrics .ae-lyrics-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 44px;
+  margin: 0 4px 8px;
+}
+.ae-lyrics .ae-lyrics-title {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+.ae-lyrics .ae-lyrics-header .ae-btn {
+  min-height: 44px;
+  color: var(--ae-action-ink, var(--ae-accent));
+}
+.ae-lyrics .ae-lyrics-mode {
+  font-size: .8125rem;
+  color: var(--ae-muted);
+}
+.ae-lyrics .ae-lyrics-view {
+  position: relative;
+  height: var(--ae-lyrics-height, clamp(13rem, 36vh, 23rem));
+  overflow: auto;
+  overflow-anchor: none;
+  scroll-behavior: auto;
+  scrollbar-width: thin;
+  scroll-padding-block: 6px;
+  color: var(--ae-muted);
+  padding: 6px;
+  box-sizing: border-box;
+}
+.ae-lyrics :where(.ae-lyrics-view, .ae-lyrics-line) {
+  border-radius: var(--ae-radius-md);
+}
+.ae-lyrics .ae-lyrics-line {
+  display: grid;
+  grid-template-columns: min(3.25rem, 28%) minmax(0, 1fr);
+  align-items: baseline;
+  gap: .5rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px min(4%, 12px);
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 500 1rem/1.55 var(--ae-font);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color var(--ae-fast), box-shadow var(--ae-fast), color var(--ae-fast);
+}
+.ae-lyrics .ae-lyrics-time {
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.ae-lyrics .ae-lyrics-words, .ae-lyrics .ae-lyrics-plain {
+  white-space: pre-wrap;
+  unicode-bidi: plaintext;
+}
+@media (hover: hover) {
+  .ae-lyrics .ae-lyrics-line:hover { background: var(--ae-fill-glass); color: var(--ae-text); }
+}
+.ae-lyrics .ae-lyrics-line[aria-current] {
+  background: var(--ae-light), var(--ae-wash), var(--ae-fill-frosted);
+  color: var(--ae-text);
+  box-shadow: var(--ae-shadow);
+  font-weight: 700;
+}
+.ae-lyrics .ae-lyrics-line[aria-current] .ae-lyrics-time {
+  color: var(--ae-action-ink, var(--ae-accent));
+}
+.ae-lyrics .ae-lyrics-line:active { background-color: var(--ae-mist); }
+.ae-lyrics .ae-lyrics-plain {
+  font-size: 1rem;
+  line-height: 2;
+  margin: 0 4px;
+}
+.ae-lyrics .ae-lyrics-empty {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  margin: 0;
+  font-size: .9375rem;
+  text-align: center;
+}
+.ae-lyrics :is(.ae-lyrics-view, .ae-lyrics-line):focus-visible {
+  position: relative;
+  outline: none;
+  box-shadow: var(--ae-focus-shadow);
+  transition-duration: 0ms;
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .ae-lyrics .ae-lyrics-line[aria-current] { text-decoration: underline; text-underline-offset: .2em; }
+  .ae-lyrics :is(.ae-lyrics-view, .ae-lyrics-line):focus-visible {
+    outline: 3px solid var(--ae-text);
+    outline-offset: 1px;
+  }
+}
