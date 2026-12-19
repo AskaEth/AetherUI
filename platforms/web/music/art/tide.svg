@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="sky" x2=".16" y2="1">
+      <stop stop-color="#77b9fa"/><stop offset=".62" stop-color="#ceecff"/><stop offset="1" stop-color="#ffe5e0"/>
+    </linearGradient>
+    <linearGradient id="sea" x2=".2" y2="1">
+      <stop stop-color="#92dafa"/><stop offset=".28" stop-color="#4ba8e9"/><stop offset="1" stop-color="#2757a3"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".82" y2=".4">
+      <stop stop-color="#0a7bd9"/><stop offset=".17" stop-color="#7ff7ff"/><stop offset=".51" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#f898ae"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".19" y2="1">
+      <stop stop-color="#fff"/><stop offset=".52" stop-color="#42bffa"/><stop offset="1" stop-color="#3362bb"/>
+    </linearGradient>
+    <radialGradient id="halo"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <filter id="grain"><feTurbulence baseFrequency=".58" numOctaves="3" stitchTiles="stitch"/></filter>
+    <path id="gull" d="M0 0q9 -4 13 1 4 -7 14 -6 -10 1 -14 10 -6 -6 -13 -5"/>
+    <g id="gate">
+      <path d="M176 415V180L382 88V356L338 371V153L218 207V396Z" fill="url(#glass)"/>
+      <path d="M382 88L425 104V375L382 356ZM218 396V207L260 224V414Z" fill="url(#edge)"/>
+      <path d="M176 180L382 88 425 104 218 197ZM218 207L338 153V175L260 224Z" fill="#fff" opacity=".55"/>
+      <path d="M218 433V197L425 104V375L381 394V171L260 224V414Z" fill="url(#glass)" opacity=".8"/>
+      <path d="M176 180L218 197 425 104V375M218 197V433M260 414V224L381 171" stroke="#fff" stroke-width="1.8" fill="none"/>
+      <path d="M425 375L382 356 338 371 381 394ZM176 415L218 396 260 414 218 433Z" fill="#adfaff" opacity=".68"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h600v365H0z"/>
+  <circle cx="316" cy="291" r="178" fill="url(#halo)"/>
+  <circle cx="316" cy="291" r="61" fill="#fff"/>
+  <g fill="#5288cc"><use href="#gull" x="92" y="240"/><use href="#gull" x="125" y="225"/><use href="#gull" x="474" y="172"/></g>
+  <path d="M0 365V293L92 329 128 331 215 361 292 365 477 330 545 316 600 285V365" fill="#89bbef" opacity=".56"/>
+  <path d="M0 365V316L55 327 90 344 180 364H432L532 337 559 336 600 316V365" fill="#558fd1"/>
+  <path fill="url(#sea)" d="M0 364h600v236H0z"/>
+  <path d="M287 364H353L511 600H191Z" fill="#fff" opacity=".13"/>
+  <use href="#gate" transform="translate(0 779) scale(1 -.87)" opacity=".46"/>
+  <path d="M0 364H600M0 380H182M120 401H386M243 392H324M83 454H360M431 489H613M299 530H490M19 539H66M112 546H265M337 455H376M528 399H590" opacity=".6" stroke="white"/>
+  <path d="M402 421h-70l-28 3ZM231 480h146l-63 4ZM132 503H-16v5ZM331 514h130l-144 2ZM42 383h207l-60 2Z" fill="#c4f7ff"/>
+  <use href="#gate"/>
+  <circle cx="217" cy="199" r="61" fill="url(#halo)"/>
+  <path d="M0 0H600V600H0Z" filter="url(#grain)" opacity=".15"/>
+  <g fill="#fff" font-family="sans-serif"><text x="40" y="76" font-size="32" letter-spacing="9">TIDE</text><text x="42" y="563" font-size="17" letter-spacing="5">AETHER SOUND</text><text text-anchor="end" x="555" y="563" font-size="22">01</text></g>
+</svg>

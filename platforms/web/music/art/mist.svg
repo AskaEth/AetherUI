@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="sky" x2=".11" y2="1">
+      <stop stop-color="#359caa"/><stop offset=".54" stop-color="#abf0dd"/><stop offset="1" stop-color="#fffbe6"/>
+    </linearGradient>
+    <linearGradient id="pines" x2="0" y2="1">
+      <stop stop-color="#165972"/><stop offset="1" stop-color="#8fdcce"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2=".46" y2="1">
+      <stop stop-color="#30837e"/><stop offset="1" stop-color="#0b3349"/>
+    </linearGradient>
+    <pattern id="rain" width="93" height="140" patternUnits="userSpaceOnUse">
+      <path d="M0 0v48M50 55v62M20 34v86M32 120v16M70 3v35M88 94v14" stroke="#fff" stroke-width="2"/>
+    </pattern>
+    <pattern id="wood" width="93" height="182" patternUnits="userSpaceOnUse">
+      <path d="M0 182L20 16 40 182 60 0 93 182Z" fill="url(#pines)"/>
+    </pattern>
+    <filter id="grain"><feTurbulence baseFrequency=".58" numOctaves="3" stitchTiles="stitch"/></filter>
+  </defs>
+  <rect width="600" height="425" fill="url(#sky)"/>
+  <circle cx="380" cy="175" r="97" fill="#f7ffda"/>
+  <path d="M0 297L164 216 205 221 342 277 502 154 600 112V414H0Z" fill="#55b7af" opacity=".55"/>
+  <path d="M0 168L271 298 359 309 600 224V420H0Z" fill="#238a93" opacity=".6"/>
+  <path d="M0 182H600V364H0Z" fill="url(#wood)" opacity=".48"/>
+  <path d="M0 211 409 413 600 378V600H0" fill="url(#ridge)"/>
+  <path d="M148 457V358L197 317 247 358V457Z" fill="#efaa6d"/>
+  <path d="M247 457V358L197 317H303L355 358V457Z" fill="#a85549"/>
+  <path d="M128 361L191 307H310L373 361H238L191 321 146 361Z" fill="#163a4f"/>
+  <path d="M161 375H184V401H161ZM208 375H231V401H208ZM284 375H315V419H284Z" fill="#fff6a4"/>
+  <path d="M0 433L165 407 261 425 600 271V600H0Z" fill="url(#ridge)"/>
+  <path d="M0 600V287L75 475 84 311 131 477 324 536 448 455 485 210 530 411 581 167 600 312V600" fill="#0d394b"/>
+  <path fill="url(#rain)" opacity=".22" d="M0 0H600V600H0Z"/>
+  <path d="M0 0H600V600H0Z" filter="url(#grain)" opacity=".15"/>
+  <g fill="#fff" font-family="sans-serif"><text x="40" y="76" font-size="32" letter-spacing="9">MIST</text><text x="42" y="563" font-size="17" letter-spacing="5">AETHER SOUND</text><text text-anchor="end" x="555" y="563" font-size="22">04</text></g>
+</svg>
