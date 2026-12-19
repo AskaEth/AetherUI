@@ -123,11 +123,13 @@
 </script>
 ```
 
-多序列图例用 Enter 或空格切换，至少保留一条可见序列；通过 `update({labels, series})` 换数据窗口时，按名称保留序列显隐。聚焦图形后可用左右/上下方向键、Home、End 查值；指针点按或移动也更新读数，`aria-valuetext` 同步当前标签和可见序列。展开「查看全部数据」查看全部序列（包含隐藏列）。单序列和无样本状态不依赖图例，空图表显示「暂无数据」。
+多序列图例用 Enter 或空格切换，至少保留一条可见序列；通过 `update({labels, series})` 换数据窗口时，按稳定名称保留仍存在序列的显隐，重排不改变状态。移除序列即清除其显隐状态，之后重新加入时默认显示。聚焦图形后可用左右/上下方向键、Home、End 查值；指针点按或移动也更新读数，`aria-valuetext` 同步当前标签和可见序列。展开「查看全部数据」查看全部序列（包含隐藏列）。单序列和无样本状态不依赖图例，空图表显示「暂无数据」。
 
 ## 代码卡片 CodeCard
 
 `Aether.codeCard(host, options)` 生成带语言、标题、可选元信息、行号及复制按钮的 `.ae-card.ae-code-card`。默认从宿主 `textContent` 读取原文；`title` 默认「代码」，`language` 默认 `text`，`meta` 默认空，`lineNumbers` 默认 `true`，`wrap` 默认 `false`（横向滚动）。支持 `js` / `javascript`、`html`、`css` 的基础词法着色，其他语言显示纯文本。原文一律作为文本节点绘制，不按 HTML 解析。
+
+`title`、`language`、`meta`、`code` 必须是字符串；`lineNumbers` 与 `wrap` 必须是布尔值。更新先合并并完整校验，再生成新代码片段，全部成功后才替换当前内容。无效字段会抛出 `TypeError`，且保留前一次的标题、代码、行号、布局与 DOM；不会把 `null` 标题转为空文本，也不会把字符串或数字隐式转换为布尔选项。语言标签会去除首尾空白，空标签规范为 `text`。
 
 ```html
 <div id="snippet"></div>

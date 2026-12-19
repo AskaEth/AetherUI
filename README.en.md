@@ -79,7 +79,7 @@ Choose `sidebar` for a side turn, `card` for a tilt or `dock` for an upward pitc
 
 ## Monitoring charts and code cards
 
-`Aether.chart(host, options)` draws inline SVG line, area, grouped bar and sparkline charts. Series can be toggled; keyboard and pointer input inspect samples; an expandable table exposes every value. `Aether.codeCard(host, options)` safely presents source text, line numbers and basic syntax colors, with a selectable-text fallback when clipboard access is denied. Use `null` for missing samples. Both components work offline without extra libraries.
+`Aether.chart(host, options)` draws inline SVG line, area, grouped bar and sparkline charts. Series can be toggled; keyboard and pointer input inspect samples; an expandable table exposes every value. `Aether.codeCard(host, options)` safely presents source text, line numbers and basic syntax colors, with a selectable-text fallback when clipboard access is denied. Use `null` for missing samples. Code-card updates validate all fields before committing; malformed types preserve the prior render. Both components work offline without extra libraries.
 
 Open the [English offline quickstart](platforms/web/dist/quickstart.en.html) or [Chinese quickstart](platforms/web/dist/quickstart.html). The examples use a deferred classic script, themed blue/rose/teal/slate data colors, and global or per-element corner settings. See [chart options and keyboard controls](docs/components.md#图表-charts) and [CodeCard](docs/components.md#代码卡片-codecard).
 

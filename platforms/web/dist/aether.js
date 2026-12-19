@@ -427,25 +427,34 @@
       });
     }
 
+    function reconcileHidden(previousSeries, nextSeries, previousHidden) {
+      const previousNames = new Set(previousSeries.map(series => series.name));
+      const nextNames = new Set(nextSeries.map(series => series.name));
+      const nextHidden = new Set();
+      for (const name of previousHidden) {
+        if (previousNames.has(name) && nextNames.has(name)) nextHidden.add(name);
+      }
+      if (nextHidden.size === nextSeries.length) nextHidden.clear();
+      return nextHidden;
+    }
+
     function update(patch) {
       const next = chartData({ ...data, ...patch });
-      const sameNames = next.series.length === data.series.length &&
+      const sameOrder = next.series.length === data.series.length &&
         next.series.every((series, index) => series.name === data.series[index].name);
+      const nextHidden = reconcileHidden(data.series, next.series, hidden);
       const label = document.activeElement === plot ? data.labels[selected] : null;
+      const nextSelected = next.labels.indexOf(label);
       data = next;
-      selected = data.labels.indexOf(label);
-      if (selected < 0) selected = data.labels.length - 1;
+      hidden = nextHidden;
+      selected = nextSelected < 0 ? data.labels.length - 1 : nextSelected;
       host.dataset.aeChart = data.type;
       title.textContent = data.unit ? `${data.title} · ${data.unit}` : data.title;
       host.setAttribute('aria-label', title.textContent);
       scroll.setAttribute('aria-label', title.textContent);
       details.hidden = !data.labels.length || !data.series.length;
-      if (!sameNames) {
-        hidden = new Set(data.series.map(series => series.name).filter(name => hidden.has(name)));
-        if (hidden.size === data.series.length) hidden.clear();
-      }
       draw(data.animate === true);
-      if (!sameNames) renderLegend();
+      if (!sameOrder) renderLegend();
       renderTable();
     }
     update(options);
@@ -461,7 +470,27 @@
     css: /(\/\*[\s\S]*?(?:\*\/|$))|("[^"]*"|'[^']*')|((?:[.@#]|\b)[\w-]+(?=\s*[:{]))|(#[\da-f]{3,8}\b|\b\d+(?:\.\d+)?(?:px|em|rem|%|s)?)/gi
   };
 
-  function renderCode(code, source, language, numbered) {
+  function normalizeCodeCard(data, patch) {
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+      throw new TypeError('Code card updates must be an object');
+    }
+    const next = { ...data, ...patch };
+    if (typeof next.title !== 'string' || typeof next.language !== 'string' ||
+        typeof next.meta !== 'string' || typeof next.code !== 'string' ||
+        typeof next.lineNumbers !== 'boolean' || typeof next.wrap !== 'boolean') {
+      throw new TypeError('Code card fields must use their documented types');
+    }
+    return {
+      title: next.title,
+      language: next.language.trim() || 'text',
+      meta: next.meta,
+      code: next.code,
+      lineNumbers: next.lineNumbers,
+      wrap: next.wrap
+    };
+  }
+
+  function renderCode(source, language, numbered) {
     const tokens = language === 'javascript' ? syntax.js : Object.hasOwn(syntax, language) && syntax[language];
     const fragment = document.createDocumentFragment();
     let line, count = 0;
@@ -489,11 +518,10 @@
       }
     }
     append(source.slice(end));
-    code.style.setProperty('--ae-gutter', numbered ? (String(count).length + 2) + 'ch' : '0px');
-    code.replaceChildren(fragment);
+    return { fragment, gutter: numbered ? (String(count).length + 2) + 'ch' : '0px' };
   }
 
-  window.Aether.codeCard = function codeCard(host, options) {
+  window.Aether.codeCard = function codeCard(host, options = {}) {
     const t = localText(host);
     const title = element('strong', 'ae-data-title');
     const meta = element('span', 'ae-code-meta');
@@ -537,17 +565,19 @@
     });
 
     function update(patch) {
-      data = { ...data, ...patch };
-      data.code = String(data.code);
+      const next = normalizeCodeCard(data, patch);
+      const rendered = renderCode(next.code, next.language.toLowerCase(), next.lineNumbers);
+      data = next;
       title.textContent = data.title;
       meta.textContent = data.meta;
       language.textContent = data.language;
       host.setAttribute('aria-label', title.textContent);
       pre.setAttribute('aria-label', `${data.title} · ${data.language}`);
-      pre.classList.toggle('ae-code-wrap', data.wrap === true);
+      pre.classList.toggle('ae-code-wrap', data.wrap);
+      code.style.setProperty('--ae-gutter', rendered.gutter);
+      code.replaceChildren(rendered.fragment);
       manual.hidden = true;
       manual.value = status.textContent = '';
-      renderCode(code, data.code, String(data.language).toLowerCase(), data.lineNumbers);
     }
     update(options);
     host.classList.add('ae-card', 'ae-code-card');

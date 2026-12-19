@@ -79,7 +79,7 @@
 
 ## 监控图表与代码卡片
 
-`Aether.chart(host, options)` 用内联 SVG 提供折线、面积、并排柱和 sparkline；序列可单独显隐，键盘或指针可查时点，完整数据表可展开。`Aether.codeCard(host, options)` 安全展示原始代码、行号和基础着色，提供剪贴板受限时的手动复制回退。数据用 `null` 表示缺测，且不需要联网或额外库。
+`Aether.chart(host, options)` 用内联 SVG 提供折线、面积、并排柱和 sparkline；序列可单独显隐，键盘或指针可查时点，完整数据表可展开。`Aether.codeCard(host, options)` 安全展示原始代码、行号和基础着色，提供剪贴板受限时的手动复制回退；更新会先校验全部字段，类型错误时保留原渲染。数据用 `null` 表示缺测，且不需要联网或额外库。
 
 双击[中文离线速用页](platforms/web/dist/quickstart.html#charts)或[English offline quickstart](platforms/web/dist/quickstart.en.html)。页面调用遵循 `defer` 脚本时机，外观使用蓝、玫、青、石墨主题色并支持全局/局部圆角。详见[图表参数与键盘操作](docs/components.md#图表-charts)和[代码卡片](docs/components.md#代码卡片-codecard)。
 
