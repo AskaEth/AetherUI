@@ -1,0 +1,246 @@
+/* Aether Music · transport */
+(function () {
+  'use strict';
+
+  const paths = {
+    previous: 'M5 5v14 M19 5 9 12l10 7Z',
+    play: 'M7 4.5 19 12 7 19.5Z',
+    pause: 'M6.5 5h3v14h-3z M14.5 5h3v14h-3z',
+    next: 'M19 5v14 M5 5l10 7-10 7Z',
+    shuffle: 'M3 6h2q2 0 4 2 M15 17q1 1 3 1h3m-3-3 3 3-3 3 M3 18h2C11 18 12 6 18 6h3m-3-3 3 3-3 3',
+    repeat: 'M3 11V9a3 3 0 0 1 3-3h14m-3-3 3 3-3 3 M21 13v2a3 3 0 0 1-3 3H4m3-3-3 3 3 3',
+    volume: 'M3 9h4l5-4v14l-5-4H3Z M16 9q2 3 0 6 M19 6q5 6 0 12',
+    muted: 'M3 9h4l5-4v14l-5-4H3Z M16 10l5 5m0-5-5 5'
+  };
+  paths.one = paths.repeat + ' M11 11l1.5-1.5v5';
+  const modes = { off: '关闭循环', all: '列表循环', one: '单曲循环' };
+  const nextMode = { off: 'all', all: 'one', one: 'off' };
+
+  function element(tag, classes) {
+    const node = document.createElement(tag);
+    node.className = classes;
+    return node;
+  }
+
+  function label(button, text, icon) {
+    button.setAttribute('aria-label', text);
+    button.title = text;
+    button.querySelector('path').setAttribute('d', paths[icon]);
+  }
+
+  function clock(time) {
+    const pad = n => String(Math.floor(n)).padStart(2, '0');
+    const hours = Math.floor(time / 3600);
+    return (hours ? hours + ':' : '') + pad(time / 60 % 60) + ':' + pad(time % 60);
+  }
+
+  function range(name, max, step) {
+    const input = element('input', 'ae-range');
+    input.type = 'range';
+    input.setAttribute('aria-label', name);
+    input.min = 0;
+    input.max = max;
+    input.step = step;
+    return input;
+  }
+
+  function fill(input, value) {
+    input.value = value;
+    input.style.setProperty('--played', (100 * input.valueAsNumber / input.max) + '%');
+  }
+
+  function mountPlayer(root, player, { compact = false } = {}) {
+    const audio = player.audio;
+    const life = new AbortController();
+    function listen(target, events, fn) {
+      events.split(' ').forEach(type => target.addEventListener(type, fn, { signal: life.signal }));
+    }
+
+    function button(icon, name, action) {
+      const primary = icon === 'play';
+      const node = element('button', 'ae-btn ae-btn-icon ' + (primary ? 'ae-btn-primary' : 'ae-btn-ghost'));
+      node.type = 'button';
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('fill', primary ? 'currentColor' : 'none');
+      svg.append(document.createElementNS(ns, 'path'));
+      node.append(svg);
+      label(node, name, icon);
+      listen(node, 'click', action);
+      return node;
+    }
+
+    const card = element('div', 'ae-card ae-transport' + (compact ? ' ae-transport-mini' : ''));
+    card.setAttribute('role', 'group');
+    card.setAttribute('aria-label', compact ? '迷你播放器' : '音乐播放器');
+    const deck = element('div', 'ae-transport-deck');
+    const cover = element('div', 'ae-transport-cover ae-radius-control');
+    cover.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 5; i++) cover.append(element('span', 'ae-transport-prism'));
+    const image = element('img', 'ae-transport-image');
+    image.alt = '';
+    image.hidden = true;
+    listen(image, 'load', () => { image.hidden = false; });
+    listen(image, 'error', () => { image.hidden = true; });
+    cover.append(image);
+
+    const info = element('div', 'ae-transport-info');
+    const title = element('strong', 'ae-transport-title');
+    const artist = element('span', 'ae-transport-artist');
+    title.dir = artist.dir = 'auto';
+    info.setAttribute('aria-live', 'polite');
+    info.setAttribute('aria-atomic', 'true');
+    info.append(title, artist);
+    const status = element('div', 'ae-transport-status');
+    status.setAttribute('role', 'status');
+
+    const timeline = element('div', 'ae-transport-time');
+    const elapsed = element('span', 'ae-transport-elapsed');
+    const total = element('span', 'ae-transport-total');
+    const seek = range('播放进度', 1, 'any');
+    timeline.dir = 'ltr';
+    timeline.append(elapsed, seek, total);
+
+    const controls = element('div', 'ae-transport-controls');
+    const previous = button('previous', '上一首', () => player.previous());
+    const toggle = button('play', '播放', () => player.toggle());
+    const next = button('next', '下一首', () => player.next());
+    controls.append(previous, toggle, next);
+    deck.append(cover, status, info, timeline, controls);
+    card.append(deck);
+
+    let shuffle, repeat;
+    if (!compact) {
+      shuffle = button('shuffle', '随机播放', () => player.setShuffle(!player.shuffle));
+      repeat = button('repeat', '循环模式', () => player.setRepeat(nextMode[player.repeat]));
+      controls.prepend(shuffle);
+      controls.append(repeat);
+
+      const sound = element('div', 'ae-transport-sound');
+      const volume = range('音量', 100, 1);
+      const percent = element('span', 'ae-transport-percent');
+      const mute = button('volume', '静音', () => {
+        if (audio.volume === 0) {
+          audio.volume = .5;
+          audio.muted = false;
+        } else audio.muted = !audio.muted;
+      });
+      sound.dir = 'ltr';
+      sound.append(mute, volume, percent);
+      deck.append(sound);
+
+      function updateVolume() {
+        const silent = audio.muted || audio.volume === 0;
+        label(mute, silent ? '取消静音' : '静音', silent ? 'muted' : 'volume');
+        fill(volume, Math.round(audio.volume * 100));
+        percent.textContent = volume.value + '%';
+        volume.setAttribute('aria-valuetext', percent.textContent + (silent ? '，已静音' : ''));
+        sound.classList.toggle('is-muted', silent);
+      }
+      listen(volume, 'input', () => {
+        audio.volume = volume.valueAsNumber / 100;
+        audio.muted = false;
+        updateVolume();
+      });
+      listen(audio, 'volumechange', updateVolume);
+      updateVolume();
+    }
+
+    let track = null;
+    let preview = false;
+    function updateTime() {
+      const duration = audio.duration;
+      const known = track && Number.isFinite(duration) && duration > 0;
+      seek.disabled = !known || !!audio.error;
+      if (seek.disabled) preview = false;
+      seek.max = known ? duration : 1;
+      const position = preview ? seek.valueAsNumber : (track && audio.currentTime) || 0;
+      fill(seek, known ? position : 0);
+      elapsed.textContent = clock(position);
+      total.textContent = known ? clock(duration) : '--:--';
+      seek.setAttribute('aria-valuetext', elapsed.textContent + (known ? ' / ' + total.textContent : '，时长未知'));
+    }
+
+    function updateBuffer() {
+      const buffered = audio.buffered;
+      const stops = [];
+      if (!seek.disabled) {
+        for (let i = 0; i < buffered.length; i++) {
+          const start = 100 * buffered.start(i) / audio.duration;
+          const end = 100 * buffered.end(i) / audio.duration;
+          stops.push(`transparent ${start}%, var(--ae-buffer-ink, var(--ae-line)) ${start}% ${end}%, transparent ${end}%`);
+        }
+      }
+      seek.style.setProperty('--buffered', stops.length ? `linear-gradient(to right, ${stops.join(',')})` : 'none');
+    }
+
+    // 拖动时只预览，松手或键盘提交时再定位，避免 timeupdate 把滑块拉回。
+    listen(seek, 'input', () => {
+      preview = true;
+      updateTime();
+    });
+    listen(seek, 'change', () => {
+      if (preview && !seek.disabled) player.seek(seek.valueAsNumber);
+      preview = false;
+      updateTime();
+    });
+    listen(seek, 'pointercancel blur', () => {
+      preview = false;
+      updateTime();
+    });
+
+    function updateState() {
+      const playing = track && !audio.paused && !audio.ended && !audio.error;
+      const waiting = playing && audio.readyState < audio.HAVE_FUTURE_DATA;
+      const error = player.error || (track && audio.error ? '音频无法播放，请切换曲目。' : '');
+      const state = !track ? '等待添加音乐' : audio.ended ? '播放结束' : waiting ? '缓冲中' : playing ? '正在播放' : '已暂停';
+      const message = error || state;
+      if (status.textContent !== message) status.textContent = message;
+      status.classList.toggle('is-error', !!error);
+      status.hidden = compact && !error && !waiting;
+      label(toggle, playing ? '暂停' : '播放', playing ? 'pause' : 'play');
+      updateTime();
+      updateBuffer();
+    }
+
+    function render() {
+      if (track !== player.current) {
+        track = player.current;
+        preview = false;
+        image.hidden = true;
+        if (track?.cover) image.src = track.cover;
+        else image.removeAttribute('src');
+      }
+      const name = track?.title || (track ? '未命名曲目' : '暂无曲目');
+      const byline = track ? [track.artist, track.album].filter(Boolean).join(' · ') : '从曲库添加音乐';
+      if (title.textContent !== name) title.textContent = title.title = name;
+      if (artist.textContent !== byline) artist.textContent = artist.title = byline;
+      previous.disabled = toggle.disabled = next.disabled = !track;
+      if (!compact) {
+        shuffle.setAttribute('aria-pressed', String(player.shuffle));
+        const mode = player.repeat;
+        label(repeat, `${modes[mode]}，切换为${modes[nextMode[mode]]}`, mode === 'one' ? 'one' : 'repeat');
+        repeat.classList.toggle('is-active', mode !== 'off');
+      }
+      updateState();
+    }
+
+    listen(audio, 'timeupdate', updateTime);
+    listen(audio, 'progress', updateBuffer);
+    listen(audio, 'play playing pause ended waiting seeking seeked canplay error emptied loadedmetadata durationchange', updateState);
+    const unsubscribe = player.subscribe(render);
+    render();
+    root.append(card);
+    return () => {
+      life.abort();
+      unsubscribe();
+      card.remove();
+    };
+  }
+
+  const aether = window.Aether = window.Aether || {};
+  const music = aether.music = aether.music || {};
+  music.mountPlayer = mountPlayer;
+}());
