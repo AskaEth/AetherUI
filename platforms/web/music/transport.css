@@ -122,8 +122,15 @@
   height: 44px;
   padding: 0;
   touch-action: pan-y;
+  --played: 0%;
+  --buffered: none;
   --ae-track-fill: linear-gradient(to right, var(--ae-primary) var(--played), transparent var(--played)),
-                   var(--buffered, none), var(--ae-border);
+                   var(--buffered), var(--ae-border);
+}
+@media not (forced-colors: active) {
+  .ae-transport .ae-range::-webkit-slider-runnable-track { background: var(--ae-track-fill); }
+  .ae-transport .ae-range::-moz-range-track { background: var(--ae-track-fill); }
+  .ae-transport .ae-range::-moz-range-progress { background: transparent; }
 }
 @supports (color: color-mix(in srgb, blue, white)) {
   .ae-transport .ae-range { --ae-buffer-ink: color-mix(in srgb, var(--ae-line) 58%, var(--ae-border)); }
