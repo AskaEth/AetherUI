@@ -142,16 +142,45 @@
   --ae-elevation: var(--ae-shadow);
   --ae-tint: var(--ae-mist);
   --ae-pair: var(--ae-iris);
-  --ae-wash: linear-gradient(115deg,
-    color-mix(in srgb, var(--ae-pair) 64%, transparent),
-    color-mix(in srgb, var(--ae-tint) 32%, transparent) 50%,
-    color-mix(in srgb, var(--ae-tint) 72%, transparent));
+  --ae-wash: linear-gradient(115deg, var(--ae-pair), var(--ae-fill), var(--ae-tint));
   border: 0;
   background: var(--ae-fill);
   background-image: var(--ae-light), var(--ae-wash);
   box-shadow: var(--ae-edge), var(--ae-elevation);
   -webkit-backdrop-filter: var(--ae-filter);
   backdrop-filter: var(--ae-filter);
+}
+/* 含 var() 的混色在计算时才可能失效，不能依赖前一条同名声明回退。 */
+@supports (color: color-mix(in srgb, blue, white)) {
+  .ae-card, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
+  :where(.ae-tabs) [role="tablist"], .ae-menu, .ae-dialog, .ae-toast {
+    --ae-wash: linear-gradient(115deg,
+      color-mix(in srgb, var(--ae-pair) 64%, transparent),
+      color-mix(in srgb, var(--ae-tint) 32%, transparent) 50%,
+      color-mix(in srgb, var(--ae-tint) 72%, transparent));
+  }
+  .ae-table {
+    --ae-table-head: color-mix(in srgb, var(--ae-mist) 44%, transparent);
+    --ae-table-row: color-mix(in srgb, var(--ae-surface) 44%, transparent);
+    --ae-table-hover: color-mix(in srgb, var(--ae-primary) 5%, transparent);
+  }
+  .ae-tab { --ae-tab-hover: color-mix(in srgb, var(--ae-surface) 60%, transparent); }
+  .ae-btn {
+    --ae-btn-shadow: color-mix(in srgb, var(--ae-line) 20%, transparent);
+    --ae-pressed-shadow: color-mix(in srgb, var(--ae-accent) 28%, transparent);
+  }
+  .ae-input, .ae-select, .ae-textarea {
+    --ae-field-shadow: color-mix(in srgb, var(--ae-field-color) 18%, transparent);
+    --ae-field-glow: color-mix(in srgb, var(--ae-field-color) 36%, transparent);
+    --ae-error-glow: color-mix(in srgb, var(--ae-danger) 30%, transparent);
+  }
+  .ae-btn-primary, .ae-btn-danger {
+    --ae-action-fill: color-mix(in srgb, var(--ae-paint) var(--ae-action-opacity), transparent);
+    --ae-action-shadow: color-mix(in srgb, var(--ae-paint) 52%, transparent);
+  }
+  :is(.ae-badge, .ae-alert):is(.ae-success, .ae-warning, .ae-danger) {
+    background-color: color-mix(in srgb, var(--ae-fill) var(--ae-action-opacity), transparent);
+  }
 }
 .ae-menu, .ae-dialog, .ae-toast, .ae-card.ae-glass { --ae-elevation: var(--ae-shadow-float); }
 .ae-card.ae-glass { --ae-fill: var(--ae-fill-glass); --ae-filter: var(--ae-filter-glass); }
@@ -190,7 +219,7 @@
   font-weight: 600;
   line-height: 1.4;
   color: var(--ae-text);
-  --ae-elevation: 1px 3px 8px color-mix(in srgb, var(--ae-line) 20%, transparent);
+  --ae-elevation: 1px 3px 8px var(--ae-btn-shadow, rgb(75 85 122 / 20%));
   border-radius: var(--ae-radius-md);
   user-select: none;
 }
@@ -200,10 +229,9 @@
 .ae-btn-primary, .ae-btn-danger {
   --ae-paint: var(--ae-primary);
   color: var(--ae-on-primary);
-  background-color: var(--ae-paint);
-  background-color: color-mix(in srgb, var(--ae-paint) var(--ae-action-opacity), transparent);
+  background-color: var(--ae-action-fill, var(--ae-paint));
   background-image: linear-gradient(to bottom right, rgb(255 255 255 / 10%), transparent 56%, rgb(44 34 105 / 9%));
-  box-shadow: inset 2px 3px 8px rgb(255 255 255 / 10%), 2px 5px 14px -4px color-mix(in srgb, var(--ae-paint) 52%, transparent);
+  box-shadow: inset 2px 3px 8px rgb(255 255 255 / 10%), 2px 5px 14px -4px var(--ae-action-shadow, rgb(43 44 95 / 35%));
 }
 .ae-btn-danger { --ae-paint: var(--ae-danger); color: var(--ae-on-danger); }
 .ae-btn-soft { color: var(--ae-accent); }
@@ -212,10 +240,10 @@
 .ae-btn:where([aria-pressed="true"]:not(.ae-btn-primary, .ae-btn-danger)) {
   color: var(--ae-accent);
   background-color: var(--ae-iris);
-  box-shadow: inset 2px 3px 8px color-mix(in srgb, var(--ae-accent) 28%, transparent);
+  box-shadow: inset 2px 3px 8px var(--ae-pressed-shadow, rgb(111 93 184 / 28%));
 }
 :is(.ae-btn, a.ae-card, .ae-switch, .ae-check, .ae-radio):where(:hover:not(:disabled, [aria-disabled="true"])) {
-  box-shadow: 1px 5px 16px color-mix(in srgb, var(--ae-primary) 34%, transparent), 0 0 10px color-mix(in srgb, var(--ae-mint) 70%, transparent);
+  box-shadow: 1px 5px 16px rgb(122 114 232 / 34%), 0 0 10px rgb(127 218 197 / 42%);
 }
 :is(.ae-btn, .ae-tab, .ae-menu > button):where(:active:not(:disabled, [aria-disabled="true"])) {
   box-shadow: inset 1px 3px 6px rgb(24 28 65 / 24%);
@@ -233,7 +261,7 @@
   line-height: 1.5;
   border-radius: var(--ae-radius-md);
   --ae-field-color: var(--ae-line);
-  --ae-elevation: inset 0 -5px 5px -1px var(--ae-field-color), 1px 4px 10px color-mix(in srgb, var(--ae-field-color) 18%, transparent);
+  --ae-elevation: inset 0 -5px 5px -1px var(--ae-field-color), 1px 4px 10px var(--ae-field-shadow, rgb(81 84 119 / 18%));
 }
 :is(.ae-input, .ae-textarea)::placeholder { color: var(--ae-muted); opacity: 1; }
 .ae-textarea { min-height: calc(var(--ae-control-height) * 2.5); padding-block: 10px; resize: vertical; }
@@ -241,14 +269,14 @@
 :is(.ae-input, .ae-textarea)[readonly] { background-color: var(--ae-bg); }
 :is(.ae-input, .ae-select, .ae-textarea):is(:where(:hover:not(:disabled)), :focus) {
   --ae-field-color: var(--ae-primary);
-  box-shadow: var(--ae-edge), var(--ae-elevation), 0 0 14px color-mix(in srgb, var(--ae-field-color) 36%, transparent);
+  box-shadow: var(--ae-edge), var(--ae-elevation), 0 0 14px var(--ae-field-glow, rgb(122 114 232 / 36%));
 }
 :is(.ae-input, .ae-select, .ae-textarea):is([aria-invalid="true"], :user-invalid) {
   --ae-field-color: var(--ae-danger);
   --ae-tint: var(--ae-danger-soft);
   --ae-pair: var(--ae-danger-soft);
   --ae-fill: var(--ae-danger-soft);
-  --ae-elevation: inset 5px -4px 6px var(--ae-danger), 0 3px 12px color-mix(in srgb, var(--ae-danger) 30%, transparent);
+  --ae-elevation: inset 5px -4px 6px var(--ae-danger), 0 3px 12px var(--ae-error-glow, rgb(191 70 101 / 30%));
 }
 
 .ae-switch, .ae-check, .ae-radio {
@@ -340,7 +368,6 @@
 :is(.ae-badge, .ae-alert):is(.ae-success, .ae-warning, .ae-danger) {
   color: var(--ae-status);
   --ae-pair: var(--ae-fill);
-  background-color: color-mix(in srgb, var(--ae-fill) var(--ae-action-opacity), transparent);
 }
 .ae-alert {
   position: relative;
@@ -380,10 +407,10 @@
   border-collapse: separate;
 }
 .ae-table th, .ae-table td { padding: 12px 16px; text-align: inherit; }
-.ae-table th { color: var(--ae-muted); font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: color-mix(in srgb, var(--ae-mist) 44%, transparent); }
-.ae-table tbody tr:where(:nth-child(even)) { background-color: color-mix(in srgb, var(--ae-surface) 44%, transparent); }
+.ae-table th { color: var(--ae-muted); font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: var(--ae-table-head, var(--ae-mist)); }
+.ae-table tbody tr:where(:nth-child(even)) { background-color: var(--ae-table-row, var(--ae-surface)); }
 .ae-table tbody tr { transition: background-color var(--ae-fast); }
-.ae-table tbody tr:hover { background: color-mix(in srgb, var(--ae-primary) 5%, transparent); }
+.ae-table tbody tr:hover { background: var(--ae-table-hover, var(--ae-soft)); }
 
 .ae-tabs [role="tablist"] {
   display: inline-flex;
@@ -407,7 +434,7 @@
   border: 0;
   border-radius: 9px;
 }
-.ae-tab:hover { color: var(--ae-text); background: color-mix(in srgb, var(--ae-surface) 60%, transparent); }
+.ae-tab:hover { color: var(--ae-text); background: var(--ae-tab-hover, var(--ae-surface)); }
 .ae-tab[aria-selected="true"] { color: var(--ae-on-primary); font-weight: 700; background: var(--ae-primary); box-shadow: var(--ae-shadow); }
 .ae-tabs [role="tabpanel"] { padding-top: 16px; }
 :is(.ae-tabs [role="tabpanel"], .ae-btn, .ae-tab, .ae-switch, .ae-check, .ae-radio, .ae-input,
@@ -424,6 +451,18 @@
 .ae-dialog[open] { animation: ae-dialog-in var(--ae-slow) var(--ae-ease); }
 @keyframes ae-dialog-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 
+/* 背景采样会隔离子菜单的 z-index；展开期间逐层提升所属表面。 */
+:where(.ae-card, .ae-alert, .ae-badge):has(:where(.ae-dropdown[open])) {
+  position: relative;
+  z-index: 10;
+}
+@supports not selector(:has(*)) {
+  :is(.ae-card, .ae-alert, .ae-badge) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--ae-surface);
+  }
+}
 .ae-dropdown { position: relative; display: inline-block; }
 .ae-dropdown > summary { list-style: none; cursor: pointer; }
 .ae-dropdown > summary::-webkit-details-marker { display: none; }
