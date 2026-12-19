@@ -84,7 +84,24 @@
       Aether.toast('已恢复默认设置');
     });
   }
+  function syncPreferences() {
+    let saved;
+    try { saved = localStorage.getItem(key); } catch { return; }
+    if (!saved || saved === history.state?.flow) return;
+    load(new URLSearchParams(saved));
+    apply(false);
+    window.dispatchEvent(new Event('flow:preferences'));
+  }
+
   restore();
+  window.addEventListener('storage', event => {
+    if (event.key === key) syncPreferences();
+  });
+  window.addEventListener('focus', syncPreferences);
+  // 后台标签的 storage 事件可能延迟，跟随链接前再核对一次。
+  document.addEventListener('click', event => {
+    if (event.target.closest('a[href]')) syncPreferences();
+  }, true);
   window.addEventListener('pageshow', event => {
     if (event.persisted) restore();
   });

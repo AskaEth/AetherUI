@@ -166,6 +166,10 @@
     if (event.key === taskKey) syncTasks();
     if (event.key === timerKey && syncTimer()) render();
   });
+  window.addEventListener('flow:preferences', () => {
+    showStats();
+    if (!data.total) render();
+  });
   window.addEventListener('pageshow', event => {
     if (!event.persisted) return;
     syncTasks();
