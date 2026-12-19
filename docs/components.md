@@ -4,11 +4,19 @@
 
 跨平台共享的是组件的用途、状态变化与可感知结果。以下用 Web v0.1.0 说明如何实现。先写语义完整的静态 HTML，再加载 `aether.css` 与 `defer` 经典脚本 `aether.js`。脚本在文档就绪时识别现有结构；页面处理业务事件、提交、数据和主题选择。复制多组代码时同步替换所有 ID 和关联属性。
 
+## 依赖与初始化
+
+`aether.css` 内置全部变量，直接提供表面、圆角、空间姿态和原生输入控件样式。`aether-tokens.css` 供只需要设计变量的页面单独使用。双击 [随库入门](../platforms/web/dist/quickstart.html) 可试用并复制完整页面。
+
+`aether.js` 用 `defer` 加载一次，在 DOM 就绪时扫描已有标签页、下拉菜单、对话框及其打开按钮，并为缺少角色的开关补充 `role="switch"`。之后新增的节点立即应用样式；需要脚本增强的结构应在首次扫描前放入文档，动态插入时由页面自行绑定行为、维护 ARIA 状态和焦点。`Aether.toast(message)` 可在初始化后随时调用，在右下角礼貌播报纯文本；每条持续 4 秒，最多同时显示 3 条。
+
 ## 状态与可访问性
+
+所有组件和装饰层在各状态下都保持平整，禁用内阴影。用轻柔渐变、外投影和焦点光晕区分位置与操作结果。`--ae-edge` 为兼容已有阴影组合保留透明占位。
 
 | 状态 | 应有反馈 | 检查方法 |
 | --- | --- | --- |
-| 默认、悬停、按下 | 柔彩磨砂面以明暗和柔光区分层级；悬停加深彩色光晕，按下收拢阴影 | 触摸、键盘也能完成同一动作；悬停时页面不跳动 |
+| 默认、悬停、按下 | 柔彩磨砂面以明暗和柔光区分层级；悬停加深彩色光晕，按下短暂收缩并以柔光反馈，松开自然回弹。组件用自身反馈代替浏览器蓝色触摸高亮，键盘焦点保持清晰 | 触摸、键盘也能完成同一动作；悬停时页面不跳动 |
 | 聚焦、选中 | 键盘焦点用宽而清晰的强调色辉光；系统高对比可用轮廓。选中另有形状、图标或底色与语义状态 | Tab / Shift+Tab 按阅读顺序进出，焦点不被圆角、滚动区或浮层遮挡 |
 | 禁用、只读 | 优先用原生 `disabled` 禁止操作，解释恢复条件；允许复制的文字用 `readonly` | 禁用项无法误触；仅写 `aria-disabled` 时需页面主动阻止行为 |
 | 加载、空、失败 | 忙碌区域用 `aria-busy`，阻止重复提交；空列表交代下一步；失败保留输入与重试入口 | 状态结束恢复操作，读屏能获得结果；超时后仍可找到错误信息 |
@@ -18,13 +26,14 @@
 ## 表面与动作
 
 ```html
-<article class="ae-card ae-tint-mint">
+<article class="ae-card ae-tint-mist">
   <h2>今日专注</h2>
   <button type="button" class="ae-btn ae-btn-primary">开始专注</button>
   <button type="button" class="ae-btn">修改目标</button>
 </article>
 ```
 
+- 按钮由浅色斜切面提示方向；开关与滑块用柔角短板，徽标用紧凑矩形。标签页选中时同时显示短光带、强调字重和 `aria-selected="true"`，键盘焦点仍由外辉光标明。
 - `.ae-card` 默认柔彩磨砂，等同 `.ae-card.ae-frosted`。按[材质矩阵](design-language.md)可改用 `.ae-soft`、`.ae-glass` 或专为隔绝背景的 `.ae-solid`。卡片内用独立按钮执行动作，跳转使用真实链接。
 - 给卡片、普通按钮、文本框、选择框、`[role="tablist"]`、菜单或对话框本身追加 `.ae-tint-iris`、`.ae-tint-mist`、`.ae-tint-peach` 或 `.ae-tint-mint`，选择局部主染色。嵌套控件独立取色；主操作、危险操作和语义状态保留专用配色。
 - `.ae-btn` 默认次按钮；`.ae-btn-primary` 强调一组内的主要动作，`.ae-btn-soft` 用于次强调，`.ae-btn-ghost` 用于低权重操作，`.ae-btn-danger` 配明确后果，如「删除记录」。不可逆动作先确认，初始焦点给安全选项。
@@ -50,7 +59,46 @@
 
 可见标签独立于占位符。必填和取值范围写清楚；验证失败时在控件设 `aria-invalid="true"`，将修正建议与帮助文字一起用 `aria-describedby` 关联，提交时定位首个错误，修正后清除错误状态。
 
+输入框、选择框和多行文本框在默认、悬停、聚焦和报错时都用平滑的磨砂底与外部柔影。左右短光标标明空白编辑区的范围，与画布保持至少 3:1 对比度。悬停用外部光晕，报错用危险色染底和外辉光配合说明，键盘聚焦时同时保留错误与焦点反馈。将控件放在跨越磨砂面边界的色块上检查透光，并在实际背景上核对标签与占位文字的对比度。
+
 即时开关与多选框以原生 `checked` 为准，空格切换；互斥项共用 `name`，方向键选取。范围控件用方向键调整，必要时显示当前值与单位，并在 `input` 事件中同步 `aria-valuetext`。选择框保留系统弹层，文本框允许中文输入法完成组词再响应快捷键。
+
+## 局部圆角与 Spatial 2D
+
+在 `<html data-ae-radius="subtle">` 选择全局等级。`default` 保留原有圆角，`subtle` 按面板 / 控件 / 微型元素取 10 / 6 / 3 px，`none` 取 0。省略根属性时全局为 `default`。给绘制表面的控件单独标记 `data-ae-radius` 即可优先采用局部等级，包括显式 `default`；移除后立即恢复跟随。动态添加的控件、对话框和轻提示也遵循这一规则。
+
+```html
+<!-- 全局为 subtle 时：外卡直角，内嵌按钮 6px，输入框保留默认 12px -->
+<article class="ae-card" data-ae-radius="none">
+  <label>任务<input class="ae-input" data-ae-radius="default"></label>
+  <button class="ae-btn" type="button">保存</button>
+</article>
+```
+
+自绘表面用 `.ae-radius-panel`、`.ae-radius-control` 或 `.ae-radius-micro` 接入相应档位，默认轮廓由页面提供。卡片、按钮、表单控件、`.ae-menu` 与菜单项、`.ae-dialog`、`.ae-table` 和 `[role="tablist"]` 都可逐个选择。圆角只跟随该表面及其装饰，子组件和兄弟组件各自决定。
+
+[空间版对照演示](../platforms/web/index.html#spatial) 使用 `aether.css` 的局部开关。下面的开关只控制这一个侧栏；两个开关由页面处理，初始都可用，呼吸默认关闭。
+
+```html
+<label>透视 <input type="checkbox" class="ae-switch" checked
+  onchange="document.getElementById('plan-scene').dataset.aeSpatial = this.checked ? 'on' : 'off'"></label>
+<label>呼吸浮动 <input type="checkbox" class="ae-switch"
+  onchange="document.getElementById('plan-scene').dataset.aeBreathe = this.checked ? 'on' : 'off'"></label>
+<div id="plan-scene" class="ae-spatial-scene" data-ae-spatial="on" style="max-width:20rem;margin:2rem auto">
+  <aside class="ae-card ae-tint-mist ae-spatial-panel" data-ae-pose="sidebar" data-ae-radius="subtle">
+    <h2 data-ae-depth="far">今日计划</h2>
+    <label>目标（分钟）<input class="ae-input" type="number" value="45"></label>
+    <nav data-ae-depth="near" aria-label="计划操作" style="margin-top:1rem">
+      <a class="ae-btn" href="#records" data-ae-radius="none">查看记录</a>
+    </nav>
+  </aside>
+</div>
+<section id="records"><h2>专注记录</h2></section>
+```
+
+- 一组 `.ae-spatial-scene` 与直接子元素 `.ae-spatial-panel` 对应一个可独立开关的组件。侧栏用 `data-ae-pose="sidebar"`，摘要卡用 `card`，工具栏用 `dock`。保留 `.ae-card` 和染色类即可沿用同款磨砂；面板的 `::before` 用于独立绘制背景。避免在面板上设置 `filter`、`opacity` 小于 1 或 `overflow: hidden`，以免压平子层。
+- 直接子元素用 `data-ae-depth="far"`（4px）或 `near`（16px），整组图文和控件可放在同一层。普通行内文字用块级或 `inline-block` 容器承载。未标记的内容随面板投影。为键盘焦点和变形后的命中区留足空间。展开下拉菜单时，面板保持原有姿态，内部暂用平面堆叠以保障菜单可见和可点，收起后恢复层深。
+- 仅当场景同时设置 `data-ae-spatial="on"` 与 `data-ae-breathe="on"` 时浮动。悬停、按下或焦点进入时暂停，`prefers-reduced-motion: reduce` 时静止。移除呼吸属性或设为 `off` 即停；移除透视属性或设为 `off`，整组恢复平面。降低透明度沿用实色回退，高对比、强制颜色、缺少 3D 变换或 `:has()` 时使用平面版，保证下拉菜单的命中顺序。
 
 ## 状态与数据
 

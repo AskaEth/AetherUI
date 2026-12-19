@@ -4,7 +4,7 @@
 
 **设计语言 v0.1.0 · Web 组件库 v0.1.0**
 
-**Aether Mist** 以柔彩磨砂玻璃为多数组件的默认表面。鸢尾紫、雾蓝、淡桃与薄荷轻柔交融，左上漫射光和软阴影勾勒层次，无需实线边框。Web 首版提供可直接复制的原生 HTML、CSS 和 JavaScript 组件。
+**Aether Mist** 以柔彩磨砂玻璃为多数组件的默认表面。近白画布两侧的雾蓝与浅粉透入玻璃，左上漫射光和外投影勾勒层次。各状态都保持平整，无内阴影和实线边框。Web 首版提供可直接复制的原生 HTML、CSS 和 JavaScript 组件。
 
 ## 离线预览
 
@@ -15,6 +15,8 @@
 - [Aether Flow 示例](platforms/web/index.html#examples)：从[品牌落地页](platforms/web/examples/landing.html)进入[专注仪表盘](platforms/web/examples/dashboard.html)，再看[偏好设置](platforms/web/examples/settings.html)。
 
 ## 在自己的页面使用
+
+双击 [中文离线入门](platforms/web/dist/quickstart.html) 可直接试用、复制完整示例。更多用法见[组件说明](docs/components.md)。
 
 从 [platforms/web/dist](platforms/web/dist/) 复制 `aether.css` 和 `aether.js` 到新目录，将下面的代码保存为同目录下的 `demo.html`，双击后选择「查看说明」。
 
@@ -52,10 +54,28 @@
 | 属性 | 取值 |
 | --- | --- |
 | `data-ae-theme` | `light`（默认）、`dark` |
+| `data-ae-radius` | `default`（默认）、`subtle`、`none`；单个控件的显式设置优先 |
 | `data-ae-density` | `compact`、`comfortable`（默认）、`spacious` |
 | `data-ae-transparency` | `reduced` 降低透明度；省略时尊重系统偏好 |
 
-`.ae-card` 默认磨砂。给卡片加 `.ae-tint-peach` 可将主染色换成淡桃，其他可选色是 `.ae-tint-iris`、`.ae-tint-mist`、`.ae-tint-mint`。降低透明度或浏览器不支持背景模糊时，组件使用不透明底；强制颜色模式服从系统配色。
+`.ae-card` 默认磨砂。带底色的按钮、开关、滑块、进度条与状态提示会透出环境色。给卡片加 `.ae-tint-peach` 可将主染色换成淡桃，其他可选色是 `.ae-tint-iris`、`.ae-tint-mist`、`.ae-tint-mint`。降低透明度或浏览器不支持背景模糊时，组件使用不透明底；强制颜色模式服从系统配色。
+
+## 可选的空间版与逐元素圆角
+
+[对照常规与 Spatial 2D](platforms/web/index.html#spatial)。引入 `aether.css` 后，给单个组件加场景与姿态即可：
+
+```html
+<div class="ae-spatial-scene" data-ae-spatial="on" style="max-width:20rem;margin:2rem auto">
+  <article class="ae-card ae-spatial-panel ae-tint-mist" data-ae-pose="card" data-ae-radius="subtle">
+    <h2 data-ae-depth="far">今日专注</h2>
+    <label data-ae-depth="near" style="display:block">目标（分钟）
+      <input class="ae-input" type="number" value="45" data-ae-radius="none">
+    </label>
+  </article>
+</div>
+```
+
+`sidebar` 侧转、`card` 倾斜、`dock` 仰起。外层去掉 `data-ae-spatial` 或设为 `off` 恢复平面。呼吸浮动默认关闭，给外层加 `data-ae-breathe="on"` 开启；系统减少动效时静止。在 `<html data-ae-radius="subtle">` 设置全局小圆角（面板 / 控件 / 微型元素为 10 / 6 / 3 px）。在任意控件上单独设置 `data-ae-radius="default"` 保留原有轮廓，`subtle` 使用小圆角，`none` 使用直角。移除局部属性即可跟随全局；独立子控件和新增的菜单、通知、弹层也自动跟随。详见[局部开关示例](docs/components.md#局部圆角与-spatial-2d)。
 
 ## 仓库与文档
 

@@ -21,8 +21,8 @@
 
 1. **选模式**。读取 `version` 与 `defaults`。按 `themes.light` 或 `themes.dark` 取完整角色表，`density` 独立决定控件高度与卡片内边距。应用显式主题优先，缺省使用浅色与舒适密度。减少动效和透明度取用户与系统中限制更强的一方。
 2. **解析值**。颜色是 sRGB `#RRGGBB`，不透明度为 0–1。长度为逻辑单位，时间为毫秒，`ease` 为三次贝塞尔曲线两控制点的四个坐标。`typography.font` 为有序字体候选，原生端取当地系统界面字体；`roles` 为字号、行高和字重。`spacing` 是推荐间距刻度。
-3. **组合材质**。`defaults.material` 为 `frosted`。例如暗色磨砂：`materials.frosted.colorRole` 指向 `themes.dark.color.surface`（`#1e223a`），填充不透明度取 `themes.dark.fillOpacity.frosted` 的 0.88，模糊参考 20。叠加 `lighting` 指定的左上柔光和 `ambient.colorRoles` 中的双色渐变；`ambient.blurReference` 的 48 仅供远景光斑参考。阴影数组从近到远，每层给出水平和垂直偏移、模糊、扩散、颜色与不透明度；单层实现保留普通与浮层的相对高差。无背景采样能力或降低透明时按 `reducedTransparency` 覆盖为不透明、模糊 0，保留面内染色和状态反馈；强制颜色使用系统角色。
-4. **映射并检查**。Web 颜色角色由驼峰转短横线并加 `--ae-`，例如 `onPrimary` → `--ae-on-primary`。`radius.md` → `--ae-radius-md: 12px`，`radius.xl` → `--ae-radius-xl: 24px`，`shadow` → `--ae-shadow`，`typography.font` → `--ae-font`，`motion.fast/slow` → `--ae-fast/slow`（140 / 220 ms），减少动效取 0。场景排版与间距刻度供页面选用。核对独立变量表与组件 CSS 内置变量一致。
+3. **组合材质**。`defaults.material` 为 `frosted`。例如暗色磨砂：`materials.frosted.colorRole` 指向 `themes.dark.color.surface`，填充不透明度取 `themes.dark.fillOpacity.frosted`，模糊半径参考 `materials.frosted.blur`。按 `ambient.tintPairs` 和 `ambient.tintOpacity` 叠加轻柔渐变，默认以雾蓝和浅粉为主。用 `lighting` 指定的左上柔光提亮表面，阴影只向外投射；`ambient.blurReference` 仅供远景色块参考。阴影数组从近到远，每层给出水平和垂直偏移、模糊、扩散、颜色与不透明度；单层实现保留普通与浮层的相对高差。无背景采样能力或降低透明时按 `reducedTransparency` 覆盖为不透明、模糊 0，保留面内染色和状态反馈；强制颜色使用系统角色。
+4. **映射并检查**。Web 颜色角色由驼峰转短横线并加 `--ae-`，例如 `onPrimary` → `--ae-on-primary`。`radius.md` → `--ae-radius-md: 12px`，`radius.xl` → `--ae-radius-xl: 24px`，`shadow` → `--ae-shadow`，`typography.font` → `--ae-font`，`motion.fast/slow` → `--ae-fast/slow`（140 / 220 ms），减少动效取 0。`controlGlass` 定义着色控件的底色和填充比例；降低透明度时统一回到不透明语义色。`defaults.radius` 为页面初始档位；每个控件按显式等级、页面等级的顺序选择 `radiusModes`，同一控件的装饰同步。场景排版与间距刻度供页面选用。核对独立变量表与组件 CSS 内置变量一致。
 
 例如浅色模式用 `text` 配 `surface` 约 16.0:1，`onPrimary` 配 `primary` 约 7.6:1。保留 `border` 作为低对比轨道底色，`line` 用于开关底色等强提示；常规层级用渐变柔光和漫射阴影区分。渐变、高光、遮罩和玻璃会改变最终颜色，组件层按[实际背景验收](components.md)。
 

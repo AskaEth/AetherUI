@@ -2,12 +2,13 @@
 :root {
   --ae-font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --ae-scheme: light;
-  --ae-bg: #f5f6fc;
+  --ae-bg: #f9fbfd;
   --ae-surface: #ffffff;
   --ae-text: #1c2037;
-  --ae-muted: #464e6a;
+  --ae-muted: #303550;
   --ae-border: #dee1ee;
   --ae-line: #535a78;
+  --ae-track-ink: #111b33;
   --ae-primary: #5042b4;
   --ae-on-primary: #ffffff;
   --ae-soft: #eeecff;
@@ -21,18 +22,33 @@
   --ae-on-danger: #ffffff;
   --ae-mist: #c4e1fb;
   --ae-iris: #d8cef9;
-  --ae-peach: #ffd9c6;
+  --ae-peach: #ffd4d9;
   --ae-mint: #bceadc;
-  --ae-highlight: rgb(255 255 255 / 56%);
-  --ae-shadow: 1px 3px 8px rgb(39 44 95 / 6%), 4px 12px 32px -8px rgb(39 44 95 / 14%);
-  --ae-shadow-float: 2px 5px 14px rgb(39 44 95 / 9%), 6px 20px 56px -10px rgb(39 44 95 / 22%);
-  --ae-light: linear-gradient(to bottom right, var(--ae-highlight), transparent 56%);
-  --ae-edge: inset 3px 4px 12px var(--ae-highlight);
+  --ae-highlight: rgb(255 255 255 / 18%);
+  --ae-shadow: 1px 3px 8px rgb(39 44 95 / 4%), 4px 12px 32px -8px rgb(39 44 95 / 9%);
+  --ae-shadow-float: 2px 5px 14px rgb(39 44 95 / 6%), 6px 20px 56px -10px rgb(39 44 95 / 15%);
+  --ae-light: radial-gradient(ellipse at top left, var(--ae-highlight), transparent 56%);
+  --ae-edge: 0 0 transparent;
   --ae-focus-shadow: 0 0 4px 3px var(--ae-accent), 0 0 16px 4px rgb(122 114 232 / 35%);
   --ae-radius-sm: 8px;
   --ae-radius-md: 12px;
   --ae-radius-lg: 16px;
   --ae-radius-xl: 24px;
+  --ae-radius-subtle-panel: 10px;
+  --ae-radius-subtle-control: 6px;
+  --ae-radius-subtle-micro: 3px;
+  --ae-radius-none: 0px;
+  --ae-spatial-perspective: 1200px;
+  --ae-spatial-sidebar: rotateY(18deg);
+  --ae-spatial-card: rotateX(6deg) rotateY(-11deg);
+  --ae-spatial-dock: rotateX(20deg);
+  --ae-depth-near: 16px;
+  --ae-depth-far: 4px;
+  --ae-breathe-lift: 3px;
+  --ae-breathe-period: 6000ms;
+  --ae-press-scale: .98;
+  --ae-press-duration: 80ms;
+  --ae-release-ease: cubic-bezier(.22, 1.4, .42, 1);
   --ae-fast: 140ms;
   --ae-slow: 220ms;
   --ae-ease: cubic-bezier(.2, .8, .2, 1);
@@ -48,14 +64,18 @@
   --ae-filter-frosted: none;
   --ae-filter-glass: none;
   --ae-action-opacity: 100%;
+  --ae-status-opacity: 100%;
+  --ae-track-opacity: 100%;
+  --ae-action-ink: var(--ae-primary);
+  --ae-danger-ink: var(--ae-danger);
 }
 
 :root[data-ae-theme="dark"] {
   --ae-scheme: dark;
-  --ae-bg: #121426;
-  --ae-surface: #1e223a;
+  --ae-bg: #0c1019;
+  --ae-surface: #121621;
   --ae-text: #f0f1ff;
-  --ae-muted: #ccd0ea;
+  --ae-muted: #e1e5fb;
   --ae-border: #383e5b;
   --ae-line: #b4b9d6;
   --ae-primary: #ccc0ff;
@@ -73,9 +93,21 @@
   --ae-iris: #473969;
   --ae-peach: #573544;
   --ae-mint: #194644;
-  --ae-highlight: rgb(230 234 255 / 12%);
-  --ae-shadow: 1px 3px 8px rgb(4 6 24 / 18%), 4px 12px 32px -8px rgb(4 6 24 / 32%);
-  --ae-shadow-float: 2px 5px 14px rgb(4 6 24 / 24%), 6px 20px 56px -10px rgb(4 6 24 / 56%);
+  --ae-track-ink: #f2f5ff;
+  --ae-highlight: rgb(230 234 255 / 4%);
+  --ae-shadow: 1px 3px 8px rgb(4 6 24 / 12%), 4px 12px 32px -8px rgb(4 6 24 / 22%);
+  --ae-shadow-float: 2px 5px 14px rgb(4 6 24 / 18%), 6px 20px 56px -10px rgb(4 6 24 / 38%);
+}
+
+html[data-ae-radius="subtle"] {
+  --ae-page-panel-radius: var(--ae-radius-subtle-panel);
+  --ae-page-control-radius: var(--ae-radius-subtle-control);
+  --ae-page-micro-radius: var(--ae-radius-subtle-micro);
+}
+html[data-ae-radius="none"] {
+  --ae-page-panel-radius: var(--ae-radius-none);
+  --ae-page-control-radius: var(--ae-radius-none);
+  --ae-page-micro-radius: var(--ae-radius-none);
 }
 
 :root[data-ae-density="compact"] {
@@ -99,14 +131,21 @@
       --ae-filter-frosted: blur(var(--ae-blur-frosted));
       --ae-filter-glass: blur(var(--ae-blur-glass));
       --ae-fill-soft: rgb(238 236 255 / 88%);
-      --ae-fill-frosted: rgb(255 255 255 / 80%);
-      --ae-fill-glass: rgb(255 255 255 / 68%);
-      --ae-action-opacity: 95%;
+      --ae-fill-frosted: rgb(255 255 255 / 39%);
+      --ae-fill-glass: rgb(255 255 255 / 24%);
+      --ae-action-opacity: 72%;
+      --ae-status-opacity: 66%;
+      --ae-track-opacity: 70%;
+      --ae-action-ink: #302273;
+      --ae-danger-ink: #77092b;
     }
     :root[data-ae-theme="dark"]:not([data-ae-transparency="reduced"]) {
       --ae-fill-soft: rgb(52 48 94 / 90%);
-      --ae-fill-frosted: rgb(30 34 58 / 88%);
-      --ae-fill-glass: rgb(30 34 58 / 80%);
+      --ae-fill-frosted: rgb(18 22 33 / 55%);
+      --ae-fill-glass: rgb(18 22 33 / 50%);
+      --ae-status-opacity: 78%;
+      --ae-action-ink: #e7dfff;
+      --ae-danger-ink: #ffd0d8;
     }
   }
 }
