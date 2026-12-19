@@ -1,0 +1,72 @@
+# Aether UI
+
+简体中文 · [English](README.en.md)
+
+**设计语言 v0.1.0 · Web 组件库 v0.1.0**
+
+Aether 用几何组织信息，用柔和的环境色和局部半透明表现层次。首版 Web 以 **Aether Mist** 为视觉基准，提供可直接复制的原生 HTML、CSS 和 JavaScript 组件。
+
+## 离线预览
+
+下载并解压整个项目，双击根目录的 [index.html](index.html)，或在现代 Chrome 中直接打开 [platforms/web/index.html](platforms/web/index.html)。页面通过 `file://` 工作，无需服务器、网络、Node.js、包管理器、框架或构建步骤。
+
+- [组件展示](platforms/web/index.html#components)：搜索组件、试用交互、查看示例代码。
+- [设计基础](platforms/web/index.html#foundations)：对照明暗主题、材质与密度。
+- [Aether Flow 示例](platforms/web/index.html#examples)：从[品牌落地页](platforms/web/examples/landing.html)进入[专注仪表盘](platforms/web/examples/dashboard.html)，再看[偏好设置](platforms/web/examples/settings.html)。
+
+## 在自己的页面使用
+
+从 [platforms/web/dist](platforms/web/dist/) 复制 `aether.css` 和 `aether.js` 到新目录，将下面的代码保存为同目录下的 `demo.html`，双击后选择「查看说明」。
+
+```html
+<!doctype html>
+<html lang="zh-CN" data-ae-theme="light" data-ae-density="comfortable">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>今日专注</title>
+  <link rel="stylesheet" href="./aether.css">
+  <script src="./aether.js" defer></script>
+  <style>
+    body { margin: 24px; color: var(--ae-text); background: var(--ae-bg); font-family: var(--ae-font); }
+    main { max-width: 32rem; margin: 10vh auto; }
+  </style>
+</head>
+<body>
+  <main class="ae-card ae-solid">
+    <h1>今日专注</h1>
+    <p>已完成 3 轮，共 75 分钟。</p>
+    <button type="button" class="ae-btn ae-btn-primary" data-ae-open="info">查看说明</button>
+  </main>
+  <dialog class="ae-dialog" id="info" aria-labelledby="info-title">
+    <h2 id="info-title">统计规则</h2>
+    <p>只统计已完成的轮次。</p>
+    <button type="button" class="ae-btn" data-ae-close autofocus>知道了</button>
+  </dialog>
+</body>
+</html>
+```
+
+`aether.css` 已内置变量，纯样式组件只需这一个文件。只需要设计变量时可单独引用 `aether-tokens.css`。标签页、对话框、下拉增强和 `window.Aether.toast('已保存')` 使用 `defer` 经典脚本。页面负责业务逻辑和外观切换，在 `<html>` 上设置：
+
+| 属性 | 取值 |
+| --- | --- |
+| `data-ae-theme` | `light`（默认）、`dark` |
+| `data-ae-density` | `compact`、`comfortable`（默认）、`spacious` |
+| `data-ae-transparency` | `reduced` 降低透明度；省略时尊重系统偏好 |
+
+## 仓库与文档
+
+| 路径 | 内容 |
+| --- | --- |
+| [foundations/tokens.json](foundations/tokens.json) | 平台无关设计值，包含颜色、尺寸、排版、阴影、材质和动效 |
+| [docs/design-language.md](docs/design-language.md) | 品牌与构图、Pure / Mist / Prism、材质选择与降级 |
+| [docs/components.md](docs/components.md) | 组件用法、交互状态、键盘和无障碍规范 |
+| [docs/architecture.md](docs/architecture.md) | 原生映射、验证、独立发版、首版确认与 Studio 规划 |
+| [platforms/web/](platforms/web/) | 首个参考实现：`dist/` 组件库、`gallery/` 展示资源和 `examples/` 示例 |
+
+单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web，其他语言与平台的原生组件库按需扩展。**用户确认 Web 首版后再启动 Aether Studio 开发。**
+
+## 许可
+
+[Apache License 2.0](LICENSE)（`Apache-2.0`）。
