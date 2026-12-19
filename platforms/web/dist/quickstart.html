@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aether UI · 离线入门</title>
+  <link rel="stylesheet" href="./aether.css">
+  <script src="./aether.js" defer></script>
+  <style>
+    body { margin: 0; font: 16px/1.75 var(--ae-font); color: var(--ae-text); background: var(--ae-bg); }
+    body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse at 0 15%, var(--ae-mist), transparent 48%), radial-gradient(ellipse at 100% 60%, var(--ae-peach), transparent 42%); }
+    main { max-width: 48rem; margin: auto; padding: clamp(16px, 4vw, 48px); overflow-wrap: anywhere; }
+    h1, h2 { line-height: 1.3; margin: .4em 0; }
+    h2 { margin-top: 1.6em; font-size: 1.25rem; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .row p { margin: 0; }
+    .ae-textarea { font: .875rem/1.6 monospace; margin-top: 12px; }
+    .ae-select { display: inline-block; width: auto; }
+    dt { font-weight: 650; }
+    dd { margin: 0 0 10px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="row"><strong>Aether UI · Web</strong><span class="ae-badge">离线入门</span></header>
+    <h1>做一张可操作的卡片</h1>
+    <p>将 <code>aether.css</code>（含设计变量和组件样式）与 <code>aether.js</code>（交互增强）放在同一目录。只使用设计变量时才需要单独引用 <code>aether-tokens.css</code>。</p>
+    <h2>01　试用</h2>
+    <article class="ae-card row">
+      <p><strong>今日专注</strong><br>已完成 3 轮，共 75 分钟。</p>
+      <button class="ae-btn ae-btn-primary" type="button" onclick="Aether.toast('已记录 75 分钟')">显示消息</button>
+    </article>
+    <p>点击「显示消息」，或按 Tab 聚焦按钮后按 Enter。右下角会显示「已记录 75 分钟」，4 秒后消失。</p>
+    <h2>02　复制到你的页面</h2>
+    <p>把下面的完整代码保存为同目录的 <code>demo.html</code>（UTF-8），双击打开即可重现上面的操作。</p>
+    <div class="row"><label for="source">demo.html</label><button type="button" class="ae-btn" id="copy">复制代码</button></div>
+    <textarea class="ae-textarea" id="source" rows="14" readonly spellcheck="false"><!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>今日专注</title>
+  <link rel="stylesheet" href="./aether.css">
+  <script src="./aether.js" defer></script>
+  <style>
+    body { margin: 24px; font-family: var(--ae-font); background: var(--ae-bg); }
+    article { max-width: 32rem; margin: 10vh auto; }
+  </style>
+</head>
+<body>
+  <article class="ae-card">
+    <h1>今日专注</h1>
+    <p>已完成 3 轮，共 75 分钟。</p>
+    <button type="button" class="ae-btn ae-btn-primary" onclick="Aether.toast('已记录 75 分钟')">显示消息</button>
+  </article>
+</body>
+</html></textarea>
+    <p role="status" id="result"></p>
+    <h2>03　调整整页外观</h2>
+    <p>在 <code>&lt;html&gt;</code> 上设置属性。试试把全局圆角改为直角，对照两个按钮。</p>
+    <div class="ae-card row">
+      <label>圆角 <select class="ae-select" id="radius">
+        <option value="default">默认</option><option value="subtle">小圆角</option><option value="none">直角</option>
+      </select></label>
+      <button class="ae-btn" type="button" onclick="Aether.toast('跟随全局')">跟随全局</button>
+      <button class="ae-btn" type="button" data-ae-radius="default" onclick="Aether.toast('保留默认圆角')">保留默认圆角</button>
+    </div>
+    <dl>
+      <dt>data-ae-radius</dt><dd>default（默认）、subtle、none。控件自身的设置优先，例如第二个按钮使用 <code>data-ae-radius="default"</code>。删掉局部属性即可恢复跟随。独立子控件、弹层和新消息各自读取全局等级。</dd>
+      <dt>data-ae-theme</dt><dd>light（默认）或 dark。</dd>
+      <dt>data-ae-density</dt><dd>compact、comfortable（默认）、spacious，调整控件高度和卡片留白。</dd>
+      <dt>data-ae-transparency</dt><dd>默认跟随系统；reduced 切换为不透明底。着色玻璃放在有色背景上更易看出透光效果。</dd>
+    </dl>
+    <h2>常见问题</h2>
+    <p><strong>样式缺失：</strong>检查文件名和相对路径，确认保存的是 .html 文件。只加载变量表时还需改用完整样式表。</p>
+    <p><strong>点击没有消息：</strong>检查同目录的 aether.js 和脚本标签的 defer 属性。消息只做界面反馈，保存数据的操作由页面实现。</p>
+    <p><strong>动态标签页或下拉菜单没有键盘操作：</strong>脚本在文档就绪时初始化一次。请提前写好这些结构，或自行绑定动态节点的行为。</p>
+  </main>
+  <script>
+    const source = document.getElementById('source');
+    document.getElementById('copy').addEventListener('click', async () => {
+      const result = document.getElementById('result');
+      try {
+        await navigator.clipboard.writeText(source.value);
+        result.textContent = '已复制，可粘贴到 demo.html。';
+      } catch {
+        source.focus();
+        source.select();
+        result.textContent = '已选中代码，请按 Ctrl+C 或 ⌘C 复制。';
+      }
+    });
+    document.getElementById('radius').addEventListener('change', event => {
+      document.documentElement.dataset.aeRadius = event.target.value;
+    });
+  </script>
+</body>
+</html>

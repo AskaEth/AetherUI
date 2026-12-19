@@ -14,24 +14,9 @@ Download and extract the project. Double-click [index.html](index.html) at the r
 - [Design foundations](platforms/web/index.html#foundations): compare light and dark themes, materials and densities.
 - [Aether Flow examples](platforms/web/index.html#examples): explore the [landing page](platforms/web/examples/landing.html), [focus dashboard](platforms/web/examples/dashboard.html) and [preferences](platforms/web/examples/settings.html).
 
-## Optional Spatial 2D and per-element corners
-
-[Compare flat and spatial components](platforms/web/index.html#spatial). With `aether.css` loaded, wrap one component in a scene and choose a pose:
-
-```html
-<div class="ae-spatial-scene" data-ae-spatial="on" style="max-width:20rem;margin:2rem auto">
-  <article class="ae-card ae-spatial-panel ae-tint-mist" data-ae-pose="card" data-ae-radius="subtle">
-    <h2 data-ae-depth="far">Today's focus</h2>
-    <label data-ae-depth="near" style="display:block">Goal (minutes)
-      <input class="ae-input" type="number" value="45" data-ae-radius="none">
-    </label>
-  </article>
-</div>
-```
-
-Choose `sidebar` for a side turn, `card` for a tilt or `dock` for an upward pitch. Remove `data-ae-spatial` or set it to `off` to return to the flat view. Breathing is off by default; add `data-ae-breathe="on"` to the scene to enable it. Reduced motion keeps the pose still. Set `data-ae-radius` per element: `default` or omission keeps its original corners, `subtle` uses 10 / 6 / 3 px for panels / controls / micro elements, and `none` gives square corners. Children choose independently. See the [local toggle example](docs/components.md#局部圆角与-spatial-2d).
-
 ## Use in your own page
+
+Open the [offline quickstart](platforms/web/dist/quickstart.html) for a live demo and a full example you can copy. The [component guide](docs/components.md) covers behavior and keyboard controls. Both guides are in Chinese.
 
 Copy `aether.css` and `aether.js` from [platforms/web/dist](platforms/web/dist/) into a new folder. Save the code below as `demo.html` in that same folder. Double-click the file and select “View details”.
 
@@ -69,10 +54,28 @@ Copy `aether.css` and `aether.js` from [platforms/web/dist](platforms/web/dist/)
 | Attribute | Values |
 | --- | --- |
 | `data-ae-theme` | `light` (default), `dark` |
+| `data-ae-radius` | `default` (original), `subtle`, `none`; explicit per-element settings take priority |
 | `data-ae-density` | `compact`, `comfortable` (default), `spacious` |
 | `data-ae-transparency` | `reduced` to reduce transparency; omit to respect system preferences |
 
-`.ae-card` is frosted by default. Add `.ae-tint-peach` for a peach tint, or choose `.ae-tint-iris`, `.ae-tint-mist` or `.ae-tint-mint`. Components use an opaque base when transparency is reduced or backdrop blur is unavailable. Forced colors follow the system palette.
+`.ae-card` is frosted by default. Tinted buttons, switches, sliders, progress bars and status messages let background colors show through. Add `.ae-tint-peach` for a peach tint, or choose `.ae-tint-iris`, `.ae-tint-mist` or `.ae-tint-mint`. Components use an opaque base when transparency is reduced or backdrop blur is unavailable. Forced colors follow the system palette.
+
+## Optional Spatial 2D and per-element corners
+
+[Compare flat and spatial components](platforms/web/index.html#spatial). With `aether.css` loaded, wrap one component in a scene and choose a pose:
+
+```html
+<div class="ae-spatial-scene" data-ae-spatial="on" style="max-width:20rem;margin:2rem auto">
+  <article class="ae-card ae-spatial-panel ae-tint-mist" data-ae-pose="card" data-ae-radius="subtle">
+    <h2 data-ae-depth="far">Today's focus</h2>
+    <label data-ae-depth="near" style="display:block">Goal (minutes)
+      <input class="ae-input" type="number" value="45" data-ae-radius="none">
+    </label>
+  </article>
+</div>
+```
+
+Choose `sidebar` for a side turn, `card` for a tilt or `dock` for an upward pitch. Remove `data-ae-spatial` or set it to `off` to return to the flat view. Breathing is off by default; add `data-ae-breathe="on"` to the scene to enable it. Reduced motion keeps the pose still. Use `<html data-ae-radius="subtle">` for smaller corners throughout the page (10 / 6 / 3 px on panels / controls / micro elements). Override individual components with `data-ae-radius="default"` for their original shape, `subtle` for small corners, or `none` for square corners. Remove the local attribute to follow the page again. Nested controls, new menus, toasts and dialogs follow the page independently. See the [local toggle example](docs/components.md#局部圆角与-spatial-2d).
 
 ## Repository and documentation
 
