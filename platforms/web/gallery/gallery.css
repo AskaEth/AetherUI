@@ -120,7 +120,11 @@ footer { padding-block: 42px; text-align: center; font-size: 13px; color: var(--
 #radii select { margin-top: 6px; }
 .swatch i { width: 52px; height: 52px; box-shadow: var(--ae-shadow); border-radius: 14px; }
 .swatch code { color: var(--ae-primary); }
+@media (min-width: 1100px) {
+  #examples .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .example h2 { margin-top: 22px; display: flex; align-items: center; justify-content: space-between; }
+.thumbnail .icon { width: 36px; height: 36px; color: var(--ae-accent); }
 .example p { margin: 6px 0 0; }
 .example:hover { color: var(--ae-primary); }
 .thumbnail { height: 160px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 22px; font-weight: 700; background: linear-gradient(130deg, var(--sky), var(--ae-fill-glass), var(--rose)); }

@@ -8,7 +8,7 @@
     components: ['组件总览', '预览柔彩磨砂组件，复制示例代码。'],
     spatial: ['空间 2D', '同一套原生控件，两种视角。对照平面与透视。'],
     foundations: ['设计基础', '在明暗主题间，观察色彩、几何和材质的变化。'],
-    examples: ['产品示例', '通过 Aether Flow，体验组件在专注工具中的组合。']
+    examples: ['产品示例', '体验专注工具与本地音乐播放器中的玻璃控件。']
   };
 
   function snippet(button, title, source) {
