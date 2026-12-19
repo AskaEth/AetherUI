@@ -8,6 +8,7 @@
   --ae-muted: #303550;
   --ae-border: #dee1ee;
   --ae-line: #535a78;
+  --ae-track-ink: #111b33;
   --ae-primary: #5042b4;
   --ae-on-primary: #ffffff;
   --ae-soft: #eeecff;
@@ -92,6 +93,7 @@
   --ae-iris: #473969;
   --ae-peach: #573544;
   --ae-mint: #194644;
+  --ae-track-ink: var(--ae-line);
   --ae-highlight: rgb(230 234 255 / 4%);
   --ae-shadow: 1px 3px 8px rgb(4 6 24 / 12%), 4px 12px 32px -8px rgb(4 6 24 / 22%);
   --ae-shadow-float: 2px 5px 14px rgb(4 6 24 / 18%), 6px 20px 56px -10px rgb(4 6 24 / 38%);
@@ -213,7 +215,7 @@ html[data-ae-radius="none"] {
   }
   .ae-btn, .ae-switch, .ae-check, .ae-radio, .ae-range, .ae-progress {
     --ae-action-fill: color-mix(in srgb, var(--ae-action-ink) var(--ae-action-opacity), transparent);
-    --ae-track-fill: color-mix(in srgb, var(--ae-line) var(--ae-track-opacity), transparent);
+    --ae-track-fill: color-mix(in srgb, var(--ae-track-ink) var(--ae-track-opacity), transparent);
   }
   .ae-progress {
     --ae-progress-fill: color-mix(in srgb, var(--ae-border) var(--ae-track-opacity), transparent);
@@ -349,7 +351,7 @@ html[data-ae-radius="none"] {
   appearance: none;
   width: 20px;
   height: 20px;
-  background: var(--ae-light), var(--ae-track-fill, var(--ae-line));
+  background: var(--ae-light), var(--ae-track-fill, var(--ae-track-ink));
   border: 0;
   border-radius: 6px;
   box-shadow: 1px 3px 6px rgb(25 32 78 / 18%);
@@ -390,8 +392,8 @@ html[data-ae-radius="none"] {
   --ae-thumb-shadow: 0 0 5px 3px var(--ae-surface), 1px 4px 10px rgb(20 22 55 / 24%);
 }
 .ae-range:hover:not(:disabled) { --ae-thumb-shadow: 0 0 5px 3px var(--ae-surface), 0 0 14px var(--ae-primary); }
-.ae-range::-webkit-slider-runnable-track { height: 6px; border-radius: var(--ae-part-radius, 99px); background: var(--ae-track-fill, var(--ae-line)); }
-.ae-range::-moz-range-track { height: 6px; border-radius: var(--ae-part-radius, 99px); background: var(--ae-track-fill, var(--ae-line)); }
+.ae-range::-webkit-slider-runnable-track { height: 6px; border-radius: var(--ae-part-radius, 99px); background: var(--ae-track-fill, var(--ae-track-ink)); }
+.ae-range::-moz-range-track { height: 6px; border-radius: var(--ae-part-radius, 99px); background: var(--ae-track-fill, var(--ae-track-ink)); }
 .ae-range::-webkit-slider-thumb {
   appearance: none;
   margin-top: -6px;

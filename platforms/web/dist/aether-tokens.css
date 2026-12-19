@@ -8,6 +8,7 @@
   --ae-muted: #303550;
   --ae-border: #dee1ee;
   --ae-line: #535a78;
+  --ae-track-ink: #111b33;
   --ae-primary: #5042b4;
   --ae-on-primary: #ffffff;
   --ae-soft: #eeecff;
@@ -92,6 +93,7 @@
   --ae-iris: #473969;
   --ae-peach: #573544;
   --ae-mint: #194644;
+  --ae-track-ink: var(--ae-line);
   --ae-highlight: rgb(230 234 255 / 4%);
   --ae-shadow: 1px 3px 8px rgb(4 6 24 / 12%), 4px 12px 32px -8px rgb(4 6 24 / 22%);
   --ae-shadow-float: 2px 5px 14px rgb(4 6 24 / 18%), 6px 20px 56px -10px rgb(4 6 24 / 38%);
