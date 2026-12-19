@@ -25,7 +25,7 @@ a:focus-visible { outline: none; box-shadow: var(--ae-focus-shadow); }
   padding: 12px 18px;
 }
 .bar.ae-glass {
-  --ae-elevation: 0 4px 18px rgb(28 54 101 / 9%);
+  --ae-elevation: 0 4px 18px rgb(28 54 101 / 6%);
 }
 .brand { border-radius: var(--ae-radius-md); justify-self: start; gap: 8px; font-size: 19px; font-weight: 750; letter-spacing: -.04em; }
 .bar .actions { justify-self: end; gap: 6px; }
@@ -33,7 +33,7 @@ a:focus-visible { outline: none; box-shadow: var(--ae-focus-shadow); }
 .bar nav a { padding: 8px 16px; font-size: 14px; border-radius: var(--ae-radius-md); }
 .bar nav a:hover, .bar nav [aria-current] { color: var(--ae-accent); background: var(--ae-light), var(--ae-fill-frosted); }
 .bar nav [aria-current] { font-weight: 650; }
-.bar nav [aria-current]:not(:focus-visible) { box-shadow: var(--ae-edge), var(--ae-shadow); }
+.bar nav [aria-current]:not(:focus-visible) { box-shadow: 1px 3px 12px rgb(39 52 95 / 10%); }
 .link, output { color: var(--ae-accent); font-size: 14px; font-weight: 600; }
 .link { border-radius: var(--ae-radius-sm); }
 .link:hover { text-decoration: underline; }
@@ -60,7 +60,7 @@ a:focus-visible { outline: none; box-shadow: var(--ae-focus-shadow); }
   margin: 24px auto;
   background: radial-gradient(closest-side, var(--ae-surface) 87%, transparent 88%),
     conic-gradient(var(--ae-primary), #97b5ff var(--remaining, 75%), var(--ae-soft) var(--remaining, 75%));
-  box-shadow: var(--ae-edge), var(--ae-shadow);
+  box-shadow: var(--ae-shadow);
 }
 .dial b { font-size: clamp(24px, 3vw, 36px); line-height: 1.2; letter-spacing: -.04em; }
 #simulate { display: flex; margin: 20px auto 0; }
@@ -91,7 +91,7 @@ a:focus-visible { outline: none; box-shadow: var(--ae-focus-shadow); }
 #list p { padding: 24px 0; }
 #trend { display: flex; align-items: end; justify-content: space-around; gap: 4px; min-height: 205px; margin-top: 12px; }
 #trend div { display: grid; gap: 7px; justify-items: center; color: var(--ae-muted); font-size: 13px; }
-#trend i { width: clamp(16px, 2.4vw, 30px); background: linear-gradient(#a8a1f7, #c5d9ff); border-radius: 10px; }
+#trend i { width: clamp(16px, 2.4vw, 30px); background: linear-gradient(#88a5cf, #c5d9ff); border-radius: 10px; }
 #trend div:last-child { color: var(--ae-accent); font-weight: 650; }
 #trend div:last-child i { background: var(--ae-primary); }
 #new-task { padding: var(--ae-card-padding); }

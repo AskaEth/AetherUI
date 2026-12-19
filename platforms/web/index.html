@@ -30,18 +30,18 @@
         <a href="#foundations">设计基础</a>
         <a href="#examples">示例</a>
       </nav>
-      <label class="lookup ae-card ae-tint-mint">
+      <label class="lookup ae-card ae-tint-mist">
         <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
         <input id="query" type="search" placeholder="搜索组件…" aria-label="搜索组件" aria-keyshortcuts="/ Control+k Meta+k" autocomplete="off">
         <kbd>/</kbd>
       </label>
-      <button id="theme" class="tool ae-btn ae-btn-icon ae-tint-iris" aria-label="切换至深色模式" title="切换至深色模式">
+      <button id="theme" class="tool ae-btn ae-btn-icon ae-tint-mist" aria-label="切换至深色模式" title="切换至深色模式">
         <svg class="icon" aria-hidden="true"><use href="#moon"/></svg>
       </button>
     </div>
   </header>
   <main class="wrap">
-    <div class="hero ae-card ae-glass ae-tint-iris">
+    <div class="hero ae-card ae-glass ae-tint-mist">
       <img class="terrace" src="gallery/terrace.svg" alt="">
       <div class="intro">
         <div class="version">
@@ -65,7 +65,15 @@
         </div>
         <p id="spatial-guide" hidden>试试切换透视，观察图文和控件的层次。呼吸浮动默认关闭，尊重系统的减少动效设置。</p>
         <span id="count" role="status"></span>
-        <button class="tool ae-btn ae-btn-icon ae-tint-iris" data-ae-open="appearance" title="显示设置" aria-label="显示设置"><svg class="icon" aria-hidden="true"><use href="#adjust"/></svg></button>
+        <div class="corners" role="radiogroup" aria-label="组件圆角">
+          <label><input type="radio" name="corners" value="default" checked>
+            <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16V14Q2 2 14 2H16"/></svg>大圆角</label>
+          <label><input type="radio" name="corners" value="subtle">
+            <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16V6Q2 2 6 2H16"/></svg>小圆角</label>
+          <label><input type="radio" name="corners" value="none">
+            <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16V2H16"/></svg>无圆角</label>
+        </div>
+        <button class="tool ae-btn ae-btn-icon ae-tint-mist" data-ae-open="appearance" title="显示设置" aria-label="显示设置"><svg class="icon" aria-hidden="true"><use href="#adjust"/></svg></button>
       </div>
       <noscript>请启用 JavaScript 以查看交互组件。</noscript>
       <div id="results" class="grid"></div>
@@ -99,12 +107,12 @@
           <h2>今日工作台<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
           <p>用悬浮工具栏控制计时，查看任务与趋势。</p>
         </a>
-        <a class="ae-card ae-glass ae-tint-peach example" href="examples/settings.html">
+        <a class="ae-card ae-glass ae-tint-mist example" href="examples/settings.html">
           <div class="thumbnail preferences" aria-hidden="true"><i></i><i></i><i></i></div>
           <h2>偏好设置<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
           <p>设置专注目标，在透视侧栏预览计划。</p>
         </a>
-        <a class="ae-card ae-glass ae-tint-mint example" href="examples/landing.html">
+        <a class="ae-card ae-glass ae-tint-mist example" href="examples/landing.html">
           <div class="thumbnail" aria-hidden="true"><img src="gallery/mark.svg" width="64" height="64" alt="">Aether Flow</div>
           <h2>品牌落地页<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
           <p>试用空间卡片，了解专注流程。</p>
@@ -116,7 +124,7 @@
   <dialog id="appearance" class="ae-dialog" aria-labelledby="display-title">
     <div class="dialog-title">
       <h2 id="display-title">显示设置</h2>
-      <button class="tool ae-btn ae-btn-icon ae-tint-iris" data-ae-close aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+      <button class="tool ae-btn ae-btn-icon ae-tint-mist" data-ae-close aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
     </div>
     <label>界面密度
       <select class="ae-select" id="density">
@@ -128,10 +136,10 @@
   <dialog id="snippet" class="ae-dialog ae-tint-mist" aria-labelledby="snippet-title">
     <div class="dialog-title">
       <h2 id="snippet-title">示例代码</h2>
-      <button class="tool ae-btn ae-btn-icon ae-tint-iris" data-ae-close aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+      <button class="tool ae-btn ae-btn-icon ae-tint-mist" data-ae-close aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
     </div>
     <p>先引入 dist/aether.css 和 dist/aether.js（defer），再粘贴 HTML。</p>
-    <textarea class="ae-textarea ae-tint-mint" id="source" readonly spellcheck="false" rows="10" aria-label="示例代码"></textarea>
+    <textarea class="ae-textarea ae-tint-mist" id="source" readonly spellcheck="false" rows="10" aria-label="示例代码"></textarea>
     <div class="between"><span role="status" id="copy-result"></span><button id="copy" class="ae-btn ae-btn-primary">复制代码</button></div>
   </dialog>
 </body>

@@ -19,21 +19,53 @@
     });
   }
 
-  const tints = ['mist', 'iris', 'peach', 'mint'];
+  const corners = $('.corners');
+  const surfaces = [
+    '.ae-card:not(header)', '.ae-btn', '.ae-input', '.ae-textarea', '.ae-select', '.ae-range',
+    '.ae-switch', '.ae-radio', '.ae-check', '.ae-badge', '.ae-progress', '.ae-alert', '.ae-table',
+    '[role="tablist"]', '.ae-tab', '.ae-dialog', '.ae-menu', '.ae-menu > button', '.ae-toast',
+    'img[data-ae-depth]', 'header nav a', '.filters button', '.corners label', 'kbd'
+  ].join(',');
+  function radius() {
+    return corners.querySelector(':checked').value;
+  }
+  function setRadius(element, value) {
+    if (element.closest('#radii')) return;
+    element.dataset.aeRadius = value;
+  }
+  function applyRadius(scope) {
+    const value = radius();
+    if (scope.matches?.(surfaces)) setRadius(scope, value);
+    scope.querySelectorAll(surfaces).forEach(element => setRadius(element, value));
+  }
+  function exampleCode(html) {
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    applyRadius(template.content);
+    if (radius() !== 'default') {
+      for (const button of template.content.querySelectorAll('[onclick*="Aether.toast"]')) {
+        const handler = button.getAttribute('onclick');
+        button.setAttribute('onclick', `${handler}; document.querySelector('.ae-toast-region').lastElementChild.dataset.aeRadius = '${radius()}'`);
+      }
+    }
+    return template.innerHTML;
+  }
+  corners.addEventListener('change', () => applyRadius(document));
+
   function sample(name, english, category, html, aliases = '', preview = html) {
     const card = document.createElement('article');
-    card.className = `ae-card ae-glass ae-tint-${tints[$('#results').childElementCount % tints.length]} tile`;
+    card.className = 'ae-card ae-glass tile';
     card.dataset.category = category;
     card.dataset.keywords = `${name} ${english} ${category} ${aliases}`.toLowerCase();
     card.innerHTML = `
       <div class="between">
         <h2>${name}<small lang="en">${english}</small></h2>
-        <button class="tool ae-btn ae-btn-icon ae-tint-mint" data-ae-open="snippet" aria-label="查看${name}代码" title="查看代码">
+        <button class="tool ae-btn ae-btn-icon ae-tint-mist" data-ae-open="snippet" aria-label="查看${name}代码" title="查看代码">
           <svg class="icon" aria-hidden="true"><use href="#code"/></svg>
         </button>
       </div>
       <div class="preview">${preview}</div>`;
-    snippet(card.querySelector('button'), `${name} · ${english}`, () => html);
+    snippet(card.querySelector('button'), `${name} · ${english}`, () => exampleCode(html));
     $('#results').append(card);
   }
 
@@ -126,12 +158,12 @@
   <thead><tr><th>任务</th><th>时长</th></tr></thead>
   <tbody><tr><td>阅读</td><td>25 分钟</td></tr></tbody>
 </table>`);
-  sample('卡片', 'Card', '基础', `<article class="ae-card ae-tint-iris" style="width:100%">
+  sample('卡片', 'Card', '基础', `<article class="ae-card ae-tint-mist" style="width:100%">
   <strong>专注清单</strong>
   <div style="color:var(--ae-muted)">今日共 4 项任务</div>
 </article>`, '容器 磨砂 frosted');
-  sample('玻璃面板', 'Glass', '基础', `<div style="width:100%;background:linear-gradient(125deg,var(--ae-mist),var(--ae-iris),var(--ae-peach));border-radius:20px;padding:14px">
-  <div class="ae-card ae-glass ae-tint-mint">Aether Mist</div>
+  sample('玻璃面板', 'Glass', '基础', `<div class="ae-card" style="width:100%;background:linear-gradient(125deg,var(--ae-mist),var(--ae-peach));padding:14px">
+  <div class="ae-card ae-glass ae-tint-mist">Aether Mist</div>
 </div>`, '材质 面板 glass card');
 
   // 两个视角共用内容模板；取码包含局部开关，在独立页面也能切换同一棵子树。
@@ -168,18 +200,18 @@ ${content}
   }
 
   const horizon = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80">
-    <defs><linearGradient id="sky" x2=".7" y2="1"><stop stop-color="#90cfff"/><stop offset=".55" stop-color="#d9c9ff"/><stop offset="1" stop-color="#ffe4ba"/></linearGradient></defs>
+    <defs><linearGradient id="sky" x2=".7" y2="1"><stop stop-color="#accee9"/><stop offset=".55" stop-color="#eadfea"/><stop offset="1" stop-color="#f4dae3"/></linearGradient></defs>
     <rect width="240" height="80" fill="url(#sky)"/><circle cx="166" cy="34" r="20" fill="#fff8e5"/>
-    <path fill="#8d90de" d="M0 48Q42 9 97 42T240 29V80H0Z"/>
+    <path fill="#7c99b8" d="M0 48Q42 9 97 42T240 29V80H0Z"/>
     <path fill="#d2ecff" d="M0 52Q80 66 156 48T240 45V80H0Z"/>
-    <path fill="#6059ba" d="M0 42Q54 39 127 80H0ZM240 49Q209 51 174 80H240Z"/>
+    <path fill="#517496" d="M0 42Q54 39 127 80H0ZM240 49Q209 51 174 80H240Z"/>
   </svg>`);
-  compare('导航侧栏', 'Sidebar', 'sidebar', 'mist', 268, `    <img data-ae-depth="far" alt="" style="width:100%;border-radius:14px" src="data:image/svg+xml,${horizon}">
+  compare('导航侧栏', 'Sidebar', 'sidebar', 'mist', 268, `    <img data-ae-depth="far" alt="" style="width:100%" src="data:image/svg+xml,${horizon}">
     <strong style="font-size:18px">山岚工作室</strong>
     <!-- 替换为你的页面链接 -->
     <nav data-ae-depth="near" aria-label="工作室" style="display:grid;gap:10px">
-      <a class="ae-btn ae-tint-iris" href="#foundations">设计基础　↗</a>
-      <a class="ae-btn ae-tint-mint" href="#examples">产品示例　↗</a>
+      <a class="ae-btn ae-tint-mist" href="#foundations">设计基础　↗</a>
+      <a class="ae-btn ae-tint-mist" href="#examples">产品示例　↗</a>
     </nav>
     <label style="display:flex;align-items:center;justify-content:space-between;min-height:36px">显示封面
       <input class="ae-switch" type="checkbox" checked onchange="this.closest('.ae-card').querySelector('img').style.visibility = this.checked ? 'visible' : 'hidden'">
@@ -189,10 +221,10 @@ ${content}
     <input class="ae-range" type="range" aria-label="专注分钟数" min="0" max="120" value="75" step="5"
       oninput="this.previousElementSibling.value = this.value + ' 分钟'; this.nextElementSibling.value = this.value">
     <progress class="ae-progress" data-ae-depth="far" aria-label="每日目标" value="75" max="120"></progress>`, '滑块 进度条 range');
-  compare('阅读工具栏', 'Reading Dock', 'dock', 'mint', 360, `    <output data-ae-depth="far" style="text-align:center;font-size:18px">云散，山色如新。</output>
+  compare('阅读工具栏', 'Reading Dock', 'dock', 'mist', 360, `    <output data-ae-depth="far" style="text-align:center;font-size:18px">云散，山色如新。</output>
     <div role="group" aria-label="阅读字号" data-ae-depth="near" style="display:flex;justify-content:center;flex-wrap:wrap;gap:6px">
       <button class="ae-btn" style="padding-inline:12px" type="button" aria-label="减小字号" onclick="const text = this.parentElement.previousElementSibling; text.style.fontSize = Math.max(14, parseInt(text.style.fontSize) - 2) + 'px'">A−</button>
-      <button class="ae-btn ae-tint-iris" style="padding-inline:12px" type="button" onclick="this.parentElement.previousElementSibling.style.fontSize = '18px'">还原</button>
+      <button class="ae-btn ae-tint-mist" style="padding-inline:12px" type="button" onclick="this.parentElement.previousElementSibling.style.fontSize = '18px'">还原</button>
       <button class="ae-btn" style="padding-inline:12px" type="button" aria-label="增大字号" onclick="const text = this.parentElement.previousElementSibling; text.style.fontSize = Math.min(28, parseInt(text.style.fontSize) + 2) + 'px'">A+</button>
     </div>`, '按钮 toolbar');
 
@@ -270,7 +302,7 @@ ${content}
     const options = Object.entries(radiusOptions).map(([value, name]) =>
       `<option value="${value}" ${value === initial ? 'selected' : ''}>${name}</option>`).join('');
     example.innerHTML = `
-      <div class="ae-card ae-tint-mint" data-ae-radius="${initial}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div class="ae-card ae-tint-mist" data-ae-radius="${initial}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <strong>专注计划</strong>
         <button class="ae-btn ae-btn-primary" data-ae-radius="${initial}" type="button" onclick="Aether.toast('计划已保存')">保存</button>
       </div>
@@ -278,7 +310,7 @@ ${content}
         <label>卡片<select class="ae-select" aria-label="${label}组卡片圆角">${options}</select></label>
         <label>按钮<select class="ae-select" aria-label="${label}组按钮圆角">${options}</select></label>
       </div>
-      <button class="ae-btn ae-tint-iris" data-ae-open="snippet" aria-label="查看${label}组代码">查看代码</button>`;
+      <button class="ae-btn ae-tint-mist" data-ae-open="snippet" aria-label="查看${label}组代码">查看代码</button>`;
     const card = example.querySelector('.ae-card');
     const [outer, inner] = example.querySelectorAll('select');
     outer.addEventListener('change', () => card.dataset.aeRadius = outer.value);
@@ -295,7 +327,7 @@ ${content}
     for (const [key, name] of Object.entries(colors)) {
       const token = '--ae-' + key;
       const swatch = document.createElement('div');
-      swatch.className = `ae-card swatch ae-tint-${tints.includes(key) ? key : 'mist'}`;
+      swatch.className = 'ae-card swatch ae-tint-mist';
       swatch.innerHTML = `<i style="background:var(${token})"></i><div>${name} · ${tokens.getPropertyValue(token).trim()}<br><code>${token}</code></div>`;
       $('#palette').append(swatch);
     }
@@ -328,4 +360,12 @@ ${content}
   });
   navigate();
   palette();
+  applyRadius(document);
+  new MutationObserver(records => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node.nodeType === Node.ELEMENT_NODE) applyRadius(node);
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
 })();
