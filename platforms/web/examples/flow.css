@@ -161,3 +161,7 @@ aside .note { margin-top: 36px; }
   a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
   .bar nav [aria-current] { text-decoration: underline; }
 }
+
+.bar, .bar nav a, .link, .field, :where(#list) label, .dial, .scene .terrace, .ae-spatial-panel {
+  border: 0;
+}

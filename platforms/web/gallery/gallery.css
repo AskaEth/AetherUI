@@ -15,7 +15,6 @@ header.ae-card.ae-glass {
   position: sticky; top: 0; z-index: 20; border-radius: 0; padding: 0;
   --ae-elevation: 0 4px 18px rgb(28 54 101 / 6%);
 }
-header.ae-card, .lookup, .lookup input, kbd, .tool, .ae-badge, .swatch i, #source { border: 0; }
 .bar, .brand, header nav, .lookup, .version, .controls, .filters, .filters button, .between, .dialog-title, .preview, .swatch { display: flex; align-items: center; }
 .bar { height: 72px; gap: 16px; }
 .brand { border-radius: var(--ae-radius-md); gap: 9px; font: 700 23px/1 Arial, sans-serif; letter-spacing: -.8px; }
@@ -232,4 +231,8 @@ footer { padding-block: 42px; text-align: center; font-size: 13px; color: var(--
   :focus-visible, .lookup:focus-within { outline: 3px solid currentColor; outline-offset: 3px; }
   .corners label:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 3px; }
   .corners label:has(:checked), .filters [aria-pressed="true"], header nav [aria-current] { text-decoration: underline; }
+}
+
+header.ae-card, .lookup, .lookup input, kbd, .tool, .ae-badge, .swatch i, #source {
+  border: 0;
 }
