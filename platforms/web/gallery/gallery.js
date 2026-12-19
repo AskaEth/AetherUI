@@ -5,29 +5,39 @@
   const query = $('#query');
   const filters = [...document.querySelectorAll('.filters button')];
   const titles = {
-    components: ['组件总览', '探索原生 Web 组件，实时预览交互并复制代码。'],
+    components: ['组件总览', '预览柔彩磨砂组件，复制示例代码。'],
+    spatial: ['空间 2D', '同一套原生控件，两种视角。对照平面与透视。'],
     foundations: ['设计基础', '在明暗主题间，观察色彩、几何和材质的变化。'],
-    examples: ['产品示例', '通过 Aether Flow，体验组件在专注工具中的组合。']
+    examples: ['产品示例', '体验专注工具与本地音乐播放器中的玻璃控件。']
   };
 
-  function sample(name, english, category, html, aliases = '') {
+  function snippet(button, title, source) {
+    button.addEventListener('click', () => {
+      $('#snippet-title').textContent = title;
+      const radius = root.dataset.aeRadius || 'default';
+      $('#source').value = `<!-- 全局：在已有 <html> 上设置 data-ae-radius="${radius}"。单个控件的同名属性优先。 -->\n${source()}`;
+      $('#copy-result').textContent = '';
+    });
+  }
+
+  $('.corners').addEventListener('change', event => {
+    root.dataset.aeRadius = event.target.value;
+  });
+
+  function sample(name, english, category, html, aliases = '', preview = html) {
     const card = document.createElement('article');
-    card.className = 'ae-card ae-solid tile';
+    card.className = 'ae-card ae-glass tile';
     card.dataset.category = category;
     card.dataset.keywords = `${name} ${english} ${category} ${aliases}`.toLowerCase();
     card.innerHTML = `
       <div class="between">
         <h2>${name}<small lang="en">${english}</small></h2>
-        <button class="tool" data-ae-open="snippet" aria-label="查看${name}代码" title="查看代码">
+        <button class="tool ae-btn ae-btn-icon ae-tint-mist" data-ae-open="snippet" aria-label="查看${name}代码" title="查看代码">
           <svg class="icon" aria-hidden="true"><use href="#code"/></svg>
         </button>
       </div>
-      <div class="preview">${html}</div>`;
-    card.querySelector('button').addEventListener('click', () => {
-      $('#snippet-title').textContent = `${name} · ${english}`;
-      $('#source').value = html;
-      $('#copy-result').textContent = '';
-    });
+      <div class="preview">${preview}</div>`;
+    snippet(card.querySelector('button'), `${name} · ${english}`, () => html);
     $('#results').append(card);
   }
 
@@ -45,7 +55,7 @@
 </button>`, 'icon 图标');
   sample('输入框', 'Input', '表单', `<label style="position:relative;display:block;width:100%">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"
-    style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ae-muted)">
+    style="position:absolute;z-index:1;pointer-events:none;left:14px;top:50%;transform:translateY(-50%);color:var(--ae-muted)">
     <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
   </svg>
   <input class="ae-input" type="search" style="padding-left:42px" aria-label="搜索内容" placeholder="搜索内容…">
@@ -58,6 +68,24 @@
     <input class="ae-switch" type="checkbox">
   </label>
 </div>`, 'toggle');
+  sample('右下角消息', 'Toast', '反馈', `<button class="ae-btn ae-btn-soft" onclick="Aether.toast('修改已保存，可以继续编辑。')">弹出消息</button>`, '通知 弹出 弹层 弹窗 页面角落 轻提示 提示 消息');
+  sample('居中弹窗', 'Dialog', '反馈', `<button class="ae-btn ae-btn-primary" data-ae-open="demo-dialog">打开对话框</button>
+<dialog class="ae-dialog" id="demo-dialog" aria-labelledby="demo-title">
+  <h2 id="demo-title">专注结束</h2>
+  <p>花几分钟离开屏幕，休息一下眼睛。</p>
+  <button class="ae-btn ae-btn-primary" data-ae-close>知道了</button>
+</dialog>`, '弹出 弹层 弹窗 对话框 窗口 屏幕中间 叠加 模态框 modal');
+  sample('下拉菜单', 'Dropdown', '导航', `<details class="ae-dropdown">
+  <summary class="ae-btn">更多操作
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    </svg>
+  </summary>
+  <div class="ae-menu">
+    <button onclick="Aether.toast('已选择编辑');this.closest('details').open=false">编辑</button>
+    <button onclick="Aether.toast('已选择归档');this.closest('details').open=false">归档</button>
+  </div>
+</details>`, '弹出 弹层 弹窗 锚点 菜单 menu popover');
   sample('徽标', 'Badge', '数据展示', `<span class="ae-badge">默认</span>
 <span class="ae-badge ae-success">已完成</span>
 <span class="ae-badge ae-warning">待处理</span>
@@ -98,43 +126,90 @@
     <circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/>
   </svg>所有更改已保存
 </div>`, '警告');
-  sample('对话框', 'Dialog', '反馈', `<button class="ae-btn ae-btn-primary" data-ae-open="demo-dialog">打开对话框</button>
-<dialog class="ae-dialog" id="demo-dialog" aria-labelledby="demo-title">
-  <h2 id="demo-title">专注结束</h2>
-  <p>花几分钟离开屏幕，休息一下眼睛。</p>
-  <button class="ae-btn ae-btn-primary" data-ae-close>知道了</button>
-</dialog>`, '弹窗 modal');
-  sample('下拉菜单', 'Dropdown', '导航', `<details class="ae-dropdown">
-  <summary class="ae-btn">更多操作
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/>
-    </svg>
-  </summary>
-  <div class="ae-menu">
-    <button onclick="Aether.toast('已选择编辑');this.closest('details').open=false">编辑</button>
-    <button onclick="Aether.toast('已选择归档');this.closest('details').open=false">归档</button>
-  </div>
-</details>`, 'menu');
-  sample('轻提示', 'Toast', '反馈', `<button class="ae-btn ae-btn-soft" onclick="Aether.toast('这是一条来自 Aether UI 的消息')">显示消息</button>`, '通知');
   sample('表格', 'Table', '数据展示', `<table class="ae-table" aria-label="任务分配">
   <thead><tr><th>任务</th><th>时长</th></tr></thead>
   <tbody><tr><td>阅读</td><td>25 分钟</td></tr></tbody>
 </table>`);
-  sample('卡片', 'Card', '基础', `<article class="ae-card ae-soft" style="width:100%">
+  sample('卡片', 'Card', '基础', `<article class="ae-card ae-tint-mist" style="width:100%">
   <strong>专注清单</strong>
   <div style="color:var(--ae-muted)">今日共 4 项任务</div>
-</article>`, '容器 soft solid');
-  sample('玻璃面板', 'Glass', '基础', `<div style="width:100%;background:linear-gradient(125deg,#99d3ff,#a496fd,#ffd5df);border-radius:20px;padding:14px">
-  <div class="ae-card ae-glass">Aether Mist</div>
+</article>`, '容器 磨砂 frosted');
+  sample('玻璃面板', 'Glass', '基础', `<div class="ae-card" style="width:100%;background:linear-gradient(125deg,var(--ae-mist),var(--ae-peach));padding:14px">
+  <div class="ae-card ae-glass ae-tint-mist">Aether Mist</div>
 </div>`, '材质 面板 glass card');
+
+  // 两个视角共用内容模板；取码包含局部开关，在独立页面也能切换同一棵子树。
+  function compare(name, english, pose, tint, width, content, aliases) {
+    const panel = spatial => `<div class="ae-card ae-tint-${tint}${spatial ? ' ae-spatial-panel' : ''}"${spatial ? ` data-ae-pose="${pose}"` : ''}
+    style="display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:18px;max-width:${width}px;margin:auto">
+${content}
+  </div>`;
+    const perspective = pose === 'sidebar' ? ' style="--ae-spatial-perspective:820px;--ae-spatial-sidebar:rotateY(26deg)"' : '';
+    const html = `<div style="color:var(--ae-text);font:15px/1.5 var(--ae-font)">
+  <div role="group" aria-label="${name}视角" style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:32px">
+    <label>透视 <input type="checkbox" class="ae-switch" checked
+      onchange="const scene = this.closest('[role=group]').nextElementSibling;
+        const breathe = this.parentElement.nextElementSibling.querySelector('input');
+        scene.dataset.aeSpatial = this.checked ? 'on' : 'off';
+        breathe.disabled = !this.checked;
+        scene.dataset.aeBreathe = !breathe.disabled && breathe.checked ? 'on' : 'off'"></label>
+    <label>呼吸 <input type="checkbox" class="ae-switch"
+      onchange="this.closest('[role=group]').nextElementSibling.dataset.aeBreathe = this.checked ? 'on' : 'off'"></label>
+  </div>
+  <div class="ae-spatial-scene" data-ae-spatial="on"${perspective}>
+  ${panel(true)}
+  </div>
+</div>`;
+    sample(name, english, '空间', html, `spatial 2d 空间 2d 立体 透视 呼吸 磨砂 ${pose} ${aliases}`, `
+        <div class="view" role="group" aria-label="常规${name}">
+          <strong>常规 2D</strong>
+          ${panel(false)}
+        </div>
+        <div class="view" role="group" aria-label="空间${name}">
+          <strong>Spatial 2D</strong>
+          ${html}
+        </div>`);
+  }
+
+  const horizon = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80">
+    <defs><linearGradient id="sky" x2=".7" y2="1"><stop stop-color="#accee9"/><stop offset=".55" stop-color="#eadfea"/><stop offset="1" stop-color="#f4dae3"/></linearGradient></defs>
+    <rect width="240" height="80" fill="url(#sky)"/><circle cx="166" cy="34" r="20" fill="#fff8e5"/>
+    <path fill="#7c99b8" d="M0 48Q42 9 97 42T240 29V80H0Z"/>
+    <path fill="#d2ecff" d="M0 52Q80 66 156 48T240 45V80H0Z"/>
+    <path fill="#517496" d="M0 42Q54 39 127 80H0ZM240 49Q209 51 174 80H240Z"/>
+  </svg>`);
+  compare('导航侧栏', 'Sidebar', 'sidebar', 'mist', 268, `    <img class="ae-radius-control" data-ae-depth="far" alt="" style="width:100%" src="data:image/svg+xml,${horizon}">
+    <strong style="font-size:18px">山岚工作室</strong>
+    <!-- 替换为你的页面链接 -->
+    <nav data-ae-depth="near" aria-label="工作室" style="display:grid;gap:10px">
+      <a class="ae-btn ae-tint-mist" href="#foundations">设计基础　↗</a>
+      <a class="ae-btn ae-tint-mist" href="#examples">产品示例　↗</a>
+    </nav>
+    <label style="display:flex;align-items:center;justify-content:space-between;min-height:36px">显示封面
+      <input class="ae-switch" type="checkbox" checked onchange="this.closest('.ae-card').querySelector('img').style.visibility = this.checked ? 'visible' : 'hidden'">
+    </label>`, '导航 图片 图文');
+  compare('专注卡片', 'Focus Card', 'card', 'peach', 330, `    <strong>今日专注</strong>
+    <output data-ae-depth="near" style="font-size:32px;font-weight:700">75 分钟</output>
+    <input class="ae-range" type="range" aria-label="专注分钟数" min="0" max="120" value="75" step="5"
+      oninput="this.previousElementSibling.value = this.value + ' 分钟'; this.nextElementSibling.value = this.value">
+    <progress class="ae-progress" data-ae-depth="far" aria-label="每日目标" value="75" max="120"></progress>`, '滑块 进度条 range');
+  compare('阅读工具栏', 'Reading Dock', 'dock', 'mist', 360, `    <output data-ae-depth="far" style="text-align:center;font-size:18px">云散，山色如新。</output>
+    <div role="group" aria-label="阅读字号" data-ae-depth="near" style="display:flex;justify-content:center;flex-wrap:wrap;gap:6px">
+      <button class="ae-btn" style="padding-inline:12px" type="button" aria-label="减小字号" onclick="const text = this.parentElement.previousElementSibling; text.style.fontSize = Math.max(14, parseInt(text.style.fontSize) - 2) + 'px'">A−</button>
+      <button class="ae-btn ae-tint-mist" style="padding-inline:12px" type="button" onclick="this.parentElement.previousElementSibling.style.fontSize = '18px'">还原</button>
+      <button class="ae-btn" style="padding-inline:12px" type="button" aria-label="增大字号" onclick="const text = this.parentElement.previousElementSibling; text.style.fontSize = Math.min(28, parseInt(text.style.fontSize) + 2) + 'px'">A+</button>
+    </div>`, '按钮 toolbar');
 
   const cards = [...$('#results').children];
   function filter(selected = $('.filters [aria-pressed="true"]')) {
     filters.forEach(button => button.setAttribute('aria-pressed', button === selected));
-    const term = query.value.trim().toLowerCase();
+    const spatial = location.hash === '#spatial';
+    const term = spatial ? '' : query.value.trim().toLowerCase();
     let count = 0;
     for (const card of cards) {
-      const group = selected === filters[0] || selected.textContent === card.dataset.category;
+      const group = spatial ? card.dataset.category === '空间'
+        : selected === filters[0] || selected.textContent === card.dataset.category
+          || (selected.textContent === '弹出' && card.dataset.keywords.includes('弹出'));
       card.hidden = !group || !card.dataset.keywords.includes(term);
       if (!card.hidden) count++;
     }
@@ -150,18 +225,24 @@
   function navigate() {
     const hash = location.hash.slice(1);
     const page = Object.hasOwn(titles, hash) ? hash : 'components';
-    document.querySelectorAll('nav a').forEach(link => {
+    document.querySelectorAll('header nav a').forEach(link => {
       if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
-    for (const id of Object.keys(titles)) $('#' + id).hidden = id !== page;
+    const spatial = page === 'spatial';
+    for (const section of document.querySelectorAll('main > section')) {
+      section.hidden = section.id !== (spatial ? 'components' : page);
+    }
+    $('.filters').hidden = spatial;
+    $('#spatial-guide').hidden = !spatial;
+    filter();
     $('h1').textContent = titles[page][0];
     $('#subtitle').textContent = titles[page][1];
     document.title = titles[page][0] + ' · Aether UI';
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', navigate);
-  document.querySelectorAll('nav a').forEach(link => link.addEventListener('click', event => {
+  document.querySelectorAll('header nav a').forEach(link => link.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (link.hash !== location.hash) history.pushState(null, '', link.hash);
@@ -170,7 +251,7 @@
     navigate();
   }));
   query.addEventListener('input', () => {
-    if ($('#components').hidden) {
+    if ($('#components').hidden || location.hash === '#spatial') {
       history.pushState(null, '', '#components');
       navigate();
     }
@@ -187,15 +268,45 @@
     }
   });
 
+  const radiusOptions = { default: '大圆角', subtle: '小圆角', none: '无圆角' };
+  function localRadius(select, target) {
+    select.addEventListener('change', () => {
+      if (select.value) target.dataset.aeRadius = select.value;
+      else delete target.dataset.aeRadius;
+    });
+  }
+  for (const [initial, label] of Object.entries(radiusOptions)) {
+    const example = document.createElement('article');
+    const options = '<option value="">跟随全局</option>' + Object.entries(radiusOptions).map(([value, name]) =>
+      `<option value="${value}" ${value === initial ? 'selected' : ''}>${name}</option>`).join('');
+    example.innerHTML = `
+      <div class="ae-card ae-tint-mist" data-ae-radius="${initial}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <strong>专注计划</strong>
+        <button class="ae-btn ae-btn-primary" data-ae-radius="${initial}" type="button" onclick="Aether.toast('计划已保存')">保存</button>
+      </div>
+      <div>
+        <label>卡片<select class="ae-select" aria-label="${label}组卡片圆角">${options}</select></label>
+        <label>按钮<select class="ae-select" aria-label="${label}组按钮圆角">${options}</select></label>
+      </div>
+      <button class="ae-btn ae-tint-mist" data-ae-open="snippet" aria-label="查看${label}组代码">查看代码</button>`;
+    const card = example.querySelector('.ae-card');
+    const [outer, inner] = example.querySelectorAll('select');
+    localRadius(outer, card);
+    localRadius(inner, card.querySelector('button'));
+    snippet(example.lastElementChild, '逐元素圆角 · Radius', () => card.outerHTML);
+    $('#radii').append(example);
+  }
+
   function palette() {
-    const colors = {primary: '主色', soft: '浅底', surface: '表面', bg: '背景', text: '正文', muted: '次要文字'};
+    const colors = {primary: '主色', soft: '浅底', surface: '表面', bg: '背景', text: '正文', muted: '次要文字',
+      mist: '雾蓝', iris: '鸢尾紫', peach: '淡桃', mint: '薄荷'};
     const tokens = getComputedStyle(root);
     $('#palette').replaceChildren();
     for (const [key, name] of Object.entries(colors)) {
       const token = '--ae-' + key;
       const swatch = document.createElement('div');
-      swatch.className = 'ae-card swatch';
-      swatch.innerHTML = `<i style="background:var(${token})"></i><div>${name} · ${tokens.getPropertyValue(token).trim()}<br><code>${token}</code></div>`;
+      swatch.className = 'ae-card swatch ae-tint-mist';
+      swatch.innerHTML = `<i class="ae-radius-control" style="background:var(${token})"></i><div>${name} · ${tokens.getPropertyValue(token).trim()}<br><code>${token}</code></div>`;
       $('#palette').append(swatch);
     }
   }
@@ -225,7 +336,6 @@
     }
     $('#copy-result').textContent = copied ? '代码已复制' : '已选中代码，请手动复制';
   });
-  filter();
   navigate();
   palette();
 })();

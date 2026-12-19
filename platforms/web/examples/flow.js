@@ -5,10 +5,17 @@
   const form = document.getElementById('preferences');
   const storage = document.getElementById('storage');
   const key = 'aether.flow.preferences';
-  const defaults = { theme: 'light', density: 'comfortable', reduced: '0', goal: '120', duration: '25', notice: '1' };
+  const spatial = document.getElementById('spatial');
+  const breathe = document.getElementById('breathe');
+  const scene = document.querySelector('.ae-spatial-scene');
+  const defaults = {
+    theme: 'light', density: 'comfortable', reduced: '0', goal: '120', duration: '25', notice: '1',
+    spatial: '1', breathe: '0'
+  };
   const values = { ...defaults };
   const options = {
     theme: ['light', 'dark'], density: ['compact', 'comfortable', 'spacious'],
+    spatial: ['0', '1'], breathe: ['0', '1'],
     reduced: ['0', '1'], notice: ['0', '1'], duration: ['15', '25', '45', '60'],
     goal: Array.from({ length: 19 }, (_, i) => String(30 + i * 15))
   };
@@ -56,9 +63,15 @@
       : '<path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>';
     toggle.innerHTML = `<svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>`;
     document.querySelectorAll('[data-goal]:not(html)').forEach(el => { el.textContent = values.goal; });
+    spatial.checked = values.spatial === '1';
+    breathe.checked = values.breathe === '1';
+    breathe.disabled = !spatial.checked;
+    scene.dataset.aeSpatial = spatial.checked ? 'on' : 'off';
+    scene.dataset.aeBreathe = spatial.checked && breathe.checked ? 'on' : 'off';
     if (!form) return;
     for (const name in values) {
       const control = form.elements.namedItem(name);
+      if (!control) continue;
       if (control.type === 'checkbox') {
         control.checked = values[name] === '1';
         control.setAttribute('aria-checked', String(control.checked));
@@ -71,6 +84,23 @@
   toggle.addEventListener('click', () => {
     values.theme = values.theme === 'dark' ? 'light' : 'dark';
     apply();
+  });
+  for (const control of [spatial, breathe]) {
+    control.addEventListener('change', () => {
+      values[control.id] = control.checked ? '1' : '0';
+      apply();
+    });
+  }
+  const simulate = document.getElementById('simulate');
+  simulate?.addEventListener('click', () => {
+    const progress = scene.querySelector('progress');
+    const complete = progress.value === 75;
+    progress.value = complete ? 100 : 75;
+    document.getElementById('total').textContent = progress.value;
+    scene.querySelector('[role="status"]').textContent = complete ? '已完成' : '专注中';
+    scene.querySelector('.dial b').textContent = complete ? '00:00' : '18:42';
+    scene.querySelector('.dial').style.setProperty('--remaining', complete ? '0%' : '75%');
+    simulate.textContent = complete ? '重播演示' : '模拟完成一段';
   });
   if (form) {
     form.addEventListener('input', event => {

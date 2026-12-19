@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 264" fill="none">
+  <defs>
+    <linearGradient id="frost" x1="0" y1=".35" x2="1" y2=".65">
+      <stop stop-color="#f8feff" stop-opacity=".82"/>
+      <stop offset=".32" stop-color="#bfe7ff" stop-opacity=".42"/>
+      <stop offset=".74" stop-color="#dbddff" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#ffcce5" stop-opacity=".72"/>
+    </linearGradient>
+    <linearGradient id="west" x1=".17" y1=".62" x2=".86" y2=".34">
+      <stop stop-color="#ffdaeb"/><stop offset=".5" stop-color="#f6eaff" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#90ceff" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="east" x2="1" y2=".14">
+      <stop stop-color="#d0f2ff" stop-opacity=".88"/><stop offset=".82" stop-color="#49c2ef" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#419dec" stop-opacity=".84"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#ffffff00"/><stop offset=".48" stop-color="white"/><stop offset="1" stop-color="#ffffff00"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-35%" width="150%" height="180%">
+      <feDropShadow dx="8" dy="16" stdDeviation="10" flood-color="#2455a2" flood-opacity=".26"/>
+    </filter>
+    <g id="tier" filter="url(#shadow)">
+      <path d="M0 32 148 106 276 42 128-32Z" fill="currentColor" fill-opacity=".24"/>
+      <path d="M0 32 128-32 276 42" stroke="url(#rim)" stroke-width="1.5"/>
+      <path d="M0 0 128-64V-32L0 32Z" fill="url(#east)"/>
+      <path d="M128-64 276 10V42L128-32Z" fill="url(#west)"/>
+      <path d="M0 0 148 74V106L0 32Z" fill="url(#west)"/>
+      <path d="M148 74 276 10V42L148 106Z" fill="url(#east)"/>
+      <path d="M0 0 128-64 276 10 148 74Z" fill="url(#frost)"/>
+      <path d="M0 0 128-64 276 10 148 74Z" fill="currentColor" fill-opacity=".19"/>
+      <path d="M0 0 128-64 276 10 148 74Z" stroke="url(#rim)" stroke-width="2"/>
+      <path d="M148 74 276 10 148 76ZM0 32 148 105 276 42 148 107Z" fill="white" fill-opacity=".89"/>
+    </g>
+  </defs>
+  <use href="#tier" x="399" y="-15" color="#76daff"/>
+  <use href="#tier" x="449" y="138" color="#ffa4c6"/>
+  <use href="#tier" x="54" y="222" color="#439ff4"/>
+  <use href="#tier" x="203" y="188" color="#ff9ec8"/>
+  <use href="#tier" x="106" y="113" color="#ffb3b0"/>
+  <use href="#tier" x="258" y="65" color="#79d4ff"/>
+</svg>

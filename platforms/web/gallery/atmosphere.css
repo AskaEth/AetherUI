@@ -1,0 +1,65 @@
+body {
+  --canvas: #fafaff;
+  --sky: #cfdef2;
+  --rose: #f1dbe6;
+  --glint: #ffffffd9;
+  background-color: var(--canvas);
+}
+[data-ae-theme="dark"] body {
+  --canvas: #17191e;
+  --sky: #2a3444;
+  --rose: #352830;
+  --glint: #cfe4ff36;
+}
+
+header nav a[aria-current], .filters button[aria-pressed="true"] { position: relative; }
+header nav a[aria-current]::after, .filters button[aria-pressed="true"]::after,
+.corners label:has(:checked)::after {
+  content: "";
+  position: absolute;
+  left: 50%; bottom: 2px;
+  width: 20px; height: 3px;
+  transform: translateX(-50%) skewX(-35deg);
+  background: linear-gradient(90deg, var(--ae-primary), var(--sky));
+  pointer-events: none;
+}
+[data-ae-theme="dark"] header nav a[aria-current] {
+  background: var(--ae-light), var(--ae-fill-frosted);
+  background-image: var(--ae-light), linear-gradient(115deg, color-mix(in srgb, var(--ae-mist) 64%, transparent), transparent);
+  color: var(--ae-text);
+}
+body::before, body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0;
+}
+body::before {
+  background:
+    radial-gradient(ellipse 48vw 64vh at 2% 42%, var(--sky), transparent),
+    radial-gradient(ellipse 40vw 58vh at 97% 52%, var(--rose), transparent);
+}
+body::after {
+  background: url(planes.svg) center / cover;
+  mask-image: linear-gradient(to right, #000 8%, transparent 49%, #000 94%);
+  opacity: .56;
+}
+[data-ae-theme="dark"] body::after { opacity: .14; }
+.terrace { opacity: .8; filter: saturate(.75); }
+[data-ae-theme="dark"] .terrace { opacity: .58; }
+@media (forced-colors: active) {
+  body::before, body::after { display: none; }
+}
+
+:where(a, button, label, summary, input, select, textarea) { -webkit-tap-highlight-color: transparent; }
+:where(.brand, header nav a, .filters button, .link) {
+  transition: background-color var(--ae-fast), box-shadow var(--ae-fast), transform var(--ae-fast) var(--ae-ease);
+}
+:is(.brand, header nav a, .filters button, .link):active {
+  background-color: var(--ae-mist);
+  transform: translateY(1px) scale(.985);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.brand, header nav a, .filters button, .link):active { transform: none; }
+}
