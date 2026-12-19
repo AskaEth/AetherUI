@@ -28,7 +28,7 @@
   --ae-shadow-float: 2px 5px 14px rgb(39 44 95 / 9%), 6px 20px 56px -10px rgb(39 44 95 / 22%);
   --ae-light: linear-gradient(to bottom right, var(--ae-highlight), transparent 56%);
   --ae-edge: inset 3px 4px 12px var(--ae-highlight);
-  --ae-focus-shadow: 0 0 4px 3px var(--ae-accent), 0 0 16px 4px color-mix(in srgb, var(--ae-primary) 35%, transparent);
+  --ae-focus-shadow: 0 0 4px 3px var(--ae-accent), 0 0 16px 4px rgb(122 114 232 / 35%);
   --ae-radius-sm: 8px;
   --ae-radius-md: 12px;
   --ae-radius-lg: 16px;
