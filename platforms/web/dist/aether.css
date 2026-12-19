@@ -33,6 +33,18 @@
   --ae-radius-md: 12px;
   --ae-radius-lg: 16px;
   --ae-radius-xl: 24px;
+  --ae-radius-subtle-panel: 10px;
+  --ae-radius-subtle-control: 6px;
+  --ae-radius-subtle-micro: 3px;
+  --ae-radius-none: 0px;
+  --ae-spatial-perspective: 1200px;
+  --ae-spatial-sidebar: rotateY(18deg);
+  --ae-spatial-card: rotateX(6deg) rotateY(-11deg);
+  --ae-spatial-dock: rotateX(20deg);
+  --ae-depth-near: 16px;
+  --ae-depth-far: 4px;
+  --ae-breathe-lift: 3px;
+  --ae-breathe-period: 6000ms;
   --ae-fast: 140ms;
   --ae-slow: 220ms;
   --ae-ease: cubic-bezier(.2, .8, .2, 1);
@@ -504,6 +516,82 @@
 .ae-menu > button:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) {
   color: var(--ae-accent);
   background: var(--ae-light), var(--ae-wash), var(--ae-fill-soft);
+}
+
+/* 直接选择表面，避免改写可继承的尺寸变量。default 交给组件自身。 */
+:root [data-ae-radius="subtle"] {
+  border-radius: var(--ae-radius-subtle-control);
+}
+:is(.ae-card, .ae-dialog, .ae-menu, .ae-table, .ae-spatial-panel)[data-ae-radius="subtle"] {
+  border-radius: var(--ae-radius-subtle-panel);
+}
+:is(.ae-switch, .ae-radio, .ae-check, .ae-range, .ae-progress, .ae-badge)[data-ae-radius="subtle"] {
+  border-radius: var(--ae-radius-subtle-micro);
+}
+:root [data-ae-radius="none"] { border-radius: var(--ae-radius-none); }
+:is(.ae-switch, .ae-radio):is([data-ae-radius="subtle"], [data-ae-radius="none"])::after { border-radius: inherit; }
+.ae-range:is([data-ae-radius="subtle"], [data-ae-radius="none"])::-webkit-slider-runnable-track { border-radius: inherit; }
+.ae-range:is([data-ae-radius="subtle"], [data-ae-radius="none"])::-webkit-slider-thumb { border-radius: inherit; }
+.ae-range:is([data-ae-radius="subtle"], [data-ae-radius="none"])::-moz-range-track { border-radius: inherit; }
+.ae-range:is([data-ae-radius="subtle"], [data-ae-radius="none"])::-moz-range-thumb { border-radius: inherit; }
+
+/* Spatial 2D：场景只负责投影；按压用 transform，层深与呼吸各用独立的 translate。 */
+@supports (transform-style: preserve-3d) and (perspective: 1px) and (translate: 0 0 1px) {
+  @media not ((forced-colors: active) or (prefers-contrast: more)) {
+    .ae-spatial-scene[data-ae-spatial="on"] {
+      perspective: var(--ae-spatial-perspective);
+    }
+    .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel {
+      transform-style: preserve-3d;
+      transform: var(--ae-spatial-card);
+    }
+    .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel[data-ae-pose="sidebar"] {
+      transform: var(--ae-spatial-sidebar);
+    }
+    .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel[data-ae-pose="dock"] {
+      transform: var(--ae-spatial-dock);
+    }
+    /* 将磨砂采样隔离在最底层，避免滤镜压平子层；圆角跟随当前面板。 */
+    .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel.ae-card:not(.ae-solid) {
+      background: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel.ae-card:not(.ae-solid)::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      border-radius: inherit;
+      background: var(--ae-fill, var(--ae-surface));
+      background-image: var(--ae-light), var(--ae-wash);
+      -webkit-backdrop-filter: var(--ae-filter);
+      backdrop-filter: var(--ae-filter);
+    }
+    .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel > [data-ae-depth="near"] {
+      translate: 0 0 var(--ae-depth-near);
+    }
+    .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel > [data-ae-depth="far"] {
+      translate: 0 0 var(--ae-depth-far);
+    }
+    .ae-spatial-scene[data-ae-spatial="on"]:has(.ae-dropdown[open]) {
+      position: relative;
+      z-index: 10;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ae-spatial-scene[data-ae-spatial="on"][data-ae-breathe="on"] > .ae-spatial-panel {
+        animation: ae-breathe var(--ae-breathe-period) ease-in-out infinite;
+      }
+      .ae-spatial-scene[data-ae-spatial="on"][data-ae-breathe="on"] > .ae-spatial-panel:is(:hover, :focus-within, :active) {
+        animation-play-state: paused;
+      }
+    }
+  }
+}
+@keyframes ae-breathe {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 calc(-1 * var(--ae-breathe-lift)); }
 }
 
 .ae-toast-region {

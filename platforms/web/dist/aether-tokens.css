@@ -33,6 +33,18 @@
   --ae-radius-md: 12px;
   --ae-radius-lg: 16px;
   --ae-radius-xl: 24px;
+  --ae-radius-subtle-panel: 10px;
+  --ae-radius-subtle-control: 6px;
+  --ae-radius-subtle-micro: 3px;
+  --ae-radius-none: 0px;
+  --ae-spatial-perspective: 1200px;
+  --ae-spatial-sidebar: rotateY(18deg);
+  --ae-spatial-card: rotateX(6deg) rotateY(-11deg);
+  --ae-spatial-dock: rotateX(20deg);
+  --ae-depth-near: 16px;
+  --ae-depth-far: 4px;
+  --ae-breathe-lift: 3px;
+  --ae-breathe-period: 6000ms;
   --ae-fast: 140ms;
   --ae-slow: 220ms;
   --ae-ease: cubic-bezier(.2, .8, .2, 1);

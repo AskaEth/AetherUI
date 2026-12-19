@@ -14,6 +14,23 @@
 - [设计基础](platforms/web/index.html#foundations)：对照明暗主题、材质与密度。
 - [Aether Flow 示例](platforms/web/index.html#examples)：从[品牌落地页](platforms/web/examples/landing.html)进入[专注仪表盘](platforms/web/examples/dashboard.html)，再看[偏好设置](platforms/web/examples/settings.html)。
 
+## 可选的空间版与逐元素圆角
+
+[对照常规与 Spatial 2D](platforms/web/index.html#spatial)。引入 `aether.css` 后，给单个组件加场景与姿态即可：
+
+```html
+<div class="ae-spatial-scene" data-ae-spatial="on" style="max-width:20rem;margin:2rem auto">
+  <article class="ae-card ae-spatial-panel ae-tint-mint" data-ae-pose="card" data-ae-radius="subtle">
+    <h2 data-ae-depth="far">今日专注</h2>
+    <label data-ae-depth="near" style="display:block">目标（分钟）
+      <input class="ae-input" type="number" value="45" data-ae-radius="none">
+    </label>
+  </article>
+</div>
+```
+
+`sidebar` 侧转、`card` 倾斜、`dock` 仰起。外层去掉 `data-ae-spatial` 或设为 `off` 恢复平面。呼吸浮动默认关闭，给外层加 `data-ae-breathe="on"` 开启；系统减少动效时静止。逐元素设置 `data-ae-radius="default|subtle|none"`：默认（或省略）保留原有圆角，小圆角按面板 / 控件 / 微型元素取 10 / 6 / 3 px，直角取 0。子组件独立选择。详见[局部开关示例](docs/components.md#局部圆角与-spatial-2d)。
+
 ## 在自己的页面使用
 
 从 [platforms/web/dist](platforms/web/dist/) 复制 `aether.css` 和 `aether.js` 到新目录，将下面的代码保存为同目录下的 `demo.html`，双击后选择「查看说明」。

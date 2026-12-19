@@ -52,6 +52,33 @@
 
 即时开关与多选框以原生 `checked` 为准，空格切换；互斥项共用 `name`，方向键选取。范围控件用方向键调整，必要时显示当前值与单位，并在 `input` 事件中同步 `aria-valuetext`。选择框保留系统弹层，文本框允许中文输入法完成组词再响应快捷键。
 
+## 局部圆角与 Spatial 2D
+
+用 `data-ae-radius` 标记实际绘制表面的元素。省略或 `default` 保留原有圆角；`subtle` 按面板 / 控件 / 微型元素取 10 / 6 / 3 px；`none` 取 0。卡片、按钮、表单控件、`.ae-menu` 与菜单项、`.ae-dialog`、`.ae-table` 和 `[role="tablist"]` 都可逐个选择。圆角只跟随该表面及其装饰，子组件和兄弟组件各自决定。
+
+[空间版对照演示](../platforms/web/index.html#spatial) 使用 `aether.css` 的局部开关。下面的开关只控制这一个侧栏；两个开关由页面处理，初始都可用，呼吸默认关闭。
+
+```html
+<label>透视 <input type="checkbox" class="ae-switch" checked
+  onchange="document.getElementById('plan-scene').dataset.aeSpatial = this.checked ? 'on' : 'off'"></label>
+<label>呼吸浮动 <input type="checkbox" class="ae-switch"
+  onchange="document.getElementById('plan-scene').dataset.aeBreathe = this.checked ? 'on' : 'off'"></label>
+<div id="plan-scene" class="ae-spatial-scene" data-ae-spatial="on" style="max-width:20rem;margin:2rem auto">
+  <aside class="ae-card ae-tint-iris ae-spatial-panel" data-ae-pose="sidebar" data-ae-radius="subtle">
+    <h2 data-ae-depth="far">今日计划</h2>
+    <label>目标（分钟）<input class="ae-input" type="number" value="45"></label>
+    <nav data-ae-depth="near" aria-label="计划操作" style="margin-top:1rem">
+      <a class="ae-btn" href="#records" data-ae-radius="none">查看记录</a>
+    </nav>
+  </aside>
+</div>
+<section id="records"><h2>专注记录</h2></section>
+```
+
+- 一组 `.ae-spatial-scene` 与直接子元素 `.ae-spatial-panel` 对应一个可独立开关的组件。侧栏用 `data-ae-pose="sidebar"`，摘要卡用 `card`，工具栏用 `dock`。保留 `.ae-card` 和染色类即可沿用同款磨砂；面板的 `::before` 用于独立绘制背景。避免在面板上设置 `filter`、`opacity` 小于 1 或 `overflow: hidden`，以免压平子层。
+- 直接子元素用 `data-ae-depth="far"`（4px）或 `near`（16px），整组图文和控件可放在同一层。普通行内文字用块级或 `inline-block` 容器承载。未标记的内容随面板投影。为键盘焦点和变形后的命中区留足空间。
+- 仅当场景同时设置 `data-ae-spatial="on"` 与 `data-ae-breathe="on"` 时浮动。悬停、按下或焦点进入时暂停，`prefers-reduced-motion: reduce` 时静止。移除呼吸属性或设为 `off` 即停；移除透视属性或设为 `off`，整组恢复平面。降低透明度沿用实色回退，高对比和强制颜色下使用平面版。
+
 ## 状态与数据
 
 ```html
