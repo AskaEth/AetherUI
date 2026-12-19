@@ -1,0 +1,110 @@
+/* Aether Web 0.1.0 · Aether Mist */
+:root {
+  --ae-font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ae-scheme: light;
+  --ae-bg: #f5f6fc;
+  --ae-surface: #ffffff;
+  --ae-text: #1c2037;
+  --ae-muted: #626780;
+  --ae-border: #dee1ee;
+  --ae-primary: #6055d8;
+  --ae-on-primary: #fff;
+  --ae-soft: #eeecff;
+  --ae-accent: #5145c1;
+  --ae-success: #12694f;
+  --ae-success-soft: #e1f6ed;
+  --ae-warning: #8c500c;
+  --ae-warning-soft: #fff1d9;
+  --ae-danger: #bc334f;
+  --ae-danger-soft: #ffe9ef;
+  --ae-on-danger: #fff;
+  --ae-mist: #dcebfa;
+  --ae-iris: #e5e0f8;
+  --ae-peach: #f8e7db;
+  --ae-line: #83889f;
+  --ae-highlight: rgb(255 255 255 / 90%);
+  --ae-shadow: 0 2px 4px rgb(39 44 95 / 3%), 0 12px 32px -8px rgb(39 44 95 / 10%);
+  --ae-shadow-float: 0 4px 12px rgb(39 44 95 / 7%), 0 20px 56px -10px rgb(39 44 95 / 21%);
+  --ae-radius-sm: 8px;
+  --ae-radius-md: 12px;
+  --ae-radius-lg: 16px;
+  --ae-radius-xl: 24px;
+  --ae-fast: 140ms;
+  --ae-slow: 220ms;
+  --ae-ease: cubic-bezier(.2, .8, .2, 1);
+  --ae-control-height: 40px;
+  --ae-card-padding: 24px;
+  --ae-blur-soft: 8px;
+  --ae-blur-frosted: 20px;
+  --ae-blur-glass: 28px;
+  --ae-fill-soft: rgb(238 236 255 / 88%);
+  --ae-fill-frosted: rgb(255 255 255 / 80%);
+  --ae-fill-glass: rgb(255 255 255 / 52%);
+}
+
+:root[data-ae-theme="dark"] {
+  --ae-scheme: dark;
+  --ae-bg: #121426;
+  --ae-surface: #1e223a;
+  --ae-text: #f0f1ff;
+  --ae-muted: #b2b7d3;
+  --ae-border: #383e5b;
+  --ae-primary: #b0a6ff;
+  --ae-on-primary: #211956;
+  --ae-soft: #34305e;
+  --ae-accent: #c4bcff;
+  --ae-success: #7de1bd;
+  --ae-success-soft: #183e3e;
+  --ae-warning: #ffcc83;
+  --ae-warning-soft: #483628;
+  --ae-danger: #ff98ad;
+  --ae-danger-soft: #502b41;
+  --ae-on-danger: #48132a;
+  --ae-mist: #253e60;
+  --ae-iris: #3c3469;
+  --ae-peach: #523442;
+  --ae-line: #858cac;
+  --ae-highlight: rgb(230 234 255 / 15%);
+  --ae-shadow: 0 2px 6px rgb(4 6 24 / 10%), 0 12px 32px -8px rgb(4 6 24 / 32%);
+  --ae-shadow-float: 0 4px 12px rgb(4 6 24 / 24%), 0 20px 56px -10px rgb(4 6 24 / 56%);
+  --ae-fill-soft: rgb(52 48 94 / 90%);
+  --ae-fill-frosted: rgb(30 34 58 / 88%);
+  --ae-fill-glass: rgb(30 34 58 / 66%);
+}
+
+:root[data-ae-density="compact"] {
+  --ae-control-height: 36px;
+  --ae-card-padding: 16px;
+}
+
+:root[data-ae-density="spacious"] {
+  --ae-control-height: 44px;
+  --ae-card-padding: 32px;
+}
+
+:root[data-ae-transparency="reduced"] {
+  --ae-blur-soft: 0px;
+  --ae-blur-frosted: 0px;
+  --ae-blur-glass: 0px;
+  --ae-fill-soft: var(--ae-soft);
+  --ae-fill-frosted: var(--ae-surface);
+  --ae-fill-glass: var(--ae-surface);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root, :root[data-ae-theme] {
+    --ae-blur-soft: 0px;
+    --ae-blur-frosted: 0px;
+    --ae-blur-glass: 0px;
+    --ae-fill-soft: var(--ae-soft);
+    --ae-fill-frosted: var(--ae-surface);
+    --ae-fill-glass: var(--ae-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ae-fast: 0ms;
+    --ae-slow: 0ms;
+  }
+}
