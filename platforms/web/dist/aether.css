@@ -530,7 +530,11 @@
     box-shadow: none;
   }
   .ae-tab[aria-selected="true"] { text-decoration: underline 2px; text-underline-offset: 4px; }
-  .ae-progress { outline: 1px solid currentColor; }
+  .ae-progress {
+    --ae-border: var(--ae-surface);
+    outline: 1px solid var(--ae-text);
+  }
+  .ae-switch:not(:checked)::after { background: var(--ae-surface); }
 }
 @media (forced-colors: active) {
   .ae-select:not([multiple], [size]), .ae-check, .ae-switch, .ae-radio {

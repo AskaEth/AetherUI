@@ -69,8 +69,11 @@
       trigger.addEventListener('click', event => {
         event.preventDefault();
         if (!enabled(trigger) || dialog.open) return;
-        // 让原生模态框接管 autofocus、背景隔离、Esc 及焦点恢复。
-        trigger.focus({ preventScroll: true });
+        // showModal 会记录当前焦点；菜单项折叠后只能回到可见的 summary。
+        const dropdown = trigger.closest('details.ae-dropdown > .ae-menu')?.parentElement;
+        const summary = dropdown?.querySelector(':scope > summary');
+        if (summary) dropdown.open = false;
+        (summary || trigger).focus({ preventScroll: true });
         dialog.showModal();
       });
     });
@@ -154,19 +157,16 @@
   region.setAttribute('aria-live', 'polite');
   region.setAttribute('aria-atomic', 'false');
   function toast(message) {
-    if (!region.isConnected) document.body.append(region);
     const item = document.createElement('div');
     item.className = 'ae-toast';
     item.textContent = String(message);
     if (region.childElementCount >= 3) region.firstElementChild.remove();
     region.append(item);
-    window.setTimeout(() => {
-      item.remove();
-      if (!region.childElementCount) region.remove();
-    }, 4000);
+    window.setTimeout(() => item.remove(), 4000);
   }
 
   function init() {
+    document.body.append(region);
     document.querySelectorAll('.ae-tabs [role="tablist"]').forEach(setupTabs);
     document.querySelectorAll('details.ae-dropdown').forEach(setupDropdown);
     document.querySelectorAll('input.ae-switch[type="checkbox"]:not([role])').forEach(input => input.setAttribute('role', 'switch'));
