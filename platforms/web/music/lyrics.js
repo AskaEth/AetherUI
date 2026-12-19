@@ -45,8 +45,8 @@
 
     const cues = [];
     for (const row of rows.sort((a, b) => a.ms - b.ms)) {
-      // LRC 的正偏移表示歌词提前，定位和高亮使用同一个播放时间。
-      const ms = Math.max(0, row.ms - offset);
+      // 正偏移延后，负偏移提前。保留零点前的时间，避免不同歌词被合并。
+      const ms = row.ms + offset;
       const last = cues[cues.length - 1];
       if (last && last.ms === ms) last.text += '\n' + row.text;
       else cues.push({ ms, text: row.text });
@@ -66,7 +66,7 @@
     button.type = 'button';
     button.tabIndex = index ? -1 : 0;
     button.dataset.index = index;
-    const seconds = Math.floor(cue.ms / 1000);
+    const seconds = Math.floor(Math.max(0, cue.ms) / 1000);
     const time = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
     button.append(element('span', 'ae-lyrics-time', time), element('span', 'ae-lyrics-words', cue.text));
     return button;
@@ -201,7 +201,7 @@
     view.addEventListener('click', event => {
       const line = event.target.closest('.ae-lyrics-line');
       if (!line) return;
-      player.seek(cues[line.dataset.index].ms / 1000);
+      player.seek(Math.max(0, cues[line.dataset.index].ms) / 1000);
       follow.focus({ preventScroll: true });
       setFollowing(true);
       sync();
