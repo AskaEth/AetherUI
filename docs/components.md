@@ -6,6 +6,8 @@
 
 ## 状态与可访问性
 
+所有组件和装饰层在各状态下都保持平整，禁用内阴影。用轻柔渐变、外投影和焦点光晕区分位置与操作结果。`--ae-edge` 为兼容已有阴影组合保留透明占位。
+
 | 状态 | 应有反馈 | 检查方法 |
 | --- | --- | --- |
 | 默认、悬停、按下 | 柔彩磨砂面以明暗和柔光区分层级；悬停加深彩色光晕，按下短暂收缩并以柔光反馈，松开自然回弹。组件用自身反馈代替浏览器蓝色触摸高亮，键盘焦点保持清晰 | 触摸、键盘也能完成同一动作；悬停时页面不跳动 |
@@ -18,13 +20,14 @@
 ## 表面与动作
 
 ```html
-<article class="ae-card ae-tint-mint">
+<article class="ae-card ae-tint-mist">
   <h2>今日专注</h2>
   <button type="button" class="ae-btn ae-btn-primary">开始专注</button>
   <button type="button" class="ae-btn">修改目标</button>
 </article>
 ```
 
+- 按钮由浅色斜切面提示方向；开关与滑块用柔角短板，徽标用紧凑矩形。标签页选中时同时显示短光带、强调字重和 `aria-selected="true"`，键盘焦点仍由外辉光标明。
 - `.ae-card` 默认柔彩磨砂，等同 `.ae-card.ae-frosted`。按[材质矩阵](design-language.md)可改用 `.ae-soft`、`.ae-glass` 或专为隔绝背景的 `.ae-solid`。卡片内用独立按钮执行动作，跳转使用真实链接。
 - 给卡片、普通按钮、文本框、选择框、`[role="tablist"]`、菜单或对话框本身追加 `.ae-tint-iris`、`.ae-tint-mist`、`.ae-tint-peach` 或 `.ae-tint-mint`，选择局部主染色。嵌套控件独立取色；主操作、危险操作和语义状态保留专用配色。
 - `.ae-btn` 默认次按钮；`.ae-btn-primary` 强调一组内的主要动作，`.ae-btn-soft` 用于次强调，`.ae-btn-ghost` 用于低权重操作，`.ae-btn-danger` 配明确后果，如「删除记录」。不可逆动作先确认，初始焦点给安全选项。
@@ -66,7 +69,7 @@
 <label>呼吸浮动 <input type="checkbox" class="ae-switch"
   onchange="document.getElementById('plan-scene').dataset.aeBreathe = this.checked ? 'on' : 'off'"></label>
 <div id="plan-scene" class="ae-spatial-scene" data-ae-spatial="on" style="max-width:20rem;margin:2rem auto">
-  <aside class="ae-card ae-tint-iris ae-spatial-panel" data-ae-pose="sidebar" data-ae-radius="subtle">
+  <aside class="ae-card ae-tint-mist ae-spatial-panel" data-ae-pose="sidebar" data-ae-radius="subtle">
     <h2 data-ae-depth="far">今日计划</h2>
     <label>目标（分钟）<input class="ae-input" type="number" value="45"></label>
     <nav data-ae-depth="near" aria-label="计划操作" style="margin-top:1rem">
@@ -79,7 +82,7 @@
 
 - 一组 `.ae-spatial-scene` 与直接子元素 `.ae-spatial-panel` 对应一个可独立开关的组件。侧栏用 `data-ae-pose="sidebar"`，摘要卡用 `card`，工具栏用 `dock`。保留 `.ae-card` 和染色类即可沿用同款磨砂；面板的 `::before` 用于独立绘制背景。避免在面板上设置 `filter`、`opacity` 小于 1 或 `overflow: hidden`，以免压平子层。
 - 直接子元素用 `data-ae-depth="far"`（4px）或 `near`（16px），整组图文和控件可放在同一层。普通行内文字用块级或 `inline-block` 容器承载。未标记的内容随面板投影。为键盘焦点和变形后的命中区留足空间。展开下拉菜单时，面板保持原有姿态，内部暂用平面堆叠以保障菜单可见和可点，收起后恢复层深。
-- 仅当场景同时设置 `data-ae-spatial="on"` 与 `data-ae-breathe="on"` 时浮动。悬停、按下或焦点进入时暂停，`prefers-reduced-motion: reduce` 时静止。移除呼吸属性或设为 `off` 即停；移除透视属性或设为 `off`，整组恢复平面。降低透明度沿用实色回退，高对比和强制颜色下使用平面版。
+- 仅当场景同时设置 `data-ae-spatial="on"` 与 `data-ae-breathe="on"` 时浮动。悬停、按下或焦点进入时暂停，`prefers-reduced-motion: reduce` 时静止。移除呼吸属性或设为 `off` 即停；移除透视属性或设为 `off`，整组恢复平面。降低透明度沿用实色回退，高对比、强制颜色、缺少 3D 变换或 `:has()` 时使用平面版，保证下拉菜单的命中顺序。
 
 ## 状态与数据
 

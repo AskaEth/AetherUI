@@ -2,7 +2,7 @@
 :root {
   --ae-font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --ae-scheme: light;
-  --ae-bg: #f5f6fc;
+  --ae-bg: #f9fbfd;
   --ae-surface: #ffffff;
   --ae-text: #1c2037;
   --ae-muted: #303550;
@@ -23,11 +23,11 @@
   --ae-iris: #d8cef9;
   --ae-peach: #ffd4d9;
   --ae-mint: #bceadc;
-  --ae-highlight: rgb(255 255 255 / 36%);
-  --ae-shadow: 1px 3px 8px rgb(39 44 95 / 6%), 4px 12px 32px -8px rgb(39 44 95 / 14%);
-  --ae-shadow-float: 2px 5px 14px rgb(39 44 95 / 9%), 6px 20px 56px -10px rgb(39 44 95 / 22%);
+  --ae-highlight: rgb(255 255 255 / 18%);
+  --ae-shadow: 1px 3px 8px rgb(39 44 95 / 4%), 4px 12px 32px -8px rgb(39 44 95 / 9%);
+  --ae-shadow-float: 2px 5px 14px rgb(39 44 95 / 6%), 6px 20px 56px -10px rgb(39 44 95 / 15%);
   --ae-light: radial-gradient(ellipse at top left, var(--ae-highlight), transparent 56%);
-  --ae-edge: inset 3px 4px 12px var(--ae-highlight);
+  --ae-edge: 0 0 transparent;
   --ae-focus-shadow: 0 0 4px 3px var(--ae-accent), 0 0 16px 4px rgb(122 114 232 / 35%);
   --ae-radius-sm: 8px;
   --ae-radius-md: 12px;
@@ -67,8 +67,8 @@
 
 :root[data-ae-theme="dark"] {
   --ae-scheme: dark;
-  --ae-bg: #121426;
-  --ae-surface: #1e223a;
+  --ae-bg: #0c1019;
+  --ae-surface: #121621;
   --ae-text: #f0f1ff;
   --ae-muted: #e1e5fb;
   --ae-border: #383e5b;
@@ -88,9 +88,9 @@
   --ae-iris: #473969;
   --ae-peach: #573544;
   --ae-mint: #194644;
-  --ae-highlight: rgb(230 234 255 / 8%);
-  --ae-shadow: 1px 3px 8px rgb(4 6 24 / 18%), 4px 12px 32px -8px rgb(4 6 24 / 32%);
-  --ae-shadow-float: 2px 5px 14px rgb(4 6 24 / 24%), 6px 20px 56px -10px rgb(4 6 24 / 56%);
+  --ae-highlight: rgb(230 234 255 / 4%);
+  --ae-shadow: 1px 3px 8px rgb(4 6 24 / 12%), 4px 12px 32px -8px rgb(4 6 24 / 22%);
+  --ae-shadow-float: 2px 5px 14px rgb(4 6 24 / 18%), 6px 20px 56px -10px rgb(4 6 24 / 38%);
 }
 
 :root[data-ae-density="compact"] {
@@ -114,14 +114,14 @@
       --ae-filter-frosted: blur(var(--ae-blur-frosted));
       --ae-filter-glass: blur(var(--ae-blur-glass));
       --ae-fill-soft: rgb(238 236 255 / 88%);
-      --ae-fill-frosted: rgb(255 255 255 / 60%);
-      --ae-fill-glass: rgb(255 255 255 / 38%);
+      --ae-fill-frosted: rgb(255 255 255 / 39%);
+      --ae-fill-glass: rgb(255 255 255 / 24%);
       --ae-action-opacity: 95%;
     }
     :root[data-ae-theme="dark"]:not([data-ae-transparency="reduced"]) {
       --ae-fill-soft: rgb(52 48 94 / 90%);
-      --ae-fill-frosted: rgb(30 34 58 / 69%);
-      --ae-fill-glass: rgb(30 34 58 / 52%);
+      --ae-fill-frosted: rgb(18 22 33 / 55%);
+      --ae-fill-glass: rgb(18 22 33 / 50%);
     }
   }
 }

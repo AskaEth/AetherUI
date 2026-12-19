@@ -4,7 +4,7 @@
 
 **Design language v0.1.0 · Web component library v0.1.0**
 
-**Aether Mist** uses softly tinted frosted glass as the default surface for most components. Iris, mist blue, peach and mint blend under diffuse light from the upper left. Soft shadows give depth without hard borders. The first Web release ships native HTML, CSS and JavaScript components you can copy into your project.
+**Aether Mist** uses softly tinted frosted glass as the default surface for most components. Soft blue and pink light from the sides of a near-white canvas shows through the glass. Diffuse light from the upper left and soft outer shadows give depth without inset shadows or hard borders, across all states. The first Web release ships native HTML, CSS and JavaScript components you can copy into your project.
 
 ## Preview offline
 
@@ -20,7 +20,7 @@ Download and extract the project. Double-click [index.html](index.html) at the r
 
 ```html
 <div class="ae-spatial-scene" data-ae-spatial="on" style="max-width:20rem;margin:2rem auto">
-  <article class="ae-card ae-spatial-panel ae-tint-mint" data-ae-pose="card" data-ae-radius="subtle">
+  <article class="ae-card ae-spatial-panel ae-tint-mist" data-ae-pose="card" data-ae-radius="subtle">
     <h2 data-ae-depth="far">Today's focus</h2>
     <label data-ae-depth="near" style="display:block">Goal (minutes)
       <input class="ae-input" type="number" value="45" data-ae-radius="none">

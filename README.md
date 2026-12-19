@@ -4,7 +4,7 @@
 
 **设计语言 v0.1.0 · Web 组件库 v0.1.0**
 
-**Aether Mist** 以柔彩磨砂玻璃为多数组件的默认表面。鸢尾紫、雾蓝、淡桃与薄荷轻柔交融，左上漫射光和软阴影勾勒层次，无需实线边框。Web 首版提供可直接复制的原生 HTML、CSS 和 JavaScript 组件。
+**Aether Mist** 以柔彩磨砂玻璃为多数组件的默认表面。近白画布两侧的雾蓝与浅粉透入玻璃，左上漫射光和外投影勾勒层次。各状态都保持平整，无内阴影和实线边框。Web 首版提供可直接复制的原生 HTML、CSS 和 JavaScript 组件。
 
 ## 离线预览
 
@@ -20,7 +20,7 @@
 
 ```html
 <div class="ae-spatial-scene" data-ae-spatial="on" style="max-width:20rem;margin:2rem auto">
-  <article class="ae-card ae-spatial-panel ae-tint-mint" data-ae-pose="card" data-ae-radius="subtle">
+  <article class="ae-card ae-spatial-panel ae-tint-mist" data-ae-pose="card" data-ae-radius="subtle">
     <h2 data-ae-depth="far">今日专注</h2>
     <label data-ae-depth="near" style="display:block">目标（分钟）
       <input class="ae-input" type="number" value="45" data-ae-radius="none">
