@@ -10,7 +10,7 @@
   <script src="flow.js" defer></script>
 </head>
 <body>
-  <header class="ae-card ae-glass bar">
+  <header class="ae-card ae-glass ae-tint-mist bar">
     <a class="brand" href="landing.html"><img src="../gallery/mark.svg" alt="" width="36" height="36">Aether Flow</a>
     <nav aria-label="产品导航">
       <a href="landing.html">产品介绍</a>
@@ -18,7 +18,7 @@
       <a href="settings.html" aria-current="page">偏好设置</a>
     </nav>
     <div class="actions">
-      <button class="ae-btn ae-btn-icon ae-btn-ghost" id="theme" aria-label="切换深色模式"></button>
+      <button class="ae-btn ae-btn-icon ae-tint-iris" id="theme" aria-label="切换深色模式"></button>
       <a class="ae-btn ae-btn-sm" href="../index.html#examples">展示中心 ↗</a>
     </div>
   </header>
@@ -28,7 +28,7 @@
       <button type="button" class="ae-btn" id="defaults">恢复默认</button>
     </div>
     <div class="grid settings">
-      <form class="ae-card ae-solid" id="preferences" autocomplete="off">
+      <form class="ae-card ae-tint-mint" id="preferences" autocomplete="off">
         <h2>专注计划</h2>
         <div class="field">
           <div class="pair"><label for="goal">每日目标</label><output for="goal"><span data-goal>120</span> 分钟</output></div>
@@ -60,13 +60,22 @@
         <label class="field pair"><span>减少透明效果<small>使用实色导航与面板</small></span><input type="checkbox" class="ae-switch" name="reduced"></label>
       </form>
       <aside>
-        <section class="ae-card ae-soft plan">
-          <div class="planet" aria-hidden="true"></div>
-          <h2>我的一天</h2>
-          <p class="score"><strong id="sessions">5</strong> 段专注</p>
-          <p>每段 <b id="length">25</b> 分钟<br>即可达到 <b data-goal>120</b> 分钟的目标</p>
-          <a class="ae-btn ae-btn-primary" href="dashboard.html">前往工作台 →</a>
-        </section>
+        <div class="view-controls" role="group" aria-label="显示效果">
+          <label>空间 2D <input type="checkbox" class="ae-switch" id="spatial" checked></label>
+          <label>呼吸浮动 <input type="checkbox" class="ae-switch" id="breathe"></label>
+        </div>
+        <div class="ae-spatial-scene" data-ae-spatial="on">
+          <section class="ae-spatial-panel ae-card ae-tint-iris plan" data-ae-pose="sidebar">
+            <img src="../gallery/mark.svg" alt="" width="64" height="64" data-ae-depth="far">
+            <h2>我的一天</h2>
+            <p class="score" data-ae-depth="near"><strong id="sessions">5</strong> 段专注</p>
+            <p>每段 <b id="length">25</b> 分钟<br>即可达到 <b data-goal>120</b> 分钟的目标</p>
+            <nav aria-label="计划操作" data-ae-depth="near">
+              <a class="ae-btn ae-btn-primary" href="dashboard.html">前往工作台 →</a>
+              <a class="ae-btn" href="#goal">调整目标</a>
+            </nav>
+          </section>
+        </div>
         <p class="note" id="storage" role="status">设置会自动保存到本机浏览器。</p>
       </aside>
     </div>
