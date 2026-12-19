@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN" data-ae-theme="light" data-ae-radius="subtle">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>本地听音室 · Aether Music</title>
+  <link rel="icon" href="../gallery/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../dist/aether.css">
+  <link rel="stylesheet" href="transport.css">
+  <link rel="stylesheet" href="collection.css">
+  <link rel="stylesheet" href="lyrics.css">
+  <link rel="stylesheet" href="demo.css">
+  <script src="../dist/aether.js" defer></script>
+  <script src="player.js" defer></script>
+  <script src="transport.js" defer></script>
+  <script src="collection.js" defer></script>
+  <script src="lyrics.js" defer></script>
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <div class="horizon" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="mast">
+    <div class="wordmark"><img src="../gallery/mark.svg" alt="" width="38" height="38">Aether Music</div>
+    <div class="actions">
+      <a class="ae-btn ae-btn-ghost" href="../index.html#examples" aria-label="返回展示中心" title="返回展示中心">
+        <span>展示中心</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 18 6M6 6h12v12"/></svg>
+      </a>
+      <select id="radius" class="ae-select" aria-label="全局圆角" autocomplete="off">
+        <option value="default">大圆角</option><option value="subtle" selected>小圆角</option><option value="none">无圆角</option>
+      </select>
+      <button id="theme" type="button" class="ae-btn ae-btn-icon" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="glyph moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14a9 9 0 0 1-11-11 9.2 9.2 0 1 0 11 11Z"/></svg>
+        <svg class="glyph sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>本地听音室</h1>
+        <p>内置原创器乐与同步短诗。添加的音乐仅在本页使用。</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="ae-btn" id="mode">
+          <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM7 14h10v2H7z"/></svg>
+          <span id="layout">迷你模式</span>
+        </button>
+        <button type="button" class="ae-btn" data-ae-open="playlist">
+          <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h17M3 12h8M3 18h8m4-7v9l6-4.5z"/></svg>
+          播放队列
+        </button>
+      </div>
+    </div>
+    <div class="views" role="group" aria-label="听音室视图">
+      <button type="button" class="ae-btn ae-btn-ghost" data-view="deck">播放器</button>
+      <button type="button" class="ae-btn ae-btn-ghost" data-view="library">音乐库</button>
+      <button type="button" class="ae-btn ae-btn-ghost" data-view="lyrics">歌词</button>
+    </div>
+    <noscript>请启用 JavaScript 以使用本地听音室。</noscript>
+    <div class="studio">
+      <div id="deck"></div>
+      <div id="library"></div>
+      <div id="lyrics"></div>
+    </div>
+  </main>
+  <div id="mini" hidden></div>
+  <dialog class="ae-dialog" id="playlist" aria-label="播放队列">
+    <div id="queue"></div>
+    <button class="ae-btn" type="button" data-ae-close autofocus>关闭队列</button>
+  </dialog>
+  <audio id="audio" preload="metadata"></audio>
+</body>
+</html>

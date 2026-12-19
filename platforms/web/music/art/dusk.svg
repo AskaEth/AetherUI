@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="sky" x2=".18" y2="1">
+      <stop stop-color="#cd6689"/><stop offset=".44" stop-color="#ffaca8"/><stop offset=".73" stop-color="#ffdfa2"/><stop offset="1" stop-color="#ed718c"/>
+    </linearGradient>
+    <linearGradient id="arch" x2=".24" y2=".8">
+      <stop stop-color="#fff"/><stop offset=".16" stop-color="#f9a182"/><stop offset=".5" stop-color="#a15474"/><stop offset="1" stop-color="#4c3663"/>
+    </linearGradient>
+    <radialGradient id="halo"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <filter id="grain"><feTurbulence baseFrequency=".58" numOctaves="3" stitchTiles="stitch"/></filter>
+    <g id="car">
+      <path fill="#753957" d="M0 353V319L6 315H115L122 320V353Z"/>
+      <path fill="#ffeec3" d="M4 322H16V335H4ZM20 322H32V335H20ZM36 322H48V335H36ZM52 322H64V335H52ZM68 322H80V335H68ZM84 322H96V335H84ZM100 322H116V335H100Z"/>
+      <path stroke="#ed6574" stroke-width="5" d="M0 343H122"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H600V600H0Z"/>
+  <circle cx="262" cy="285" r="263" fill="url(#halo)"/>
+  <circle cx="262" cy="285" r="143" fill="#fff8d8"/>
+  <path d="M0 151l288 16H0ZM493 246l107 -11v11ZM185 212l265 -20h39Z" fill="#fff" opacity=".65"/>
+  <path d="M0 600V361L249 458 420 383 600 278V600" fill="#f58980" opacity=".6"/>
+  <path d="M0 600V291L115 396 412 494 600 422V600" fill="#c55676" opacity=".65"/>
+  <path fill="url(#arch)" fill-rule="evenodd" d="M0 352H600V600H0ZM-31 600V475a88 88 0 1 1 176 0V600ZM172 600V475a88 88 0 1 1 176 0V600ZM375 600V475a88 88 0 1 1 176 0V600Z"/>
+  <path fill="#4c345c" d="M0 600V477L141 512 327 538 600 470V600Z"/>
+  <path d="M89 353V249M309 353V249M529 353V249M0 269Q42 267 89 256Q199 285 309 256Q419 285 529 256Q565 266 600 268" fill="none" stroke="#723957" stroke-width="2"/>
+  <path d="M0 357H600M0 263H600" stroke="#783351" stroke-width="2"/>
+  <use href="#car" x="66"/><use href="#car" x="191"/><use href="#car" x="316"/>
+  <circle cx="439" cy="339" r="42" fill="url(#halo)"/>
+  <path d="M0 0H600V600H0Z" filter="url(#grain)" opacity=".16"/>
+  <g fill="#fff" font-family="sans-serif"><text x="40" y="76" font-size="32" letter-spacing="9">DUSK</text><text x="42" y="563" font-size="17" letter-spacing="5">AETHER SOUND</text><text text-anchor="end" x="555" y="563" font-size="22">02</text></g>
+</svg>
