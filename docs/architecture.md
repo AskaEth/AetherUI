@@ -13,7 +13,7 @@
 | [platforms/web/examples/](../platforms/web/examples/) | 使用公共库的独立产品场景 | 组合验证与应用参考 |
 | [根入口](../index.html) 和 [README](../README.md) | 跳转到展示中心、离线接入指南 | 首次使用者 |
 
-[最初构想](../start.md) 记录设计来源。当前选择保留其分层和材质理念，首版采用浏览器原生 HTML、CSS、JavaScript 与本地资源。展示和示例依赖 `dist/`，组件库独立于页面；布局、搜索、主题按钮和业务状态归页面。`file://` 下使用相对路径与经典脚本 `defer`，无需 CDN、`fetch`、模块加载、框架、服务器、Node.js 或任何构建步骤。
+仓库历史中的 `start.md` 初稿记录设计来源。现行规范以[柔彩磨砂设计语言](design-language.md)为准，首版采用浏览器原生 HTML、CSS、JavaScript 与本地资源。展示和示例依赖 `dist/`，组件库独立于页面；布局、搜索、主题按钮和业务状态归页面。`file://` 下使用相对路径与经典脚本 `defer`，无需 CDN、`fetch`、模块加载、框架、服务器、Node.js 或任何构建步骤。
 
 ## 设计值如何转换
 
@@ -21,10 +21,10 @@
 
 1. **选模式**。读取 `version` 与 `defaults`。按 `themes.light` 或 `themes.dark` 取完整角色表，`density` 独立决定控件高度与卡片内边距。应用显式主题优先，缺省使用浅色与舒适密度。减少动效和透明度取用户与系统中限制更强的一方。
 2. **解析值**。颜色是 sRGB `#RRGGBB`，不透明度为 0–1。长度为逻辑单位，时间为毫秒，`ease` 为三次贝塞尔曲线两控制点的四个坐标。`typography.font` 为有序字体候选，原生端取当地系统界面字体；`roles` 为字号、行高和字重。`spacing` 是推荐间距刻度。
-3. **组合材质**。例如暗色 Glass：`materials.glass.colorRole` 指向 `themes.dark.color.surface`，取 `#1e223a`，乘上 `themes.dark.fillOpacity.glass` 的 0.66，背景模糊参考 28。`reducedTransparency` 覆盖为不透明、模糊 0。`ambient` 只画背景，48 是软化边缘的视觉参考，可用静态渐变模拟。阴影数组从近到远，每层给出水平和垂直偏移、模糊、扩散、颜色与不透明度；若平台只支持单层，保留普通与浮层的相对高差。
+3. **组合材质**。`defaults.material` 为 `frosted`。例如暗色磨砂：`materials.frosted.colorRole` 指向 `themes.dark.color.surface`（`#1e223a`），填充不透明度取 `themes.dark.fillOpacity.frosted` 的 0.88，模糊参考 20。叠加 `lighting` 指定的左上柔光和 `ambient.colorRoles` 中的双色渐变；`ambient.blurReference` 的 48 仅供远景光斑参考。阴影数组从近到远，每层给出水平和垂直偏移、模糊、扩散、颜色与不透明度；单层实现保留普通与浮层的相对高差。无背景采样能力或降低透明时按 `reducedTransparency` 覆盖为不透明、模糊 0，保留面内染色和状态反馈；强制颜色使用系统角色。
 4. **映射并检查**。Web 颜色角色由驼峰转短横线并加 `--ae-`，例如 `onPrimary` → `--ae-on-primary`。`radius.md` → `--ae-radius-md: 12px`，`radius.xl` → `--ae-radius-xl: 24px`，`shadow` → `--ae-shadow`，`typography.font` → `--ae-font`，`motion.fast/slow` → `--ae-fast/slow`（140 / 220 ms），减少动效取 0。场景排版与间距刻度供页面选用。核对独立变量表与组件 CSS 内置变量一致。
 
-例如浅色模式用 `text` 配 `surface` 约 16.0:1，`onPrimary` 配 `primary` 约 5.5:1。装饰分隔色 `border` 不能单独标识交互范围；可优先检查较强的 `line`。渐变、高光、遮罩和玻璃会改变最终颜色，组件层按[实际背景验收](components.md)。
+例如浅色模式用 `text` 配 `surface` 约 16.0:1，`onPrimary` 配 `primary` 约 7.6:1。保留 `border` 作为低对比轨道底色，`line` 用于开关底色等强提示；常规层级用渐变柔光和漫射阴影区分。渐变、高光、遮罩和玻璃会改变最终颜色，组件层按[实际背景验收](components.md)。
 
 ## 平台实施与测试
 

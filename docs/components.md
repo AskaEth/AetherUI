@@ -8,8 +8,8 @@
 
 | 状态 | 应有反馈 | 检查方法 |
 | --- | --- | --- |
-| 默认、悬停、按下 | 从初始文字就能知道用途；悬停提亮或加深，按下及时反馈 | 触摸、键盘也能完成同一动作；悬停时页面不跳动 |
-| 聚焦、选中 | 焦点环标记当前位置，选中另有形状、图标或底色与语义状态 | Tab / Shift+Tab 按阅读顺序进出，焦点不被圆角、滚动区或浮层遮挡 |
+| 默认、悬停、按下 | 柔彩磨砂面以明暗和柔光区分层级；悬停加深彩色光晕，按下收拢阴影 | 触摸、键盘也能完成同一动作；悬停时页面不跳动 |
+| 聚焦、选中 | 键盘焦点用宽而清晰的强调色辉光；系统高对比可用轮廓。选中另有形状、图标或底色与语义状态 | Tab / Shift+Tab 按阅读顺序进出，焦点不被圆角、滚动区或浮层遮挡 |
 | 禁用、只读 | 优先用原生 `disabled` 禁止操作，解释恢复条件；允许复制的文字用 `readonly` | 禁用项无法误触；仅写 `aria-disabled` 时需页面主动阻止行为 |
 | 加载、空、失败 | 忙碌区域用 `aria-busy`，阻止重复提交；空列表交代下一步；失败保留输入与重试入口 | 状态结束恢复操作，读屏能获得结果；超时后仍可找到错误信息 |
 
@@ -18,14 +18,15 @@
 ## 表面与动作
 
 ```html
-<article class="ae-card ae-solid">
+<article class="ae-card ae-tint-mint">
   <h2>今日专注</h2>
   <button type="button" class="ae-btn ae-btn-primary">开始专注</button>
   <button type="button" class="ae-btn">修改目标</button>
 </article>
 ```
 
-- `.ae-card` 搭配一个材质类 `.ae-solid`、`.ae-soft`、`.ae-frosted` 或 `.ae-glass`，按[材质矩阵](design-language.md)选择。卡片内用独立按钮执行动作，跳转使用真实链接。
+- `.ae-card` 默认柔彩磨砂，等同 `.ae-card.ae-frosted`。按[材质矩阵](design-language.md)可改用 `.ae-soft`、`.ae-glass` 或专为隔绝背景的 `.ae-solid`。卡片内用独立按钮执行动作，跳转使用真实链接。
+- 给卡片、普通按钮、文本框、选择框、`[role="tablist"]`、菜单或对话框本身追加 `.ae-tint-iris`、`.ae-tint-mist`、`.ae-tint-peach` 或 `.ae-tint-mint`，选择局部主染色。嵌套控件独立取色；主操作、危险操作和语义状态保留专用配色。
 - `.ae-btn` 默认次按钮；`.ae-btn-primary` 强调一组内的主要动作，`.ae-btn-soft` 用于次强调，`.ae-btn-ghost` 用于低权重操作，`.ae-btn-danger` 配明确后果，如「删除记录」。不可逆动作先确认，初始焦点给安全选项。
 - `.ae-btn-sm`、`.ae-btn-lg` 调整尺寸；`.ae-btn-icon` 仅图标时提供 `aria-label` 并隐藏装饰 SVG 的读屏语义。普通按钮用 Enter 或空格激活；切换型按钮维持稳定名称，用 `aria-pressed` 表达状态。
 
@@ -39,7 +40,7 @@
 <label>备注<textarea class="ae-textarea" rows="3"></textarea></label>
 <label><input class="ae-switch" type="checkbox" role="switch"> 播放提示音</label>
 <label><input class="ae-check" type="checkbox"> 记住选择</label>
-<fieldset>
+<fieldset style="border:0">
   <legend>休息时间</legend>
   <label><input class="ae-radio" type="radio" name="rest" value="5" checked> 5 分钟</label>
   <label><input class="ae-radio" type="radio" name="rest" value="10"> 10 分钟</label>
