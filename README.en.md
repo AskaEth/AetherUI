@@ -16,7 +16,7 @@ Download and extract the project. Double-click [index.html](index.html) at the r
 
 ## Use in your own page
 
-Open the [offline quickstart](platforms/web/dist/quickstart.html) for a live demo and a full example you can copy. The [component guide](docs/components.md) covers behavior and keyboard controls. Both guides are in Chinese.
+Open the [Chinese component quickstart](platforms/web/dist/quickstart.html) or the [English chart and code card quickstart](platforms/web/dist/quickstart.en.html) for working demos and copyable pages. The [component guide](docs/components.md) documents behavior and keyboard controls.
 
 Copy `aether.css` and `aether.js` from [platforms/web/dist](platforms/web/dist/) into a new folder. Save the code below as `demo.html` in that same folder. Double-click the file and select “View details”.
 
@@ -76,6 +76,12 @@ Copy `aether.css` and `aether.js` from [platforms/web/dist](platforms/web/dist/)
 ```
 
 Choose `sidebar` for a side turn, `card` for a tilt or `dock` for an upward pitch. Remove `data-ae-spatial` or set it to `off` to return to the flat view. Breathing is off by default; add `data-ae-breathe="on"` to the scene to enable it. Reduced motion keeps the pose still. Use `<html data-ae-radius="subtle">` for smaller corners throughout the page (10 / 6 / 3 px on panels / controls / micro elements). Override individual components with `data-ae-radius="default"` for their original shape, `subtle` for small corners, or `none` for square corners. Remove the local attribute to follow the page again. Nested controls, new menus, toasts and dialogs follow the page independently. See the [local toggle example](docs/components.md#局部圆角与-spatial-2d).
+
+## Monitoring charts and code cards
+
+`Aether.chart(host, options)` draws inline SVG line, area, grouped bar and sparkline charts. Series can be toggled; keyboard and pointer input inspect samples; an expandable table exposes every value. `Aether.codeCard(host, options)` safely presents source text, line numbers and basic syntax colors, with a selectable-text fallback when clipboard access is denied. Use `null` for missing samples. Both components work offline without extra libraries.
+
+Open the [English offline quickstart](platforms/web/dist/quickstart.en.html) or [Chinese quickstart](platforms/web/dist/quickstart.html). The examples use a deferred classic script, themed blue/rose/teal/slate data colors, and global or per-element corner settings. See [chart options and keyboard controls](docs/components.md#图表-charts) and [CodeCard](docs/components.md#代码卡片-codecard).
 
 ## Repository and documentation
 

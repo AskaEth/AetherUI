@@ -174,6 +174,388 @@
   }
   window.Aether = window.Aether || {};
   window.Aether.toast = toast;
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function svg(tag, attributes) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    return node;
+  }
+
+  function button(text) {
+    const node = element('button', 'ae-btn', text);
+    node.type = 'button';
+    return node;
+  }
+
+  function localText(host) {
+    const chinese = /^zh\b/i.test(host.closest('[lang]')?.lang);
+    return (zh, en) => chinese ? zh : en;
+  }
+
+  function chartData(options) {
+    const { type, labels, series } = options;
+    if (!['line', 'area', 'bar', 'sparkline'].includes(type) ||
+        !Array.isArray(labels) || !Array.isArray(series) || series.length > 4) {
+      throw new TypeError('Expected chart type, labels and up to four series');
+    }
+    const names = new Set();
+    const rows = Array.from(series, ({ name, values }) => {
+      if (typeof name !== 'string' || !name.trim() || names.has(name) ||
+          !Array.isArray(values) || values.length !== labels.length) {
+        throw new TypeError('Each series needs a unique name and one value per label');
+      }
+      names.add(name);
+      return { name, values: Array.from(values, value => Number.isFinite(value) ? value : null) };
+    });
+    return { ...options, labels: Array.from(labels, String), series: rows };
+  }
+
+  const dashes = ['none', '9 5', '2 5', '10 4 2 4'];
+  function trace(index, d) {
+    return svg('path', { class: 'ae-trace', d, 'stroke-dasharray': dashes[index] });
+  }
+
+  function plotSeries(layer, data, visible, x, y) {
+    const { type, labels } = data;
+    const zero = y(0);
+    const groupWidth = Math.min(90, 440 / labels.length);
+    const width = groupWidth / Math.max(1, visible.length);
+    const areas = svg('g', {});
+    layer.append(areas);
+    visible.forEach((index, lane) => {
+      const { values } = data.series[index];
+      const ink = 'ae-series-' + index;
+      const group = svg('g', { class: ink });
+      layer.append(group);
+      let path = '', start;
+      function finish(end, px, py) {
+        if (!path) return;
+        if (end === start) {
+          group.append(svg('circle', { class: 'ae-point', cx: px, cy: py, r: 2.5 }));
+        } else {
+          group.append(trace(index, path));
+          if (type === 'area') areas.append(svg('path', {
+            class: 'ae-area ' + ink, d: `${path}L${px} ${zero}H${x(start)}Z`
+          }));
+        }
+        path = '';
+      }
+      values.forEach((value, i) => {
+        if (value === null) return;
+        const px = x(i), py = y(value);
+        if (type === 'bar') {
+          const left = px - groupWidth / 2 + width * (lane + .08);
+          group.append(svg('rect', { class: 'ae-bar', x: left, y: Math.min(zero, py),
+            width: width * .84, height: Math.abs(py - zero) }));
+          return;
+        }
+        if (!path) start = i;
+        path += `${path ? 'L' : 'M'}${px} ${py}`;
+        if (values[i + 1] == null) finish(i, px, py);
+      });
+    });
+  }
+
+  window.Aether.chart = function chart(host, options) {
+    const t = localText(host);
+    const title = element('strong', 'ae-data-title');
+    const legend = element('div', 'ae-chart-legend');
+    const readout = element('div', 'ae-chart-value');
+    const frame = element('div', 'ae-chart-frame');
+    const axis = element('div', 'ae-chart-axis');
+    const plot = element('div', 'ae-chart-plot');
+    const graph = svg('svg', { viewBox: '0 0 600 180', preserveAspectRatio: 'none', 'aria-hidden': true });
+    const cursor = svg('g', { class: 'ae-chart-cursor' });
+    const times = element('div', 'ae-chart-times');
+    const details = element('details');
+    const scroll = element('div', 'ae-data-scroll');
+    const table = element('table', 'ae-table');
+    const missing = t('缺测', 'Missing');
+    const empty = t('暂无数据', 'No data');
+    let data = { type: 'line', title: t('趋势', 'Trend'), unit: '', labels: [], series: [], animate: false };
+    let hidden = new Set(), visible, selected, x, y;
+    plot.setAttribute('role', 'slider');
+    plot.setAttribute('aria-valuemin', '1');
+    plot.append(graph);
+    readout.setAttribute('dir', 'auto');
+    axis.setAttribute('aria-hidden', 'true');
+    times.setAttribute('aria-hidden', 'true');
+    frame.append(axis, plot, times);
+    scroll.tabIndex = 0;
+    scroll.setAttribute('role', 'region');
+    scroll.append(table);
+    details.append(element('summary', '', t('查看全部数据', 'All data')), scroll);
+
+    function select(i) {
+      selected = Math.max(0, Math.min(data.labels.length - 1, i));
+      const px = x(selected);
+      const values = [data.labels[selected]];
+      cursor.replaceChildren(svg('path', { class: 'ae-guide', d: `M${px} 0V180` }));
+      for (const index of visible) {
+        const series = data.series[index];
+        const value = series.values[selected];
+        values.push(`${series.name}: ${value === null ? missing : value + data.unit}`);
+        if (value !== null && data.type !== 'bar') cursor.append(svg('path', {
+          class: `ae-dot ae-series-${index}`, d: `M${px} ${y(value)}h0`
+        }));
+      }
+      plot.setAttribute('aria-valuenow', selected + 1);
+      plot.setAttribute('aria-valuetext', values.join(', '));
+      readout.replaceChildren(...values.map(value => element('span', '', value)));
+    }
+
+    function draw(animate) {
+      visible = [];
+      let min = Infinity, max = -Infinity;
+      data.series.forEach(({ name, values }, index) => {
+        if (hidden.has(name)) return;
+        visible.push(index);
+        for (const value of values) {
+          if (value === null) continue;
+          min = Math.min(min, value);
+          max = Math.max(max, value);
+        }
+      });
+      frame.hidden = max === -Infinity;
+      if (frame.hidden) {
+        readout.textContent = empty;
+        graph.replaceChildren();
+        return;
+      }
+      const n = data.labels.length;
+      const bars = data.type === 'bar';
+      const mini = data.type === 'sparkline';
+      if (!mini || min === max) {
+        min = Math.min(0, min);
+        max = Math.max(0, max);
+        if (min === max) max = 1;
+      }
+      const scale = Math.max(Math.abs(min), Math.abs(max));
+      y = value => 170 - (value / scale - min / scale) / (max / scale - min / scale) * 160;
+      x = index => bars ? (index + .5) * 600 / n : n === 1 ? 300 : 12 + 576 * index / (n - 1);
+      axis.replaceChildren(...[max, min / 2 + max / 2, min].map(value =>
+        element('span', '', Number(value.toPrecision(4)))));
+      times.replaceChildren(element('span', '', data.labels[0]));
+      if (n > 1) times.append(element('span', '', data.labels[n - 1]));
+      const layer = svg('g', { class: animate ? 'ae-chart-refresh' : '' });
+      graph.replaceChildren();
+      if (!mini) {
+        graph.append(svg('path', { class: 'ae-grid', d: 'M0 10H600M0 90H600M0 170H600' }));
+        if (min < 0 && max > 0) graph.append(svg('path', { class: 'ae-base', d: `M0 ${y(0)}H600` }));
+      }
+      graph.append(layer, cursor);
+      plotSeries(layer, data, visible, x, y);
+      plot.tabIndex = 0;
+      plot.setAttribute('aria-valuemax', n);
+      plot.setAttribute('aria-label', `${data.title} · ${t('方向键查值', 'Arrow keys to inspect')}`);
+      select(selected);
+    }
+
+    function inspect(event) {
+      const n = data.labels.length;
+      if (!n || !plot.clientWidth) return;
+      const px = event.offsetX * 600 / plot.clientWidth;
+      const index = data.type === 'bar' ? Math.floor(px * n / 600) : Math.round((px - 12) * (n - 1) / 576);
+      if (index !== selected && Number.isFinite(index)) select(index);
+    }
+    plot.addEventListener('pointerdown', inspect);
+    plot.addEventListener('pointermove', inspect);
+    plot.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      switch (event.key) {
+        case 'Home': select(0); break;
+        case 'End': select(data.labels.length - 1); break;
+        case 'ArrowUp': case 'ArrowRight': select(selected + 1); break;
+        case 'ArrowDown': case 'ArrowLeft': select(selected - 1); break;
+        default: return;
+      }
+      event.preventDefault();
+    });
+
+    function syncToggles() {
+      Array.from(legend.children).forEach((toggle, index) => {
+        toggle.setAttribute('aria-disabled', String(visible.length === 1 && visible[0] === index));
+      });
+    }
+    function renderLegend() {
+      legend.replaceChildren();
+      if (data.series.length < 2) return;
+      data.series.forEach(({ name }, index) => {
+        const toggle = button();
+        const key = svg('svg', { class: `ae-series-${index}`, width: 32, height: 12, 'aria-hidden': true });
+        key.append(trace(index, 'M1 6H31'));
+        toggle.append(key, element('span', '', name));
+        toggle.setAttribute('aria-pressed', String(!hidden.has(name)));
+        toggle.addEventListener('click', () => {
+          if (hidden.has(name)) hidden.delete(name);
+          else if (visible.length > 1) hidden.add(name);
+          toggle.setAttribute('aria-pressed', String(!hidden.has(name)));
+          draw(false);
+          syncToggles();
+        });
+        legend.append(toggle);
+      });
+      syncToggles();
+    }
+
+    function renderTable() {
+      table.replaceChildren();
+      table.createCaption().textContent = title.textContent;
+      const header = table.createTHead().insertRow();
+      for (const label of [t('时间', 'Time'), ...data.series.map(series => series.name)]) {
+        const cell = element('th', '', label);
+        cell.scope = 'col';
+        header.append(cell);
+      }
+      const body = table.createTBody();
+      data.labels.forEach((label, index) => {
+        const row = body.insertRow();
+        const cell = element('th', '', label);
+        cell.scope = 'row';
+        row.append(cell);
+        for (const series of data.series) {
+          const value = series.values[index];
+          row.insertCell().textContent = value === null ? missing : value + data.unit;
+        }
+      });
+    }
+
+    function update(patch) {
+      const next = chartData({ ...data, ...patch });
+      const sameNames = next.series.length === data.series.length &&
+        next.series.every((series, index) => series.name === data.series[index].name);
+      const label = document.activeElement === plot ? data.labels[selected] : null;
+      data = next;
+      selected = data.labels.indexOf(label);
+      if (selected < 0) selected = data.labels.length - 1;
+      host.dataset.aeChart = data.type;
+      title.textContent = data.unit ? `${data.title} · ${data.unit}` : data.title;
+      host.setAttribute('aria-label', title.textContent);
+      scroll.setAttribute('aria-label', title.textContent);
+      details.hidden = !data.labels.length || !data.series.length;
+      if (!sameNames) {
+        hidden = new Set(data.series.map(series => series.name).filter(name => hidden.has(name)));
+        if (hidden.size === data.series.length) hidden.clear();
+      }
+      draw(data.animate === true);
+      if (!sameNames) renderLegend();
+      renderTable();
+    }
+    update(options);
+    host.classList.add('ae-card', 'ae-chart');
+    host.setAttribute('role', 'group');
+    host.replaceChildren(title, legend, frame, readout, details);
+    return { update };
+  };
+
+  const syntax = {
+    js: /(\/\/[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`)|(\b(?:async|await|break|case|catch|class|const|continue|default|else|export|extends|for|from|function|if|import|in|let|new|of|return|switch|this|throw|try|typeof|var|while)\b)|(\b(?:true|false|null|undefined|\d+(?:\.\d+)?)\b)/g,
+    html: /(<!--[\s\S]*?(?:-->|$))|("[^"]*"|'[^']*')|(<\/?[\w:-]+|\/?>)|(\b[\w:-]+(?=\s*=))/g,
+    css: /(\/\*[\s\S]*?(?:\*\/|$))|("[^"]*"|'[^']*')|((?:[.@#]|\b)[\w-]+(?=\s*[:{]))|(#[\da-f]{3,8}\b|\b\d+(?:\.\d+)?(?:px|em|rem|%|s)?)/gi
+  };
+
+  function renderCode(code, source, language, numbered) {
+    const tokens = language === 'javascript' ? syntax.js : Object.hasOwn(syntax, language) && syntax[language];
+    const fragment = document.createDocumentFragment();
+    let line, count = 0;
+    function newLine() {
+      line = element('span', 'ae-code-line');
+      if (numbered) line.dataset.line = ++count;
+      fragment.append(line);
+    }
+    function append(text, type) {
+      for (const part of text.split(/(\r\n?|\n)/)) {
+        if (!part) continue;
+        if (/^[\r\n]/.test(part)) {
+          fragment.append(part);
+          newLine();
+        } else line.append(type ? element('span', 'ae-code-' + type, part) : part);
+      }
+    }
+    newLine();
+    let end = 0;
+    if (tokens) {
+      for (const match of source.matchAll(tokens)) {
+        append(source.slice(end, match.index));
+        append(match[0], match[1] ? 'comment' : match[2] ? 'string' : match[3] ? 'key' : 'literal');
+        end = match.index + match[0].length;
+      }
+    }
+    append(source.slice(end));
+    code.style.setProperty('--ae-gutter', numbered ? (String(count).length + 2) + 'ch' : '0px');
+    code.replaceChildren(fragment);
+  }
+
+  window.Aether.codeCard = function codeCard(host, options) {
+    const t = localText(host);
+    const title = element('strong', 'ae-data-title');
+    const meta = element('span', 'ae-code-meta');
+    const language = element('span', 'ae-badge');
+    const copy = button(t('复制代码', 'Copy code'));
+    const header = element('div', 'ae-code-header');
+    const pre = element('pre', 'ae-data-scroll');
+    const code = element('code');
+    const manual = element('textarea', 'ae-textarea');
+    const status = element('div', 'ae-code-status');
+    header.append(language, title, meta, copy);
+    pre.tabIndex = 0;
+    pre.dir = manual.dir = 'ltr';
+    pre.setAttribute('role', 'region');
+    pre.append(code);
+    manual.readOnly = true;
+    manual.spellcheck = false;
+    manual.rows = 5;
+    manual.setAttribute('aria-label', t('手动复制原文', 'Source for manual copy'));
+    status.setAttribute('role', 'status');
+    let data = { title: t('代码', 'Code'), language: 'text', meta: '',
+      code: host.textContent, lineNumbers: true, wrap: false };
+
+    copy.addEventListener('click', async () => {
+      const request = data;
+      status.textContent = '';
+      try {
+        await navigator.clipboard.writeText(request.code);
+        if (request !== data) return;
+        manual.hidden = true;
+        status.textContent = t('已复制。', 'Copied.');
+      } catch {
+        if (request !== data || !host.contains(manual)) return;
+        manual.value = request.code;
+        manual.hidden = false;
+        manual.focus();
+        manual.select();
+        status.textContent = t('已选中原文，请按 Ctrl+C、⌘C 或使用系统复制菜单。',
+          'Source selected. Press Ctrl+C, ⌘C or use the system copy menu.');
+      }
+    });
+
+    function update(patch) {
+      data = { ...data, ...patch };
+      data.code = String(data.code);
+      title.textContent = data.title;
+      meta.textContent = data.meta;
+      language.textContent = data.language;
+      host.setAttribute('aria-label', title.textContent);
+      pre.setAttribute('aria-label', `${data.title} · ${data.language}`);
+      pre.classList.toggle('ae-code-wrap', data.wrap === true);
+      manual.hidden = true;
+      manual.value = status.textContent = '';
+      renderCode(code, data.code, String(data.language).toLowerCase(), data.lineNumbers);
+    }
+    update(options);
+    host.classList.add('ae-card', 'ae-code-card');
+    host.setAttribute('role', 'group');
+    host.replaceChildren(header, pre, manual, status);
+    return { update };
+  };
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 }());

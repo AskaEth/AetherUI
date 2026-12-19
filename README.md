@@ -16,7 +16,7 @@
 
 ## 在自己的页面使用
 
-双击 [中文离线入门](platforms/web/dist/quickstart.html) 可直接试用、复制完整示例。更多用法见[组件说明](docs/components.md)。
+双击[中文组件入门](platforms/web/dist/quickstart.html)可直接试用、复制完整示例；监控图表和代码卡片也有[中文速用页](platforms/web/dist/quickstart.html#charts)与[English quickstart](platforms/web/dist/quickstart.en.html)。更多用法见[组件说明](docs/components.md)。
 
 从 [platforms/web/dist](platforms/web/dist/) 复制 `aether.css` 和 `aether.js` 到新目录，将下面的代码保存为同目录下的 `demo.html`，双击后选择「查看说明」。
 
@@ -76,6 +76,12 @@
 ```
 
 `sidebar` 侧转、`card` 倾斜、`dock` 仰起。外层去掉 `data-ae-spatial` 或设为 `off` 恢复平面。呼吸浮动默认关闭，给外层加 `data-ae-breathe="on"` 开启；系统减少动效时静止。在 `<html data-ae-radius="subtle">` 设置全局小圆角（面板 / 控件 / 微型元素为 10 / 6 / 3 px）。在任意控件上单独设置 `data-ae-radius="default"` 保留原有轮廓，`subtle` 使用小圆角，`none` 使用直角。移除局部属性即可跟随全局；独立子控件和新增的菜单、通知、弹层也自动跟随。详见[局部开关示例](docs/components.md#局部圆角与-spatial-2d)。
+
+## 监控图表与代码卡片
+
+`Aether.chart(host, options)` 用内联 SVG 提供折线、面积、并排柱和 sparkline；序列可单独显隐，键盘或指针可查时点，完整数据表可展开。`Aether.codeCard(host, options)` 安全展示原始代码、行号和基础着色，提供剪贴板受限时的手动复制回退。数据用 `null` 表示缺测，且不需要联网或额外库。
+
+双击[中文离线速用页](platforms/web/dist/quickstart.html#charts)或[English offline quickstart](platforms/web/dist/quickstart.en.html)。页面调用遵循 `defer` 脚本时机，外观使用蓝、玫、青、石墨主题色并支持全局/局部圆角。详见[图表参数与键盘操作](docs/components.md#图表-charts)和[代码卡片](docs/components.md#代码卡片-codecard)。
 
 ## 仓库与文档
 
