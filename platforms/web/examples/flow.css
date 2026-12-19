@@ -92,7 +92,7 @@ nav [aria-current] { font-weight: 650; }
 /* 今日工作台 */
 .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
 .grid > * { min-width: 0; }
-.focus, .plan { overflow: hidden; }
+.focus, .plan { position: relative; isolation: isolate; overflow: hidden; }
 .focus .planet, .plan .planet { z-index: -1; width: 38%; right: 5%; top: 12%; }
 .focus .ae-badge { background-color: var(--ae-surface); color: var(--ae-accent); }
 #timer { font-size: clamp(54px, 6vw, 76px); letter-spacing: -.05em; line-height: 1.5; font-weight: 650; font-variant-numeric: tabular-nums; }

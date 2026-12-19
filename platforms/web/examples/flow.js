@@ -19,13 +19,22 @@
       if (options[name].includes(params.get(name))) values[name] = params.get(name);
     }
   }
-  try { load(new URLSearchParams(localStorage.getItem(key) || '')); } catch {}
-  load(new URLSearchParams(location.search));
+  // 首次进入才消费链接参数。file:// 不能随意改写 URL，用历史项在禁用存储时保留快照。
+  function restore() {
+    const snapshot = history.state?.flow;
+    let saved;
+    try { saved = localStorage.getItem(key); } catch {}
+    load(new URLSearchParams(saved || snapshot || ''));
+    if (!snapshot) load(new URLSearchParams(location.search));
+    apply(!snapshot);
+  }
 
-  function apply() {
+  function apply(save = true) {
     const params = new URLSearchParams(values);
+    const snapshot = params.toString();
+    if (history.state?.flow !== snapshot) history.replaceState({ flow: snapshot }, '');
     try {
-      localStorage.setItem(key, params.toString());
+      if (save) localStorage.setItem(key, snapshot);
     } catch {
       if (storage) storage.textContent = '浏览器已限制保存，偏好将随示例链接传递。';
     }
@@ -75,5 +84,8 @@
       Aether.toast('已恢复默认设置');
     });
   }
-  apply();
+  restore();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restore();
+  });
 })();

@@ -2,41 +2,42 @@
   'use strict';
   const byId = id => document.getElementById(id);
   const settings = document.documentElement.dataset;
-  const duration = Number(settings.duration) * 60;
-  const goal = Number(settings.goal);
+  const duration = () => Number(settings.duration) * 60;
   const date = new Date();
   const today = date.toLocaleDateString('zh-CN');
-  const key = 'aether.flow.workspace';
-  const data = {
-    tasks: [
-      { name: '整理访谈笔记', done: false },
-      { name: '绘制首页线框图', done: false },
-      { name: '复核本周排期', done: false },
-      { name: '归档调研资料', done: true }
-    ],
-    day: today,
-    minutes: 75,
-    end: 0,
-    left: 0,
-    total: 0
-  };
-  try {
-    const saved = JSON.parse(localStorage.getItem(key));
-    if (Array.isArray(saved?.tasks)) {
-      data.tasks = saved.tasks;
-      if (saved.day === today) Object.assign(data, saved);
+  const taskKey = 'aether.flow.tasks';
+  const timerKey = 'aether.flow.timer';
+  let localOnly = false;
+  function read(key) {
+    if (localOnly) return null;
+    try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+  }
+  function save(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); }
+    catch {
+      localOnly = true;
+      byId('storage').textContent = '浏览器已限制保存，任务和计时仅在当前页面有效。';
     }
-  } catch {}
-  function save() {
-    try { localStorage.setItem(key, JSON.stringify(data)); }
-    catch { byId('storage').textContent = '浏览器已限制保存，任务和计时仅在当前页面有效。'; }
+  }
+  // 分开保存，避免后台计时结束时覆盖其他窗口的任务。
+  const legacy = read('aether.flow.workspace');
+  let tasks = read(taskKey) ?? legacy?.tasks ?? [
+    { name: '整理访谈笔记', done: false },
+    { name: '绘制首页线框图', done: false },
+    { name: '复核本周排期', done: false },
+    { name: '归档调研资料', done: true }
+  ];
+  const saved = read(timerKey) ?? legacy;
+  const data = { day: today, minutes: 75, end: 0, left: 0, total: 0 };
+  if (saved?.day === today) {
+    for (const name of Object.keys(data)) data[name] = saved[name];
   }
   byId('date').textContent = date.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' });
 
   function showTasks() {
     const list = byId('list');
     list.replaceChildren();
-    data.tasks.forEach(task => {
+    tasks.forEach(task => {
       const row = document.createElement('li');
       const label = document.createElement('label');
       const check = document.createElement('input');
@@ -46,7 +47,7 @@
       check.addEventListener('change', () => {
         task.done = check.checked;
         updateCount();
-        save();
+        save(taskKey, tasks);
       });
       const title = document.createElement('span');
       title.textContent = task.name;
@@ -54,7 +55,7 @@
       row.append(label);
       list.append(row);
     });
-    if (!data.tasks.length) {
+    if (!tasks.length) {
       const empty = document.createElement('li');
       empty.textContent = '清单已清空，添加一件想做的事吧。';
       list.append(empty);
@@ -62,27 +63,28 @@
     updateCount();
   }
   function updateCount() {
-    const done = data.tasks.filter(task => task.done).length;
-    byId('count').textContent = `已完成 ${done} / ${data.tasks.length}`;
+    const done = tasks.filter(task => task.done).length;
+    byId('count').textContent = `已完成 ${done} / ${tasks.length}`;
     byId('clear').disabled = done === 0;
   }
   byId('task-form').addEventListener('submit', event => {
     event.preventDefault();
-    data.tasks.unshift({ name: byId('task').value.trim(), done: false });
+    tasks.unshift({ name: byId('task').value.trim(), done: false });
     showTasks();
-    save();
+    save(taskKey, tasks);
     byId('new-task').close();
     Aether.toast('已加入任务清单');
   });
   byId('new-task').addEventListener('close', () => byId('task-form').reset());
   byId('clear').addEventListener('click', () => {
-    data.tasks = data.tasks.filter(task => !task.done);
+    tasks = tasks.filter(task => !task.done);
     showTasks();
-    save();
+    save(taskKey, tasks);
     Aether.toast('已清除完成的任务');
   });
 
   function showStats() {
+    const goal = Number(settings.goal);
     byId('minutes').textContent = data.minutes;
     byId('progress').max = goal;
     byId('progress').value = data.minutes;
@@ -104,16 +106,25 @@
   }
 
   const remaining = () => Math.max(0, Math.ceil((data.end - Date.now()) / 1000));
+  function syncTimer() {
+    const current = read(timerKey);
+    if (current?.day !== today || Object.keys(data).every(name => data[name] === current[name])) return false;
+    Object.assign(data, current);
+    showStats();
+    return true;
+  }
   function reset() {
     data.end = data.left = data.total = 0;
-    save();
+    save(timerKey, data);
     render();
   }
   let tick;
   function render() {
     clearTimeout(tick);
-    const seconds = data.end ? remaining() : data.left || duration;
+    const seconds = data.end ? remaining() : data.left || duration();
     if (seconds === 0) {
+      // 后台页的 storage 事件可能延迟，结算前核对当前计时段。
+      if (syncTimer()) return render();
       data.minutes += data.total / 60;
       showStats();
       reset();
@@ -129,19 +140,39 @@
     if (data.end) tick = setTimeout(render, 500);
   }
   byId('start').addEventListener('click', () => {
+    if (syncTimer()) return render();
     if (data.end) {
-      if (!remaining()) return render();
-      data.left = remaining();
+      const left = remaining();
+      if (!left) return render();
+      data.left = left;
       data.end = 0;
     } else {
-      data.total = data.total || duration;
-      data.end = Date.now() + (data.left || duration) * 1000;
+      data.total = data.total || duration();
+      data.end = Date.now() + (data.left || duration()) * 1000;
       data.left = 0;
     }
-    save();
+    save(timerKey, data);
     render();
   });
-  byId('reset').addEventListener('click', reset);
+  byId('reset').addEventListener('click', () => {
+    if (syncTimer()) render();
+    else reset();
+  });
+  function syncTasks() {
+    tasks = read(taskKey) ?? tasks;
+    showTasks();
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === taskKey) syncTasks();
+    if (event.key === timerKey && syncTimer()) render();
+  });
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    syncTasks();
+    syncTimer();
+    showStats();
+    render();
+  });
   showTasks();
   showStats();
   render();
