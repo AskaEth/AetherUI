@@ -12,7 +12,9 @@
 
 - [组件展示](platforms/web/index.html#components)：搜索组件、试用交互、查看示例代码。
 - [设计基础](platforms/web/index.html#foundations)：对照明暗主题、材质与密度。
+- [Aether Pulse 服务监控](platforms/web/examples/monitoring.html)：用本地模拟数据对比三个接口的 P95 响应时间。选好时间范围后，从[接入示例](platforms/web/examples/monitoring.html#example)复制 `pulse.html`，与 `aether.css`、`aether.js` 放在同一目录，双击即可查看折线图。
 - [Aether Flow 示例](platforms/web/index.html#examples)：从[品牌落地页](platforms/web/examples/landing.html)进入[专注仪表盘](platforms/web/examples/dashboard.html)，再看[偏好设置](platforms/web/examples/settings.html)。
+- [Sonata 本地音乐流媒体](platforms/web/music/index.html)：用浏览器原生音频播放本地曲库，也可接入流媒体 URL。
 
 ## 在自己的页面使用
 

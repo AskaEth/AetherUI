@@ -148,6 +148,9 @@ footer { padding-block: 42px; text-align: center; font-size: 13px; color: var(--
 #snippet p, #copy-result { font-size: 14px; }
 #source { margin-bottom: 16px; padding: 14px; font: 14px/1.6 monospace; max-height: 48vh; }
 
+.tile .preview:has(.pulse-demo) { padding: 0; align-items: start; }
+.pulse-demo { min-width: 0; width: 100%; max-width: none; }
+
 @media (min-width: 611px) and (max-width: 1100px) {
   .terrace {
     -webkit-mask-image: linear-gradient(to right, transparent 20%, black 28%);
