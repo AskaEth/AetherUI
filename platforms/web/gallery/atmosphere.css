@@ -24,7 +24,8 @@ header nav a[aria-current]::after, .filters button[aria-pressed="true"]::after,
   pointer-events: none;
 }
 [data-ae-theme="dark"] header nav a[aria-current] {
-  background: var(--ae-light), var(--ae-mist);
+  background: var(--ae-light), var(--ae-fill-frosted);
+  background-image: var(--ae-light), linear-gradient(115deg, color-mix(in srgb, var(--ae-mist) 64%, transparent), transparent);
   color: var(--ae-text);
 }
 body::before, body::after {

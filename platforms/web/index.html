@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-ae-theme="light" data-ae-density="comfortable">
+<html lang="zh-CN" data-ae-theme="light" data-ae-radius="default" data-ae-density="comfortable">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -23,17 +23,17 @@
   </svg>
   <header class="ae-card ae-glass ae-tint-mist">
     <div class="wrap bar">
-      <a class="brand" href="index.html"><img src="gallery/mark.svg" alt="" width="37" height="37">Aether UI</a>
+      <a class="brand ae-radius-control" href="index.html"><img src="gallery/mark.svg" alt="" width="37" height="37">Aether UI</a>
       <nav aria-label="主导航">
-        <a href="#components" aria-current="page">组件</a>
-        <a href="#spatial">空间 2D</a>
-        <a href="#foundations">设计基础</a>
-        <a href="#examples">示例</a>
+        <a class="ae-radius-control" href="#components" aria-current="page">组件</a>
+        <a class="ae-radius-control" href="#spatial">空间 2D</a>
+        <a class="ae-radius-control" href="#foundations">设计基础</a>
+        <a class="ae-radius-control" href="#examples">示例</a>
       </nav>
       <label class="lookup ae-card ae-tint-mist">
         <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
         <input id="query" type="search" placeholder="搜索组件…" aria-label="搜索组件" aria-keyshortcuts="/ Control+k Meta+k" autocomplete="off">
-        <kbd>/</kbd>
+        <kbd class="ae-radius-micro">/</kbd>
       </label>
       <button id="theme" class="tool ae-btn ae-btn-icon ae-tint-mist" aria-label="切换至深色模式" title="切换至深色模式">
         <svg class="icon" aria-hidden="true"><use href="#moon"/></svg>
@@ -55,22 +55,22 @@
     <section id="components" aria-label="组件库">
       <div class="controls">
         <div class="filters" role="group" aria-label="筛选分类">
-          <button aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>全部</button>
-          <button aria-pressed="false">弹出</button>
-          <button aria-pressed="false">基础</button>
-          <button aria-pressed="false">表单</button>
-          <button aria-pressed="false">导航</button>
-          <button aria-pressed="false">数据展示</button>
-          <button aria-pressed="false">反馈</button>
+          <button class="ae-radius-control" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>全部</button>
+          <button class="ae-radius-control" aria-pressed="false">弹出</button>
+          <button class="ae-radius-control" aria-pressed="false">基础</button>
+          <button class="ae-radius-control" aria-pressed="false">表单</button>
+          <button class="ae-radius-control" aria-pressed="false">导航</button>
+          <button class="ae-radius-control" aria-pressed="false">数据展示</button>
+          <button class="ae-radius-control" aria-pressed="false">反馈</button>
         </div>
         <p id="spatial-guide" hidden>试试切换透视，观察图文和控件的层次。呼吸浮动默认关闭，尊重系统的减少动效设置。</p>
         <span id="count" role="status"></span>
         <div class="corners" role="radiogroup" aria-label="组件圆角">
-          <label><input type="radio" name="corners" value="default" checked>
+          <label class="ae-radius-control"><input type="radio" name="corners" value="default" checked>
             <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16V14Q2 2 14 2H16"/></svg>大圆角</label>
-          <label><input type="radio" name="corners" value="subtle">
+          <label class="ae-radius-control"><input type="radio" name="corners" value="subtle">
             <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16V6Q2 2 6 2H16"/></svg>小圆角</label>
-          <label><input type="radio" name="corners" value="none">
+          <label class="ae-radius-control"><input type="radio" name="corners" value="none">
             <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16V2H16"/></svg>无圆角</label>
         </div>
         <button class="tool ae-btn ae-btn-icon ae-tint-mist" data-ae-open="appearance" title="显示设置" aria-label="显示设置"><svg class="icon" aria-hidden="true"><use href="#adjust"/></svg></button>
@@ -87,7 +87,7 @@
         <h2>材质对比</h2>
         <button class="ae-btn ae-btn-sm" data-ae-open="appearance"><svg class="icon" aria-hidden="true"><use href="#adjust"/></svg>显示设置</button>
       </div>
-      <div class="materials">
+      <div class="materials ae-radius-panel">
         <article class="ae-card ae-solid"><h3>实体 · Solid</h3><code>.ae-solid</code><p>不透明，用于长文阅读。</p></article>
         <article class="ae-card ae-soft"><h3>柔和 · Soft</h3><code>.ae-soft</code><p>轻量分组和辅助内容。</p></article>
         <article class="ae-card ae-frosted"><h3>磨砂 · Frosted</h3><code>.ae-frosted</code><p>默认材质，柔化背景细节。</p></article>
@@ -97,30 +97,30 @@
       <h2>界面色彩</h2>
       <div id="palette" class="grid"></div>
       <h2>逐元素圆角</h2>
-      <p>省略 <code>data-ae-radius</code> 或使用 <code>default</code> 保留原始圆角。单独切换卡片或按钮，观察相邻元素的圆角。</p>
+      <p>在「组件」或「空间 2D」切换全局圆角。下方卡片和按钮各自指定 <code>data-ae-radius</code>，包括 <code>default</code>（大圆角）在内的三档都优先于全局。选「跟随全局」即可移除当前控件的设置。</p>
       <div class="grid" id="radii"></div>
     </section>
     <section id="examples" aria-label="产品示例" hidden>
       <div class="grid">
         <a class="ae-card ae-glass ae-tint-mist example" href="examples/dashboard.html">
-          <div class="thumbnail chart" aria-hidden="true"><b>25:00</b><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="thumbnail ae-radius-control chart" aria-hidden="true"><b>25:00</b><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i></div>
           <h2>今日工作台<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
           <p>用悬浮工具栏控制计时，查看任务与趋势。</p>
         </a>
         <a class="ae-card ae-glass ae-tint-mist example" href="examples/settings.html">
-          <div class="thumbnail preferences" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="thumbnail ae-radius-control preferences" aria-hidden="true"><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i></div>
           <h2>偏好设置<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
           <p>设置专注目标，在透视侧栏预览计划。</p>
         </a>
         <a class="ae-card ae-glass ae-tint-mist example" href="examples/landing.html">
-          <div class="thumbnail" aria-hidden="true"><img src="gallery/mark.svg" width="64" height="64" alt="">Aether Flow</div>
+          <div class="thumbnail ae-radius-control" aria-hidden="true"><img src="gallery/mark.svg" width="64" height="64" alt="">Aether Flow</div>
           <h2>品牌落地页<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
           <p>试用空间卡片，了解专注流程。</p>
         </a>
       </div>
     </section>
   </main>
-  <footer class="wrap">Aether UI · Web v0.1.0</footer>
+  <footer class="wrap">Aether UI · Web v0.1.0　<a class="quickstart ae-radius-control" href="dist/quickstart.html">快速上手 ↗</a></footer>
   <dialog id="appearance" class="ae-dialog" aria-labelledby="display-title">
     <div class="dialog-title">
       <h2 id="display-title">显示设置</h2>
@@ -138,7 +138,7 @@
       <h2 id="snippet-title">示例代码</h2>
       <button class="tool ae-btn ae-btn-icon ae-tint-mist" data-ae-close aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
     </div>
-    <p>先引入 dist/aether.css 和 dist/aether.js（defer），再粘贴 HTML。</p>
+    <p>引入 dist/aether.css，交互示例另需 dist/aether.js（defer）。<a class="quickstart ae-radius-control" href="dist/quickstart.html">快速上手 ↗</a></p>
     <textarea class="ae-textarea ae-tint-mist" id="source" readonly spellcheck="false" rows="10" aria-label="示例代码"></textarea>
     <div class="between"><span role="status" id="copy-result"></span><button id="copy" class="ae-btn ae-btn-primary">复制代码</button></div>
   </dialog>

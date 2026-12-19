@@ -40,6 +40,7 @@
     tasks.forEach(task => {
       const row = document.createElement('li');
       const label = document.createElement('label');
+      label.className = 'ae-radius-control';
       const check = document.createElement('input');
       check.type = 'checkbox';
       check.className = 'ae-check';
@@ -96,6 +97,7 @@
       day.setDate(day.getDate() + i - 6);
       const item = document.createElement('div');
       const bar = document.createElement('i');
+      bar.className = 'ae-radius-micro';
       bar.style.height = `${144 * minutes / Math.max(...days)}px`;
       const label = i === 6 ? '今天' : `${day.getMonth() + 1}/${day.getDate()}`;
       item.setAttribute('role', 'img');

@@ -14,43 +14,15 @@
   function snippet(button, title, source) {
     button.addEventListener('click', () => {
       $('#snippet-title').textContent = title;
-      $('#source').value = source();
+      const radius = root.dataset.aeRadius || 'default';
+      $('#source').value = `<!-- 全局：在已有 <html> 上设置 data-ae-radius="${radius}"。单个控件的同名属性优先。 -->\n${source()}`;
       $('#copy-result').textContent = '';
     });
   }
 
-  const corners = $('.corners');
-  const surfaces = [
-    '.ae-card:not(header)', '.ae-btn', '.ae-input', '.ae-textarea', '.ae-select', '.ae-range',
-    '.ae-switch', '.ae-radio', '.ae-check', '.ae-badge', '.ae-progress', '.ae-alert', '.ae-table',
-    '[role="tablist"]', '.ae-tab', '.ae-dialog', '.ae-menu', '.ae-menu > button', '.ae-toast',
-    'img[data-ae-depth]', 'header nav a', '.filters button', '.corners label', 'kbd'
-  ].join(',');
-  function radius() {
-    return corners.querySelector(':checked').value;
-  }
-  function setRadius(element, value) {
-    if (element.closest('#radii')) return;
-    element.dataset.aeRadius = value;
-  }
-  function applyRadius(scope) {
-    const value = radius();
-    if (scope.matches?.(surfaces)) setRadius(scope, value);
-    scope.querySelectorAll(surfaces).forEach(element => setRadius(element, value));
-  }
-  function exampleCode(html) {
-    const template = document.createElement('template');
-    template.innerHTML = html;
-    applyRadius(template.content);
-    if (radius() !== 'default') {
-      for (const button of template.content.querySelectorAll('[onclick*="Aether.toast"]')) {
-        const handler = button.getAttribute('onclick');
-        button.setAttribute('onclick', `${handler}; document.querySelector('.ae-toast-region').lastElementChild.dataset.aeRadius = '${radius()}'`);
-      }
-    }
-    return template.innerHTML;
-  }
-  corners.addEventListener('change', () => applyRadius(document));
+  $('.corners').addEventListener('change', event => {
+    root.dataset.aeRadius = event.target.value;
+  });
 
   function sample(name, english, category, html, aliases = '', preview = html) {
     const card = document.createElement('article');
@@ -65,7 +37,7 @@
         </button>
       </div>
       <div class="preview">${preview}</div>`;
-    snippet(card.querySelector('button'), `${name} · ${english}`, () => exampleCode(html));
+    snippet(card.querySelector('button'), `${name} · ${english}`, () => html);
     $('#results').append(card);
   }
 
@@ -206,7 +178,7 @@ ${content}
     <path fill="#d2ecff" d="M0 52Q80 66 156 48T240 45V80H0Z"/>
     <path fill="#517496" d="M0 42Q54 39 127 80H0ZM240 49Q209 51 174 80H240Z"/>
   </svg>`);
-  compare('导航侧栏', 'Sidebar', 'sidebar', 'mist', 268, `    <img data-ae-depth="far" alt="" style="width:100%" src="data:image/svg+xml,${horizon}">
+  compare('导航侧栏', 'Sidebar', 'sidebar', 'mist', 268, `    <img class="ae-radius-control" data-ae-depth="far" alt="" style="width:100%" src="data:image/svg+xml,${horizon}">
     <strong style="font-size:18px">山岚工作室</strong>
     <!-- 替换为你的页面链接 -->
     <nav data-ae-depth="near" aria-label="工作室" style="display:grid;gap:10px">
@@ -296,10 +268,16 @@ ${content}
     }
   });
 
-  const radiusOptions = { default: '默认', subtle: '小圆角', none: '直角' };
+  const radiusOptions = { default: '大圆角', subtle: '小圆角', none: '无圆角' };
+  function localRadius(select, target) {
+    select.addEventListener('change', () => {
+      if (select.value) target.dataset.aeRadius = select.value;
+      else delete target.dataset.aeRadius;
+    });
+  }
   for (const [initial, label] of Object.entries(radiusOptions)) {
     const example = document.createElement('article');
-    const options = Object.entries(radiusOptions).map(([value, name]) =>
+    const options = '<option value="">跟随全局</option>' + Object.entries(radiusOptions).map(([value, name]) =>
       `<option value="${value}" ${value === initial ? 'selected' : ''}>${name}</option>`).join('');
     example.innerHTML = `
       <div class="ae-card ae-tint-mist" data-ae-radius="${initial}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
@@ -313,8 +291,8 @@ ${content}
       <button class="ae-btn ae-tint-mist" data-ae-open="snippet" aria-label="查看${label}组代码">查看代码</button>`;
     const card = example.querySelector('.ae-card');
     const [outer, inner] = example.querySelectorAll('select');
-    outer.addEventListener('change', () => card.dataset.aeRadius = outer.value);
-    inner.addEventListener('change', () => card.querySelector('button').dataset.aeRadius = inner.value);
+    localRadius(outer, card);
+    localRadius(inner, card.querySelector('button'));
     snippet(example.lastElementChild, '逐元素圆角 · Radius', () => card.outerHTML);
     $('#radii').append(example);
   }
@@ -328,7 +306,7 @@ ${content}
       const token = '--ae-' + key;
       const swatch = document.createElement('div');
       swatch.className = 'ae-card swatch ae-tint-mist';
-      swatch.innerHTML = `<i style="background:var(${token})"></i><div>${name} · ${tokens.getPropertyValue(token).trim()}<br><code>${token}</code></div>`;
+      swatch.innerHTML = `<i class="ae-radius-control" style="background:var(${token})"></i><div>${name} · ${tokens.getPropertyValue(token).trim()}<br><code>${token}</code></div>`;
       $('#palette').append(swatch);
     }
   }
@@ -360,12 +338,4 @@ ${content}
   });
   navigate();
   palette();
-  applyRadius(document);
-  new MutationObserver(records => {
-    for (const record of records) {
-      for (const node of record.addedNodes) {
-        if (node.nodeType === Node.ELEMENT_NODE) applyRadius(node);
-      }
-    }
-  }).observe(document.body, { childList: true, subtree: true });
 })();
