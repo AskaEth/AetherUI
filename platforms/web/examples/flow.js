@@ -1,0 +1,79 @@
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const toggle = document.getElementById('theme');
+  const form = document.getElementById('preferences');
+  const storage = document.getElementById('storage');
+  const key = 'aether.flow.preferences';
+  const defaults = { theme: 'light', density: 'comfortable', reduced: '0', goal: '120', duration: '25', notice: '1' };
+  const values = { ...defaults };
+  const options = {
+    theme: ['light', 'dark'], density: ['compact', 'comfortable', 'spacious'],
+    reduced: ['0', '1'], notice: ['0', '1'], duration: ['15', '25', '45', '60'],
+    goal: Array.from({ length: 19 }, (_, i) => String(30 + i * 15))
+  };
+
+  // file:// 的存储可能按文件隔离，示例间的链接显式携带显示和计时偏好。
+  function load(params) {
+    for (const name in options) {
+      if (options[name].includes(params.get(name))) values[name] = params.get(name);
+    }
+  }
+  try { load(new URLSearchParams(localStorage.getItem(key) || '')); } catch {}
+  load(new URLSearchParams(location.search));
+
+  function apply() {
+    const params = new URLSearchParams(values);
+    try {
+      localStorage.setItem(key, params.toString());
+    } catch {
+      if (storage) storage.textContent = '浏览器已限制保存，偏好将随示例链接传递。';
+    }
+    for (const link of document.querySelectorAll('a[href]')) {
+      const page = link.getAttribute('href').split('?')[0];
+      if (/^(dashboard|landing|settings)\.html$/.test(page)) link.setAttribute('href', `${page}?${params}`);
+    }
+    const dark = values.theme === 'dark';
+    root.dataset.aeTheme = values.theme;
+    root.dataset.aeDensity = values.density;
+    root.dataset.aeTransparency = values.reduced === '1' ? 'reduced' : 'normal';
+    root.dataset.duration = values.duration;
+    root.dataset.notice = values.notice;
+    root.dataset.goal = values.goal;
+    toggle.title = dark ? '切换浅色模式' : '切换深色模式';
+    toggle.setAttribute('aria-label', toggle.title);
+    const icon = dark
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>'
+      : '<path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>';
+    toggle.innerHTML = `<svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>`;
+    document.querySelectorAll('[data-goal]:not(html)').forEach(el => { el.textContent = values.goal; });
+    if (!form) return;
+    for (const name in values) {
+      const control = form.elements.namedItem(name);
+      if (control.type === 'checkbox') {
+        control.checked = values[name] === '1';
+        control.setAttribute('aria-checked', String(control.checked));
+      } else control.value = values[name];
+    }
+    document.getElementById('sessions').textContent = Math.ceil(values.goal / values.duration);
+    document.getElementById('length').textContent = values.duration;
+  }
+
+  toggle.addEventListener('click', () => {
+    values.theme = values.theme === 'dark' ? 'light' : 'dark';
+    apply();
+  });
+  if (form) {
+    form.addEventListener('input', event => {
+      const field = event.target;
+      values[field.name] = field.type === 'checkbox' ? Number(field.checked).toString() : field.value;
+      apply();
+    });
+    document.getElementById('defaults').addEventListener('click', () => {
+      Object.assign(values, defaults);
+      apply();
+      Aether.toast('已恢复默认设置');
+    });
+  }
+  apply();
+})();

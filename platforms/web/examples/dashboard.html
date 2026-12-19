@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN" data-ae-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>今日工作台 · Aether Flow</title>
+  <link rel="stylesheet" href="../dist/aether.css">
+  <link rel="stylesheet" href="flow.css">
+  <script src="../dist/aether.js" defer></script>
+  <script src="flow.js" defer></script>
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <header class="ae-card ae-glass bar">
+    <a class="brand" href="landing.html"><img src="../gallery/mark.svg" alt="" width="36" height="36">Aether Flow</a>
+    <nav aria-label="产品导航">
+      <a href="landing.html">产品介绍</a>
+      <a href="dashboard.html" aria-current="page">工作台</a>
+      <a href="settings.html">偏好设置</a>
+    </nav>
+    <div class="actions">
+      <button class="ae-btn ae-btn-icon ae-btn-ghost" id="theme" aria-label="切换深色模式"></button>
+      <a class="ae-btn ae-btn-sm" href="../index.html#examples">展示中心 ↗</a>
+    </div>
+  </header>
+  <main>
+    <div class="heading pair">
+      <div><p class="eyebrow" id="date"></p><h1>今日工作台</h1></div>
+      <button class="ae-btn ae-btn-primary" data-ae-open="new-task">＋ 添加任务</button>
+    </div>
+    <div class="grid">
+      <section class="ae-card ae-soft focus">
+        <div class="planet" aria-hidden="true"></div>
+        <div class="actions"><h2>专注计时</h2><span class="ae-badge" id="state" role="status">准备开始</span></div>
+        <div role="timer" id="timer">25:00</div>
+        <div class="actions">
+          <button class="ae-btn ae-btn-primary" id="start">开始专注</button>
+          <button class="ae-btn" id="reset" disabled>重置</button>
+        </div>
+      </section>
+      <section class="ae-card ae-solid goal">
+        <div class="pair"><h2>今日目标</h2><a class="link" href="settings.html">调整目标 →</a></div>
+        <p class="score"><strong id="minutes">75</strong> / <span data-goal>120</span> 分钟</p>
+        <progress class="ae-progress" id="progress" aria-label="今日目标完成度" value="75" max="120"></progress>
+        <p id="remaining"></p>
+      </section>
+      <section class="ae-card ae-solid tasks">
+        <div class="pair"><h2>任务清单</h2><span class="ae-badge" id="count" role="status"></span></div>
+        <ul id="list"></ul>
+        <button class="ae-btn ae-btn-ghost ae-btn-sm" id="clear">清除已完成</button>
+      </section>
+      <section class="ae-card ae-solid">
+        <div class="pair"><h2>近七天趋势</h2><small>单位：分钟</small></div>
+        <figure id="trend" aria-label="最近七天的专注时长"></figure>
+      </section>
+    </div>
+    <p class="note" id="storage">示例空间含预置记录 · 任务和计时保存在当前浏览器</p>
+  </main>
+  <dialog class="ae-dialog" id="new-task" aria-labelledby="form-title">
+    <form id="task-form">
+      <h2 id="form-title">添加任务</h2>
+      <label for="task">任务名称</label>
+      <input class="ae-input" id="task" required maxlength="64" pattern=".*\S.*" placeholder="例如：整理周会笔记" autofocus>
+      <div class="actions">
+        <button class="ae-btn" type="button" data-ae-close>取消</button>
+        <button class="ae-btn ae-btn-primary">加入清单</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
