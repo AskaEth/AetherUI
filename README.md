@@ -4,7 +4,7 @@
 
 **设计语言 v0.1.0 · Web 组件库 v0.1.0**
 
-Aether 用几何组织信息，用柔和的环境色和局部半透明表现层次。首版 Web 以 **Aether Mist** 为视觉基准，提供可直接复制的原生 HTML、CSS 和 JavaScript 组件。
+**Aether Mist** 以柔彩磨砂玻璃为多数组件的默认表面。鸢尾紫、雾蓝、淡桃与薄荷轻柔交融，左上漫射光和软阴影勾勒层次，无需实线边框。Web 首版提供可直接复制的原生 HTML、CSS 和 JavaScript 组件。
 
 ## 离线预览
 
@@ -33,7 +33,7 @@ Aether 用几何组织信息，用柔和的环境色和局部半透明表现层�
   </style>
 </head>
 <body>
-  <main class="ae-card ae-solid">
+  <main class="ae-card">
     <h1>今日专注</h1>
     <p>已完成 3 轮，共 75 分钟。</p>
     <button type="button" class="ae-btn ae-btn-primary" data-ae-open="info">查看说明</button>
@@ -54,6 +54,8 @@ Aether 用几何组织信息，用柔和的环境色和局部半透明表现层�
 | `data-ae-theme` | `light`（默认）、`dark` |
 | `data-ae-density` | `compact`、`comfortable`（默认）、`spacious` |
 | `data-ae-transparency` | `reduced` 降低透明度；省略时尊重系统偏好 |
+
+`.ae-card` 默认磨砂。给卡片加 `.ae-tint-peach` 可将主染色换成淡桃，其他可选色是 `.ae-tint-iris`、`.ae-tint-mist`、`.ae-tint-mint`。降低透明度或浏览器不支持背景模糊时，组件使用不透明底；强制颜色模式服从系统配色。
 
 ## 仓库与文档
 

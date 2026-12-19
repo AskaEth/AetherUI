@@ -4,7 +4,7 @@
 
 **Design language v0.1.0 · Web component library v0.1.0**
 
-Aether uses geometry to organize information, with soft ambient colors and selective translucency to convey depth. The first Web release uses **Aether Mist** as its visual reference and ships native HTML, CSS and JavaScript components you can copy into your project.
+**Aether Mist** uses softly tinted frosted glass as the default surface for most components. Iris, mist blue, peach and mint blend under diffuse light from the upper left. Soft shadows give depth without hard borders. The first Web release ships native HTML, CSS and JavaScript components you can copy into your project.
 
 ## Preview offline
 
@@ -33,7 +33,7 @@ Copy `aether.css` and `aether.js` from [platforms/web/dist](platforms/web/dist/)
   </style>
 </head>
 <body>
-  <main class="ae-card ae-solid">
+  <main class="ae-card">
     <h1>Today's focus</h1>
     <p>3 sessions completed, 75 minutes total.</p>
     <button type="button" class="ae-btn ae-btn-primary" data-ae-open="info">View details</button>
@@ -54,6 +54,8 @@ Copy `aether.css` and `aether.js` from [platforms/web/dist](platforms/web/dist/)
 | `data-ae-theme` | `light` (default), `dark` |
 | `data-ae-density` | `compact`, `comfortable` (default), `spacious` |
 | `data-ae-transparency` | `reduced` to reduce transparency; omit to respect system preferences |
+
+`.ae-card` is frosted by default. Add `.ae-tint-peach` for a peach tint, or choose `.ae-tint-iris`, `.ae-tint-mist` or `.ae-tint-mint`. Components use an opaque base when transparency is reduced or backdrop blur is unavailable. Forced colors follow the system palette.
 
 ## Repository and documentation
 
