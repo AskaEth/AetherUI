@@ -6,6 +6,7 @@
   <title>组件总览 · Aether UI</title>
   <link rel="icon" href="gallery/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="dist/aether.css">
+  <link rel="stylesheet" href="gallery/atmosphere.css">
   <link rel="stylesheet" href="gallery/gallery.css">
   <script src="gallery/gallery.js" defer></script>
   <script src="dist/aether.js" defer></script>
@@ -40,90 +41,22 @@
     </div>
   </header>
   <main class="wrap">
-    <div class="hero ae-card ae-tint-iris">
-      <svg class="silk" viewBox="0 0 740 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <defs>
-          <linearGradient id="underside" x1="0" y1="0" x2="1" y2=".18">
-            <stop stop-color="#7bccff" stop-opacity="0"/><stop offset=".26" stop-color="#62c6fd" stop-opacity=".45"/>
-            <stop offset=".43" stop-color="#818fff"/><stop offset=".54" stop-color="#6255ee"/>
-            <stop offset=".68" stop-color="#b38bff"/><stop offset=".85" stop-color="#f7b6ee"/><stop offset="1" stop-color="#ffe4cc"/>
-          </linearGradient>
-          <linearGradient id="turn" x1=".26" y1="0" x2=".68" y2="1">
-            <stop stop-color="#978cff"/><stop offset=".23" stop-color="#4751e4"/>
-            <stop offset=".48" stop-color="#b090ff"/><stop offset=".72" stop-color="#ffcff4"/><stop offset="1" stop-color="#ffe8df"/>
-          </linearGradient>
-          <linearGradient id="glaze" x1="0" y1="0" x2=".12" y2="1">
-            <stop stop-color="white" stop-opacity=".9"/><stop offset=".29" stop-color="white" stop-opacity="0"/>
-            <stop offset=".67" stop-color="#6144f5" stop-opacity=".24"/><stop offset=".96" stop-color="#fdcafa" stop-opacity=".72"/>
-            <stop offset="1" stop-color="white"/>
-          </linearGradient>
-          <linearGradient id="prism" x1=".16" y1=".43" x2=".91" y2=".67">
-            <stop stop-color="#ccf4ff" stop-opacity="0"/><stop offset=".18" stop-color="#caffff" stop-opacity=".75"/>
-            <stop offset=".34" stop-color="#82ceff"/><stop offset=".48" stop-color="#96a6ff"/>
-            <stop offset=".64" stop-color="#a399ff"/><stop offset=".77" stop-color="#caaeef"/>
-            <stop offset=".88" stop-color="#ffd2ec"/><stop offset="1" stop-color="#fff4de"/>
-          </linearGradient>
-          <linearGradient id="reflection" x1=".45" y1=".18" x2=".59" y2=".8">
-            <stop stop-color="white" stop-opacity=".49"/><stop offset=".28" stop-color="#fff2ff" stop-opacity=".12"/>
-            <stop offset=".66" stop-color="#6d73fa" stop-opacity=".18"/><stop offset=".93" stop-color="#ebe8ff" stop-opacity=".37"/>
-            <stop offset="1" stop-color="white" stop-opacity=".82"/>
-          </linearGradient>
-          <radialGradient id="orb" cx=".44" cy=".41" r=".6" fx=".29" fy=".16">
-            <stop stop-color="#fff"/><stop offset=".28" stop-color="#eef7ff" stop-opacity=".77"/>
-            <stop offset=".59" stop-color="#87b7ff" stop-opacity=".64"/><stop offset=".76" stop-color="#8881ef" stop-opacity=".84"/>
-            <stop offset=".89" stop-color="#dfb8ff"/><stop offset="1" stop-color="#fff"/>
-          </radialGradient>
-          <radialGradient id="flare"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
-          <g id="bead">
-            <circle r="30" fill="url(#orb)" stroke="white" stroke-opacity=".8"/>
-            <ellipse rx="9" ry="4" cx="-1" cy="-22" transform="rotate(-29)" fill="white"/>
-            <ellipse rx="19" ry="6" cy="21" transform="rotate(-32)" fill="url(#flare)"/>
-            <path d="M-22 11Q-13 28 9 23" fill="none" stroke="#fde7ff" stroke-width="2"/>
-          </g>
-          <path id="sweep" d="M20 296C191 136 219 66 329 46C414 31 471 151 541 150C636 149 661 -8 788 -37L808 36C638 56 705 187 549 205C410 221 371 36 294 71C227 101 177 309 56 348Z"/>
-          <path id="crest" d="M-8 242C281 323 364 19 513 26C612 30 613 183 762 211L805 306C621 275 614 92 542 75C414 45 357 349 50 338Z"/>
-        </defs>
-        <g fill="none" stroke="white" stroke-width="1.1" opacity=".8">
-          <ellipse rx="327" ry="88" cx="405" cy="135" transform="rotate(-15 405 135)"/>
-          <ellipse rx="232" ry="129" cx="504" cy="135" transform="rotate(22 504 135)" stroke-dasharray="2 5"/>
-          <path d="M-5 182C319 -15 586 -44 766 175"/>
-        </g>
-        <use href="#bead" transform="translate(646 55) scale(.49)"/>
-        <use href="#sweep" fill="url(#underside)" opacity=".82"/>
-        <use href="#sweep" fill="url(#glaze)" stroke="white" stroke-width="1.7" stroke-opacity=".78"/>
-        <path d="M294 71C371 36 410 221 549 205C664 192 661 119 717 74C666 182 587 268 478 215C390 172 377 52 294 71" fill="url(#turn)" stroke="#fff" stroke-opacity=".6"/>
-        <path d="M135 214C377 -207 405 396 666 120" fill="none" stroke="#fff" stroke-opacity=".6"/>
-        <path d="M105 273C301 310 370 18 513 26C396 40 381 293 188 326Z" fill="url(#underside)" opacity=".92"/>
-        <use href="#crest" fill="url(#prism)" opacity=".92"/>
-        <use href="#crest" fill="url(#reflection)" stroke="white" stroke-width="2.2" stroke-opacity=".9"/>
-        <path d="M232 269C385 225 431 29 542 75C614 92 621 275 805 306L756 345C588 263 604 85 536 78C451 69 412 287 223 313Z" fill="url(#turn)" opacity=".64"/>
-        <g fill="none" stroke="white">
-          <path d="M16 232C308 323 384 -41 539 31C623 70 624 195 802 221" opacity=".68"/>
-          <path d="M198 239C357 194 446 -26 547 44C616 91 631 220 782 256" opacity=".55"/>
-          <path d="M264 232C385 185 450 22 547 65C612 94 608 220 754 282" opacity=".68" stroke-width="2"/>
-          <path d="M108 205C181 343 661 153 719 60" opacity=".92"/>
-          <path d="M341 271C442 224 666 -29 750 12" opacity=".65" stroke-dasharray="2 4"/>
-        </g>
-        <ellipse cx="519" cy="28" rx="65" ry="11" transform="rotate(9 519 28)" fill="url(#flare)"/>
-        <ellipse cx="391" cy="158" rx="79" ry="7" transform="rotate(-43 391 158)" fill="url(#flare)"/>
-        <use href="#bead" transform="translate(194 100) scale(.92)"/>
-        <use href="#bead" transform="translate(557 189) scale(1.46)"/>
-        <use href="#bead" transform="translate(320 193) scale(.34)"/>
-        <g fill="white"><circle cx="393" cy="31" r="4"/><circle cx="676" cy="177" r="4"/><circle cx="140" cy="181" r="3"/></g>
-      </svg>
+    <div class="hero ae-card ae-glass ae-tint-iris">
+      <img class="terrace" src="gallery/terrace.svg" alt="">
       <div class="intro">
         <div class="version">
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></svg>
           Aether UI <span class="ae-badge ae-tint-mist">v0.1.0</span>
         </div>
         <h1>组件总览</h1>
-        <p id="subtitle">探索柔彩磨砂组件，试用交互并复制代码。</p>
+        <p id="subtitle">预览柔彩磨砂组件，复制示例代码。</p>
       </div>
     </div>
     <section id="components" aria-label="组件库">
       <div class="controls">
         <div class="filters" role="group" aria-label="筛选分类">
           <button aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>全部</button>
+          <button aria-pressed="false">弹出</button>
           <button aria-pressed="false">基础</button>
           <button aria-pressed="false">表单</button>
           <button aria-pressed="false">导航</button>
@@ -152,7 +85,7 @@
         <article class="ae-card ae-frosted"><h3>磨砂 · Frosted</h3><code>.ae-frosted</code><p>默认材质，柔化背景细节。</p></article>
         <article class="ae-card ae-glass"><h3>玻璃 · Glass</h3><code>.ae-glass</code><p>让导航和悬浮控件透光。</p></article>
       </div>
-      <p>环境色 · Ambient　雾蓝、鸢尾紫、薄荷与淡桃交叠，左上方的漫射光落在每层磨砂表面。</p>
+      <p>环境光 · Ambient　观察色带在卡片内外的变化。打开「显示设置」降低透明度，可对照实色背景下的阅读效果。</p>
       <h2>界面色彩</h2>
       <div id="palette" class="grid"></div>
       <h2>逐元素圆角</h2>
@@ -161,17 +94,17 @@
     </section>
     <section id="examples" aria-label="产品示例" hidden>
       <div class="grid">
-        <a class="ae-card ae-tint-mist example" href="examples/dashboard.html">
+        <a class="ae-card ae-glass ae-tint-mist example" href="examples/dashboard.html">
           <div class="thumbnail chart" aria-hidden="true"><b>25:00</b><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <h2>今日工作台<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
           <p>用悬浮工具栏控制计时，查看任务与趋势。</p>
         </a>
-        <a class="ae-card ae-tint-peach example" href="examples/settings.html">
+        <a class="ae-card ae-glass ae-tint-peach example" href="examples/settings.html">
           <div class="thumbnail preferences" aria-hidden="true"><i></i><i></i><i></i></div>
           <h2>偏好设置<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
           <p>设置专注目标，在透视侧栏预览计划。</p>
         </a>
-        <a class="ae-card ae-tint-mint example" href="examples/landing.html">
+        <a class="ae-card ae-glass ae-tint-mint example" href="examples/landing.html">
           <div class="thumbnail" aria-hidden="true"><img src="gallery/mark.svg" width="64" height="64" alt="">Aether Flow</div>
           <h2>品牌落地页<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
           <p>试用空间卡片，了解专注流程。</p>

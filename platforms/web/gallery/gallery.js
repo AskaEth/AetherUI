@@ -5,7 +5,7 @@
   const query = $('#query');
   const filters = [...document.querySelectorAll('.filters button')];
   const titles = {
-    components: ['组件总览', '探索柔彩磨砂组件，试用交互并复制代码。'],
+    components: ['组件总览', '预览柔彩磨砂组件，复制示例代码。'],
     spatial: ['空间 2D', '同一套原生控件，两种视角。对照平面与透视。'],
     foundations: ['设计基础', '在明暗主题间，观察色彩、几何和材质的变化。'],
     examples: ['产品示例', '通过 Aether Flow，体验组件在专注工具中的组合。']
@@ -22,7 +22,7 @@
   const tints = ['mist', 'iris', 'peach', 'mint'];
   function sample(name, english, category, html, aliases = '', preview = html) {
     const card = document.createElement('article');
-    card.className = `ae-card ae-tint-${tints[$('#results').childElementCount % tints.length]} tile`;
+    card.className = `ae-card ae-glass ae-tint-${tints[$('#results').childElementCount % tints.length]} tile`;
     card.dataset.category = category;
     card.dataset.keywords = `${name} ${english} ${category} ${aliases}`.toLowerCase();
     card.innerHTML = `
@@ -64,6 +64,24 @@
     <input class="ae-switch" type="checkbox">
   </label>
 </div>`, 'toggle');
+  sample('右下角消息', 'Toast', '反馈', `<button class="ae-btn ae-btn-soft" onclick="Aether.toast('修改已保存，可以继续编辑。')">弹出消息</button>`, '通知 弹出 弹层 弹窗 页面角落 轻提示 提示 消息');
+  sample('居中弹窗', 'Dialog', '反馈', `<button class="ae-btn ae-btn-primary" data-ae-open="demo-dialog">打开对话框</button>
+<dialog class="ae-dialog" id="demo-dialog" aria-labelledby="demo-title">
+  <h2 id="demo-title">专注结束</h2>
+  <p>花几分钟离开屏幕，休息一下眼睛。</p>
+  <button class="ae-btn ae-btn-primary" data-ae-close>知道了</button>
+</dialog>`, '弹出 弹层 弹窗 对话框 窗口 屏幕中间 叠加 模态框 modal');
+  sample('下拉菜单', 'Dropdown', '导航', `<details class="ae-dropdown">
+  <summary class="ae-btn">更多操作
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    </svg>
+  </summary>
+  <div class="ae-menu">
+    <button onclick="Aether.toast('已选择编辑');this.closest('details').open=false">编辑</button>
+    <button onclick="Aether.toast('已选择归档');this.closest('details').open=false">归档</button>
+  </div>
+</details>`, '弹出 弹层 弹窗 锚点 菜单 menu popover');
   sample('徽标', 'Badge', '数据展示', `<span class="ae-badge">默认</span>
 <span class="ae-badge ae-success">已完成</span>
 <span class="ae-badge ae-warning">待处理</span>
@@ -104,24 +122,6 @@
     <circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/>
   </svg>所有更改已保存
 </div>`, '警告');
-  sample('对话框', 'Dialog', '反馈', `<button class="ae-btn ae-btn-primary" data-ae-open="demo-dialog">打开对话框</button>
-<dialog class="ae-dialog" id="demo-dialog" aria-labelledby="demo-title">
-  <h2 id="demo-title">专注结束</h2>
-  <p>花几分钟离开屏幕，休息一下眼睛。</p>
-  <button class="ae-btn ae-btn-primary" data-ae-close>知道了</button>
-</dialog>`, '弹窗 modal');
-  sample('下拉菜单', 'Dropdown', '导航', `<details class="ae-dropdown">
-  <summary class="ae-btn">更多操作
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/>
-    </svg>
-  </summary>
-  <div class="ae-menu">
-    <button onclick="Aether.toast('已选择编辑');this.closest('details').open=false">编辑</button>
-    <button onclick="Aether.toast('已选择归档');this.closest('details').open=false">归档</button>
-  </div>
-</details>`, 'menu');
-  sample('轻提示', 'Toast', '反馈', `<button class="ae-btn ae-btn-soft" onclick="Aether.toast('这是一条来自 Aether UI 的消息')">显示消息</button>`, '通知');
   sample('表格', 'Table', '数据展示', `<table class="ae-table" aria-label="任务分配">
   <thead><tr><th>任务</th><th>时长</th></tr></thead>
   <tbody><tr><td>阅读</td><td>25 分钟</td></tr></tbody>
@@ -140,6 +140,7 @@
     style="display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:18px;max-width:${width}px;margin:auto">
 ${content}
   </div>`;
+    const perspective = pose === 'sidebar' ? ' style="--ae-spatial-perspective:820px;--ae-spatial-sidebar:rotateY(26deg)"' : '';
     const html = `<div style="color:var(--ae-text);font:15px/1.5 var(--ae-font)">
   <div role="group" aria-label="${name}视角" style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:32px">
     <label>透视 <input type="checkbox" class="ae-switch" checked
@@ -151,7 +152,7 @@ ${content}
     <label>呼吸 <input type="checkbox" class="ae-switch"
       onchange="this.closest('[role=group]').nextElementSibling.dataset.aeBreathe = this.checked ? 'on' : 'off'"></label>
   </div>
-  <div class="ae-spatial-scene" data-ae-spatial="on">
+  <div class="ae-spatial-scene" data-ae-spatial="on"${perspective}>
   ${panel(true)}
   </div>
 </div>`;
@@ -203,7 +204,8 @@ ${content}
     let count = 0;
     for (const card of cards) {
       const group = spatial ? card.dataset.category === '空间'
-        : selected === filters[0] || selected.textContent === card.dataset.category;
+        : selected === filters[0] || selected.textContent === card.dataset.category
+          || (selected.textContent === '弹出' && card.dataset.keywords.includes('弹出'));
       card.hidden = !group || !card.dataset.keywords.includes(term);
       if (!card.hidden) count++;
     }

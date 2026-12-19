@@ -1,0 +1,49 @@
+body {
+  --sky: #95d6f6;
+  --rose: #f7bbd3;
+  --glint: #ffffffd9;
+  background-color: var(--ae-bg);
+}
+[data-ae-theme="dark"] body {
+  --sky: #285690;
+  --rose: #733960;
+  --glint: #cfe4ff54;
+}
+
+[data-ae-theme="dark"] header nav a[aria-current] {
+  background: var(--ae-light), var(--ae-mist);
+  color: var(--ae-text);
+}
+body::before, body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0;
+}
+body::before {
+  background:
+    radial-gradient(ellipse at 0 0, var(--sky), transparent 57%),
+    radial-gradient(ellipse at 46% 91%, var(--rose), transparent 57%),
+    radial-gradient(ellipse at 72% 3%, var(--ae-warning-soft), transparent 52%),
+    radial-gradient(ellipse at 95% 80%, var(--ae-mint), transparent 50%), var(--ae-bg);
+}
+body::after {
+  background: url(planes.svg) center / cover;
+}
+[data-ae-theme="dark"] body::after { opacity: .32; }
+@media (forced-colors: active) {
+  body::before, body::after { display: none; }
+}
+
+:where(a, button, label, summary, input, select, textarea) { -webkit-tap-highlight-color: transparent; }
+:where(.brand, header nav a, .filters button, .link) {
+  transition: background-color var(--ae-fast), box-shadow var(--ae-fast), transform var(--ae-fast) var(--ae-ease);
+}
+:is(.brand, header nav a, .filters button, .link):active {
+  background-color: var(--ae-mist);
+  transform: translateY(1px) scale(.985);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.brand, header nav a, .filters button, .link):active { transform: none; }
+}
