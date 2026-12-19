@@ -1,0 +1,72 @@
+# Aether UI
+
+[简体中文](README.md) · English
+
+**Design language v0.1.0 · Web component library v0.1.0**
+
+Aether uses geometry to organize information, with soft ambient colors and selective translucency to convey depth. The first Web release uses **Aether Mist** as its visual reference and ships native HTML, CSS and JavaScript components you can copy into your project.
+
+## Preview offline
+
+Download and extract the project. Double-click [index.html](index.html) at the root or open [platforms/web/index.html](platforms/web/index.html) in a recent version of Chrome. Pages work over `file://` without a server, network connection, Node.js, a package manager, a framework or a build step.
+
+- [Component gallery](platforms/web/index.html#components): search components, try interactions and inspect example code.
+- [Design foundations](platforms/web/index.html#foundations): compare light and dark themes, materials and densities.
+- [Aether Flow examples](platforms/web/index.html#examples): explore the [landing page](platforms/web/examples/landing.html), [focus dashboard](platforms/web/examples/dashboard.html) and [preferences](platforms/web/examples/settings.html).
+
+## Use in your own page
+
+Copy `aether.css` and `aether.js` from [platforms/web/dist](platforms/web/dist/) into a new folder. Save the code below as `demo.html` in that same folder. Double-click the file and select “View details”.
+
+```html
+<!doctype html>
+<html lang="en" data-ae-theme="light" data-ae-density="comfortable">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Today's focus</title>
+  <link rel="stylesheet" href="./aether.css">
+  <script src="./aether.js" defer></script>
+  <style>
+    body { margin: 24px; color: var(--ae-text); background: var(--ae-bg); font-family: var(--ae-font); }
+    main { max-width: 32rem; margin: 10vh auto; }
+  </style>
+</head>
+<body>
+  <main class="ae-card ae-solid">
+    <h1>Today's focus</h1>
+    <p>3 sessions completed, 75 minutes total.</p>
+    <button type="button" class="ae-btn ae-btn-primary" data-ae-open="info">View details</button>
+  </main>
+  <dialog class="ae-dialog" id="info" aria-labelledby="info-title">
+    <h2 id="info-title">How we count time</h2>
+    <p>Only completed sessions count.</p>
+    <button type="button" class="ae-btn" data-ae-close autofocus>Got it</button>
+  </dialog>
+</body>
+</html>
+```
+
+`aether.css` includes the variables and works alone for CSS-only components. For variables alone, use `aether-tokens.css` on its own. Load the classic script with `defer` for tabs, dialogs, enhanced dropdowns and `window.Aether.toast('Saved')`. Your page handles application logic and appearance controls. Set these attributes on `<html>`:
+
+| Attribute | Values |
+| --- | --- |
+| `data-ae-theme` | `light` (default), `dark` |
+| `data-ae-density` | `compact`, `comfortable` (default), `spacious` |
+| `data-ae-transparency` | `reduced` to reduce transparency; omit to respect system preferences |
+
+## Repository and documentation
+
+| Path | Contents |
+| --- | --- |
+| [foundations/tokens.json](foundations/tokens.json) | Platform-independent colors, dimensions, typography, shadows, materials and motion |
+| [docs/design-language.md](docs/design-language.md) | Brand and composition, Pure / Mist / Prism, material selection and fallbacks |
+| [docs/components.md](docs/components.md) | Component usage, interaction states, keyboard behavior and accessibility |
+| [docs/architecture.md](docs/architecture.md) | Native mappings, verification, independent releases, first-version approval and Studio roadmap |
+| [platforms/web/](platforms/web/) | First reference implementation: `dist/` library, `gallery/` showcase assets and `examples/` pages |
+
+The gallery, examples and detailed specifications are in Chinese. One monorepo holds the shared design language. Each platform implements, tests and releases its own library and declares the design language version it targets. Web ships first; native libraries in other languages will follow as needed. **Work on Aether Studio begins after the user approves the first Web version.**
+
+## License
+
+[Apache License 2.0](LICENSE) (`Apache-2.0`).

@@ -1,0 +1,111 @@
+# Aether 组件行为 · v0.1.0
+
+[设计语言](design-language.md) · [Web 接入](../README.md) · [交互展示](../platforms/web/index.html#components)
+
+跨平台共享的是组件的用途、状态变化与可感知结果。以下用 Web v0.1.0 说明如何实现。先写语义完整的静态 HTML，再加载 `aether.css` 与 `defer` 经典脚本 `aether.js`。脚本在文档就绪时识别现有结构；页面处理业务事件、提交、数据和主题选择。复制多组代码时同步替换所有 ID 和关联属性。
+
+## 状态与可访问性
+
+| 状态 | 应有反馈 | 检查方法 |
+| --- | --- | --- |
+| 默认、悬停、按下 | 从初始文字就能知道用途；悬停提亮或加深，按下及时反馈 | 触摸、键盘也能完成同一动作；悬停时页面不跳动 |
+| 聚焦、选中 | 焦点环标记当前位置，选中另有形状、图标或底色与语义状态 | Tab / Shift+Tab 按阅读顺序进出，焦点不被圆角、滚动区或浮层遮挡 |
+| 禁用、只读 | 优先用原生 `disabled` 禁止操作，解释恢复条件；允许复制的文字用 `readonly` | 禁用项无法误触；仅写 `aria-disabled` 时需页面主动阻止行为 |
+| 加载、空、失败 | 忙碌区域用 `aria-busy`，阻止重复提交；空列表交代下一步；失败保留输入与重试入口 | 状态结束恢复操作，读屏能获得结果；超时后仍可找到错误信息 |
+
+以 WCAG 2.2 AA 为验收目标：普通文字与实际背景至少 **4.5:1**，大字（常规 ≥18pt 或粗体 ≥14pt）至少 **3:1**；辨识控件和状态所需的图形、边界与焦点指示对相邻颜色至少 **3:1**。操作目标按至少 24×24 CSS px 或满足间隔例外检查；触控布局优先 44×44 或平台更大要求，可扩大关联标签的热区。验证 200% 字号与 320 CSS px 窄屏。分别打开高对比、减少动态效果和减少透明度，检查文字、轮廓、选择标记与焦点。用读屏核查名称、角色、值、状态及播报次数。
+
+## 表面与动作
+
+```html
+<article class="ae-card ae-solid">
+  <h2>今日专注</h2>
+  <button type="button" class="ae-btn ae-btn-primary">开始专注</button>
+  <button type="button" class="ae-btn">修改目标</button>
+</article>
+```
+
+- `.ae-card` 搭配一个材质类 `.ae-solid`、`.ae-soft`、`.ae-frosted` 或 `.ae-glass`，按[材质矩阵](design-language.md)选择。卡片内用独立按钮执行动作，跳转使用真实链接。
+- `.ae-btn` 默认次按钮；`.ae-btn-primary` 强调一组内的主要动作，`.ae-btn-soft` 用于次强调，`.ae-btn-ghost` 用于低权重操作，`.ae-btn-danger` 配明确后果，如「删除记录」。不可逆动作先确认，初始焦点给安全选项。
+- `.ae-btn-sm`、`.ae-btn-lg` 调整尺寸；`.ae-btn-icon` 仅图标时提供 `aria-label` 并隐藏装饰 SVG 的读屏语义。普通按钮用 Enter 或空格激活；切换型按钮维持稳定名称，用 `aria-pressed` 表达状态。
+
+## 输入与选择
+
+```html
+<label for="goal">专注目标（分钟）</label>
+<input class="ae-input" id="goal" type="number" min="5" max="90" required aria-describedby="goal-help">
+<p id="goal-help">请输入 5 到 90 之间的整数。</p>
+<label>提示音<select class="ae-select"><option>风铃</option><option>海浪</option></select></label>
+<label>备注<textarea class="ae-textarea" rows="3"></textarea></label>
+<label><input class="ae-switch" type="checkbox" role="switch"> 播放提示音</label>
+<label><input class="ae-check" type="checkbox"> 记住选择</label>
+<fieldset>
+  <legend>休息时间</legend>
+  <label><input class="ae-radio" type="radio" name="rest" value="5" checked> 5 分钟</label>
+  <label><input class="ae-radio" type="radio" name="rest" value="10"> 10 分钟</label>
+</fieldset>
+<label>音量<input class="ae-range" type="range" min="0" max="100" value="70"></label>
+```
+
+可见标签独立于占位符。必填和取值范围写清楚；验证失败时在控件设 `aria-invalid="true"`，将修正建议与帮助文字一起用 `aria-describedby` 关联，提交时定位首个错误，修正后清除错误状态。
+
+即时开关与多选框以原生 `checked` 为准，空格切换；互斥项共用 `name`，方向键选取。范围控件用方向键调整，必要时显示当前值与单位，并在 `input` 事件中同步 `aria-valuetext`。选择框保留系统弹层，文本框允许中文输入法完成组词再响应快捷键。
+
+## 状态与数据
+
+```html
+<span class="ae-badge ae-success">已完成</span>
+<span class="ae-badge ae-warning">即将到期</span>
+<span class="ae-badge ae-danger">需要处理</span>
+<div class="ae-alert" role="status">偏好已保存。</div>
+<label>每周进度 <progress class="ae-progress" max="100" value="68">68%</progress> 68%</label>
+<table class="ae-table">
+  <caption>本周专注记录</caption>
+  <thead><tr><th scope="col">日期</th><th scope="col">时长</th></tr></thead>
+  <tbody><tr><th scope="row">周一</th><td>45 分钟</td></tr></tbody>
+</table>
+```
+
+`.ae-badge` 默认中性，状态色配文字。普通结果更新用 `role="status"`，需要立即注意的动态错误用 `role="alert"`，同一变化只播报一次。短暂反馈可在页面事件中调用 `window.Aether.toast('偏好已保存')`，参数作为纯文本礼貌播报，焦点留在任务处。需采取行动的消息保留在页面内。进度未知时省略 `value` 并将数值文案改为「处理中」。窄屏数据表用有名称、可聚焦的局部滚动区保留列关系。
+
+## 标签页 Tabs
+
+```html
+<section class="ae-tabs">
+  <div role="tablist" aria-label="设置分组">
+    <button type="button" class="ae-tab" role="tab" aria-selected="true" aria-controls="appearance" id="appearance-tab">外观</button>
+    <button type="button" class="ae-tab" role="tab" aria-selected="false" aria-controls="focus" id="focus-tab" tabindex="-1">专注</button>
+  </div>
+  <div id="appearance" role="tabpanel" aria-labelledby="appearance-tab" tabindex="0">主题偏好</div>
+  <div id="focus" role="tabpanel" aria-labelledby="focus-tab" tabindex="0" hidden>专注目标</div>
+</section>
+```
+
+每组只有一个可用标签在 Tab 顺序内。左右方向键循环移动并立即选中，Home / End 跳到首尾，跳过禁用项。面板随选择同步 `hidden`，Tab 可进入当前面板。采用此模式时内容应已在本地准备好。
+
+## 对话框 Dialog
+
+```html
+<button type="button" class="ae-btn" data-ae-open="about">查看说明</button>
+<dialog class="ae-dialog" id="about" aria-labelledby="about-title">
+  <h2 id="about-title">专注时长</h2>
+  <p>只统计已完成的轮次。</p>
+  <button type="button" class="ae-btn" data-ae-close autofocus>知道了</button>
+</dialog>
+```
+
+ID 引用不带 `#`。基于原生 `showModal()`，进入后焦点应在框内，背景暂不可操作；关闭按钮、Escape 或点击外侧遮罩关闭并恢复触发点。始终保留可见关闭按钮。涉及表单时，仅在验证和保存成功后关闭；取消和遮罩关闭不得自动提交。
+
+## 下拉操作 Dropdown
+
+```html
+<details class="ae-dropdown">
+  <summary class="ae-btn">更多操作</summary>
+  <div class="ae-menu">
+    <button type="button">复制链接</button>
+    <button type="button">导出记录</button>
+  </div>
+</details>
+```
+
+沿用原生展开控件与按钮语义。Enter / 空格切换展开，Tab 可进入操作；上下键导航，Home / End 移至首尾。Escape 收起并回到摘要，点击外部或选择操作后收起。页面负责绑定操作；定位时检查视口边缘和祖先容器的裁剪。
