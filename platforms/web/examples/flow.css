@@ -27,6 +27,7 @@ a:focus-visible { outline: none; box-shadow: var(--ae-focus-shadow); }
 .bar.ae-glass {
   --ae-elevation: 0 4px 18px rgb(28 54 101 / 6%);
 }
+.bar, .bar nav a, .link, .field, :where(#list) label, .dial, .scene .terrace, .ae-spatial-panel { border: 0; }
 .brand { border-radius: var(--ae-radius-md); justify-self: start; gap: 8px; font-size: 19px; font-weight: 750; letter-spacing: -.04em; }
 .bar .actions { justify-self: end; gap: 6px; }
 .bar nav { gap: 4px; }

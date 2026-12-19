@@ -15,6 +15,7 @@ header.ae-card.ae-glass {
   position: sticky; top: 0; z-index: 20; border-radius: 0; padding: 0;
   --ae-elevation: 0 4px 18px rgb(28 54 101 / 6%);
 }
+header.ae-card, .lookup, .lookup input, kbd, .tool, .ae-badge, .swatch i, #source { border: 0; }
 .bar, .brand, header nav, .lookup, .version, .controls, .filters, .filters button, .between, .dialog-title, .preview, .swatch { display: flex; align-items: center; }
 .bar { height: 72px; gap: 16px; }
 .brand { border-radius: var(--ae-radius-md); gap: 9px; font: 700 23px/1 Arial, sans-serif; letter-spacing: -.8px; }
@@ -36,9 +37,12 @@ kbd { font: 14px/20px monospace; text-align: center; min-width: 22px; background
 .tool:hover { color: var(--ae-primary); }
 
 .hero {
+  --ae-edge: 0 0 transparent;
   display: flex; align-items: center; position: relative; min-height: clamp(196px, 17vw, 224px);
   overflow: hidden; border-radius: 28px; margin: 28px 0; padding: 26px clamp(26px, 4vw, 52px);
+  box-shadow: var(--ae-shadow);
 }
+[data-ae-theme="dark"] .hero { --ae-edge: 0 0 transparent; box-shadow: var(--ae-shadow); }
 .terrace { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; pointer-events: none; mask-image: linear-gradient(to right, transparent, #000 24%); }
 .intro { position: relative; }
 .version { gap: 8px; color: var(--ae-primary); font: 700 15px/1 Arial, sans-serif; }
