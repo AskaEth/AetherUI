@@ -102,7 +102,7 @@ footer { padding-block: 42px; text-align: center; font-size: 13px; color: var(--
 #foundations > h2 { margin: 32px 0 16px; }
 .swatch { gap: 16px; }
 .swatch i { width: 52px; height: 52px; border: 1px solid var(--ae-border); border-radius: 14px; }
-code { color: var(--ae-primary); }
+.swatch code { color: var(--ae-primary); }
 .example h2 { margin-top: 22px; display: flex; align-items: center; justify-content: space-between; }
 .example p { margin: 6px 0 0; }
 .example:hover { border-color: var(--ae-primary); color: var(--ae-primary); }
@@ -124,6 +124,12 @@ code { color: var(--ae-primary); }
 #snippet p, #copy-result { font-size: 14px; }
 #source { width: 100%; margin-bottom: 16px; padding: 14px; color: var(--ae-text); background: var(--ae-bg); border: 1px solid var(--ae-border); border-radius: var(--ae-radius-md); font: 14px/1.6 monospace; resize: vertical; max-height: 48vh; }
 
+@media (min-width: 611px) and (max-width: 1100px) {
+  .silk {
+    -webkit-mask-image: linear-gradient(to right, transparent 20%, black 28%);
+    mask-image: linear-gradient(to right, transparent 20%, black 28%);
+  }
+}
 @media (max-width: 1060px) {
   .wrap { width: 94%; }
   .grid { gap: 14px; }
