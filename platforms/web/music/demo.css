@@ -75,13 +75,16 @@ h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 650; line-he
 }
 .studio > *, #mini { min-width: 0; }
 .studio:has(#deck[hidden]) { grid-template-columns: 1.25fr 1fr; }
-#mini {
-  position: sticky;
-  bottom: max(var(--gap), env(safe-area-inset-bottom));
-  z-index: 2;
-  margin-top: auto;
+#mini { margin-top: auto; flex: none; }
+@media (min-height: 440px) {
+  body:has(#mini:not([hidden])) { height: 100dvh; }
+  body:has(#mini:not([hidden])) main {
+    overflow: auto;
+    margin: calc(-1 * var(--gap));
+    padding: var(--gap);
+    scroll-padding: var(--gap);
+  }
 }
-html:has(#mini:not([hidden])) { scroll-padding-block-end: calc(160px + env(safe-area-inset-bottom)); }
 #playlist {
   padding: 10px;
   text-align: end;
@@ -125,9 +128,6 @@ html:has(#mini:not([hidden])) { scroll-padding-block-end: calc(160px + env(safe-
   .wordmark img { width: 26px; height: 26px; }
   .mast .actions { gap: 4px; }
   .mast .ae-select { padding-inline: 4px; }
-}
-@media (max-height: 680px) {
-  #mini { position: static; }
 }
 @media (forced-colors: active), (prefers-contrast: more) {
   .horizon { display: none; }
