@@ -1,0 +1,202 @@
+:root {
+  --ae-scheme: light;
+  --ae-bg: #f8fbfd;
+  --ae-surface: #ffffff;
+  --ae-text: #202b3b;
+  --ae-muted: #334256;
+  --ae-border: #dce6ef;
+  --ae-line: #43556a;
+  --ae-primary: #20577f;
+  --ae-on-primary: #ffffff;
+  --ae-soft: #edf5fa;
+  --ae-accent: #77324e;
+  --ae-success: #07553d;
+  --ae-success-soft: #eaf6f0;
+  --ae-warning: #693900;
+  --ae-warning-soft: #fff4df;
+  --ae-danger: #891939;
+  --ae-danger-soft: #fff0f2;
+  --ae-on-danger: #ffffff;
+  --ae-mist: #cbe7f5;
+  --ae-iris: #e5dff0;
+  --ae-peach: #f3d5de;
+  --ae-mint: #d6eaf2;
+  --ae-action-tint: #042a53;
+  --ae-data-blue: #245f91;
+  --ae-data-rose: #98425e;
+  --ae-data-teal: #1e6a62;
+  --ae-data-slate: #53506f;
+  --ae-action-ink: var(--ae-action-tint);
+  --ae-focus-shadow: 0 0 4px 3px var(--ae-accent), 0 0 16px 4px var(--ae-mist);
+}
+
+:root[data-ae-theme="dark"] {
+  --ae-scheme: dark;
+  --ae-bg: #0d1219;
+  --ae-surface: #151d27;
+  --ae-text: #edf3f8;
+  --ae-muted: #dce7f1;
+  --ae-border: #354452;
+  --ae-line: #c1d5e7;
+  --ae-primary: #b3daff;
+  --ae-on-primary: #091b2a;
+  --ae-soft: #1d2b37;
+  --ae-accent: #ffcfdd;
+  --ae-success: #83d8b6;
+  --ae-success-soft: #18372e;
+  --ae-warning: #f2c77f;
+  --ae-warning-soft: #3c3020;
+  --ae-danger: #ffa9b7;
+  --ae-danger-soft: #40232b;
+  --ae-on-danger: #34151c;
+  --ae-mist: #28536c;
+  --ae-iris: #393746;
+  --ae-peach: #563341;
+  --ae-mint: #273f51;
+  --ae-action-tint: #d3edff;
+  --ae-data-blue: #a7d2fa;
+  --ae-data-rose: #f0afc7;
+  --ae-data-teal: #96d9ca;
+  --ae-data-slate: #c5c2e5;
+}
+
+:root[data-ae-palette="ice"] {
+  --ae-bg: #f7fbfd;
+  --ae-primary: #145970;
+  --ae-accent: #114b62;
+  --ae-soft: #eaf4f9;
+  --ae-mist: #c5e7f5;
+  --ae-iris: #dce7f0;
+  --ae-peach: #ecdde2;
+  --ae-action-tint: #002f43;
+  --ae-data-blue: #195c78;
+  --ae-data-rose: #98536a;
+  --ae-data-teal: #276b71;
+  --ae-data-slate: #4c5e70;
+}
+:root[data-ae-palette="ice"][data-ae-theme="dark"] {
+  --ae-bg: #0c131a;
+  --ae-primary: #a4e0f6;
+  --ae-accent: #b8edff;
+  --ae-soft: #1a2c37;
+  --ae-mist: #24566f;
+  --ae-iris: #303d48;
+  --ae-peach: #46343a;
+  --ae-action-tint: #cff7ff;
+  --ae-data-blue: #a6e3f4;
+  --ae-data-rose: #f1b9cd;
+  --ae-data-teal: #98ddd5;
+  --ae-data-slate: #bfd0df;
+}
+
+:root[data-ae-palette="blush"] {
+  --ae-bg: #fcf9fb;
+  --ae-primary: #843859;
+  --ae-accent: #603a73;
+  --ae-soft: #f7eef3;
+  --ae-mist: #d6e7f2;
+  --ae-iris: #e8d8e5;
+  --ae-peach: #f2d5e0;
+  --ae-action-tint: #4b0d2c;
+  --ae-data-blue: #3c6280;
+  --ae-data-rose: #793c60;
+  --ae-data-teal: #8a574d;
+  --ae-data-slate: #594b71;
+}
+:root[data-ae-palette="blush"][data-ae-theme="dark"] {
+  --ae-bg: #151116;
+  --ae-surface: #1d1720;
+  --ae-text: #f6edf3;
+  --ae-muted: #e6dbe3;
+  --ae-border: #493847;
+  --ae-line: #d4c0d0;
+  --ae-primary: #fac3db;
+  --ae-on-primary: #32121f;
+  --ae-accent: #e8ceff;
+  --ae-soft: #30232d;
+  --ae-mist: #314958;
+  --ae-iris: #493747;
+  --ae-peach: #593448;
+  --ae-action-tint: #ffe1f0;
+  --ae-data-blue: #b5d9f4;
+  --ae-data-rose: #efb5d1;
+  --ae-data-teal: #f0c3a1;
+  --ae-data-slate: #d2c0e6;
+}
+
+:root[data-ae-palette="twilight"] {
+  --ae-bg: #fafafc;
+  --ae-primary: #2b5080;
+  --ae-accent: #832a35;
+  --ae-soft: #eef1f7;
+  --ae-mist: #cedced;
+  --ae-iris: #e4e0eb;
+  --ae-peach: #f0d9dd;
+  --ae-action-tint: #14285b;
+  --ae-data-blue: #285789;
+  --ae-data-rose: #994149;
+  --ae-data-teal: #3e6d66;
+  --ae-data-slate: #564d76;
+}
+:root[data-ae-palette="twilight"][data-ae-theme="dark"] {
+  --ae-bg: #101219;
+  --ae-surface: #171923;
+  --ae-text: #f0f2f8;
+  --ae-muted: #dce0ed;
+  --ae-border: #3b4051;
+  --ae-line: #bdc7df;
+  --ae-primary: #b2ceff;
+  --ae-on-primary: #102036;
+  --ae-accent: #ffcbc7;
+  --ae-soft: #242b39;
+  --ae-mist: #354b67;
+  --ae-iris: #383744;
+  --ae-peach: #56313c;
+  --ae-action-tint: #d9e8ff;
+  --ae-data-blue: #adcbf3;
+  --ae-data-rose: #ffc2bc;
+  --ae-data-teal: #9fe0d3;
+  --ae-data-slate: #d0c8ee;
+}
+
+:root[data-ae-palette="midnight"] {
+  --ae-bg: #f7f9fc;
+  --ae-primary: #214569;
+  --ae-accent: #743049;
+  --ae-soft: #ecf1f6;
+  --ae-mist: #cfdfed;
+  --ae-iris: #dfdde8;
+  --ae-peach: #f0d6df;
+  --ae-action-tint: #0c2240;
+  --ae-data-blue: #294e78;
+  --ae-data-rose: #934259;
+  --ae-data-teal: #286b66;
+  --ae-data-slate: #56516c;
+}
+:root[data-ae-palette="midnight"][data-ae-theme="dark"] {
+  --ae-bg: #090d13;
+  --ae-surface: #121820;
+  --ae-text: #f0f3f8;
+  --ae-muted: #dce4ed;
+  --ae-border: #333e4a;
+  --ae-line: #bdcad8;
+  --ae-primary: #ffbcd5;
+  --ae-on-primary: #2a1320;
+  --ae-accent: #bbdfff;
+  --ae-soft: #182530;
+  --ae-mist: #23465f;
+  --ae-iris: #302f3b;
+  --ae-peach: #4d2c39;
+  --ae-action-tint: #ffe0ec;
+  --ae-data-blue: #b5d9f4;
+  --ae-data-rose: #f4bad2;
+  --ae-data-teal: #9fdfcf;
+  --ae-data-slate: #d0c4e8;
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  :root, :root[data-ae-theme], :root[data-ae-palette], :root[data-ae-theme][data-ae-palette] {
+    --ae-muted: var(--ae-text);
+    --ae-line: var(--ae-text);
+  }
+}
