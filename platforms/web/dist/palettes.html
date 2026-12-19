@@ -34,7 +34,7 @@
     .sample-card h2 { margin-bottom: .3rem; }
     .sample-card > p { margin-bottom: 1rem; }
     .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .55rem; }
-    .swatch { min-width: 0; padding: .55rem; border-radius: var(--ae-radius-sm); background: var(--swatch); color: var(--ae-text); font-size: .75rem; overflow-wrap: anywhere; }
+    .swatch { min-width: 0; padding: .55rem; border-radius: var(--ae-radius-sm); background: var(--swatch); color: var(--ae-on-primary); font-size: .75rem; overflow-wrap: anywhere; }
     .swatch span { display: block; margin-top: 1.2rem; font-weight: 650; }
     .swatch code { font-size: .7rem; }
     .chart { width: 100%; height: auto; margin-top: 1rem; overflow: visible; }
@@ -132,7 +132,8 @@
         <div class="legend" aria-label="数据系列">
           <span class="blue">使用量</span><span class="rose">专注</span><span class="teal">成功</span><span class="slate">基线</span>
         </div>
-        <div class="status" aria-label="状态颜色">
+        <div class="status" aria-label="预览操作与状态颜色">
+          <button type="button" class="ae-btn ae-btn-primary" id="sample-action">主操作预览</button>
           <span class="ae-badge ae-success">已完成</span>
           <span class="ae-badge ae-warning">待确认</span>
           <span class="ae-badge ae-danger">需处理</span>

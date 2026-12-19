@@ -26,7 +26,7 @@
   --ae-data-rose: #98425e;
   --ae-data-teal: #1e6a62;
   --ae-data-slate: #53506f;
-  --ae-action-ink: var(--ae-action-tint);
+  --ae-action-ink: var(--ae-primary);
   --ae-focus-shadow: 0 0 4px 3px var(--ae-accent), 0 0 16px 4px var(--ae-mist);
 }
 
@@ -192,6 +192,17 @@
   --ae-data-rose: #f4bad2;
   --ae-data-teal: #9fdfcf;
   --ae-data-slate: #d0c4e8;
+}
+
+@supports ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) and (color: color-mix(in srgb, blue, white)) {
+  @media not ((prefers-reduced-transparency: reduce) or (prefers-contrast: more) or (forced-colors: active)) {
+    :root:not([data-ae-transparency="reduced"]) {
+      --ae-action-ink: var(--ae-action-tint);
+    }
+    :root[data-ae-theme="dark"]:not([data-ae-transparency="reduced"]) {
+      --ae-action-ink: var(--ae-action-tint);
+    }
+  }
 }
 
 @media (prefers-contrast: more), (forced-colors: active) {

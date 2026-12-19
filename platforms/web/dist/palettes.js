@@ -10,12 +10,17 @@
   const result = document.getElementById('contrast');
   const copyResult = document.getElementById('copy-result');
   const validPalettes = new Set(['default', 'ice', 'blush', 'twilight', 'midnight']);
+  let contrastFrame, contrastTimer;
 
-  function hexToRgb(value) {
-    const hex = value.trim().replace(/^#/, '');
-    if (!/^(?:[\da-f]{3}|[\da-f]{6})$/i.test(hex)) return null;
-    const full = hex.length === 3 ? Array.from(hex, digit => digit + digit).join('') : hex;
-    return [0, 2, 4].map(index => parseInt(full.slice(index, index + 2), 16) / 255);
+  function cssColorToRgb(value) {
+    if (!CSS.supports('color', value)) return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) return null;
+    context.fillStyle = value;
+    context.fillRect(0, 0, 1, 1);
+    return Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3).map(channel => channel / 255);
   }
 
   function luminance(rgb) {
@@ -24,7 +29,7 @@
   }
 
   function ratio(foreground, background) {
-    const a = hexToRgb(foreground), b = hexToRgb(background);
+    const a = cssColorToRgb(foreground), b = cssColorToRgb(background);
     if (!a || !b) return null;
     const values = [luminance(a), luminance(b)].sort((left, right) => right - left);
     return (values[0] + .05) / (values[1] + .05);
@@ -74,10 +79,17 @@
     for (const [id, key] of [['primary-value', 'primary'], ['accent-value', 'accent'], ['blue-value', 'data-blue'], ['rose-value', 'data-rose']]) {
       document.getElementById(id).textContent = currentColor(key);
     }
-    const textRatio = ratio(currentColor('text'), currentColor('bg'));
-    const actionRatio = ratio(currentColor('on-primary'), currentColor('action-tint'));
-    const chartRatio = ratio(currentColor('data-blue'), currentColor('surface'));
-    result.textContent = `正文 / 画布 ${textRatio?.toFixed(2)}:1 · 主操作字色 / 染色底 ${actionRatio?.toFixed(2)}:1 · 图表蓝 / 实色面 ${chartRatio?.toFixed(2)}:1。图表与透明控件仍需在真实合成背景上核验。`;
+    cancelAnimationFrame(contrastFrame);
+    clearTimeout(contrastTimer);
+    contrastFrame = requestAnimationFrame(() => {
+      contrastTimer = window.setTimeout(() => {
+        const textRatio = ratio(currentColor('text'), currentColor('bg'));
+        const action = getComputedStyle(document.getElementById('sample-action'));
+        const actionRatio = ratio(action.color, action.backgroundColor);
+        const chartRatio = ratio(currentColor('data-blue'), currentColor('surface'));
+        result.textContent = `正文 / 画布 ${textRatio?.toFixed(2)}:1 · 主操作按钮 computed color / background-color ${actionRatio?.toFixed(2)}:1 · 图表蓝 / 实色面 ${chartRatio?.toFixed(2)}:1。图表与透明控件仍需在真实合成背景上核验。`;
+      }, 220);
+    });
     source.value = makeSnippet();
     copyResult.textContent = '';
   }
