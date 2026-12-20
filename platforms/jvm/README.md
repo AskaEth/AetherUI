@@ -44,7 +44,15 @@ platforms/jvm/
     │   │   ├── AetherButton.java           主/次/危险按钮与状态
     │   │   ├── AetherBadge.java            中性/成功/警告/危险徽标
     │   │   ├── AetherSwitch.java           原生绘制开关与状态过渡
-    │   │   └── AetherLabel.java            排版角色文本辅助组件
+    │   │   ├── AetherLabel.java            排版角色文本辅助组件
+    │   │   ├── AetherTextField.java        单行输入框（占位/非法/焦点/禁用，包装原生 JTextField）
+    │   │   ├── AetherCheckbox.java         复选框（勾选/半选/焦点/禁用与勾选过渡）
+    │   │   ├── AetherRadio.java            单选按钮（圆形/圆角切换、选中点过渡）
+    │   │   ├── AetherRadioGroup.java       单选互斥组
+    │   │   ├── AetherSlider.java           滑块（轨道/已播放主色/拇指、键盘与拖动）
+    │   │   ├── AetherProgress.java         进度条（主色填充与 slow 过渡）
+    │   │   ├── AetherAlert.java            提示条（信息/成功/警告/危险 + 标题/多行）
+    │   │   └── AetherTabs.java             标签页（柔彩标签栏、强调色下划线、可选内容面板）
     │   └── demo/AetherDemo.java            可运行示例（窗口 + 无头导出）
     └── verify/java/aether/ui/verify/
         └── AetherUiVerification.java       最小验证：token 对齐 + 无头渲染断言
@@ -132,6 +140,29 @@ AetherSwitch sound = new AetherSwitch(theme, true);
 AetherLabel label = new AetherLabel(theme, "只统计已完成的轮次。",
         Typography.Role.CAPTION, ColorRole.MUTED);
 
+AetherTextField goal = new AetherTextField(theme, "输入专注目标");
+goal.setInvalid(false);
+
+AetherCheckbox remember = new AetherCheckbox(theme, "记住选择", true);
+AetherRadioGroup restGroup = new AetherRadioGroup();
+AetherRadio rest5 = new AetherRadio(theme, "5 分钟", true);
+AetherRadio rest10 = new AetherRadio(theme, "10 分钟");
+restGroup.add(rest5);
+restGroup.add(rest10);
+
+AetherSlider volume = new AetherSlider(theme, 0, 100, 70);
+AetherProgress progress = new AetherProgress(theme, 0.4);
+progress.setValue(0.8);                  // slow 220ms 过渡
+
+AetherAlert alert = new AetherAlert(theme, "同步失败，请重试。", AetherAlert.Tone.DANGER);
+alert.setTitle("同步提示");              // 可选标题；消息支持 \n 多行
+
+AetherTabs tabs = new AetherTabs(theme);
+tabs.addTab("概览");
+tabs.addTab("记录", new AetherLabel(theme, "今日完成 3 轮。"));
+tabs.addTab("设置");
+tabs.setSelectedIndex(1);
+
 // 局部覆盖：null 恢复跟随全局
 primary.setSurfaceModeOverride(SurfaceMode.MICA);
 primary.setTransparencyOverride(TransparencyLevel.FROSTED);
@@ -148,6 +179,13 @@ Aether.applyTheme(card, theme.withThemeMode(ThemeMode.DARK).withPaletteName(Pale
 - **AetherBadge**：中性/成功/警告/危险；状态色文字配 `successSoft/warningSoft/dangerSoft` 柔色底，微型圆角（8/3/0），无边框。
 - **AetherSwitch**：原生绘制 44×24 轨道 + 18px 滑块，状态变化时轨道颜色与位置按 fast 140ms + `Motion.EASE` 平滑过渡，快速反向从当前位置继续；`setCheckedImmediate` / `setKnobProgress` 供确定性渲染；减少动效直接到终态；鼠标点击、Space 切换，支持 `ChangeListener`。
 - **AetherLabel**：按排版角色与语义色绘制文本（辅助组件）。
+- **AetherTextField**：单行输入框，内部包装透明 `JTextField` 以保留原生编辑与中文输入法；支持占位、`setInvalid`（`dangerSoft` 底 + 危险色焦点轮廓）、可编辑切换、禁用（55% 不透明度）；悬停/聚焦强调按 fast 140ms + `Motion.EASE` 过渡，焦点显示强调色虚线轮廓与短方向投影；暴露 `textField()` 供宿主绑定文档监听。
+- **AetherCheckbox**：20px 复选框 + 可选标签；未选中 `trackInk`、选中主色（半透明档使用 `controlGlass.actionInk`），`onPrimary` 勾线按 fast 过渡缩放；支持半选横线、焦点环、禁用与键盘 Space、点击切换；圆角走 MICRO 桶（default 8 / subtle 3 / none 0）。
+- **AetherRadio / AetherRadioGroup**：20px 单选控件 + 可选标签，默认/Subtle 为圆形、`none` 为直角；`onPrimary` 内点 8px 按 fast 过渡缩放；`AetherRadioGroup` 保证互斥选中，支持点击、Space、焦点环与禁用。
+- **AetherSlider**：透明容器 + 6px 轨道 + 14×18 拇指；已播放轨道与拇指使用主色与 `controlGlass` / 透明度档不透明度，轨道未播放段使用 `trackInk`；值变化按 fast 过渡，按压拇指缩放 1.1、松开按 `releaseEase` 回弹（减少动效直接终态）；支持点击/拖动、方向键、PageUp/PageDown、Home/End 与步进取整。
+- **AetherProgress**：8px 进度条，轨道 `trackInk`、已播放主色；`setValue` 按 slow 220ms + `Motion.EASE` 过渡，减少动效直接到达；支持 0..1 裁剪与可访问百分比描述。
+- **AetherAlert**：信息/成功/警告/危险四档提示条，使用 `surface` 或 `successSoft/warningSoft/dangerSoft` 柔色底与对应状态文字色，带前置状态圆点、控制圆角、单向柔影与可选标题/多行文本；无边框、无内阴影。
+- **AetherTabs**：柔彩磨砂标签栏（`density.controlHeight` 高、CONTROL 圆角、内部 4px 间距），选中标签抬高柔影面并绘制主色短下划线，选中过渡按 slow 220ms + `Motion.EASE`（缩放 0.94→1、下划线 0.35→1）；支持左右方向键/Home/End（循环）、鼠标点击、焦点环、禁用；可选内容面板随选中项切换并与 `Aether.applyTheme` 递归联动。
 
 ## 表面合成、圆角与回退
 
@@ -170,7 +208,7 @@ mkdir -p build/classes build/verify-classes
 javac -encoding UTF-8 -Xlint:all -d build/classes $(find src/main/java -name '*.java')
 javac -encoding UTF-8 -Xlint:all -cp build/classes -d build/verify-classes $(find src/verify/java -name '*.java')
 java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.verify.AetherUiVerification
-# 结果：Aether UI JVM verification PASSED (1081 checks)
+# 结果：Aether UI JVM verification PASSED (1271 checks)
 ```
 
 验证内容：
@@ -181,6 +219,11 @@ java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.v
    - 按钮：主/次/危险语义色与文字色、悬停/按压/焦点/禁用状态绘制差异与事件、按压缩放 0.98 与回弹、键盘激活、禁用不触发、语义控制面在四档表面下的 alpha 顺序。
    - 徽标：四档状态软底与语义文字色、深浅主题、圆角与无边框。
    - 开关：off/on/中间态轨道混合与滑块位置、焦点环、禁用 alpha、动画过渡完成、减少动效立即到达、鼠标切换。
+   - 输入框：密度高度、占位色、焦点/非法状态轮廓（正常强调色、非法危险色）、`dangerSoft` 底、文本色与占位替换、动作事件转发、悬停强调过渡与回落、可编辑切换、禁用 alpha、圆角覆盖、local/global 表面与半透明 alpha。
+   - 复选框/单选：未选中 `trackInk` 与选中主色/`onPrimary` 勾线或内点、半选横线、过渡完成与减少动效、鼠标与键盘切换、焦点环、禁用忽略点击/alpha、MICRO 圆角与单选 none 直角、单选组互斥与 `setSelectedImmediate`、半透明 box alpha。
+   - 滑块/进度条：播放/未播放轨道颜色与无边框、值过渡与减少动效、步进取整与上下限裁剪、键盘方向键/Home/End、鼠标点击与拖动、拇指 1.1 缩放与回弹、焦点环、禁用、半透明 alpha、密度高度；进度条 slow 过渡、可访问百分比描述与禁用 alpha。
+   - 提示条：四档底色/文字色/状态圆点、无边框、标题与多行增高、切换 tone 重绘、深色主题状态色、最小 48px 高度。
+   - 标签页：密度高度与控制圆角、选中主色下划线、切换过渡/中间态/减少动效、方向键循环与 Home/End、鼠标点击、焦点环、禁用忽略键盘/alpha、内容面板可见性与布局切换、圆角 none、半透明表面、`Aether.applyTheme` 递归联动。
    - 主题/色卡：5×2 组合主按钮渲染、色卡不改变表面参数、全部语义文字/底色对比 ≥ 4.5:1、`Aether.applyTheme` 递归生效。
 3. 另在 `--out` 下导出浅色、深色/ice 展示 PNG 供人工查看（`build/` 已忽略并清理，不提交）。
 
@@ -191,6 +234,6 @@ java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.v
 - **无真实背景模糊/采样**：Java Swing 无 backdrop blur API；半透明档仅在显式 `withBackdropBlurAvailable(true)` 时做静态 alpha 透出近似，柔影用多层圆角矩形近似高斯投影，不追求与 Web 逐像素一致。
 - **字体**：`typography.font` 候选链映射到 JVM 逻辑字体 `SansSerif`，中文由宿主字体回退；Java 逻辑字体只有常规/粗体，字重 ≥600 取 BOLD、其余取 PLAIN。未实现系统字号缩放与动态字体。
 - **无障碍/系统偏好**：`reducedTransparency`、`reducedMotion` 需由宿主设置；未接入操作系统高对比/强制颜色、减少动态/透明度的自动探测。组件已提供可访问名称、键盘焦点和触发支持，但未做完整读屏遍历验证。
-- **组件范围**：本轮只实现任务要求的卡片/面板、按钮、徽标与开关；输入框、复选框、单选、滑块、进度条、标签页、菜单、对话框、Toast、表格、图表、代码卡片与 Spatial 2D 未实现，`spatial` token 暂未映射。
+- **组件范围**：已实现卡片/面板、按钮、徽标、开关、输入框、复选框、单选（含互斥组）、滑块、进度条、提示条、标签页与标签；下拉选择、多行文本域、菜单、对话框、Toast、表格、图表、代码卡片与 Spatial 2D 尚未实现，`spatial` token 暂未映射。输入框仅支持单行编辑，未实现多行换行、输入校验规则与表单辅助描述绑定。
 - **构建/打包**：仅提供 `javac` 直接编译与验证命令，未提供 Maven/Gradle 构建或 JAR 发布元数据；无外部依赖。
 - **色值参考**：严格以 `foundations/tokens.json` 为准；若与 Web 分发 CSS 中个别历史值不同，本包保持 token 同步并由验证程序校验。
