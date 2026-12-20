@@ -1,5 +1,5 @@
 /*!
- * Aether UI · Web 0.1.1
+ * Aether UI · Web 0.1.2
  * Copyright 2026 AskaEth
  * SPDX-License-Identifier: Apache-2.0
  */
