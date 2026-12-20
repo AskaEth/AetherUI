@@ -20,7 +20,8 @@
 - **通用媒体模块**：在 `platforms/web/dist/media/` 提供不绑定具体内容类型的媒体组件，并通过 `Aether.media` 注册 `createPlayer`、`mountTransport`、`mountList` 与 `mountTimedText`；支持播放控制条、迷你播放条、媒体列表与播放队列、时间同步文本，以及 `@askaeth/aether-ui/media/*` npm 子路径。
 - **Aether Studio 只读版**：新增独立静态查看器 `studio/`，可经 `file://` 离线浏览概览、令牌、平台映射、差异与边界四个视图；当前只读，不提供编辑、导出或 token 转换，也不进入平台发行包。
 - **JVM / Java Swing 基础包**：新增 `platforms/jvm/`，Java 17 + Swing、零外部依赖，对应 `language/v0.1.0` 与本包版本 `0.1.0`，包含 token 映射、表面合成与基础组件及无头渲染验证；已知差异见 [platforms/jvm/README.md](../platforms/jvm/README.md)。
-- **发行包白名单**：Web 发行包严格执行文件白名单，仅包含组件运行时（`dist/` 四份核心文件与 `dist/media/` 通用媒体组件）、使用说明（`README.md`）、组件目录（`COMPONENTS.md`）和 `LICENSE`；展示页、组件画廊、产品示例、快速上手页与 Studio 均只保留在源码仓库中。快速上手页已移至 `showcase/quickstart.html` 与 `showcase/quickstart.en.html`。
+- **版权头与 NOTICE**：`platforms/web/dist/` 下全部 CSS/JS 文件（含 `media/`）顶部统一添加保留式 SPDX 版权头（`/*! Aether UI · Web 0.1.1 / Copyright 2026 AskaEth / SPDX-License-Identifier: Apache-2.0 */`）；`platforms/jvm/src/` 下全部 Java 源文件顶部（`package` 声明之前）统一添加 `Aether UI · JVM 0.1.0 / Copyright 2026 AskaEth / SPDX-License-Identifier: Apache-2.0` 版权头。新增根 `NOTICE` 与内容一致的 `platforms/web/NOTICE`（`Copyright 2026 AskaEth`，Apache License 2.0），随 npm 包与静态发行包分发，组件功能与运行行为不变。
+- **发行包白名单**：Web 发行包严格执行文件白名单，仅包含组件运行时（`dist/` 四份核心文件与 `dist/media/` 通用媒体组件）、使用说明（`README.md`）、组件目录（`COMPONENTS.md`）、`LICENSE` 与 `NOTICE`；展示页、组件画廊、产品示例、快速上手页与 Studio 均只保留在源码仓库中。快速上手页已移至 `showcase/quickstart.html` 与 `showcase/quickstart.en.html`。
 - **文档与展示**：新增 [组件目录](../platforms/web/COMPONENTS.md) 与 [发行包使用说明](../platforms/web/README.md)，展示中心与示例迁移到 `showcase/` 并补充新增组件示例；统一版本徽标、页脚与文档中的 Web 版本号为 `0.1.1`。
 
 ## 视觉与交互修复
@@ -44,14 +45,16 @@
 ## 验证摘要
 
 - 版本引用检查：当前 Web 版本字符串统一为 `0.1.1` / `web/v0.1.1` / `@askaeth/aether-ui@0.1.1`；设计语言 `v0.1.0`、JVM `0.1.0`、历史 `docs/verification-web-v0.1.0.md` 保持原值。
-- 发行包检查：`npm pack --dry-run` 显示 `platforms/web/package.json` 版本为 `0.1.1`，包内文件为严格白名单 15 项（见下节）。
+- 发行包检查：`npm pack --dry-run` 显示 `platforms/web/package.json` 版本为 `0.1.1`，包内文件为严格白名单 16 项（含 `NOTICE`，无 showcase/examples/docs/studio，见下节）；静态发行包为 15 个文件（不含 `package.json`）。
+- 版权头检查：`platforms/web/dist/` 下 11 个 CSS/JS 文件（含 `media/`）顶部均为保留式 SPDX 版权头，`platforms/jvm/src/` 下 29 个 Java 源文件均在 `package` 声明前带统一版权头；`git diff` 仅包含注释头与文档/白名单更新，无功能逻辑改动。
+- JVM 验证：`javac -Xlint:all` 编译通过，无头运行 `AetherUiVerification` 全部 1081 项通过。
 - 链接检查：README、docs、platforms/web 与 studio 文档中的相对链接有效；历史验证文档顶部已添加指向本发布说明的链接说明。
-- 浏览器检查：在 Chrome 158.0.8127.107（headless）中通过 `file://` 打开 `showcase/index.html`、`studio/index.html` 与 `showcase/palettes/palettes.html`，确认无脚本或资源报错、无网络请求，并显示 Web 版本 `0.1.1`。
+- 浏览器检查：在 Chrome 158.0.8127.107（headless）中通过 `file://` 打开 `showcase/index.html`、`showcase/examples/music-streaming/index.html`、`studio/index.html` 与 `showcase/palettes/palettes.html`，确认无脚本或资源报错、无网络请求，并显示 Web 版本 `0.1.1`；CSS/JS 顶部版权注释不破坏解析。
 - 历史首版验证：Web v0.1.0 门槛逐项验证结果保留在 [Web 0.1.0 首版确认验证记录](verification-web-v0.1.0.md)；本次发布不改变共享 token 与设计语言基线。
 
 ## 发行包内容
 
-`npm pack --dry-run` 白名单共 15 项：
+`npm pack --dry-run` 白名单共 16 项（静态发行包不含 `package.json`，共 15 个文件）：
 
 | 路径 | 内容 |
 | --- | --- |
@@ -59,6 +62,7 @@
 | `README.md` | 发行包使用说明与加载顺序 |
 | `COMPONENTS.md` | 组件目录、需求别名、CSS 类与 API |
 | `LICENSE` | Apache License 2.0 |
+| `NOTICE` | 版权与许可声明（Aether UI · Copyright 2026 AskaEth） |
 | `dist/aether.css` | 完整组件样式，内置设计变量 |
 | `dist/aether-tokens.css` | 仅设计变量表 |
 | `dist/aether-palettes.css` | 五套柔彩色卡 |
@@ -68,7 +72,7 @@
 | `dist/media/list.css`、`dist/media/list.js` | 通用媒体列表与播放队列 |
 | `dist/media/timed-text.css`、`dist/media/timed-text.js` | 时间同步文本面板 |
 
-展示页、组件画廊、示例、快速上手页、Studio、文档目录与测试/验证程序均不随发行包分发。
+`dist/` 下全部 11 个 CSS/JS 文件（含 `media/`）顶部均保留 SPDX 版权头；`NOTICE` 随发行包分发。展示页、组件画廊、示例、快速上手页、Studio、文档目录与测试/验证程序均不随发行包分发。
 
 ## 接入与升级
 

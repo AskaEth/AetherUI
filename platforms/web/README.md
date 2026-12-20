@@ -1,6 +1,6 @@
 # Aether UI Web · 发行包使用说明
 
-`@askaeth/aether-ui` 是 Aether UI Web 平台的发行包，版本 `0.1.1` 对应 `web/v0.1.1` 与设计语言 `v0.1.0`。发行包只包含组件运行时、使用说明与许可证：`platforms/web/dist/` 的四份核心运行时文件、`dist/media/` 的通用媒体组件、本说明（`README.md`）、组件目录（`COMPONENTS.md`）和 `LICENSE`。可直接用于静态站点，不需要 Node.js 运行时、服务器、框架或构建步骤，无第三方依赖。
+`@askaeth/aether-ui` 是 Aether UI Web 平台的发行包，版本 `0.1.1` 对应 `web/v0.1.1` 与设计语言 `v0.1.0`。发行包只包含组件运行时、使用说明与许可证：`platforms/web/dist/` 的四份核心运行时文件、`dist/media/` 的通用媒体组件、本说明（`README.md`）、组件目录（`COMPONENTS.md`）、`LICENSE` 与 `NOTICE`。`dist/` 下所有 CSS/JS 文件顶部均带有统一的保留式 SPDX 版权头（`Aether UI · Web 0.1.1` / `Copyright 2026 AskaEth` / `SPDX-License-Identifier: Apache-2.0`），`NOTICE` 随 npm 包与静态发行包一同分发。可直接用于静态站点，不需要 Node.js 运行时、服务器、框架或构建步骤，无第三方依赖。
 
 npm 与静态 H5 发行包是同一 Web 平台的两种分发通道，共用同一份 `platforms/web/dist/` 运行时文件，版本同步，不单独引入新的平台版本。展示页、组件画廊、产品示例与快速上手页只保留在源码仓库的 `showcase/` 中，不随 npm 包或静态发行包分发。
 
@@ -19,6 +19,7 @@ npm 与静态 H5 发行包是同一 Web 平台的两种分发通道，共用同�
 | `README.md` | 本使用说明 |
 | `COMPONENTS.md` | 组件目录、需求别名、CSS 类与 `Aether.*` / `Aether.media` API |
 | `LICENSE` | Apache License 2.0 |
+| `NOTICE` | 版权与许可声明：Aether UI · Copyright 2026 AskaEth · Apache-2.0 |
 
 ## 安装与用法一：npm 包
 
@@ -95,4 +96,4 @@ import '@askaeth/aether-ui/aether.js';
 
 ## 许可
 
-[Apache License 2.0](LICENSE)（`Apache-2.0`）。
+[Apache License 2.0](LICENSE)（`Apache-2.0`）。版权与许可声明见 [NOTICE](NOTICE)；`dist/` 下所有 CSS/JS 文件顶部均保留 SPDX 版权头。

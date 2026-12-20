@@ -1,4 +1,8 @@
-/* Aether Media · 原生音频与播放队列 */
+/*!
+ * Aether UI · Web 0.1.1
+ * Copyright 2026 AskaEth
+ * SPDX-License-Identifier: Apache-2.0
+ */
 (function () {
   'use strict';
 

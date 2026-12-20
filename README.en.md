@@ -34,7 +34,7 @@ import '@askaeth/aether-ui/aether-palettes.css';
 import '@askaeth/aether-ui/aether.js';
 ```
 
-Or copy the static files from `node_modules/@askaeth/aether-ui/dist/` into your page folder and reference them with relative paths. The npm package and the static release package are two distribution channels of the same Web platform: they share the `platforms/web/dist/` runtime files and stay on the same version (`web/v0.1.1`). Release packages distribute only the component runtime, usage instructions (`README.md`, `COMPONENTS.md`) and `LICENSE`; showcase pages, examples and quickstarts are not included. Copied files still work directly over `file://`. See the [Web distribution guide](platforms/web/README.md) and [component catalog](platforms/web/COMPONENTS.md) for details.
+Or copy the static files from `node_modules/@askaeth/aether-ui/dist/` into your page folder and reference them with relative paths. The npm package and the static release package are two distribution channels of the same Web platform: they share the `platforms/web/dist/` runtime files and stay on the same version (`web/v0.1.1`). Release packages distribute only the component runtime, usage instructions (`README.md`, `COMPONENTS.md`), `LICENSE` and `NOTICE`; every CSS/JS file under `dist/` starts with a preserved SPDX copyright header (`Aether UI · Web 0.1.1` / `Copyright 2026 AskaEth` / `Apache-2.0`). Showcase pages, examples and quickstarts are not included. Copied files still work directly over `file://`. See the [Web distribution guide](platforms/web/README.md) and [component catalog](platforms/web/COMPONENTS.md) for details.
 
 ```html
 <!doctype html>
@@ -112,7 +112,7 @@ Open the [English offline quickstart](showcase/quickstart.en.html) or [Chinese q
 | [docs/architecture.md](docs/architecture.md) | Native mappings, verification, independent releases, first-version approval and read-only Studio notes |
 | [docs/release-web-v0.1.1.md](docs/release-web-v0.1.1.md) | Web v0.1.1 release notes: version mapping, changes, fixes, known limitations, verification summary and package contents |
 | [docs/verification-web-v0.1.0.md](docs/verification-web-v0.1.0.md) | Per-item Web v0.1.0 first-version gate verification results, environment and open confirmations (historical first-version record) |
-| [platforms/web/dist/](platforms/web/dist/) | Static runtime of the first reference implementation: `aether.css`, `aether.js`, `aether-tokens.css`, `aether-palettes.css` and the generic `media/` components; release packages take only the runtime, [component catalog](platforms/web/COMPONENTS.md), usage instructions and license |
+| [platforms/web/dist/](platforms/web/dist/) | Static runtime of the first reference implementation: `aether.css`, `aether.js`, `aether-tokens.css`, `aether-palettes.css` and the generic `media/` components (all with SPDX copyright headers); release packages take only the runtime, [component catalog](platforms/web/COMPONENTS.md), usage instructions, license and [NOTICE](NOTICE) |
 | [platforms/web/README.md](platforms/web/README.md) | Web distribution `@askaeth/aether-ui@0.1.1`: install, load order and static-copy usage; shares runtime files with the static release package |
 | [platforms/web/COMPONENTS.md](platforms/web/COMPONENTS.md) | Shipped component catalog: generic names, demand aliases, CSS classes, `Aether.*` / `Aether.media` APIs and minimal usage |
 | [platforms/jvm/README.md](platforms/jvm/README.md) | JVM / Java Swing base package: `aether.ui` source package, token mapping, components, verification and known differences |
@@ -123,4 +123,4 @@ The gallery, examples and detailed specifications are in Chinese. One monorepo h
 
 ## License
 
-[Apache License 2.0](LICENSE) (`Apache-2.0`).
+[Apache License 2.0](LICENSE) (`Apache-2.0`). Copyright and license notices are in [NOTICE](NOTICE).
