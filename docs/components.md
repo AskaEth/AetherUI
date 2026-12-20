@@ -65,7 +65,7 @@
 
 ## 局部圆角与 Spatial 2D
 
-在 `<html data-ae-radius="subtle">` 选择全局等级。`default` 为大圆角，`subtle` 为小圆角，`none` 为直角；面板 / 普通控件 / 微型元素在 subtle 档分别取 10 / 6 / 3 px，none 档取 0。输入框、选择框和文本域额外将 default 档呈现为胶囊、subtle 档呈现为 6 px 圆角矩形、none 档呈现为矩形。省略根属性时全局为 `default`。给绘制表面的控件单独标记 `data-ae-radius` 即可优先采用局部等级，包括显式 `default`；移除后立即恢复跟随。动态添加的控件、对话框和轻提示也遵循这一规则。
+在 `<html data-ae-radius="subtle">` 选择全局等级。`default` 为大圆角，`subtle` 为小圆角，`none` 为直角；面板 / 普通控件 / 微型元素在 subtle 档分别取 10 / 6 / 3 px，none 档取 0。输入框、选择框和文本域额外将 default 档呈现为胶囊、subtle 档呈现为 6 px 圆角矩形、none 档呈现为边缘干净、线条克制的矩形。省略根属性时全局为 `default`。给绘制表面的控件单独标记 `data-ae-radius` 即可优先采用局部等级，包括显式 `default`；移除后立即恢复跟随。动态添加的控件、对话框和轻提示也遵循这一规则。
 
 ```html
 <!-- 全局为 subtle 时：外卡直角，内嵌按钮 6px，输入框覆盖为胶囊 -->
