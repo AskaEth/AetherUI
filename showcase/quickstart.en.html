@@ -36,6 +36,20 @@
     </div>
     <p><code>data-ae-surface</code> selects solid, mica, frosted glass (default), or ultra-clear glass; <code>data-ae-transparency</code> separately selects mica (default), frosted, or ultra-clear fill levels. Components can override either locally; primary buttons and status surfaces keep their palette colors and opaque text. Reduced-transparency, high-contrast, forced colors and unsupported blur use solid fills.</p>
     <p id="status" role="status"></p>
+    <h2 id="entry">Script order and module entry</h2>
+    <p>Declare classic scripts in order — <code>aether.js</code>, <code>media/player.js</code>, then each media view script — with <code>defer</code>; they run in document order and finish before <code>DOMContentLoaded</code>. Native <code>&lt;script type="module"&gt;</code> is deferred too, but do not assume it runs before or after classic defer scripts. In a module entry, wait for <code>DOMContentLoaded</code>, then <code>await Aether.ready</code> before calling <code>Aether.media.*</code>.</p>
+    <div class="ae-card" id="entry-code"><pre>&lt;script src="./aether.js" defer&gt;&lt;/script&gt;
+&lt;script src="./media/player.js" defer&gt;&lt;/script&gt;
+&lt;script src="./media/transport.js" defer&gt;&lt;/script&gt;
+&lt;script type="module"&gt;
+  if (document.readyState === 'loading') {
+    await new Promise(resolve =&gt; document.addEventListener('DOMContentLoaded', resolve, { once: true }));
+  }
+  const Aether = await window.Aether.ready;
+  const player = Aether.media.createPlayer(document.getElementById('audio'));
+  Aether.media.mountTransport(document.getElementById('deck'), player);
+&lt;/script&gt;</pre></div>
+    <p id="ready-status" role="status"></p>
     <p>See the <a href="../platforms/web/COMPONENTS.md">component catalog</a> for every component and API, and the <a href="../docs/components.md">component guide</a> for behavior and accessibility.</p>
   </main>
   <script>
@@ -47,6 +61,10 @@
       Aether.codeCard(document.getElementById('snippet'), {
         title: 'threshold.js', language: 'js', meta: 'Local sample',
         code: 'const threshold = 80;\nconsole.log(threshold);', wrap: true
+      });
+      Aether.codeCard(document.getElementById('entry-code'), {
+        title: 'module-entry.html', language: 'html',
+        meta: 'Waits for DOMContentLoaded and Aether.ready', wrap: true
       });
       let bars = false;
       document.getElementById('chart-mode').addEventListener('click', event => {
@@ -65,6 +83,14 @@
       });
       document.getElementById('status').textContent = 'The chart and code sample are generated locally; no service request is made.';
     });
+  </script>
+  <script type="module">
+    if (document.readyState === 'loading') {
+      await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
+    }
+    await window.Aether.ready;
+    document.getElementById('ready-status').textContent =
+      'The module entry on this page awaited DOMContentLoaded and Aether.ready (classic defer scripts have run).';
   </script>
 </body>
 </html>

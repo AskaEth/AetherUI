@@ -434,6 +434,8 @@
     setupDialogs();
   }
   window.Aether = window.Aether || {};
+  let resolveReady;
+  window.Aether.ready = new Promise(resolve => { resolveReady = resolve; });
   window.Aether.toast = toast;
   window.Aether.confirm = confirmDialog;
 
@@ -1516,6 +1518,13 @@
 
   window.Aether.collectionEditor = window.Aether.pathListEditor;
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-  else init();
+  function finishReady() {
+    init();
+    resolveReady(window.Aether);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', finishReady, { once: true });
+  else {
+    init();
+    Promise.resolve().then(() => resolveReady(window.Aether));
+  }
 }());

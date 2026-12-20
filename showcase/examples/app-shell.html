@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>响应式应用外壳 · Aether Examples</title>
+  <link rel="icon" href="../gallery/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether-palettes.css">
+  <link rel="stylesheet" href="../gallery/atmosphere.css">
+  <link rel="stylesheet" href="flow.css">
+  <link rel="stylesheet" href="canonical.css">
+  <script src="../../platforms/web/dist/aether.js" defer></script>
+  <script src="canonical.js" defer></script>
+</head>
+<body class="shell-page">
+  <div class="shell">
+    <header class="ae-topbar ae-glass ae-tint-mist">
+      <a class="shell-brand ae-radius-control" href="index.html"><img src="../gallery/mark.svg" alt="" width="34" height="34">Aether Console</a>
+      <nav class="shell-topnav" aria-label="顶栏导航">
+        <a class="ae-radius-control" href="#overview" aria-current="page">概览</a>
+        <a class="ae-radius-control" href="#deployments">部署</a>
+        <a class="ae-radius-control" href="#activity">活动</a>
+        <a class="ae-radius-control" href="settings.html">设置</a>
+      </nav>
+      <label class="shell-search">
+        <input class="ae-input" type="search" placeholder="搜索应用…" aria-label="搜索应用" autocomplete="off">
+      </label>
+      <div class="shell-actions">
+        <button class="ae-btn ae-btn-icon ae-tint-mist" id="theme" type="button" aria-label="切换深色模式"></button>
+        <a class="ae-btn ae-btn-sm" href="../index.html#examples">展示中心 ↗</a>
+      </div>
+    </header>
+    <div class="shell-body">
+      <aside class="ae-sidebar ae-glass ae-tint-mist" aria-label="工作区导航">
+        <span class="shell-nav-title">工作区</span>
+        <nav aria-label="侧栏导航">
+          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#overview" aria-current="page">概览</a>
+          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#deployments">发布记录</a>
+          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#activity">最近活动</a>
+          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="settings.html">偏好设置</a>
+          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="index.html">示例索引</a>
+        </nav>
+        <p class="shell-note">宽屏使用侧栏，窄屏自动折叠为横向导航；顶栏与内容区保持全宽。</p>
+      </aside>
+      <main class="shell-main" id="overview">
+        <div class="shell-head">
+          <div>
+            <p class="eyebrow">CANONICAL EXAMPLE · 响应式应用外壳</p>
+            <h1>控制台概览</h1>
+            <p>顶栏 + 侧栏 + 内容区的响应式组合，全部由 <code>.ae-topbar</code>、<code>.ae-sidebar</code> 与公共组件搭建。</p>
+          </div>
+          <div class="actions">
+            <a class="ae-btn ae-btn-primary" href="table.html">查看完整数据表</a>
+          </div>
+        </div>
+        <div class="metric-row" role="group" aria-label="关键指标">
+          <article class="ae-stat ae-tint-mist">
+            <div class="ae-stat-header"><span class="ae-stat-label">活跃部署</span><span class="ae-stat-trend ae-success">+3</span></div>
+            <strong class="ae-stat-value">24</strong>
+            <p class="ae-stat-meta">本周新增 3 个环境</p>
+          </article>
+          <article class="ae-stat ae-tint-mist">
+            <div class="ae-stat-header"><span class="ae-stat-label">请求速率</span><span class="ae-stat-trend ae-success">+12%</span></div>
+            <strong class="ae-stat-value">1,280</strong>
+            <p class="ae-stat-meta">次/秒 · 近 1 小时</p>
+          </article>
+          <article class="ae-stat ae-tint-mist">
+            <div class="ae-stat-header"><span class="ae-stat-label">P95 延迟</span><span class="ae-stat-trend ae-success">-8%</span></div>
+            <strong class="ae-stat-value">148 ms</strong>
+            <p class="ae-stat-meta">三条主要接口</p>
+          </article>
+          <article class="ae-stat ae-tint-mist">
+            <div class="ae-stat-header"><span class="ae-stat-label">失败率</span><span class="ae-stat-trend ae-success">-0.1%</span></div>
+            <strong class="ae-stat-value">0.42%</strong>
+            <p class="ae-stat-meta">较昨日下降</p>
+          </article>
+        </div>
+        <div class="shell-panels">
+          <section class="ae-card ae-glass ae-tint-mist" id="deployments" aria-labelledby="deployments-title">
+            <div class="panel-head">
+              <h2 id="deployments-title">最近部署</h2>
+              <a class="link ae-radius-control" href="table.html">数据表示例 ↗</a>
+            </div>
+            <div class="ae-data-scroll" tabindex="0" role="region" aria-label="最近部署表格">
+              <table class="ae-table">
+                <caption>最近四次部署：应用、版本、环境与状态</caption>
+                <thead>
+                  <tr><th scope="col">应用</th><th scope="col">版本</th><th scope="col">环境</th><th scope="col">状态</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Aether Web</th><td>0.1.1</td><td>生产</td><td><span class="ae-badge ae-success">已发布</span></td></tr>
+                  <tr><th scope="row">Aether Studio</th><td>0.4.0</td><td>预发</td><td><span class="ae-badge ae-warning">待审核</span></td></tr>
+                  <tr><th scope="row">Aether Music</th><td>0.3.2</td><td>生产</td><td><span class="ae-badge ae-success">已发布</span></td></tr>
+                  <tr><th scope="row">Aether Gallery</th><td>0.2.5</td><td>测试</td><td><span class="ae-badge ae-danger">失败</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="ae-card ae-glass ae-tint-mist shell-activity" id="activity" aria-labelledby="activity-title">
+            <div class="panel-head">
+              <h2 id="activity-title">最近活动</h2>
+              <span class="ae-badge ae-tint-mist">本地示例</span>
+            </div>
+            <ul class="ae-list" aria-label="最近活动">
+              <li><a class="ae-list-item" href="table.html"><span class="ae-list-item-body"><span class="ae-list-item-title">Aether Web 0.1.1 已发布</span><span class="ae-list-item-meta">2 分钟前 · 生产</span></span><span class="ae-list-item-trailing"><span class="ae-badge ae-success">成功</span></span></a></li>
+              <li><a class="ae-list-item" href="table.html"><span class="ae-list-item-body"><span class="ae-list-item-title">Aether Studio 0.4.0 等待审核</span><span class="ae-list-item-meta">18 分钟前 · 预发</span></span><span class="ae-list-item-trailing"><span class="ae-badge ae-warning">待审核</span></span></a></li>
+              <li><a class="ae-list-item" href="table.html"><span class="ae-list-item-body"><span class="ae-list-item-title">Aether Gallery 构建失败</span><span class="ae-list-item-meta">1 小时前 · 测试</span></span><span class="ae-list-item-trailing"><span class="ae-badge ae-danger">失败</span></span></a></li>
+              <li><a class="ae-list-item" href="settings.html"><span class="ae-list-item-body"><span class="ae-list-item-title">偏好设置已更新</span><span class="ae-list-item-meta">今天 09:20</span></span><span class="ae-list-item-trailing"><span class="ae-badge">设置</span></span></a></li>
+            </ul>
+          </section>
+        </div>
+        <p class="note">调整浏览器宽度：卡片、指标与表格会随容器收缩或换行；返回<a class="link ae-radius-control" href="index.html"> 示例索引</a>。</p>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
