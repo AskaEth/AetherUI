@@ -22,7 +22,7 @@ Set a palette on the root element with `data-ae-palette="default|ice|blush|twili
 
 ## Use in your own page
 
-Open the [Chinese component quickstart](platforms/web/dist/quickstart.html) or the [English chart and code card quickstart](platforms/web/dist/quickstart.en.html) for working demos and copyable pages. The [component guide](docs/components.md) documents behavior and keyboard controls.
+Open the [Chinese component quickstart](showcase/quickstart.html) or the [English chart and code card quickstart](showcase/quickstart.en.html) for working demos and copyable pages (both load the runtime from `platforms/web/dist/`). The [component catalog](platforms/web/COMPONENTS.md) lists every component, demand alias and API; the [component guide](docs/components.md) documents behavior and keyboard controls.
 
 Copy `aether.css` and `aether.js` from [platforms/web/dist](platforms/web/dist/) into a new folder. Save the code below as `demo.html` in that same folder. Double-click the file and select “View details”.
 
@@ -34,7 +34,7 @@ import '@askaeth/aether-ui/aether-palettes.css';
 import '@askaeth/aether-ui/aether.js';
 ```
 
-Or copy the static files from `node_modules/@askaeth/aether-ui/dist/` into your page folder and reference them with relative paths. The npm package and the static release package are two distribution channels of the same Web platform: they share the `platforms/web/dist/` runtime files and stay on the same version (`web/v0.1.0`), and copied files still work directly over `file://`. See the [Web npm distribution guide](platforms/web/README.md) for details.
+Or copy the static files from `node_modules/@askaeth/aether-ui/dist/` into your page folder and reference them with relative paths. The npm package and the static release package are two distribution channels of the same Web platform: they share the `platforms/web/dist/` runtime files and stay on the same version (`web/v0.1.0`). Release packages distribute only the component runtime, usage instructions (`README.md`, `COMPONENTS.md`) and `LICENSE`; showcase pages, examples and quickstarts are not included. Copied files still work directly over `file://`. See the [Web distribution guide](platforms/web/README.md) and [component catalog](platforms/web/COMPONENTS.md) for details.
 
 ```html
 <!doctype html>
@@ -97,9 +97,9 @@ Choose `sidebar` for a side turn, `card` for a tilt or `dock` for an upward pitc
 
 ## Monitoring charts and code cards
 
-`Aether.chart(host, options)` draws inline SVG line, area, grouped bar and sparkline charts. Series can be toggled; keyboard and pointer input inspect samples; an expandable table exposes every value. `Aether.codeCard(host, options)` safely presents source text, line numbers and basic syntax colors, with a selectable-text fallback when clipboard access is denied. `wrap: true/false` toggles line wrapping versus horizontal scrolling while keeping line numbers and the scroll region; the gallery code dialog has live controls for both modes. Use `null` for missing samples. Code-card updates validate all fields before committing; malformed types preserve the prior render. Both components work offline without extra libraries.
+`Aether.chart(host, options)` draws inline SVG line, area, grouped bar and sparkline charts. Series can be toggled; keyboard and pointer input inspect samples; an expandable table exposes every value. `Aether.codeCard(host, options)` safely presents source text, line numbers and basic syntax colors, with a selectable-text fallback when clipboard access is denied. `wrap: true/false` toggles line wrapping versus horizontal scrolling while keeping line numbers and the scroll region; the gallery code dialog has live controls for both modes. Use `null` for missing samples. Code-card updates validate all fields before committing; malformed types preserve the prior render. `Aether.confirm(options)` opens a confirmation dialog for destructive actions and returns `Promise<boolean>`. `Aether.toast(message)` provides transient status feedback. Both components work offline without extra libraries.
 
-Open the [English offline quickstart](platforms/web/dist/quickstart.en.html) or [Chinese quickstart](platforms/web/dist/quickstart.html). The examples use a deferred classic script, themed blue/rose/teal/slate data colors, and global or per-element corner settings. See [chart options and keyboard controls](docs/components.md#图表-charts) and [CodeCard](docs/components.md#代码卡片-codecard).
+Open the [English offline quickstart](showcase/quickstart.en.html) or [Chinese quickstart](showcase/quickstart.html). The examples use a deferred classic script, themed blue/rose/teal/slate data colors, and global or per-element corner settings. See [chart options and keyboard controls](docs/components.md#图表-charts) and [CodeCard](docs/components.md#代码卡片-codecard).
 
 ## Repository and documentation
 
@@ -111,11 +111,12 @@ Open the [English offline quickstart](platforms/web/dist/quickstart.en.html) or 
 | [docs/components.md](docs/components.md) | Component usage, interaction states, keyboard behavior and accessibility |
 | [docs/architecture.md](docs/architecture.md) | Native mappings, verification, independent releases, first-version approval and read-only Studio notes |
 | [docs/verification-web-v0.1.0.md](docs/verification-web-v0.1.0.md) | Per-item Web v0.1.0 first-version gate verification results, environment and open confirmations |
-| [platforms/web/dist/](platforms/web/dist/) | Static runtime of the first reference implementation: `aether.css`, `aether.js`, `aether-tokens.css`, `aether-palettes.css` and Chinese/English quickstarts; release packages take only these runtime files, the license and usage instructions |
-| [platforms/web/README.md](platforms/web/README.md) | Web npm distribution `@askaeth/aether-ui@0.1.0`: install, import and static-copy usage; shares runtime files with the static release package |
+| [platforms/web/dist/](platforms/web/dist/) | Static runtime of the first reference implementation: `aether.css`, `aether.js`, `aether-tokens.css`, `aether-palettes.css` and the generic `media/` components; release packages take only the runtime, [component catalog](platforms/web/COMPONENTS.md), usage instructions and license |
+| [platforms/web/README.md](platforms/web/README.md) | Web distribution `@askaeth/aether-ui@0.1.0`: install, load order and static-copy usage; shares runtime files with the static release package |
+| [platforms/web/COMPONENTS.md](platforms/web/COMPONENTS.md) | Shipped component catalog: generic names, demand aliases, CSS classes, `Aether.*` / `Aether.media` APIs and minimal usage |
 | [platforms/jvm/README.md](platforms/jvm/README.md) | JVM / Java Swing base package: `aether.ui` source package, token mapping, components, verification and known differences |
 | [studio/README.md](studio/README.md) | [Aether Studio read-only version](studio/index.html) guide: how to open it, four views, view controls and read-only boundaries |
-| [showcase/](showcase/) | Offline showcase, component gallery, palette preview and example pages for GitHub Pages and composition checks; not included in release packages |
+| [showcase/](showcase/) | Offline showcase, component gallery, palette preview, example pages and [Chinese/English quickstarts](showcase/quickstart.html) for GitHub Pages and composition checks; not included in release packages |
 
 The gallery, examples and detailed specifications are in Chinese. One monorepo holds the shared design language. Each platform implements, tests and releases its own library and declares the design language version it targets. Current deliveries are Web v0.1.0, the JVM / Java Swing base package and the Aether Studio read-only version; Apple, Android, Windows, Flutter and other platforms remain planned. Explicit user approval of the first Web version is still pending; Studio editing, export and platform previews are future work.
 

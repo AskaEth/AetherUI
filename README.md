@@ -21,7 +21,7 @@
 
 ## 在自己的页面使用
 
-双击[中文组件入门](platforms/web/dist/quickstart.html)可直接试用、复制完整示例；监控图表和代码卡片也有[中文速用页](platforms/web/dist/quickstart.html#charts)与[English quickstart](platforms/web/dist/quickstart.en.html)。更多用法见[组件说明](docs/components.md)。
+双击[中文组件入门](showcase/quickstart.html)可直接试用（页面直接引用 `platforms/web/dist/` 运行时）、复制完整示例；监控图表和代码卡片也有[中文速用页](showcase/quickstart.html#charts)与[English quickstart](showcase/quickstart.en.html)。更多用法见[组件说明](docs/components.md)与[组件目录](platforms/web/COMPONENTS.md)。
 
 从 [platforms/web/dist](platforms/web/dist/) 复制 `aether.css` 和 `aether.js` 到新目录，将下面的代码保存为同目录下的 `demo.html`，双击后选择「查看说明」。
 
@@ -33,7 +33,7 @@ import '@askaeth/aether-ui/aether-palettes.css';
 import '@askaeth/aether-ui/aether.js';
 ```
 
-也可以从 `node_modules/@askaeth/aether-ui/dist/` 复制静态文件到页面目录，再用相对路径引用。npm 包与静态发行包是同一 Web 平台的两种分发通道，共用 `platforms/web/dist/` 运行时文件、版本同步（`web/v0.1.0`）；复制出的静态文件仍可在 `file://` 下直接打开。完整说明见 [Web npm 分发说明](platforms/web/README.md)。
+也可以从 `node_modules/@askaeth/aether-ui/dist/` 复制静态文件到页面目录，再用相对路径引用。npm 包与静态发行包是同一 Web 平台的两种分发通道，共用 `platforms/web/dist/` 运行时文件、版本同步（`web/v0.1.0`）；发行包只分发组件运行时、使用说明（`README.md`、`COMPONENTS.md`）与 `LICENSE`，不含展示页、示例或快速上手页。复制出的静态文件仍可在 `file://` 下直接打开。完整说明见 [Web 发行包说明](platforms/web/README.md)与 [组件目录](platforms/web/COMPONENTS.md)。
 
 ```html
 <!doctype html>
@@ -96,9 +96,9 @@ import '@askaeth/aether-ui/aether.js';
 
 ## 监控图表与代码卡片
 
-`Aether.chart(host, options)` 用内联 SVG 提供折线、面积、并排柱和 sparkline；序列可单独显隐，键盘或指针可查时点，完整数据表可展开。`Aether.codeCard(host, options)` 安全展示原始代码、行号和基础着色，提供剪贴板受限时的手动复制回退；`wrap: true/false` 可切换自动换行与横向滚动，保留行号和可滚动代码区。画廊代码弹层提供同一示例的实时换行切换。更新会先校验全部字段，类型错误时保留原渲染。数据用 `null` 表示缺测，且不需要联网或额外库。
+`Aether.chart(host, options)` 用内联 SVG 提供折线、面积、并排柱和 sparkline；序列可单独显隐，键盘或指针可查时点，完整数据表可展开。`Aether.codeCard(host, options)` 安全展示原始代码、行号和基础着色，提供剪贴板受限时的手动复制回退；`wrap: true/false` 可切换自动换行与横向滚动，保留行号和可滚动代码区。`Aether.confirm(options)` 提供危险操作确认对话框并返回 `Promise<boolean>`。`Aether.toast(message)` 用于短暂状态反馈。画廊代码弹层提供同一示例的实时换行切换。更新会先校验全部字段，类型错误时保留原渲染。数据用 `null` 表示缺测，且不需要联网或额外库。
 
-双击[中文离线速用页](platforms/web/dist/quickstart.html#charts)或[English offline quickstart](platforms/web/dist/quickstart.en.html)。页面调用遵循 `defer` 脚本时机，外观使用蓝、玫、青、石墨主题色并支持全局/局部圆角。详见[图表参数与键盘操作](docs/components.md#图表-charts)和[代码卡片](docs/components.md#代码卡片-codecard)。
+双击[中文离线速用页](showcase/quickstart.html#charts)或[English offline quickstart](showcase/quickstart.en.html)。页面调用遵循 `defer` 脚本时机，外观使用蓝、玫、青、石墨主题色并支持全局/局部圆角。详见[图表参数与键盘操作](docs/components.md#图表-charts)和[代码卡片](docs/components.md#代码卡片-codecard)。
 
 ## 仓库与文档
 
@@ -110,11 +110,12 @@ import '@askaeth/aether-ui/aether.js';
 | [docs/components.md](docs/components.md) | 组件用法、交互状态、键盘和无障碍规范 |
 | [docs/architecture.md](docs/architecture.md) | 原生映射、验证、独立发版、首版确认与 Studio 只读版说明 |
 | [docs/verification-web-v0.1.0.md](docs/verification-web-v0.1.0.md) | Web v0.1.0 首版确认门槛的逐项验证结论、环境与待确认事项 |
-| [platforms/web/dist/](platforms/web/dist/) | 首个参考实现的静态运行时：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css` 与中英文快速上手；发行包仅取此处运行时文件、许可证与使用说明 |
-| [platforms/web/README.md](platforms/web/README.md) | Web npm 分发 `@askaeth/aether-ui@0.1.0` 的安装、导入与静态复制用法；与静态发行包共用运行时且版本同步 |
+| [platforms/web/dist/](platforms/web/dist/) | 首个参考实现的静态运行时：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css` 与 `media/` 通用媒体组件；发行包仅取运行时、[组件目录](platforms/web/COMPONENTS.md)、使用说明与许可证 |
+| [platforms/web/README.md](platforms/web/README.md) | Web 发行包 `@askaeth/aether-ui@0.1.0` 的安装、加载顺序与静态复制用法；与静态发行包共用运行时且版本同步 |
+| [platforms/web/COMPONENTS.md](platforms/web/COMPONENTS.md) | 随发行包分发的组件目录：中文通用名称、需求别名、CSS 类、`Aether.*` / `Aether.media` API 与最小用法 |
 | [platforms/jvm/README.md](platforms/jvm/README.md) | JVM / Java Swing 基础包说明：`aether.ui` 源码包、token 映射、组件、最小验证与已知差异 |
 | [studio/README.md](studio/README.md) | [Aether Studio 只读版](studio/index.html)说明：打开方式、四个视图、查看控制与只读边界 |
-| [showcase/](showcase/) | 离线展示中心、组件总览、色卡预览与产品示例；用于 GitHub Pages 展示和组合验证，不进入发行包 |
+| [showcase/](showcase/) | 离线展示中心、组件总览、色卡预览、产品示例与[中英文快速上手页](showcase/quickstart.html)；用于 GitHub Pages 展示和组合验证，不进入发行包 |
 
 单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web v0.1.0、JVM / Java Swing 基础包与 Aether Studio 只读版；Apple、Android、Windows、Flutter 等其余平台仍在规划中。Web 首版明确用户确认待完成；Aether Studio 的编辑、导出与平台预览属于后续规划。
 
