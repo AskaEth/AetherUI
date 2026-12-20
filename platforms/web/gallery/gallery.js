@@ -16,17 +16,35 @@
   };
 
   const snippetCode = $('#snippet-code');
+  const wrapControls = [...document.querySelectorAll('[data-code-wrap]')];
   let snippetCard;
+  let snippetWrap = true;
+  function setSnippetWrap(wrap) {
+    snippetWrap = wrap;
+    wrapControls.forEach(control => control.setAttribute('aria-pressed', String(control.dataset.codeWrap === String(wrap))));
+    if (!snippetCard) return;
+    const pre = snippetCode.querySelector('.ae-data-scroll');
+    const scrollTop = pre?.scrollTop || 0;
+    const scrollLeft = pre?.scrollLeft || 0;
+    snippetCard.update({wrap});
+    const updatedPre = snippetCode.querySelector('.ae-data-scroll');
+    updatedPre.scrollTop = scrollTop;
+    updatedPre.scrollLeft = scrollLeft;
+  }
+  wrapControls.forEach(control => control.addEventListener('click', () => setSnippetWrap(control.dataset.codeWrap === 'true')));
+
   function snippet(button, title, source) {
     button.addEventListener('click', () => {
       $('#snippet-title').textContent = title;
       const radius = root.dataset.aeRadius || 'default';
+      const surface = root.dataset.aeSurface || 'frosted';
       const options = {
         title: /^zh\b/i.test(root.lang) ? '示例代码' : 'Code sample',
         language: 'html',
+        meta: '',
         lineNumbers: true,
-        wrap: true,
-        code: `<!-- 全局：在已有 <html> 上设置 data-ae-radius="${radius}"。单个控件的同名属性优先。 -->\n${source()}`
+        wrap: snippetWrap,
+        code: `<!-- 全局：data-ae-surface="${surface}"、data-ae-radius="${radius}"；局部显式设置优先。 -->\n${source()}`
       };
       if (snippetCard) snippetCard.update(options);
       else snippetCard = Aether.codeCard(snippetCode, options);
@@ -375,6 +393,19 @@ ${content}
     root.dataset.aePalette = event.target.value;
     palette();
     pulseLink();
+  });
+  const surfaceModes = ['solid', 'mica', 'frosted', 'ultra'];
+  if (!surfaceModes.includes(root.dataset.aeSurface)) root.dataset.aeSurface = 'frosted';
+  $('#surface-select').value = root.dataset.aeSurface;
+  $('#surface-select').addEventListener('change', event => {
+    root.dataset.aeSurface = event.target.value;
+  });
+  const localSurface = $('#transparency-local-sample');
+  const surfaceOverride = $('#surface-override');
+  surfaceOverride.value = localSurface.dataset.aeSurface || '';
+  surfaceOverride.addEventListener('change', event => {
+    if (event.target.value) localSurface.dataset.aeSurface = event.target.value;
+    else delete localSurface.dataset.aeSurface;
   });
   const transparencyLabels = {mica: '默认 · 云母', frosted: '半透明磨砂', ultra: '超高透明磨砂'};
   let selectedTransparency = ['mica', 'frosted', 'ultra'].includes(root.dataset.aeTransparency)

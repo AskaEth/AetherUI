@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default" data-ae-density="comfortable" data-ae-transparency="mica">
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default" data-ae-density="comfortable" data-ae-transparency="mica" data-ae-surface="frosted">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -89,10 +89,10 @@
         <button class="ae-btn ae-btn-sm" data-ae-open="appearance"><svg class="icon" aria-hidden="true"><use href="#adjust"/></svg>显示设置</button>
       </div>
       <div class="materials ae-radius-panel">
-        <article class="ae-card ae-solid"><h3>实体 · Solid</h3><code>.ae-solid</code><p>不透明，用于长文阅读。</p></article>
-        <article class="ae-card ae-soft"><h3>柔和 · Soft</h3><code>.ae-soft</code><p>轻量分组和辅助内容。</p></article>
-        <article class="ae-card ae-frosted"><h3>磨砂 · Frosted</h3><code>.ae-frosted</code><p>默认材质，柔化背景细节。</p></article>
-        <article class="ae-card ae-glass"><h3>玻璃 · Glass</h3><code>.ae-glass</code><p>让导航和悬浮控件透光。</p></article>
+        <article class="ae-card" data-ae-surface="solid"><h3>纯色 · Solid</h3><code>data-ae-surface="solid"</code><p>不透明、无模糊，适合高密度文字。</p></article>
+        <article class="ae-card" data-ae-surface="mica"><h3>云母 · Mica</h3><code>data-ae-surface="mica"</code><p>较实的柔和彩底，轻微透出环境色。</p></article>
+        <article class="ae-card" data-ae-surface="frosted"><h3>磨砂玻璃 · Frosted</h3><code>data-ae-surface="frosted"</code><p>默认材质；降低填充不透明度并柔化背景。</p></article>
+        <article class="ae-card" data-ae-surface="ultra"><h3>高透玻璃 · Ultra</h3><code>data-ae-surface="ultra"</code><p>最轻的玻璃填充，保留深度模糊。</p></article>
       </div>
       <section class="transparency-lab ae-card ae-tint-mist" aria-labelledby="transparency-title">
         <div class="between">
@@ -112,13 +112,22 @@
             <input class="ae-input" aria-label="全局样例输入" value="全局档位">
             <span class="ae-badge ae-success">已同步</span>
           </article>
-          <article class="ae-card ae-glass transparency-example" id="transparency-local-sample" data-ae-transparency="ultra">
+          <article class="ae-card ae-glass transparency-example" id="transparency-local-sample" data-ae-transparency="ultra" data-ae-surface="ultra">
             <h3>组件局部覆盖</h3>
-            <label>本卡片档位
+            <label>本卡片透明档位
               <select class="ae-select" id="transparency-override" aria-label="组件局部透明度">
                 <option value="mica">默认 · 云母</option>
                 <option value="frosted">半透明磨砂</option>
                 <option value="ultra" selected>超高透明磨砂</option>
+              </select>
+            </label>
+            <label>本卡片表面材质
+              <select class="ae-select" id="surface-override" aria-label="组件局部表面材质">
+                <option value="">跟随全局</option>
+                <option value="solid">纯色 · Solid</option>
+                <option value="mica">云母 · Mica</option>
+                <option value="frosted">磨砂玻璃 · Frosted</option>
+                <option value="ultra" selected>高透玻璃 · Ultra</option>
               </select>
             </label>
             <button class="ae-btn ae-btn-primary" type="button">局部操作</button>
@@ -181,6 +190,12 @@
         <option value="compact">紧凑</option><option value="comfortable" selected>舒适</option><option value="spacious">宽松</option>
       </select>
     </label>
+    <label>全局表面材质
+      <select class="ae-select" id="surface-select">
+        <option value="solid">纯色 · Solid</option><option value="mica">云母 · Mica</option>
+        <option value="frosted" selected>磨砂玻璃 · Frosted</option><option value="ultra">高透玻璃 · Ultra</option>
+      </select>
+    </label>
     <label>全局色卡
       <select class="ae-select" id="palette-select">
         <option value="default">蓝白粉 · 默认</option><option value="ice">冰雾蓝</option>
@@ -195,6 +210,13 @@
       <button class="tool ae-btn ae-btn-icon ae-tint-mist" data-ae-close aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
     </div>
     <p>引入 dist/aether.css，交互示例另需 dist/aether.js（defer）。<a class="quickstart ae-radius-control" href="dist/quickstart.html">快速上手 ↗</a></p>
+    <div class="code-wrap-controls between">
+      <span>代码换行</span>
+      <div role="group" aria-label="代码换行模式">
+        <button class="ae-btn ae-btn-sm" type="button" data-code-wrap="true" aria-pressed="true">自动换行</button>
+        <button class="ae-btn ae-btn-sm" type="button" data-code-wrap="false" aria-pressed="false">禁用自动换行</button>
+      </div>
+    </div>
     <div id="snippet-code"></div>
   </dialog>
 </body>

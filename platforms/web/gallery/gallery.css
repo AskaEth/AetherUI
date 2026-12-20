@@ -197,6 +197,16 @@ footer { padding-block: 42px; text-align: center; font-size: 13px; color: var(--
 #density { margin-top: 8px; }
 #snippet { width: min(94%, 640px); }
 #snippet p { font-size: 14px; }
+#snippet-code { min-width: 0; }
+#snippet-code .ae-code-card { width: 100%; max-width: 100%; }
+#snippet-code .ae-data-scroll { max-height: 48vh; overscroll-behavior: contain; }
+.code-wrap-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.code-wrap-controls [role="group"] { display: flex; flex-wrap: wrap; gap: 8px; }
+.code-wrap-controls [aria-pressed="true"] { color: var(--ae-accent); box-shadow: 0 0 0 2px var(--ae-accent); }
+@media (max-width: 380px) {
+  .code-wrap-controls [role="group"] { width: 100%; }
+  .code-wrap-controls [role="group"] .ae-btn { flex: 1; min-width: 0; padding-inline: 8px; }
+}
 
 .tile .preview:has(.pulse-demo) { padding: 0; align-items: start; }
 .pulse-demo { min-width: 0; width: 100%; max-width: none; }

@@ -34,7 +34,10 @@
 ```
 
 - 按钮由浅色斜切面提示方向；开关与滑块用柔角短板，徽标用紧凑矩形。标签页选中时同时显示短光带、强调色和 `aria-selected="true"`，键盘焦点仍由清晰轮廓标明。
-- `.ae-card` 默认柔彩磨砂，等同 `.ae-card.ae-frosted`。按[材质矩阵](design-language.md)可改用 `.ae-soft`、`.ae-glass` 或专为隔绝背景的 `.ae-solid`。卡片内用独立按钮执行动作，跳转使用真实链接。
+- 全局在 `<html>` 设置 `data-ae-surface="solid|mica|frosted|ultra"`；省略时默认 `frosted`。卡片、按钮、输入控件、状态提示、表格、标签页、菜单、对话框、Toast、图表与代码卡片都读取此模式。单个绘制表面的组件可设置同名属性覆盖根级模式，移除局部属性后恢复跟随。
+- `solid` 为纯色无模糊；`mica` 为云母质感（浅/深色材质 alpha 基准 0.84 / 0.88，模糊 10px）；`frosted` 为默认磨砂（浅/深色材质 alpha 基准 0.40 / 0.52，模糊 20px）；`ultra` 为高透玻璃（浅/深色材质 alpha 基准 0.18 / 0.30，模糊 28px）。Surface fill 与 `data-ae-transparency` 的普通透明档位组合；`data-ae-transparency="reduced"`、系统减少透明度、高对比及强制颜色仍优先回退到不透明样式。
+- 嵌套表面最多自动区分 3 层：每层相对父表面混入 Mist / Iris / Peach 邻近色（12% / 18% / 22%），并按材质逐层提高背景不透明度，封顶 100%。文字、图标和控件本身不降低不透明度；带显式 `data-ae-surface` 的子表面跳过自动材质层级。
+- 表面模式只控制底色与背景模糊；屏幕空间折射属于独立设计轴。旧 `.ae-soft`、`.ae-glass`、`.ae-solid` 仍可用于表达底色或阴影意图。卡片内用独立按钮执行动作，跳转使用真实链接。
 - 给卡片、普通按钮、文本框、选择框、`[role="tablist"]`、菜单或对话框本身追加 `.ae-tint-iris`、`.ae-tint-mist`、`.ae-tint-peach` 或 `.ae-tint-mint`，选择局部主染色。嵌套控件独立取色；主操作、危险操作和语义状态保留专用配色。
 - `.ae-btn` 默认次按钮；`.ae-btn-primary` 强调一组内的主要动作，`.ae-btn-soft` 用于次强调，`.ae-btn-ghost` 用于低权重操作，`.ae-btn-danger` 配明确后果，如「删除记录」。不可逆动作先确认，初始焦点给安全选项。
 - `.ae-btn-sm`、`.ae-btn-lg` 调整尺寸；`.ae-btn-icon` 仅图标时提供 `aria-label` 并隐藏装饰 SVG 的读屏语义。普通按钮用 Enter 或空格激活；切换型按钮维持稳定名称，用 `aria-pressed` 表达状态。
@@ -143,6 +146,8 @@
 ## 代码卡片 CodeCard
 
 `Aether.codeCard(host, options)` 生成带语言、标题、可选元信息、行号及复制按钮的 `.ae-card.ae-code-card`。默认从宿主 `textContent` 读取原文；`title` 默认「代码」，`language` 默认 `text`，`meta` 默认空，`lineNumbers` 默认 `true`，`wrap` 默认 `false`（横向滚动）。支持 `js` / `javascript`、`html`、`css` 的基础词法着色，其他语言显示纯文本。原文一律作为文本节点绘制，不按 HTML 解析。
+
+画廊代码弹层提供「自动换行」与「禁用自动换行」两个按钮，更新同一张代码卡片的 `wrap` 值。换行只改变代码列布局，行号保留；禁用换行时沿用代码区的横向滚动容器，切换时保留滚动位置和原有复制/手动选择能力。
 
 `title`、`language`、`meta`、`code` 必须是字符串；`lineNumbers` 与 `wrap` 必须是布尔值。更新先合并并完整校验，再生成新代码片段，全部成功后才替换当前内容。无效字段会抛出 `TypeError`，且保留前一次的标题、代码、行号、布局与 DOM；不会把 `null` 标题转为空文本，也不会把字符串或数字隐式转换为布尔选项。语言标签会去除首尾空白，空标签规范为 `text`。
 
