@@ -33,7 +33,7 @@ import '@askaeth/aether-ui/aether-palettes.css';
 import '@askaeth/aether-ui/aether.js';
 ```
 
-也可以从 `node_modules/@askaeth/aether-ui/dist/` 复制静态文件到页面目录，再用相对路径引用。npm 包与静态发行包是同一 Web 平台的两种分发通道，共用 `platforms/web/dist/` 运行时文件、版本同步（`web/v0.1.1`）；发行包只分发组件运行时、使用说明（`README.md`、`COMPONENTS.md`）与 `LICENSE`，不含展示页、示例或快速上手页。复制出的静态文件仍可在 `file://` 下直接打开。完整说明见 [Web 发行包说明](platforms/web/README.md)与 [组件目录](platforms/web/COMPONENTS.md)。
+也可以从 `node_modules/@askaeth/aether-ui/dist/` 复制静态文件到页面目录，再用相对路径引用。npm 包与静态发行包是同一 Web 平台的两种分发通道，共用 `platforms/web/dist/` 运行时文件、版本同步（`web/v0.1.1`）；发行包只分发组件运行时、使用说明（`README.md`、`COMPONENTS.md`）、`LICENSE` 与 `NOTICE`，`dist/` 下所有 CSS/JS 文件顶部带 SPDX 版权头（`Aether UI · Web 0.1.1` / `Copyright 2026 AskaEth` / `Apache-2.0`），不含展示页、示例或快速上手页。复制出的静态文件仍可在 `file://` 下直接打开。完整说明见 [Web 发行包说明](platforms/web/README.md)与 [组件目录](platforms/web/COMPONENTS.md)。
 
 ```html
 <!doctype html>
@@ -111,7 +111,7 @@ import '@askaeth/aether-ui/aether.js';
 | [docs/architecture.md](docs/architecture.md) | 原生映射、验证、独立发版、首版确认与 Studio 只读版说明 |
 | [docs/release-web-v0.1.1.md](docs/release-web-v0.1.1.md) | Web v0.1.1 发布说明：版本对应、新增内容、修复、已知限制、验证摘要与发行包内容 |
 | [docs/verification-web-v0.1.0.md](docs/verification-web-v0.1.0.md) | Web v0.1.0 首版确认门槛的逐项验证结论、环境与待确认事项（历史首版记录） |
-| [platforms/web/dist/](platforms/web/dist/) | 首个参考实现的静态运行时：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css` 与 `media/` 通用媒体组件；发行包仅取运行时、[组件目录](platforms/web/COMPONENTS.md)、使用说明与许可证 |
+| [platforms/web/dist/](platforms/web/dist/) | 首个参考实现的静态运行时：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css` 与 `media/` 通用媒体组件（顶部均带 SPDX 版权头）；发行包仅取运行时、[组件目录](platforms/web/COMPONENTS.md)、使用说明、许可证与 [NOTICE](NOTICE) |
 | [platforms/web/README.md](platforms/web/README.md) | Web 发行包 `@askaeth/aether-ui@0.1.1` 的安装、加载顺序与静态复制用法；与静态发行包共用运行时且版本同步 |
 | [platforms/web/COMPONENTS.md](platforms/web/COMPONENTS.md) | 随发行包分发的组件目录：中文通用名称、需求别名、CSS 类、`Aether.*` / `Aether.media` API 与最小用法 |
 | [platforms/jvm/README.md](platforms/jvm/README.md) | JVM / Java Swing 基础包说明：`aether.ui` 源码包、token 映射、组件、最小验证与已知差异 |
@@ -122,4 +122,4 @@ import '@askaeth/aether-ui/aether.js';
 
 ## 许可
 
-[Apache License 2.0](LICENSE)（`Apache-2.0`）。
+[Apache License 2.0](LICENSE)（`Apache-2.0`）。版权与许可声明见 [NOTICE](NOTICE)。

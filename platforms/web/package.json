@@ -19,7 +19,8 @@
     "dist/media",
     "README.md",
     "COMPONENTS.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "exports": {
     "./aether.css": "./dist/aether.css",

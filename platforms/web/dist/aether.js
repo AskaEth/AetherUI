@@ -1,4 +1,8 @@
-/* Aether Web 0.1.1 · 经典脚本，使用 defer 加载 */
+/*!
+ * Aether UI · Web 0.1.1
+ * Copyright 2026 AskaEth
+ * SPDX-License-Identifier: Apache-2.0
+ */
 (function () {
   'use strict';
 

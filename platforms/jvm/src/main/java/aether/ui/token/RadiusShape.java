@@ -1,3 +1,9 @@
+/*
+ * Aether UI · JVM 0.1.0
+ * Copyright 2026 AskaEth
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package aether.ui.token;
 
 /**
