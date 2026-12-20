@@ -423,11 +423,11 @@
   sample('内容面板', 'ContentPanel', '数据展示', `<div data-content-demo style="display:grid;justify-items:center;gap:10px;width:100%">
   <div role="group" aria-label="内容对齐" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px">
     <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" aria-pressed="true"
-      onclick="const d=this.closest('[data-content-demo]'); d.querySelector('.ae-content-panel').dataset.aeAlign='left'; this.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b===this)))">居左</button>
+      onclick="const d=this.closest('[data-content-demo]'); d.querySelector('.ae-content-panel').dataset.aeAlign='left'; this.parentElement.querySelectorAll('button').forEach(b=>{const on=b===this; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('ae-btn-primary', on)})">居左</button>
     <button class="ae-btn ae-btn-sm" type="button" aria-pressed="false"
-      onclick="const d=this.closest('[data-content-demo]'); d.querySelector('.ae-content-panel').dataset.aeAlign='center'; this.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b===this)))">居中</button>
+      onclick="const d=this.closest('[data-content-demo]'); d.querySelector('.ae-content-panel').dataset.aeAlign='center'; this.parentElement.querySelectorAll('button').forEach(b=>{const on=b===this; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('ae-btn-primary', on)})">居中</button>
     <button class="ae-btn ae-btn-sm" type="button" aria-pressed="false"
-      onclick="const d=this.closest('[data-content-demo]'); d.querySelector('.ae-content-panel').dataset.aeAlign='right'; this.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b===this)))">居右</button>
+      onclick="const d=this.closest('[data-content-demo]'); d.querySelector('.ae-content-panel').dataset.aeAlign='right'; this.parentElement.querySelectorAll('button').forEach(b=>{const on=b===this; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('ae-btn-primary', on)})">居右</button>
   </div>
   <section class="ae-content-panel ae-card ae-tint-mist" data-ae-align="left" aria-label="歌词面板" style="width:100%">
     <small style="margin:0">歌词</small>
