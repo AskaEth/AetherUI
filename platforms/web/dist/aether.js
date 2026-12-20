@@ -35,6 +35,11 @@
     const tabs = list.closest('.ae-tabs');
     const panels = new Map();
     const panelTimers = new Map();
+    const inlineTabsHeight = tabs.style.getPropertyValue('height');
+    const inlineTabsHeightPriority = tabs.style.getPropertyPriority('height');
+    const canAnimateTabsHeight = !inlineTabsHeight || inlineTabsHeight.trim() === 'auto';
+    let tabsHeightTimer = null;
+    let tabsHeightRevision = 0;
     list.querySelectorAll(':scope > button.ae-tab[role="tab"][aria-controls]').forEach(tab => {
       const panel = document.getElementById(tab.getAttribute('aria-controls'));
       if (!panel || !panel.matches('[role="tabpanel"]') || panel.closest('.ae-tabs') !== tabs) return;
@@ -55,7 +60,35 @@
       if (timer) window.clearTimeout(timer);
       panelTimers.delete(panel);
     }
-    function transitionPanel(panel, selected) {
+    function clearTabsHeightTimer() {
+      tabsHeightRevision += 1;
+      if (tabsHeightTimer) window.clearTimeout(tabsHeightTimer);
+      tabsHeightTimer = null;
+    }
+    function restoreTabsHeight() {
+      if (inlineTabsHeight) {
+        tabs.style.setProperty('height', inlineTabsHeight, inlineTabsHeightPriority);
+      } else {
+        tabs.style.removeProperty('height');
+      }
+      tabs.classList.remove('ae-tab-height-transitioning');
+    }
+    function transitionTabsHeight(fromHeight, toHeight, duration) {
+      const revision = ++tabsHeightRevision;
+      tabs.style.height = `${fromHeight}px`;
+      tabs.classList.add('ae-tab-height-transitioning');
+      tabs.getBoundingClientRect();
+      nextFrame(() => {
+        if (revision !== tabsHeightRevision) return;
+        tabs.style.height = `${toHeight}px`;
+        tabsHeightTimer = window.setTimeout(() => {
+          if (revision !== tabsHeightRevision) return;
+          restoreTabsHeight();
+          tabsHeightTimer = null;
+        }, duration);
+      });
+    }
+    function transitionPanel(panel, selected, leavingTop) {
       clearPanelTimer(panel);
       const duration = cssMilliseconds(panel, '--ae-slow', 220);
       if (selected) {
@@ -88,7 +121,7 @@
         panel.style.removeProperty('top');
         return;
       }
-      const top = panel.offsetTop;
+      const top = Number.isFinite(leavingTop) ? leavingTop : panel.offsetTop;
       panel.style.top = top + 'px';
       panel.classList.remove('ae-tabpanel-entering');
       panel.classList.add('ae-tabpanel-leaving');
@@ -102,12 +135,37 @@
       }, duration));
     }
     function activate(target) {
+      const duration = cssMilliseconds(tabs, '--ae-slow', 220);
+      const fromHeight = tabs.getBoundingClientRect().height;
+      const animateHeight = duration > 0 && canAnimateTabsHeight;
+      const leavingTops = new Map();
+      panels.forEach((panel, tab) => {
+        if (target !== tab && !panel.hidden) leavingTops.set(panel, panel.offsetTop);
+      });
+      clearTabsHeightTimer();
+      if (animateHeight) {
+        tabs.style.height = `${fromHeight}px`;
+        tabs.getBoundingClientRect();
+      } else {
+        restoreTabsHeight();
+      }
       panels.forEach((panel, tab) => {
         const selected = target === tab;
         tab.setAttribute('aria-selected', String(selected));
         tab.tabIndex = selected ? 0 : -1;
-        transitionPanel(panel, selected);
+        transitionPanel(panel, selected, leavingTops.get(panel));
       });
+      if (animateHeight) {
+        const from = tabs.style.height;
+        tabs.style.removeProperty('height');
+        const toHeight = tabs.getBoundingClientRect().height;
+        tabs.style.height = from;
+        if (Math.abs(toHeight - fromHeight) > 0.5) {
+          transitionTabsHeight(fromHeight, toHeight, duration);
+        } else {
+          restoreTabsHeight();
+        }
+      }
     }
     const first = buttons.find(tab => enabled(tab) && tab.getAttribute('aria-selected') === 'true') || buttons.find(enabled);
     if (first) activate(first);
