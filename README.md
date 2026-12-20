@@ -8,7 +8,7 @@
 
 ## 离线预览
 
-下载并解压整个项目，双击根目录的 [index.html](index.html)，或在现代 Chrome 中直接打开 [showcase/index.html](showcase/index.html)。页面通过 `file://` 工作，无需服务器、网络、Node.js、包管理器、框架或构建步骤。
+下载并解压整个项目，双击根目录的 [index.html](index.html)（Aether UI 产品首页），或在现代 Chrome 中直接打开 [showcase/index.html](showcase/index.html)。页面通过 `file://` 工作，无需服务器、网络、Node.js、包管理器、框架或构建步骤。根首页展示品牌主视觉与核心能力概览，并汇总展示中心、Aether Studio、快速上手、柔彩色卡、示例场景与 GitHub 入口。
 
 - [组件展示](showcase/index.html#components)：搜索组件、试用交互、查看示例代码；[全局柔彩色卡](showcase/palettes/palettes.html)：离线切换五套色卡、主题、透明度和圆角。
 - [设计基础](showcase/index.html#foundations)：对照明暗主题、材质与密度。

@@ -18,13 +18,13 @@
 | [showcase/quickstart.html](../showcase/quickstart.html) 与 [showcase/quickstart.en.html](../showcase/quickstart.en.html) | 中英文离线快速上手页，引用 `platforms/web/dist/` 运行时；保留在源码仓库展示页中，不进入发行包 | 首次接入者、设计评审 |
 | [showcase/palettes/](../showcase/palettes/) | 色卡、主题、透明度与圆角预览页 | 设计评审与接入者 |
 | [showcase/examples/](../showcase/examples/)（包括 [music-streaming](../showcase/examples/music-streaming/index.html)） | 使用公共库的独立产品场景；所有 Web 页面继续共用 `platforms/web/dist/` | 组合验证与应用参考 |
-| [根入口](../index.html) 和 [README](../README.md) | 跳转到展示中心、离线接入指南 | 首次使用者 |
+| [根入口](../index.html)（样式 [showcase/home.css](../showcase/home.css)）和 [README](../README.md) | 产品首页：品牌与柔彩磨砂主视觉、核心能力概览（表面、色卡、圆角、跨平台状态、组件概览）；链接展示中心、Aether Studio、快速上手、柔彩色卡、示例场景与 GitHub 入口；README 提供离线接入说明 | 首次使用者 |
 | [Web 0.1.0 验证记录](verification-web-v0.1.0.md) | 记录 Web v0.1.0 首版门槛逐项验证的日期、环境、结论与待确认事项（历史首版记录） | 评审、发布与接入者 |
 | [Web 0.1.1 发布说明](release-web-v0.1.1.md) | Web v0.1.1 版本对应、变更、修复、已知限制、验证摘要与发行包内容 | 评审、发布与接入者 |
 
 ## 源码仓库与发行包边界
 
-源码仓库保留 `showcase/` 用于 GitHub Pages 展示、设计评审与组合验证：组件总览、色卡预览、产品示例与中英文快速上手页都引用 `platforms/web/dist/` 的运行时文件，但不随发行包分发。发行包仅取 `platforms/web/dist/` 中的运行时文件（`aether.css`、`aether-tokens.css`、`aether-palettes.css`、`aether.js` 与 `media/` 通用媒体组件 CSS/JS）、使用说明（`platforms/web/README.md`）、[组件目录](../platforms/web/COMPONENTS.md)、[许可证](../LICENSE)与 [NOTICE](../NOTICE)；`dist/` 下所有 CSS/JS 文件顶部带保留式 SPDX 版权头，`platforms/web/package.json` 的 `files` 白名单严格限定这些文件（npm 包 16 项，静态发行包 15 个文件），不含快速上手页、示例、展示页、文档目录或 Studio。根目录 `index.html` 只作为展示入口跳转到 `showcase/index.html`。
+源码仓库保留 `showcase/` 用于 GitHub Pages 展示、设计评审与组合验证：组件总览、色卡预览、产品示例与中英文快速上手页都引用 `platforms/web/dist/` 的运行时文件，但不随发行包分发。发行包仅取 `platforms/web/dist/` 中的运行时文件（`aether.css`、`aether-tokens.css`、`aether-palettes.css`、`aether.js` 与 `media/` 通用媒体组件 CSS/JS）、使用说明（`platforms/web/README.md`）、[组件目录](../platforms/web/COMPONENTS.md)、[许可证](../LICENSE)与 [NOTICE](../NOTICE)；`dist/` 下所有 CSS/JS 文件顶部带保留式 SPDX 版权头，`platforms/web/package.json` 的 `files` 白名单严格限定这些文件（npm 包 16 项，静态发行包 15 个文件），不含快速上手页、示例、展示页、文档目录或 Studio。根目录 `index.html` 是产品首页，引用 `platforms/web/dist/` 运行时与 `showcase/gallery/` 现成资源，使用 `showcase/home.css` 呈现品牌主视觉与核心能力概览，并链接展示中心、Aether Studio、快速上手、柔彩色卡与示例场景；仍为纯静态页面，相对路径同时适用于 `file://` 与 GitHub Pages 根路径。
 
 仓库历史中的 `start.md` 初稿记录设计来源。现行规范以[柔彩磨砂设计语言](design-language.md)为准，首版采用浏览器原生 HTML、CSS、JavaScript 与本地资源。展示和示例依赖 `platforms/web/dist/`，组件库独立于页面；布局、搜索、主题按钮和业务状态归页面。`file://` 下使用相对路径与经典脚本 `defer`，无需 CDN、`fetch`、模块加载、框架、服务器、Node.js 或任何构建步骤。
 

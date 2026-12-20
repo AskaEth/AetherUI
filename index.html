@@ -1,14 +1,332 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default" data-ae-density="comfortable" data-ae-transparency="mica" data-ae-surface="frosted">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Aether UI · Web 组件库</title>
-  <meta http-equiv="refresh" content="0;url=showcase/index.html">
+  <title>Aether UI · 柔彩磨砂玻璃设计语言</title>
+  <meta name="description" content="Aether UI：柔彩磨砂玻璃设计语言与原生 Web 组件库，支持明暗主题、五套柔彩色卡、四档表面与三档圆角，可离线直接使用。">
+  <link rel="icon" href="showcase/gallery/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="platforms/web/dist/aether-palettes.css">
+  <link rel="stylesheet" href="showcase/home.css">
+  <script src="platforms/web/dist/aether.js" defer></script>
 </head>
 <body>
-  <a href="showcase/index.html">打开 Aether UI 组件库</a>
-  <a href="showcase/examples/monitoring.html">打开 Aether Pulse 服务监控</a>
-  <a href="showcase/examples/music-streaming/index.html">打开 Aether Music 本地听音室</a>
+  <a class="skip-link ae-btn ae-btn-soft" href="#main">跳到主要内容</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 14A9.5 9.5 0 0 1 10 3 9.5 9.5 0 1 0 21 14Z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-studio" viewBox="0 0 24 24"><path d="M12 3 21 12 12 21 3 12Z"/><path d="M12 8 16 12 12 16 8 12Z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 6a3 3 0 0 1 3-3h13v14H7a3 3 0 0 0-3 3Z"/><path d="M4 20a3 3 0 0 0 3 3h13v-4"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 0-4H12a2 2 0 0 1 0-4h4a5 5 0 0 0 5-5c0-2.8-4-5-9-5Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2Z"/></symbol>
+    <symbol id="i-repo" viewBox="0 0 24 24"><path d="M4 4h5l2 3h9v13H4Z"/><path d="M9 12h6M9 16h4"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="i-corners" viewBox="0 0 24 24"><path d="M4 20V10Q4 4 10 4H20"/><path d="M4 20h16"/></symbol>
+    <symbol id="i-devices" viewBox="0 0 24 24"><rect x="2" y="4" width="15" height="10" rx="2"/><path d="M6 18h7M9.5 14v4"/><rect x="17" y="9" width="5" height="11" rx="1.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+  </svg>
+
+  <header class="site-header ae-card ae-glass ae-tint-mist">
+    <div class="wrap bar">
+      <a class="brand ae-radius-control" href="index.html" aria-label="Aether UI 首页">
+        <img src="showcase/gallery/mark.svg" alt="" width="38" height="38">
+        <span>Aether UI</span>
+      </a>
+      <nav aria-label="页面导航">
+        <a class="ae-radius-control" href="#entries">探索入口</a>
+        <a class="ae-radius-control" href="#capabilities">核心能力</a>
+        <a class="ae-radius-control" href="#components">组件概览</a>
+      </nav>
+      <div class="header-actions">
+        <a class="ae-btn ae-btn-sm ae-btn-soft" href="showcase/index.html">组件展示</a>
+        <button id="theme" class="ae-btn ae-btn-icon ae-tint-mist" type="button" aria-label="切换至深色模式" title="切换至深色模式" aria-pressed="false">
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero ae-card ae-glass ae-tint-mist" aria-labelledby="hero-title">
+      <img class="terrace" src="showcase/gallery/terrace.svg" alt="">
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow">
+          <span class="eyebrow-mark"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span>
+          Aether UI
+          <span class="ae-badge ae-tint-mist">v0.1.1</span>
+        </p>
+        <h1 id="hero-title">
+          <span class="hero-prefix">Aether UI</span>
+          <span class="hero-dot" aria-hidden="true">·</span>
+          <span class="hero-title-text">柔彩磨砂玻璃设计语言</span>
+        </h1>
+        <p class="hero-lead">雾蓝与浅粉透入玻璃，左上漫射光与柔和外投影勾勒层次；无实线边框、无内阴影，所有状态保持平整。Web 组件库以原生 HTML、CSS 与 JavaScript 交付，可直接通过 <code>file://</code> 离线使用。</p>
+        <div class="hero-badges" aria-label="版本与特性">
+          <span class="ae-badge ae-tint-mist">设计语言 v0.1.0</span>
+          <span class="ae-badge ae-tint-mist">Web 原生 · 零依赖</span>
+          <span class="ae-badge ae-tint-mist">离线 file://</span>
+        </div>
+        <div class="actions">
+          <a class="ae-btn ae-btn-primary ae-btn-lg" href="showcase/index.html">浏览全部组件 <span aria-hidden="true">→</span></a>
+          <a class="ae-btn ae-btn-lg" href="showcase/quickstart.html">快速上手</a>
+          <a class="ae-btn ae-btn-lg ae-btn-soft" href="studio/index.html">Aether Studio 只读版</a>
+        </div>
+      </div>
+      <div class="specimen" aria-hidden="true">
+        <div class="specimen-card ae-card ae-glass ae-tint-iris">
+          <div class="specimen-head">
+            <img src="showcase/gallery/mark.svg" alt="" width="32" height="32">
+            <div>
+              <strong>Aether Mist</strong>
+              <span>默认磨砂玻璃表面</span>
+            </div>
+          </div>
+          <div class="specimen-swatches">
+            <i style="background:var(--ae-mist)"></i>
+            <i style="background:var(--ae-iris)"></i>
+            <i style="background:var(--ae-peach)"></i>
+            <i style="background:var(--ae-mint)"></i>
+          </div>
+          <div class="specimen-row">
+            <span class="ae-btn ae-btn-primary ae-btn-sm">主要操作</span>
+            <span class="ae-btn ae-btn-sm">次要操作</span>
+            <span class="ae-badge ae-success">已连接</span>
+          </div>
+        </div>
+        <div class="specimen-float ae-card ae-glass ae-tint-mist">
+          <span class="ae-badge">v0.1.1</span>
+          <small>4 表面 · 5 色卡 · 3 圆角</small>
+        </div>
+      </div>
+    </section>
+
+    <section id="entries" class="section" aria-labelledby="entries-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">EXPLORE</p>
+          <h2 id="entries-title">从这里开始</h2>
+        </div>
+        <p>所有页面均为纯静态文件，无需构建步骤，可双击离线打开，也可通过 GitHub Pages 根路径访问。</p>
+      </div>
+      <div class="entry-grid">
+        <article class="entry ae-card ae-glass ae-tint-mist">
+          <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-grid"/></svg></span>
+          <h3>浏览全部组件</h3>
+          <p>组件总览、分类筛选、交互试用与示例代码，覆盖基础控件、布局导航、数据展示与反馈状态。</p>
+          <ul class="entry-links">
+            <li><a href="showcase/index.html">进入展示中心 <span aria-hidden="true">→</span></a></li>
+            <li><a href="platforms/web/COMPONENTS.md">组件目录 <span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </article>
+        <article class="entry ae-card ae-glass ae-tint-iris">
+          <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-studio"/></svg></span>
+          <h3>Aether Studio 只读版</h3>
+          <p>离线查看跨端设计语义、令牌、平台映射与差异边界。当前只读，不提供编辑、导出或 token 转换。</p>
+          <ul class="entry-links">
+            <li><a href="studio/index.html">打开 Studio <span aria-hidden="true">→</span></a></li>
+            <li><a href="studio/README.md">Studio 说明 <span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </article>
+        <article class="entry ae-card ae-glass ae-tint-mint">
+          <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-book"/></svg></span>
+          <h3>快速上手</h3>
+          <p>从复制静态文件开始：试用可操作卡片、查看完整示例代码，并调整整页圆角、表面与透明度。</p>
+          <ul class="entry-links">
+            <li><a href="showcase/quickstart.html">中文快速上手 <span aria-hidden="true">→</span></a></li>
+            <li><a href="showcase/quickstart.en.html">English quickstart <span aria-hidden="true">→</span></a></li>
+          </ul>
+        </article>
+        <article class="entry ae-card ae-glass ae-tint-peach">
+          <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-palette"/></svg></span>
+          <h3>柔彩色卡</h3>
+          <p>五套成对的浅色与深色柔彩色卡，与明暗主题独立选择；颜色只改变语义角色，材质职责保持不变。</p>
+          <ul class="entry-links">
+            <li><a href="showcase/palettes/palettes.html">预览柔彩色卡 <span aria-hidden="true">→</span></a></li>
+            <li><a href="docs/design-language.md">设计语言 <span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </article>
+        <article class="entry ae-card ae-glass ae-tint-mist">
+          <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-spark"/></svg></span>
+          <h3>示例场景</h3>
+          <p>使用同一份公共运行时的独立产品场景，展示组件在真实界面中的组合与交互方式。</p>
+          <ul class="entry-links">
+            <li><a href="showcase/index.html#examples">示例总览 <span aria-hidden="true">→</span></a></li>
+            <li><a href="showcase/examples/monitoring.html">服务监控</a></li>
+            <li><a href="showcase/examples/music-streaming/index.html">本地听音室</a></li>
+            <li><a href="showcase/examples/landing.html">品牌落地页</a></li>
+          </ul>
+        </article>
+        <article class="entry ae-card ae-glass ae-tint-iris">
+          <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-repo"/></svg></span>
+          <h3>GitHub 与 Release</h3>
+          <p>查看源码、发行说明与版本标签。Web v0.1.1 对应设计语言 v0.1.0，版本标签为 <code>web/v0.1.1</code>。</p>
+          <ul class="entry-links">
+            <li><a href="https://github.com/AskaEth/AetherUI" target="_blank" rel="noopener noreferrer">GitHub 仓库 <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/AskaEth/AetherUI/releases/tag/web/v0.1.1" target="_blank" rel="noopener noreferrer">v0.1.1 Release <span aria-hidden="true">↗</span></a></li>
+            <li><a href="docs/release-web-v0.1.1.md">本地发布说明 <span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="capabilities" class="section" aria-labelledby="capabilities-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">DESIGN LANGUAGE</p>
+          <h2 id="capabilities-title">核心能力</h2>
+        </div>
+        <p>雾蓝与浅粉的柔光、磨砂玻璃表面与克制的高低层次，组成 Aether 的统一视觉语言。</p>
+      </div>
+      <div class="cap-grid">
+        <article class="ae-card ae-glass ae-tint-mist cap">
+          <div class="cap-head">
+            <span class="cap-icon" aria-hidden="true"><svg class="icon"><use href="#i-layers"/></svg></span>
+            <h3>四档表面</h3>
+          </div>
+          <p>组件共享同一套磨砂材质，可在页面或单个组件上切换材质档位；无实线边框与内阴影。</p>
+          <div class="surface-list">
+            <div class="surface-item ae-card" data-ae-surface="solid"><strong>纯色</strong><code>solid</code><span>不透明，适合高密度文字</span></div>
+            <div class="surface-item ae-card" data-ae-surface="mica"><strong>云母</strong><code>mica</code><span>较实的柔和彩底</span></div>
+            <div class="surface-item ae-card" data-ae-surface="frosted"><strong>磨砂玻璃</strong><code>frosted</code><span>默认材质，柔化背景</span></div>
+            <div class="surface-item ae-card" data-ae-surface="ultra"><strong>高透玻璃</strong><code>ultra</code><span>最轻的玻璃填充</span></div>
+          </div>
+        </article>
+        <article class="ae-card ae-glass ae-tint-iris cap">
+          <div class="cap-head">
+            <span class="cap-icon" aria-hidden="true"><svg class="icon"><use href="#i-palette"/></svg></span>
+            <h3>五套柔彩色卡</h3>
+          </div>
+          <p>色卡与明暗主题独立选择，只替换语义色与数据色，不改变透明度与模糊职责。</p>
+          <ul class="palette-list">
+            <li><span class="palette-dots" style="--p-bg:#f8fbfd;--p-primary:#20577f;--p-mist:#cbe7f5;--p-peach:#f3d5de" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><strong>蓝白粉</strong><small>default · 默认</small></span></li>
+            <li><span class="palette-dots" style="--p-bg:#f7fbfd;--p-primary:#145970;--p-mist:#c5e7f5;--p-peach:#ecdde2" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><strong>冰雾蓝</strong><small>ice</small></span></li>
+            <li><span class="palette-dots" style="--p-bg:#fcf9fb;--p-primary:#843859;--p-mist:#d6e7f2;--p-peach:#f2d5e0" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><strong>粉紫雾</strong><small>blush</small></span></li>
+            <li><span class="palette-dots" style="--p-bg:#fafafc;--p-primary:#2b5080;--p-mist:#cedced;--p-peach:#f0d9dd" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><strong>红蓝暮光</strong><small>twilight</small></span></li>
+            <li><span class="palette-dots" style="--p-bg:#f7f9fc;--p-primary:#214569;--p-mist:#cfdfed;--p-peach:#f0d6df" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><strong>深夜蓝粉</strong><small>midnight</small></span></li>
+          </ul>
+          <ul class="entry-links">
+            <li><a href="showcase/palettes/palettes.html">在色卡预览页切换 <span aria-hidden="true">→</span></a></li>
+          </ul>
+        </article>
+        <article class="ae-card ae-glass ae-tint-peach cap">
+          <div class="cap-head">
+            <span class="cap-icon" aria-hidden="true"><svg class="icon"><use href="#i-corners"/></svg></span>
+            <h3>三档圆角与全局切换</h3>
+          </div>
+          <p>在 <code>&lt;html&gt;</code> 上设置 <code>data-ae-radius</code> 全局切换；单个组件可用同名属性局部覆盖，优先于全局档位。</p>
+          <div class="radius-list" role="list" aria-label="圆角档位">
+            <div class="radius-item" role="listitem"><i class="r-default" aria-hidden="true"></i><strong>default</strong><span>大圆角</span></div>
+            <div class="radius-item" role="listitem"><i class="r-subtle" aria-hidden="true"></i><strong>subtle</strong><span>小圆角</span></div>
+            <div class="radius-item" role="listitem"><i class="r-none" aria-hidden="true"></i><strong>none</strong><span>无圆角</span></div>
+          </div>
+        </article>
+        <article class="ae-card ae-glass ae-tint-mint cap" id="platforms">
+          <div class="cap-head">
+            <span class="cap-icon" aria-hidden="true"><svg class="icon"><use href="#i-devices"/></svg></span>
+            <h3>跨平台状态</h3>
+          </div>
+          <p>共享设计语言与语义契约；各平台独立实现、验证与发版。</p>
+          <ul class="platform-list">
+            <li><span class="ae-badge ae-success">已交付</span><div><strong>Web v0.1.1</strong><span>原生 HTML / CSS / JS 组件库，npm 与静态发行包版本同步</span></div></li>
+            <li><span class="ae-badge ae-success">基础包</span><div><strong>JVM / Java Swing 0.1.0</strong><span>零外部依赖的 aether.ui 基础组件，无真实背景模糊</span></div></li>
+            <li><span class="ae-badge ae-tint-mist">只读</span><div><strong>Aether Studio 只读版</strong><span>离线浏览跨端语义、令牌、映射与边界</span></div></li>
+            <li><span class="ae-badge">规划中</span><div><strong>Apple / Android / Windows / Flutter</strong><span>其余平台仍为规划中，映射表仅为设计方向示例</span></div></li>
+          </ul>
+          <ul class="entry-links">
+            <li><a href="docs/architecture.md">架构与平台说明 <span aria-hidden="true">↗</span></a></li>
+            <li><a href="platforms/jvm/README.md">JVM 基础包说明 <span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="components" class="section" aria-labelledby="components-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">COMPONENTS</p>
+          <h2 id="components-title">组件概览</h2>
+        </div>
+        <p>通用组件与通用媒体组件共用同一套玻璃材质、色卡与降级策略。<a class="inline-link" href="platforms/web/COMPONENTS.md">组件目录 ↗</a>　<a class="inline-link" href="docs/components.md">组件说明 ↗</a></p>
+      </div>
+      <div class="component-grid">
+        <article class="ae-card ae-glass ae-tint-mist component-card">
+          <h3>基础控件</h3>
+          <p class="component-sub">输入、操作与即时状态反馈</p>
+          <ul class="tag-list">
+            <li>按钮</li><li>输入框与搜索</li><li>表单与字段</li><li>开关 / 复选 / 单选 / 滑块</li><li>徽标与状态</li><li>提示条</li><li>进度 / Spinner / 骨架</li><li>轻提示</li>
+          </ul>
+        </article>
+        <article class="ae-card ae-glass ae-tint-iris component-card">
+          <h3>布局与导航</h3>
+          <p class="component-sub">页面外壳、浮层与导航容器</p>
+          <ul class="tag-list">
+            <li>卡片</li><li>顶栏 / 底栏 / 侧栏</li><li>抽屉</li><li>对话框</li><li>确认框</li><li>下拉操作</li><li>标签页</li><li>列表</li><li>表格</li>
+          </ul>
+        </article>
+        <article class="ae-card ae-glass ae-tint-peach component-card">
+          <h3>数据与内容</h3>
+          <p class="component-sub">信息呈现、图表与空间层次</p>
+          <ul class="tag-list">
+            <li>统计卡</li><li>摘要</li><li>详情头图</li><li>内容面板</li><li>空状态 / 错误状态</li><li>空间 2D</li><li>图表</li><li>代码卡片</li>
+          </ul>
+        </article>
+        <article class="ae-card ae-glass ae-tint-mint component-card">
+          <h3>通用媒体组件</h3>
+          <p class="component-sub">位于 <code>platforms/web/dist/media/</code>，不绑定具体内容类型</p>
+          <ul class="tag-list">
+            <li>播放器 createPlayer</li><li>播放控制条 mountTransport</li><li>媒体列表 / 播放队列 mountList</li><li>时间同步文本 mountTimedText</li>
+          </ul>
+          <p class="component-note">路径编辑器（PathListEditor / CollectionEditor）尚未提供独立组件与 JS 工厂，可用表单、字段与列表组合。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <div class="footer-inner ae-card ae-glass ae-tint-mist">
+      <div class="footer-brand">
+        <img src="showcase/gallery/mark.svg" alt="" width="34" height="34">
+        <div>
+          <strong>Aether UI</strong>
+          <span>Web v0.1.1 · 设计语言 v0.1.0</span>
+        </div>
+      </div>
+      <nav class="footer-nav" aria-label="页脚链接">
+        <a href="showcase/index.html">展示中心</a>
+        <a href="studio/index.html">Studio</a>
+        <a href="showcase/quickstart.html">快速上手</a>
+        <a href="showcase/palettes/palettes.html">柔彩色卡</a>
+        <a href="platforms/web/COMPONENTS.md">组件目录</a>
+        <a href="docs/components.md">组件说明</a>
+        <a href="https://github.com/AskaEth/AetherUI" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://github.com/AskaEth/AetherUI/releases/tag/web/v0.1.1" target="_blank" rel="noopener noreferrer">v0.1.1 Release ↗</a>
+      </nav>
+      <p class="footer-note">纯静态首页，无 CDN、外部字体或资源网络请求；相对路径同时适用于 <code>file://</code> 与 GitHub Pages 根路径。</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const params = new URLSearchParams(location.search);
+      if (params.get('theme') === 'dark') root.dataset.aeTheme = 'dark';
+      const button = document.getElementById('theme');
+      const sync = () => {
+        const dark = root.dataset.aeTheme === 'dark';
+        const label = dark ? '切换至浅色模式' : '切换至深色模式';
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.setAttribute('aria-pressed', String(dark));
+      };
+      button.addEventListener('click', () => {
+        root.dataset.aeTheme = root.dataset.aeTheme === 'dark' ? 'light' : 'dark';
+        sync();
+      });
+      sync();
+    })();
+  </script>
 </body>
 </html>
