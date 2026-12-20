@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default" data-ae-density="comfortable" data-ae-transparency="mica" data-ae-surface="frosted">
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default" data-ae-density="comfortable" data-ae-transparency="mica" data-ae-surface="frosted" data-ae-container="on">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,7 +34,7 @@
       <div class="header-side">
         <span class="ae-badge ae-success">只读阶段</span>
         <span class="ae-badge">不编辑 · 不导出</span>
-        <p class="header-note">Studio 是独立查看器，不参与 Web 运行时依赖。</p>
+        <p class="header-note">Studio 是独立查看器，不参与 Web、JVM、Go 或 token-check 的运行时依赖。</p>
       </div>
     </header>
 
@@ -116,7 +116,7 @@
 
     <footer class="studio-footer">
       <p>只读数据快照：<code>foundations/tokens.json</code>（版本 <span id="footer-version">v0.1.0</span>）· 公共运行时：<code>platforms/web/dist/</code> Aether Web v0.1.2_b。</p>
-      <p>Studio 只读阶段不提供编辑、导出或运行时转换；对共享语义的变更仍需规范评审后进入共享层。</p>
+      <p>已实现平台：Web v0.1.2_b、JVM v0.1.0、Go v0.1.0；令牌对齐工具：<code>tools/token-check</code>（Web / JVM / Go 共 1247 项通过）。Studio 只读阶段不提供编辑、导出或运行时转换；对共享语义的变更仍需规范评审后进入共享层。</p>
     </footer>
   </div>
 </body>
