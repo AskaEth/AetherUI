@@ -124,9 +124,13 @@ import '@askaeth/aether-ui/aether.js';
 ## 通用媒体组件要点
 
 - **MediaTrack schema**：必填非空且队列内唯一的字符串 `id` 与资源地址 `src`；可选 `title`、`artist`、`album`、`cover`（封面 URL）、`timedText`（LRC 同步文本）、`duration`（时长元数据），其余宿主自定义字段（如 `coverArt`、`lyrics`）原样保留。`setTracks(list)` 过滤缺少合法 `id` / `src` 或 `id` 重复的条目，对每条 track 做浅拷贝并冻结后存入 `player.tracks`；替换列表后选中首条、重置随机顺序并回收不再使用的本地 ObjectURL。
+- **非破坏性曲目更新**：`player.appendTracks(list)` 沿用 `setTracks` 的校验与去重规则，把合法新曲目追加到末尾并跳过已存在的 `id`，返回本次实际追加的数量；不改变当前曲目与播放位置，无当前曲目时选中新增首条，shuffle 开启时把新增条目混入当前曲目之后。`player.updateTracks(list, { preserveCurrent = true } = {})` 整体替换列表并按 `id` 保留当前曲目：同 `id` 且 `src` 未变时仅替换元数据对象、保留播放位置与音频状态；`src` 改变时重新加载并保留播放意图；当前曲目不在新列表时回退首条；`preserveCurrent: false` 等同 `setTracks`。两者均按需通知订阅者。
+- **状态快照与订阅**：`player.getSnapshot()` 返回一次性构建的冻结对象 `{ tracks, current, repeat, shuffle, error, volume, muted, playing, waiting, audio }`，适合在一次渲染中一致读取。`player.subscribe(fn)` 回调收到 `(player, snapshot)`，第二个参数即同一次通知的冻结快照（只读 `player` 的旧监听保持兼容），返回取消订阅函数；音频 `play` / `pause` / `playing` / `waiting` / `canplay` / `loadedmetadata` / `ended` / `error` 事件与曲目操作会触发通知，不发送高频 `timeupdate` 通知，音量变化仍走 `onVolumeChange`。只读派生属性 `playing`（存在当前曲目、未暂停、未结束且无错误）与 `waiting`（`playing` 且 `readyState < HAVE_FUTURE_DATA`，即缓冲中）同时暴露在实例与快照上。
 - **音量 API**：`createPlayer(audio, { initialVolume, initialMuted, onVolumeChange })`；`initialVolume` 限制在 0–1，`onVolumeChange({ volume, muted })` 在音频 `volumechange` 时触发。实例提供只读 `volume` / `muted` 与 `setVolume(0..1)` / `setMuted(boolean)`；`player.audio` 仍是受支持的底层 handle，跨会话持久化由宿主通过 `onVolumeChange` 写入并在下次创建时传回。
 - **热更新元数据**：`player.updateTrack(id, patch)` 合并并冻结替换条目（保留 `id`，校验 `src` 非空），保持列表与顺序位置；更新当前曲目元数据不会重启播放或重载音频，仅 `patch.src` 改变时重新加载并保留播放意图。所有订阅者会收到通知，`mountTimedText` 因此自动重新解析并渲染 `timedText`。
-- **Transport 导航钩子**：`mountTransport(root, player, { compact, onOpenTrack, trackHref })`。提供 `trackHref(track)` 时优先把封面与曲目信息渲染为语义 `<a href>`，否则提供 `onOpenTrack(track)` 时渲染为 `<button type="button">`，支持键盘激活与读屏（`aria-label` 含曲目名，无当前条目时禁用）；两者都未提供时保持原非交互 DOM。播放队列等相邻入口由宿主在自己的相邻插槽中放置语义按钮或链接，无需查询生成的内部 class。
+- **异步 timed-text**：当前曲目缺少 `timedText`（或为空字符串）时 `mountTimedText` 显示空状态文案（`emptyText` 默认 `'暂无同步文本'`，无当前曲目时显示 `idleText` 默认 `'选择一个条目查看同步文本'`）；纯文本（无时间戳）进入纯文本模式并显示「纯文本」标签；带 LRC 时间戳时渲染逐行同步歌词。歌词异步到达后调用 `player.updateTrack(trackId, { timedText: lrc })`（自定义 `textKey` 时更新对应字段）即可热更新，不暂停、不重载、不重置播放位置，面板随订阅通知自动重新解析渲染；示例见 `showcase/examples/timed-text.html`。
+- **Transport 变体、槽位与队列**：`mountTransport(root, player, { variant, compact, onOpenTrack, trackHref, onOpenQueue, queueLabel })`。`variant` 支持 `'full'`（默认）、`'mini'`、`'dock'`，非法值回退 `'full'`；`compact: true` 保留为 `'mini'` 的兼容别名，同时提供时显式 `variant` 优先。`full` 为默认卡片；`mini` 为单行迷你条（隐藏随机、循环与音量）；`dock` 为长横条停靠布局（左侧封面/标题/状态、中间控制与进度、右侧音量与队列），内部用 CSS grid 区域与容器查询在窄容器自动折行重排。生成的稳定槽位带 `data-ae-slot`：`cover`、`info`、`status`、`progress`、`controls`、`sound`（非 mini）与 `queue`（仅提供 `onOpenQueue` 且为 `mini`/`dock` 时）。提供 `onOpenQueue(player)` 时在 `mini`（含 `compact`）与 `dock` 中渲染语义队列按钮，`queueLabel` 设置其 `aria-label` / `title`（默认 `'播放队列'`）；未提供时不渲染，相邻槽位组合仍可作为替代方案。组件自身不负责固定定位，宿主定位时请处理安全区，例如放置在底部导航上方时使用 `padding-block-end: env(safe-area-inset-bottom)` 或 `bottom: calc(env(safe-area-inset-bottom) + <导航高度>)`，并在 `viewport` 中启用 `viewport-fit=cover`。
+- **Transport 导航钩子**：`mountTransport(root, player, { onOpenTrack, trackHref })`。提供 `trackHref(track)` 时优先把封面与曲目信息渲染为语义 `<a href>`，否则提供 `onOpenTrack(track)` 时渲染为 `<button type="button">`，支持键盘激活与读屏（`aria-label` 含曲目名，无当前条目时禁用）；两者都未提供时保持原非交互 DOM。播放队列等相邻入口也可由宿主在自己的相邻插槽中放置语义按钮或链接，无需查询生成的内部 class。
 
 完整字段表、选项与组合约定见 [COMPONENTS.md](COMPONENTS.md)。
 
@@ -149,6 +153,7 @@ import '@askaeth/aether-ui/aether.js';
 | 应用外壳：响应式工作台与表格 | <https://askaeth.github.io/AetherUI/showcase/examples/dashboard.html> | `showcase/examples/dashboard.html` |
 | 设置表单：字段、开关、选择与保存操作 | <https://askaeth.github.io/AetherUI/showcase/examples/settings.html> | `showcase/examples/settings.html` |
 | 媒体播放器组合：听音室、队列与时间同步文本 | <https://askaeth.github.io/AetherUI/showcase/examples/music-streaming/index.html> | `showcase/examples/music-streaming/index.html` |
+| 异步歌词：空状态、纯文本与 `updateTrack` 热更新 | <https://askaeth.github.io/AetherUI/showcase/examples/timed-text.html> | `showcase/examples/timed-text.html` |
 | 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/showcase/examples/landing.html> | `showcase/examples/landing.html` |
 
 ## 版本与来源

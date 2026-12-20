@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>异步歌词热更新 · Aether Examples</title>
+  <link rel="icon" href="../gallery/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../gallery/atmosphere.css">
+  <link rel="stylesheet" href="flow.css">
+  <link rel="stylesheet" href="canonical.css">
+  <link rel="stylesheet" href="../../platforms/web/dist/media/transport.css">
+  <link rel="stylesheet" href="../../platforms/web/dist/media/list.css">
+  <link rel="stylesheet" href="../../platforms/web/dist/media/timed-text.css">
+  <link rel="stylesheet" href="timed-text-demo.css">
+  <script src="../../platforms/web/dist/aether.js" defer></script>
+  <script src="../../platforms/web/dist/media/player.js" defer></script>
+  <script src="../../platforms/web/dist/media/transport.js" defer></script>
+  <script src="../../platforms/web/dist/media/list.js" defer></script>
+  <script src="../../platforms/web/dist/media/timed-text.js" defer></script>
+  <script src="canonical.js" defer></script>
+  <script src="timed-text-demo.js" defer></script>
+</head>
+<body>
+  <header class="ae-card ae-glass ae-tint-mist bar">
+    <a class="brand ae-radius-control" href="index.html"><img src="../gallery/mark.svg" alt="" width="36" height="36">Aether Examples</a>
+    <nav aria-label="示例导航">
+      <a class="ae-radius-control" href="index.html">示例索引</a>
+      <a class="ae-radius-control" href="table.html">数据表</a>
+      <a class="ae-radius-control" href="app-shell.html">应用外壳</a>
+      <a class="ae-radius-control" href="monitoring.html">监控</a>
+      <a class="ae-radius-control" href="music-streaming/index.html">播放器</a>
+      <a class="ae-radius-control" href="timed-text.html" aria-current="page">异步歌词</a>
+    </nav>
+    <div class="actions">
+      <button class="ae-btn ae-btn-icon ae-tint-mist" id="theme" type="button" aria-label="切换深色模式"></button>
+      <a class="ae-btn ae-btn-sm" href="../index.html#examples">展示中心 ↗</a>
+    </div>
+  </header>
+  <main>
+    <div class="page-head">
+      <p class="eyebrow">CANONICAL EXAMPLE · 异步歌词</p>
+      <h1>异步歌词热更新</h1>
+      <p>曲目选中后歌词可能尚未到达：<code>mountTimedText</code> 先显示空状态，随后宿主用模拟异步数据调用 <code>player.updateTrack(id, { timedText })</code> 热更新，不暂停、不重载、不重置播放进度，面板自动重新解析并渲染。三首曲目分别展示空状态等待、纯文本无时间戳与同步歌词。</p>
+    </div>
+    <section class="lyrics-demo" aria-label="异步歌词示例">
+      <div class="lyrics-main">
+        <div id="transport"></div>
+        <div class="lyrics-grid">
+          <div id="library"></div>
+          <div id="lyrics"></div>
+        </div>
+      </div>
+      <aside class="ae-card ae-glass ae-tint-mist lyrics-side" aria-labelledby="flow-title">
+        <h2 id="flow-title">演示流程</h2>
+        <ol class="lyrics-steps">
+          <li>「潮汐之门」初始没有歌词，面板显示空状态；约 1.4 秒后异步歌词到达，经 <code>updateTrack</code> 热更新为同步歌词。</li>
+          <li>「橘色慢车」内置无时间戳文本，进入纯文本模式。</li>
+          <li>「绕行夜空」初始等待异步纯文本，到达后切到纯文本模式。</li>
+        </ol>
+        <div class="actions">
+          <button id="reload" class="ae-btn ae-btn-soft" type="button">重新模拟异步加载</button>
+        </div>
+        <h3>事件记录</h3>
+        <ol id="log" class="event-log" role="log" aria-live="polite" aria-relevant="additions"></ol>
+      </aside>
+    </section>
+    <p class="note">核心调用只有一行：<code>player.updateTrack(trackId, { timedText: lrc })</code>。面板读取默认的 <code>timedText</code> 字段，订阅播放器变化后自动重解析；未到达或空字符串显示空状态，纯文本无时间戳切到纯文本模式。返回<a class="link ae-radius-control" href="index.html"> 示例索引</a>查看其他组合。</p>
+  </main>
+  <audio id="audio" preload="metadata"></audio>
+</body>
+</html>

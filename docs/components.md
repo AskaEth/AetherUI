@@ -447,18 +447,36 @@
 | `duration` | 否 | 数值/字符串 | 时长元数据；播放器保留，进度仍以音频元素实际 `duration` 为准。 |
 | 其他自定义字段 | 否 | 任意 | 如 `coverArt`、`lyrics`，浅拷贝冻结后保留在 `player.tracks` 与 `player.current`。 |
 
-`setTracks(list)` 会过滤缺少合法 `id` / `src` 或 `id` 重复的条目；每条 track 做浅拷贝并 `Object.freeze`，按顺序存入只读的 `player.tracks`。替换列表后选中新列表首条、重置随机顺序并回收不再使用的本地 ObjectURL；当前曲目 `player.current` 可读到全部宿主自定义字段。宿主元数据（同步歌词等）必须存在于传给 `setTracks` 的对象中，之后可用 `updateTrack` 增量更新。
+`setTracks(list)` 会过滤缺少合法 `id` / `src` 或 `id` 重复的条目；每条 track 做浅拷贝并 `Object.freeze`，按顺序存入只读的 `player.tracks`。替换列表后选中新列表首条、重置随机顺序并回收不再使用的本地 ObjectURL；当前曲目 `player.current` 可读到全部宿主自定义字段。宿主元数据（同步歌词等）必须存在于传给 `setTracks` 的对象中，之后可用 `updateTrack` 增量更新；追加与新列表替换分别使用 `appendTracks` 与 `updateTracks`。
+
+- `player.appendTracks(list)`：沿用 `setTracks` 的校验与去重规则，把合法新曲目（跳过已存在 `id` 与列表内重复项）冻结后追加到末尾，返回实际追加数量（无有效条目或已销毁返回 `0`）。不改变当前曲目与播放位置；无当前曲目时选中新增首条；`shuffle` 开启时混入当前曲目之后；有新增时通知订阅者。
+- `player.updateTracks(list, { preserveCurrent = true } = {})`：整体替换列表并返回 `true`（已销毁返回 `false`）。默认按 `id` 保留当前曲目：同 `id` 且 `src` 未变时只更新元数据对象，保留播放位置与音频状态；`src` 改变时重新加载并保留播放意图；当前曲目不在新列表时回退首条。`preserveCurrent: false` 等同 `setTracks(list)`（选中首条）。替换后重置随机顺序、回收不再使用的本地 ObjectURL 并通知订阅者。
+- `player.getSnapshot()`：返回一次性构建的冻结快照 `{ tracks, current, repeat, shuffle, error, volume, muted, playing, waiting, audio }`，适合渲染期间一致读取。
+- `player.subscribe(fn)`：回调接收 `(player, snapshot)`，`snapshot` 为本次通知的冻结快照（只读 `player` 的旧监听保持兼容），返回取消订阅函数。曲目操作、播放控制、错误变化与音频 `play` / `pause` / `playing` / `waiting` / `canplay` / `loadedmetadata` / `ended` / `error` 事件触发通知；不发送高频 `timeupdate` 通知，音量变化通过 `onVolumeChange` 通知。
+- 只读派生属性 `playing`（存在当前曲目、未暂停、未结束、无错误）与 `waiting`（`playing` 且 `readyState < HAVE_FUTURE_DATA`）同时出现在实例与快照中。
 
 ### 音量 API 与 `updateTrack`
 
-- `Aether.media.createPlayer(audio, options?)`：接收原生 `<audio>` 与可选 `{ initialVolume, initialMuted, onVolumeChange }`。`initialVolume` 限制在 0–1，`initialMuted` 为布尔值；音频 `volumechange` 时调用 `onVolumeChange({ volume, muted })`。实例提供只读 `volume` / `muted`、`setVolume(value)`、`setMuted(boolean)`，以及 `setTracks`、`updateTrack`、`addFiles`、`play`、`pause`、`toggle`、`seek`、`next`、`previous`、`setRepeat`、`setShuffle`、`remove`、`subscribe`、`destroy` 和只读状态 `audio`、`tracks`、`current`、`repeat`、`shuffle`、`error`。`player.audio` 仍是受支持的底层 handle，跨会话持久化由宿主在 `onVolumeChange` 中写入存储，并在下次创建时传回 `initialVolume` / `initialMuted`；Transport 音量滑块与静音按钮共用同一状态与事件。
+- `Aether.media.createPlayer(audio, options?)`：接收原生 `<audio>` 与可选 `{ initialVolume, initialMuted, onVolumeChange }`。`initialVolume` 限制在 0–1，`initialMuted` 为布尔值；音频 `volumechange` 时调用 `onVolumeChange({ volume, muted })`。实例提供只读 `volume` / `muted`、`setVolume(value)`、`setMuted(boolean)`，以及 `setTracks`、`appendTracks`、`updateTracks`、`updateTrack`、`addFiles`、`play`、`pause`、`toggle`、`seek`、`next`、`previous`、`setRepeat`、`setShuffle`、`remove`、`subscribe`、`getSnapshot`、`destroy` 和只读状态 `audio`、`tracks`、`current`、`repeat`、`shuffle`、`error`、`volume`、`muted`、`playing`、`waiting`。`player.audio` 仍是受支持的底层 handle，跨会话持久化由宿主在 `onVolumeChange` 中写入存储，并在下次创建时传回 `initialVolume` / `initialMuted`；Transport 音量滑块与静音按钮共用同一状态与事件。
 - `player.updateTrack(id, patch)`：按 `id` 查找并合并 `patch`（普通对象），保留原 `id` 并校验 `patch.src`（修改时必须为非空字符串，否则返回 `false`）；合并结果冻结后替换 `player.tracks` 与 `order` 中的同一位置，无效 `id` / `patch` 返回 `false`，成功返回 `true` 并通知订阅者。当前曲目仅更新元数据（如标题、封面、歌词）时不会暂停或重载音频；只有 `patch.src` 改变时重新加载当前音频并保留原本的播放意图。
-- `Aether.media.mountTimedText(root, player, options)`：时间同步文本（LRC 时间标记）跟随、定位、纯文本与空状态，默认读取 `track.timedText`，可用 `textKey`、`heading` 与 `align`（`left` / `center` / `right`，默认 `left`，输出 `data-ae-align`）等覆盖。它订阅播放器变化；`player.updateTrack(id, { timedText: '...' })`（或自定义 `textKey` 对应字段）会触发自动重新解析与渲染，无需重启播放。
+- `Aether.media.mountTimedText(root, player, options)`：时间同步文本（LRC 时间标记）跟随、定位、纯文本与空状态，默认读取 `track.timedText`，可用 `textKey`、`heading`、`ariaLabel`、`emptyText`、`idleText`、`followOn`、`followOff` 与 `align`（`left` / `center` / `right`，默认 `left`，输出 `data-ae-align`）等覆盖。它订阅播放器变化；`player.updateTrack(id, { timedText: '...' })`（或自定义 `textKey` 对应字段）会触发自动重新解析与渲染，无需重启播放。
 
-### Transport 选项与导航钩子
+#### 异步 timed-text 行为
 
-- `Aether.media.mountTransport(root, player, { compact?, onOpenTrack?, trackHref? })`：封面、进度、音量、上下一条、循环与随机；`compact: true` 为迷你播放条。未提供导航选项时保持原非交互 DOM。提供 `trackHref(track)` 时，封面与曲目信息渲染为语义 `<a href>`（优先于 `onOpenTrack`）；仅提供 `onOpenTrack(track)` 时渲染为 `<button type="button">`。两种模式均支持键盘激活与读屏，`aria-label` 含当前曲目名；无当前条目时按钮禁用、链接移除 `href` 并设 `aria-disabled="true"`。宿主无需在挂载后查询内部 class。
-- 播放队列或详情入口采用相邻槽位组合模式：宿主在自己的容器/相邻插槽中放置语义按钮或链接并自行绑定，再把同一个播放器 `player` 传给 `mountTransport`；不要在挂载后依赖生成的内部 DOM 选择器。
+- **未到达/空字符串**：当前曲目存在但 `track[textKey]` 缺失、非字符串或为空字符串时显示空状态 `emptyText`（默认 `'暂无同步文本'`）；尚无当前曲目时显示 `idleText`（默认 `'选择一个条目查看同步文本'`）。宿主可用 `emptyText: '歌词加载中…'` 表达异步等待。
+- **纯文本模式**：文本非空但不包含合法 LRC 时间戳时，进入纯文本模式：视窗加 `is-plain`，显示整段 `.ae-timed-text-plain` 与「纯文本」模式标签，并隐藏跟随按钮。
+- **同步歌词模式**：存在合法时间戳（支持 `mm:ss.xx`、带小数的 `hh:mm:ss.xxx`、`[offset:±ms]` 与元数据标签忽略）时渲染逐行歌词，支持 `aria-current` 当前行、跟随滚动、点击行定位、上下键/Home/End 浏览与手动浏览暂停跟随。
+- **异步到达热更新**：曲目选中后异步取得歌词，调用 `player.updateTrack(trackId, { timedText: lrc })`（自定义 `textKey` 时替换对应字段）即可热更新；`updateTrack` 更新当前曲目元数据不会暂停、重载或重置播放位置，`mountTimedText` 因订阅通知重新解析并渲染新歌词。以空字符串调用 `updateTrack(id, { timedText: '' })` 可回到空状态。完整示例见 `showcase/examples/timed-text.html`。
+
+### Transport 变体、槽位与队列动作
+
+- `Aether.media.mountTransport(root, player, { variant?, compact?, onOpenTrack?, trackHref?, onOpenQueue?, queueLabel? })`：封面、进度、音量、上下一条、循环与随机；未提供导航选项时保持原非交互 DOM。
+- **布局变体**：`variant` 支持 `'full'`（默认）、`'mini'`、`'dock'`，非法值回退 `'full'`；`compact: true` 保留为 `'mini'` 的兼容别名，同时提供时显式 `variant` 优先。`full` 为默认卡片，容器宽度 ≥520px 时封面居左、状态/信息/进度/控制/音量居右；`mini` 为单行迷你条（`cover info controls`，下方进度与状态，≥580px 时进度并入首行，≤245px 折行），不渲染随机、循环与音量，非错误/等待时隐藏状态；`dock` 为桌面停靠长条（左侧封面/标题/状态、中间控制与进度、右侧音量与队列），通过 CSS grid 区域与容器查询在 ≤759px、≤559px 自动折行重排。
+- **稳定槽位**：生成节点带 `data-ae-slot`：`cover`、`info`、`status`（`role="status"`）、`progress`、`controls`、`sound`（非 mini）与 `queue`（仅在提供 `onOpenQueue` 且为 `mini`/`dock` 时渲染；mini 位于 `controls` 内，dock 位于 `sound` 内）。宿主优先使用这些槽位与公开选项，不要依赖其他内部 class。
+- **队列动作**：提供 `onOpenQueue(player)` 时在 `mini`（含 `compact`）与 `dock` 渲染语义 `<button type="button">` 队列按钮（键盘可达、焦点样式、`aria-label`/`title` 取 `queueLabel`，默认 `'播放队列'`），点击调用 `onOpenQueue(player)`；未提供时不渲染。`full` 不渲染队列按钮，相邻槽位组合仍可作为替代方案。
+- **导航钩子**：提供 `trackHref(track)` 时，封面与曲目信息渲染为语义 `<a href>`（优先于 `onOpenTrack`）；仅提供 `onOpenTrack(track)` 时渲染为 `<button type="button">`。两种模式均支持键盘激活与读屏，`aria-label` 含当前曲目名；无当前条目时按钮禁用、链接移除 `href` 并设 `aria-disabled="true"`。宿主无需在挂载后查询内部 class。
+- **相邻槽位组合**：播放队列或详情入口仍可由宿主在自己的容器/相邻插槽中放置语义按钮或链接并自行绑定，再把同一个播放器 `player` 传给 `mountTransport`。
+- **安全区与定位**：组件自身不设置固定定位；宿主定位时处理安全区，例如底部导航上方使用 `padding-block-end: env(safe-area-inset-bottom)` 或 `bottom: calc(env(safe-area-inset-bottom) + <导航高度>)`，页面 `viewport` 启用 `viewport-fit=cover`。
 - `Aether.media.mountList(root, player, options)`：通用媒体列表（搜索、分组、文件选择、当前项）；`variant: 'queue'` 为播放队列，标题、计数单位与文案可用选项覆盖。列表样式与通用 `.ae-list` 分开，组件自带磨砂卡片。
 
 播放器、控制条、列表与时间同步文本都沿用当前主题、色卡、圆角、表面和透明档位，并遵循减少动效、减少透明度、高对比与强制颜色回退。媒体组件的完整组合示例与音乐流媒体示例见 [通用媒体组件与音乐流媒体示例](music.md)；发行包内的组件目录与最小用法见 [COMPONENTS.md](../platforms/web/COMPONENTS.md)。
@@ -474,6 +492,7 @@
 | 应用外壳：响应式工作台与表格 | <https://askaeth.github.io/AetherUI/showcase/examples/dashboard.html> | [dashboard.html](../showcase/examples/dashboard.html) |
 | 设置表单：字段、开关、选择与保存操作 | <https://askaeth.github.io/AetherUI/showcase/examples/settings.html> | [settings.html](../showcase/examples/settings.html) |
 | 媒体播放器组合：听音室、队列与时间同步文本 | <https://askaeth.github.io/AetherUI/showcase/examples/music-streaming/index.html> | [music-streaming/index.html](../showcase/examples/music-streaming/index.html) |
+| 异步歌词：空状态、纯文本与 `updateTrack` 热更新 | <https://askaeth.github.io/AetherUI/showcase/examples/timed-text.html> | [timed-text.html](../showcase/examples/timed-text.html) |
 | 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/showcase/examples/landing.html> | [landing.html](../showcase/examples/landing.html) |
 
 示例仅保留在源码仓库 `showcase/examples/`，不随发行包分发；页面均为响应式，可在桌面与窄屏视口查看。
