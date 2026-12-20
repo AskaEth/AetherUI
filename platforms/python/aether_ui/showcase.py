@@ -25,6 +25,8 @@ from .controls import (
     AetherSlider,
     AetherTabs,
 )
+from .inputs import AetherSelect, AetherTextArea, AetherTextField
+from .overlays import AetherDialog, AetherToast, DialogBackdrop, ToastTone
 from .palette import PaletteName
 from .render import Canvas, Rect, paint_ambient_background
 from .theme import Theme, default_theme
@@ -43,7 +45,7 @@ from .tokens import (
 )
 
 SHOWCASE_WIDTH = 980
-SHOWCASE_HEIGHT = 1810
+SHOWCASE_HEIGHT = 2468
 
 USAGE = (
     "Usage: showcase [--out <path|->] [--dark] [--fallback] "
@@ -621,6 +623,73 @@ def _draw_typography_card(canvas: Canvas, theme: Theme) -> None:
         )
 
 
+def _draw_advanced_card(canvas: Canvas, theme: Theme) -> None:
+    card = GlassCard(theme)
+    card.rect = Rect(32, 1796, 916, 640)
+    card.draw(canvas)
+
+    x, y = card.rect.x + 40, card.rect.y + 40
+    _label(canvas, theme, "Advanced inputs & overlays", TypographyRole.SECTION_TITLE, ColorRole.TEXT, x, y)
+    _label(
+        canvas,
+        theme,
+        "Text fields, select menu, dialog, toast tones and floating surfaces.",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 32,
+    )
+
+    field = AetherTextField(theme, "EMAIL ADDRESS")
+    fw, fh = field.preferred_size()
+    field.rect = Rect(x, y + 64, fw, fh)
+    field.draw(canvas)
+
+    value_field = AetherTextField(theme, "")
+    value_field.text = "HELLO AETHER"
+    value_field.show_focus_ring = True
+    vw, vh = value_field.preferred_size()
+    value_field.rect = Rect(x + 252, y + 64, vw, vh)
+    value_field.draw(canvas)
+
+    select_box = AetherSelect(theme, "CHOOSE...")
+    select_box.add_option("ALPHA")
+    select_box.add_option("BETA")
+    select_box.add_option("GAMMA")
+    select_box.select_index(1)
+    sw, sh = select_box.preferred_size()
+    select_box.rect = Rect(x + 504, y + 64, sw, sh)
+    select_box.draw(canvas)
+
+    area = AetherTextArea(theme, "WRITE A NOTE...")
+    _, ah = area.preferred_size()
+    area.rect = Rect(x, y + 134, 340, ah)
+    area.draw(canvas)
+
+    select_box.set_open(True)
+    select_box.set_highlighted_index(2)
+    mw, mh = select_box.menu_preferred_size()
+    select_box.menu_rect = Rect(x + 368, y + 134, mw, mh)
+    select_box.draw_menu(canvas)
+
+    dialog = AetherDialog(theme, "CONFIRM", "APPLY CHANGES?")
+    dialog.add_action("CANCEL")
+    dialog.add_action("APPLY")
+    dialog.set_backdrop(DialogBackdrop.STRONG)
+    dialog.rect = Rect(x, y + 292, 420, 220)
+    dialog.draw(canvas)
+
+    toasts = (
+        AetherToast(theme, "INFO: SYNC STARTED", ToastTone.INFO),
+        AetherToast(theme, "SUCCESS: SAVED", ToastTone.SUCCESS),
+        AetherToast(theme, "WARNING: CHECK INPUT", ToastTone.WARNING),
+        AetherToast(theme, "DANGER: SYNC FAILED", ToastTone.DANGER),
+    )
+    for index, toast in enumerate(toasts):
+        toast.rect = Rect(x + 436, y + 292 + index * 68, 384, 64)
+        toast.draw(canvas)
+
+
 def render_showcase(theme: Optional[Theme] = None) -> Canvas:
     if theme is None:
         theme = default_theme()
@@ -652,6 +721,7 @@ def render_showcase(theme: Optional[Theme] = None) -> Canvas:
     _draw_container_card(canvas, theme)
     _draw_controls_card(canvas, theme)
     _draw_typography_card(canvas, theme)
+    _draw_advanced_card(canvas, theme)
     return canvas
 
 

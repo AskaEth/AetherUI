@@ -190,8 +190,41 @@ def trim_text(text: str) -> str:
     return text[:index] if index >= 0 else text
 
 
+def fit_text_width(text: str, size: int, max_width: int) -> str:
+    """Truncate text to the glyph count that fits max_width (Go fitTextWidth parity)."""
+    if not text or max_width <= 0:
+        return ""
+    scale = text_scale(size)
+    max_count = (max_width // scale + 1) // 6
+    if max_count <= 0:
+        return ""
+    if len(text) > max_count:
+        return text[:max_count]
+    return text
+
+
+def wrap_text_lines(text: str, size: int, max_width: int):
+    """Split on newlines and hard-wrap each line to the glyphs that fit max_width."""
+    if not text or max_width <= 0:
+        return []
+    scale = text_scale(size)
+    max_count = (max_width // scale + 1) // 6
+    if max_count < 1:
+        max_count = 1
+    lines = []
+    for raw in text.split("\n"):
+        if raw == "":
+            lines.append("")
+            continue
+        for start in range(0, len(raw), max_count):
+            lines.append(raw[start : start + max_count])
+    return lines
+
+
 MeasureText = measure_text
 DrawText = draw_text
 DrawTextCentered = draw_text_centered
 DrawTextLeft = draw_text_left
 TrimText = trim_text
+FitTextWidth = fit_text_width
+WrapTextLines = wrap_text_lines
