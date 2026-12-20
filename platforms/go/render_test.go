@@ -1338,6 +1338,11 @@ func TestInteractiveControlOverrides(t *testing.T) {
 		{"select", &NewSelect(theme, "A").Component},
 		{"dialog", &NewDialog(theme, "A", "B").Component},
 		{"toast", &NewToast(theme, "A", ToastInfo).Component},
+		{"topbar", &NewTopbar(theme).Component},
+		{"bottombar", &NewBottombar(theme).Component},
+		{"sidebar", &NewSidebar(theme).Component},
+		{"menu", &NewMenu(theme).Component},
+		{"table", &NewTable(theme).Component},
 	}
 	for _, tc := range components {
 		c := tc.c
@@ -2566,5 +2571,848 @@ func assertNoBorder(t *testing.T, img *image.NRGBA, shape Rect, border color.NRG
 		if c.A >= 200 && near(c, border, 12) {
 			t.Fatalf("unexpected solid border colour at (%d,%d): %+v", p[0], p[1], c)
 		}
+	}
+}
+
+func shellLabelWidth(label string) int {
+	w, _ := MeasureText(label, RoleControl.Size())
+	return maxInt(shellChildMinWidth, w+shellChildPadding*2)
+}
+
+func TestLayoutShellRendering(t *testing.T) {
+	theme := DefaultTheme()
+	top := NewTopbar(theme)
+	if top.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("topbar container default must be ContainerOff")
+	}
+	i0 := top.AddChild("AETHER", 0, 0)
+	i1 := top.AddChild("DOCS", 0, 0)
+	i2 := top.AddChild("SETTINGS", 0, 0)
+	if i0 != 0 || i1 != 1 || i2 != 2 || top.ChildCount() != 3 {
+		t.Fatalf("topbar AddChild bookkeeping wrong: %d %d %d %d", i0, i1, i2, top.ChildCount())
+	}
+	labelW := []int{shellLabelWidth("AETHER"), shellLabelWidth("DOCS"), shellLabelWidth("SETTINGS")}
+	contentW := labelW[0] + labelW[1] + labelW[2] + top.Gap*2
+	pw, ph := top.PreferredSize()
+	wantSurfaceH := maxInt(top.MinHeight, theme.Density.ControlHeight()+top.PaddingBlock*2)
+	if pw != contentW+top.PaddingInline*2+CardChrome*2 ||
+		ph != wantSurfaceH+CardChrome*2 {
+		t.Fatalf("topbar preferred size = %dx%d, want %dx%d", pw, ph,
+			contentW+top.PaddingInline*2+CardChrome*2, wantSurfaceH+CardChrome*2)
+	}
+	top.Rect = Rect{0, 0, pw, ph}
+	bounds := top.ChildBounds()
+	surface := (Rect{0, 0, pw, ph}).Inset(CardChrome)
+	startX := surface.X + top.PaddingInline
+	rowY := surface.Y + top.PaddingBlock
+	if bounds[0].X != startX || bounds[0].Y != rowY || bounds[0].W != labelW[0] ||
+		bounds[0].H != theme.Density.ControlHeight() {
+		t.Fatalf("topbar first child bounds wrong: %+v", bounds[0])
+	}
+	if bounds[1].X != bounds[0].X+bounds[0].W+top.Gap ||
+		bounds[2].X != bounds[1].X+bounds[1].W+top.Gap {
+		t.Fatalf("topbar child gap layout wrong: %+v", bounds)
+	}
+	if top.Children[0].Rect != bounds[0] {
+		t.Fatalf("ChildBounds must update LayoutChild.Rect: %+v vs %+v", top.Children[0].Rect, bounds[0])
+	}
+	if top.ChildBoundsAt(1) != bounds[1] || top.ChildBoundsAt(9) != (Rect{}) ||
+		top.ChildBoundsAt(-1) != (Rect{}) {
+		t.Fatalf("ChildBoundsAt wrong: %+v", top.ChildBoundsAt(1))
+	}
+
+	// Wrapping rows center each row horizontally.
+	top.Rect = Rect{0, 0, 300, 148}
+	wrapped := top.ChildBounds()
+	wShape := (Rect{0, 0, 300, 148}).Inset(CardChrome)
+	availW := wShape.W - top.PaddingInline*2
+	row1W := labelW[0] + labelW[1] + top.Gap
+	row2W := labelW[2]
+	if wrapped[0].Y == wrapped[2].Y {
+		t.Fatalf("narrow topbar must wrap children into multiple rows: %+v", wrapped)
+	}
+	if wrapped[0].X != wShape.X+top.PaddingInline+(availW-row1W)/2 {
+		t.Fatalf("wrapped row1 must be centered: x=%d want %d", wrapped[0].X,
+			wShape.X+top.PaddingInline+(availW-row1W)/2)
+	}
+	if wrapped[2].X != wShape.X+top.PaddingInline+(availW-row2W)/2 {
+		t.Fatalf("wrapped row2 must be centered: x=%d want %d", wrapped[2].X,
+			wShape.X+top.PaddingInline+(availW-row2W)/2)
+	}
+
+	// Bottombar shares horizontal centered behavior and defaults.
+	bottom := NewBottombar(theme)
+	bottom.AddChild("READY", 0, 0)
+	bottom.AddChild("V0.1.0", 72, 28)
+	bw, bh := bottom.PreferredSize()
+	bottom.Rect = Rect{0, 0, bw, bh}
+	bb := bottom.ChildBounds()
+	if bb[1].W != 72 || bb[1].H != 28 {
+		t.Fatalf("bottombar custom child size wrong: %+v", bb[1])
+	}
+	if bb[0].X < CardChrome || bb[1].X <= bb[0].X || bb[1].Y+bh <= 0 {
+		t.Fatalf("bottombar child order wrong: %+v", bb)
+	}
+
+	// Sidebar stacks children vertically and stretches them to content width.
+	side := NewSidebar(theme)
+	side.AddChild("OVERVIEW", 0, 0)
+	side.AddChild("PROJECTS", 0, 0)
+	sw, sh := side.PreferredSize()
+	sContentH := theme.Density.ControlHeight()*2 + side.Gap
+	if sw != side.SidebarWidth+CardChrome*2 ||
+		sh != sContentH+side.PaddingBlock*2+CardChrome*2 {
+		t.Fatalf("sidebar preferred size = %dx%d, want %dx%d", sw, sh,
+			side.SidebarWidth+CardChrome*2,
+			sContentH+side.PaddingBlock*2+CardChrome*2)
+	}
+	side.Rect = Rect{0, 0, sw, sh}
+	sb := side.ChildBounds()
+	sShape := (Rect{0, 0, sw, sh}).Inset(CardChrome)
+	sContentW := sShape.W - side.PaddingInline*2
+	if sb[0].X != sShape.X+side.PaddingInline || sb[0].W != sContentW ||
+		sb[1].Y != sb[0].Y+sb[0].H+side.Gap || sb[1].W != sContentW {
+		t.Fatalf("sidebar stacking/stretch wrong: %+v", sb)
+	}
+	// Custom gap, padding, min height and sidebar width drive size calculation.
+	side.SetGap(4)
+	side.SetPadding(8, 10)
+	side.SetMinHeight(160)
+	side.SetSidebarWidth(320)
+	side.SidebarWidth = 320
+	sw2, sh2 := side.PreferredSize()
+	if sw2 != 320+CardChrome*2 || sh2 != 160+CardChrome*2 {
+		t.Fatalf("custom sidebar sizing wrong: %dx%d", sw2, sh2)
+	}
+	top.SetGap(-5)
+	top.SetPadding(-1, -2)
+	top.SetMinHeight(-4)
+	if top.Gap != 0 || top.PaddingBlock != 0 || top.PaddingInline != 0 || top.MinHeight != 0 {
+		t.Fatalf("negative shell metrics must clamp to zero")
+	}
+	top.SetGap(12)
+	top.SetPadding(12, 16)
+	top.SetMinHeight(56)
+
+	// Rendering: ContainerOn paints directional glass surface, no solid border/inner shadow.
+	onTheme := theme.WithContainerMode(ContainerOn)
+	pixelTop := NewTopbar(onTheme)
+	pixelTop.AddChild("", 40, 20)
+	pixelTop.Rect = Rect{0, 0, 320, 140}
+	img := newImage(320, 140)
+	pixelTop.Draw(img)
+	pShape := (Rect{0, 0, 320, 140}).Inset(CardChrome)
+	center := img.NRGBAAt(pShape.X+pShape.W/2, pShape.Y+pShape.H/2)
+	if center.A != 255 || !near(center, theme.Color(ColorSurface), 35) {
+		t.Fatalf("container-on shell surface wrong: %+v", center)
+	}
+	shadowBR := int(img.NRGBAAt(pShape.X+pShape.W-4, pShape.Y+pShape.H+5).A)
+	shadowTL := int(img.NRGBAAt(pShape.X-6, pShape.Y-6).A)
+	if shadowBR <= 0 || shadowBR <= shadowTL {
+		t.Fatalf("shell shadow must be outward directional: br=%d tl=%d", shadowBR, shadowTL)
+	}
+	assertNoBorder(t, img, pShape, theme.Color(ColorBorder))
+
+	// ContainerOff removes shell surface but keeps child layout and child text.
+	offTop := NewTopbar(theme)
+	offTop.AddChild("AETHER", 0, 0)
+	offTop.Rect = Rect{0, 0, 320, 140}
+	offImg := newImage(320, 140)
+	offTop.Draw(offImg)
+	if a := offImg.NRGBAAt(pShape.X+pShape.W/2, pShape.Y+4).A; a != 0 {
+		t.Fatalf("container-off shell must not paint background, alpha=%d", a)
+	}
+	if countNear(offImg, theme.Color(ColorText), 40, 64) <= 5 {
+		t.Fatalf("container-off shell must keep child labels")
+	}
+	emptyOff := NewTopbar(theme)
+	emptyOff.AddChild("", 40, 20)
+	emptyOff.Rect = Rect{0, 0, 320, 140}
+	emptyOffImg := newImage(320, 140)
+	emptyOff.Draw(emptyOffImg)
+	if diffPixels(offImg, emptyOffImg) <= 20 {
+		t.Fatalf("container-off shell child text must be painted")
+	}
+	// Local container override on/off and theme inheritance keep layout identical.
+	before := offTop.ChildBounds()
+	onMode := ContainerOn
+	offTop.SetContainerModeOverride(&onMode)
+	onLocal := newImage(320, 140)
+	offTop.Draw(onLocal)
+	if a := onLocal.NRGBAAt(pShape.X+pShape.W/2, pShape.Y+4).A; a == 0 {
+		t.Fatalf("local container on override must paint shell surface")
+	}
+	if after := offTop.ChildBounds(); after[0] != before[0] {
+		t.Fatalf("container mode must keep child bounds: %+v vs %+v", after[0], before[0])
+	}
+	offTop.SetContainerModeOverride(nil)
+	if offTop.ChildBounds()[0] != before[0] || offTop.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("clearing container override must restore theme off and keep layout")
+	}
+
+	// Radius override squares corners; tint changes wash; local surface/transparency overrides win.
+	none := RadiusModeNone
+	pixelTop.SetRadiusModeOverride(&none)
+	square := newImage(320, 140)
+	pixelTop.Draw(square)
+	if int(square.NRGBAAt(pShape.X+2, pShape.Y+2).A) <= int(img.NRGBAAt(pShape.X+2, pShape.Y+2).A) {
+		t.Fatalf("radius none must fill shell corners more than default")
+	}
+	pixelTop.SetRadiusModeOverride(nil)
+
+	tintA := NewTopbar(onTheme)
+	tintA.AddChild("", 40, 20)
+	tintA.Rect = Rect{0, 0, 320, 140}
+	tintB := NewTopbar(onTheme)
+	tintB.AddChild("", 40, 20)
+	tintB.Rect = tintA.Rect
+	tintB.SetTint(ColorIris)
+	ia, ib := newImage(320, 140), newImage(320, 140)
+	tintA.Draw(ia)
+	tintB.Draw(ib)
+	if diffPixels(ia, ib) <= 50 {
+		t.Fatalf("shell tint must change rendered wash, diff=%d", diffPixels(ia, ib))
+	}
+
+	translucent := DefaultTheme().WithBackdropBlurAvailable(true).WithSurfaceMode(SurfaceUltra).WithContainerMode(ContainerOn)
+	glassy := NewTopbar(translucent)
+	glassy.AddChild("", 40, 20)
+	glassy.Rect = Rect{0, 0, 320, 140}
+	glassImg := newImage(320, 140)
+	glassy.Draw(glassImg)
+	glassSample := glassImg.NRGBAAt(pShape.X+pShape.W-12, pShape.Y+pShape.H-20)
+	solid := SurfaceSolid
+	glassy.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(320, 140)
+	glassy.Draw(solidImg)
+	solidSample := solidImg.NRGBAAt(pShape.X+pShape.W-12, pShape.Y+pShape.H-20)
+	if glassSample.A >= 255 || solidSample.A != 255 {
+		t.Fatalf("shell local surface override wrong: ultra=%d solid=%d", glassSample.A, solidSample.A)
+	}
+	reduced := TransparencyReduced
+	glassy.SetSurfaceModeOverride(nil)
+	glassy.SetTransparencyOverride(&reduced)
+	reducedImg := newImage(320, 140)
+	glassy.Draw(reducedImg)
+	if a := reducedImg.NRGBAAt(pShape.X+pShape.W/2, pShape.Y+pShape.H/2).A; a != 255 {
+		t.Fatalf("shell reduced transparency must be opaque, alpha=%d", a)
+	}
+
+	// Offset shell paints only inside its Rect.
+	offset := NewTopbar(onTheme)
+	offset.AddChild("", 40, 20)
+	offset.Rect = Rect{32, 24, 200, 100}
+	canvas := newImage(300, 180)
+	offset.Draw(canvas)
+	if canvas.NRGBAAt(2, 2).A != 0 || canvas.NRGBAAt(32+CardChrome+20, 24+CardChrome+20).A == 0 {
+		t.Fatalf("offset shell must paint only at Rect")
+	}
+}
+
+func TestBottombarSidebarPixels(t *testing.T) {
+	onTheme := DefaultTheme().WithContainerMode(ContainerOn)
+	cases := []struct {
+		name  string
+		shell *AetherLayoutShell
+	}{
+		{"bottombar", &NewBottombar(onTheme).AetherLayoutShell},
+		{"sidebar", &NewSidebar(onTheme).AetherLayoutShell},
+	}
+	off := ContainerOff
+	for _, tc := range cases {
+		shell := tc.shell
+		shell.AddChild("ITEM", 0, 0)
+		w, h := shell.PreferredSize()
+		shell.Rect = Rect{0, 0, w, h}
+		shape := (Rect{0, 0, w, h}).Inset(CardChrome)
+		img := newImage(w, h)
+		shell.Draw(img)
+		if countNearOpaque(img, onTheme.Color(ColorSurface), 35) <= 50 {
+			t.Fatalf("%s container-on surface missing", tc.name)
+		}
+		shadowBR := int(img.NRGBAAt(shape.X+shape.W-4, shape.Y+shape.H+5).A)
+		shadowTL := int(img.NRGBAAt(shape.X-6, shape.Y-6).A)
+		if shadowBR <= 0 || shadowBR <= shadowTL {
+			t.Fatalf("%s shadow must be directional: br=%d tl=%d", tc.name, shadowBR, shadowTL)
+		}
+		assertNoBorder(t, img, shape, onTheme.Color(ColorBorder))
+
+		shell.SetContainerModeOverride(&off)
+		offImg := newImage(w, h)
+		shell.Draw(offImg)
+		if a := offImg.NRGBAAt(shape.X+2, shape.Y+shape.H/2).A; a != 0 {
+			t.Fatalf("%s container-off must omit shell surface, alpha=%d", tc.name, a)
+		}
+		if countNear(offImg, onTheme.Color(ColorText), 40, 64) <= 5 {
+			t.Fatalf("%s container-off must keep child text", tc.name)
+		}
+	}
+}
+
+func TestMenuRendering(t *testing.T) {
+	theme := DefaultTheme() // ContainerOff is the default; menu must keep its own surface.
+	menu := NewMenu(theme)
+	if menu.ItemCount() != 0 || menu.SelectedIndex != -1 || menu.HoverIndex != -1 ||
+		menu.FocusIndex != -1 || !menu.Open || menu.OpenProgress != 1 {
+		t.Fatalf("new menu initial state wrong: %+v", menu)
+	}
+	menu.AddItem("COPY LINK")
+	menu.AddDisabledItem("ARCHIVE")
+	menu.AddItem("EXPORT")
+	menu.AddItem("DELETE")
+	if menu.ItemCount() != 4 || menu.ItemLabel(2) != "EXPORT" || !menu.ItemDisabled(1) ||
+		menu.ItemDisabled(0) || menu.ItemLabel(-1) != "" {
+		t.Fatalf("menu item bookkeeping wrong")
+	}
+	if menu.Select(1) {
+		t.Fatalf("disabled menu item must not be selectable")
+	}
+	if !menu.Select(2) || menu.SelectedLabel() != "EXPORT" || menu.SelectedIndex != 2 {
+		t.Fatalf("menu Select failed")
+	}
+	menu.ClearSelection()
+	if menu.SelectedIndex != -1 || menu.SelectedLabel() != "" {
+		t.Fatalf("menu ClearSelection failed")
+	}
+	menu.SetHoveredIndex(1)
+	if menu.HoverIndex != -1 {
+		t.Fatalf("disabled item must be rejected for hover")
+	}
+	menu.SetHoveredIndex(3)
+	menu.SetFocusIndex(1)
+	if menu.HoverIndex != 3 || menu.FocusIndex != -1 {
+		t.Fatalf("menu hover/focus index state wrong")
+	}
+	menu.FocusFirst()
+	if menu.FocusIndex != 0 {
+		t.Fatalf("FocusFirst = %d", menu.FocusIndex)
+	}
+	menu.MoveFocus(1)
+	if menu.FocusIndex != 2 {
+		t.Fatalf("MoveFocus must skip disabled item, got %d", menu.FocusIndex)
+	}
+	menu.MoveFocus(-1)
+	if menu.FocusIndex != 0 {
+		t.Fatalf("MoveFocus reverse = %d", menu.FocusIndex)
+	}
+	menu.MoveFocus(-1)
+	if menu.FocusIndex != 3 {
+		t.Fatalf("MoveFocus wrap = %d", menu.FocusIndex)
+	}
+	menu.FocusLast()
+	if menu.FocusIndex != 3 {
+		t.Fatalf("FocusLast = %d", menu.FocusIndex)
+	}
+
+	mw, mh := menu.PreferredSize()
+	expectedH := 4*menuDefaultRowHeight + menuDefaultPadding*2 + ControlChrome*2
+	maxText := 0
+	for _, item := range menu.Items {
+		if w, _ := MeasureText(item.Label, RoleControl.Size()); w > maxText {
+			maxText = w
+		}
+	}
+	expectedW := maxInt(menuDefaultMinWidth,
+		maxText+menuDefaultPadding*2+menuItemLeftInset+menuItemRightPadding) + ControlChrome*2
+	if mw != expectedW || mh != expectedH {
+		t.Fatalf("menu preferred size = %dx%d, want %dx%d", mw, mh, expectedW, expectedH)
+	}
+	menu.FocusIndex = -1
+	menu.HoverIndex = -1
+	menu.Rect = Rect{0, 0, mw, mh}
+	shape := (Rect{0, 0, mw, mh}).Inset(ControlChrome)
+
+	base := newImage(mw, mh)
+	menu.Draw(base)
+	if countNearOpaque(base, theme.Color(ColorSurface), 35) <= 100 {
+		t.Fatalf("menu must paint its own floating surface")
+	}
+	assertNoBorder(t, base, shape, theme.Color(ColorBorder))
+
+	// Floating surface is unaffected by ContainerMode.
+	onTheme := DefaultTheme().WithContainerMode(ContainerOn)
+	floatingOff := NewMenu(theme)
+	floatingOff.AddItem("ONE")
+	floatingOff.AddItem("TWO")
+	floatingOff.Rect = Rect{0, 0, 220, 116}
+	floatingOn := NewMenu(onTheme)
+	floatingOn.AddItem("ONE")
+	floatingOn.AddItem("TWO")
+	floatingOn.Rect = floatingOff.Rect
+	fOff := newImage(220, 116)
+	fOn := newImage(220, 116)
+	floatingOff.Draw(fOff)
+	floatingOn.Draw(fOn)
+	if diffPixels(fOff, fOn) != 0 {
+		t.Fatalf("menu surface must ignore ContainerMode, diff=%d", diffPixels(fOff, fOn))
+	}
+
+	// Selected row accent bar + primary text, disabled text alpha.
+	menu.Select(2)
+	selected := newImage(mw, mh)
+	menu.Draw(selected)
+	rowY := shape.Y + menuDefaultPadding + 2*menuDefaultRowHeight
+	barY := rowY + (menuDefaultRowHeight-menuSelectedBarHeight)/2
+	barSample := selected.NRGBAAt(shape.X+menuDefaultPadding+menuSelectedBarInset+1,
+		barY+menuSelectedBarHeight/2)
+	if barSample.A < 200 || !near(barSample, theme.Color(ColorPrimary), 50) {
+		t.Fatalf("menu selected row accent bar wrong: %+v", barSample)
+	}
+	if countNearOpaque(selected, theme.Color(ColorPrimary), 55) <= 5 {
+		t.Fatalf("menu selected row must use primary bar/text")
+	}
+	disabledText := Mix(theme.Color(ColorSurface), theme.Color(ColorMuted), menuDisabledItemAlpha)
+	if countNearOpaque(selected, disabledText, 45) == 0 {
+		t.Fatalf("menu disabled item text colour missing")
+	}
+
+	// Hover and focus change row rendering; focus ring draws accent.
+	menu.HoverIndex = 0
+	menu.FocusIndex = -1
+	hoverImg := newImage(mw, mh)
+	menu.Draw(hoverImg)
+	if diffPixels(selected, hoverImg) <= 20 {
+		t.Fatalf("menu hover must change rendering")
+	}
+	menu.HoverIndex = -1
+	menu.FocusIndex = 3
+	focusText := newImage(mw, mh)
+	menu.Draw(focusText)
+	if diffPixels(selected, focusText) <= 20 {
+		t.Fatalf("menu focus must change rendering")
+	}
+	if countNear(focusText, theme.Color(ColorAccent), 45, 64) <= 3 {
+		t.Fatalf("menu focused item must use accent text")
+	}
+	menu.ShowFocusRing = true
+	focusRing := newImage(mw, mh)
+	menu.Draw(focusRing)
+	if countNear(focusRing, theme.Color(ColorAccent), 45, 64) <= countNear(focusText, theme.Color(ColorAccent), 45, 64) {
+		t.Fatalf("menu ShowFocusRing must add accent focus ring")
+	}
+	menu.ShowFocusRing = false
+	menu.FocusIndex = 0
+	hit := menu.ItemIndexAt(shape.X+menuDefaultPadding+10,
+		shape.Y+menuDefaultPadding+10)
+	if hit != 0 {
+		t.Fatalf("ItemIndexAt first row = %d, want 0", hit)
+	}
+	if menu.ItemIndexAt(-4, -4) != -1 {
+		t.Fatalf("ItemIndexAt outside must return -1")
+	}
+
+	// Open transition and disabled whole-menu.
+	menu.SetOpenProgress(0.5)
+	half := newImage(mw, mh)
+	menu.Draw(half)
+	if diffPixels(base, half) <= 20 || maxAlpha(half) >= maxAlpha(base) {
+		t.Fatalf("menu open progress must change alpha/offset: half=%d full=%d",
+			maxAlpha(half), maxAlpha(base))
+	}
+	menu.SetOpen(false)
+	if menu.Open || menu.OpenProgress != 0 {
+		t.Fatalf("SetOpen(false) must clear menu open state")
+	}
+	closed := newImage(mw, mh)
+	menu.Draw(closed)
+	if maxAlpha(closed) != 0 {
+		t.Fatalf("closed menu must not paint")
+	}
+	menu.Show()
+	if !menu.Open || menu.OpenProgress != 1 {
+		t.Fatalf("menu Show must reopen")
+	}
+	disabledMenu := NewMenu(theme)
+	disabledMenu.AddItem("A")
+	disabledMenu.Disabled = true
+	disabledMenu.ToggleOpen()
+	if !disabledMenu.Open || disabledMenu.Select(0) {
+		t.Fatalf("disabled menu must ignore ToggleOpen/Select")
+	}
+	disabledMenu.Rect = Rect{0, 0, 220, 64}
+	di := newImage(220, 64)
+	disabledMenu.Draw(di)
+	if a := maxAlpha(di); a <= 40 || a > 150 {
+		t.Fatalf("disabled menu alpha out of range: %d", a)
+	}
+
+	// Custom min width, row height and padding drive size; many items cap at max height.
+	custom := NewMenu(theme)
+	custom.MinWidth = 240
+	custom.RowHeight = 40
+	custom.Padding = 8
+	custom.AddItem("A")
+	custom.AddItem("B")
+	cw, ch := custom.PreferredSize()
+	if cw != 240+ControlChrome*2 || ch != 2*40+8*2+ControlChrome*2 {
+		t.Fatalf("custom menu size = %dx%d", cw, ch)
+	}
+	many := NewMenu(theme)
+	for i := 0; i < 20; i++ {
+		many.AddItem("ITEM")
+	}
+	_, manyH := many.PreferredSize()
+	if manyH > menuDefaultMaxHeight+ControlChrome*2 {
+		t.Fatalf("menu height exceeds max: %d", manyH)
+	}
+	many.SetFocusIndex(19)
+	if many.RowBounds(19) == (Rect{}) || many.RowBounds(0) != (Rect{}) {
+		t.Fatalf("menu scroll window must reveal focused item: start=%d", many.visibleStartRow())
+	}
+	centerRow := many.RowBounds(19)
+	if idx := many.ItemIndexAt(centerRow.X+4, centerRow.Y+4); idx != 19 {
+		t.Fatalf("scrolled menu ItemIndexAt = %d, want 19", idx)
+	}
+
+	// Radius override squares menu corners; local surface override wins over theme.
+	none := RadiusModeNone
+	rounded := NewMenu(theme)
+	rounded.AddItem("A")
+	rounded.AddItem("B")
+	rw, rh := rounded.PreferredSize()
+	rounded.Rect = Rect{0, 0, rw, rh}
+	ri := newImage(rw, rh)
+	rounded.Draw(ri)
+	rounded.SetRadiusModeOverride(&none)
+	si := newImage(rw, rh)
+	rounded.Draw(si)
+	mShape := (Rect{0, 0, rw, rh}).Inset(ControlChrome)
+	if int(si.NRGBAAt(mShape.X+1, mShape.Y+1).A) <= int(ri.NRGBAAt(mShape.X+1, mShape.Y+1).A) {
+		t.Fatalf("menu radius none must square corners")
+	}
+	translucent := DefaultTheme().WithBackdropBlurAvailable(true).WithSurfaceMode(SurfaceUltra)
+	ms := NewMenu(translucent)
+	ms.AddItem("A")
+	ms.AddItem("B")
+	mw2, mh2 := ms.PreferredSize()
+	ms.Rect = Rect{0, 0, mw2, mh2}
+	ultraImg := newImage(mw2, mh2)
+	ms.Draw(ultraImg)
+	msShape := (Rect{0, 0, mw2, mh2}).Inset(ControlChrome)
+	sampleX, sampleY := msShape.X+msShape.W-12, msShape.Y+msShape.H-4
+	ultraAlpha := ultraImg.NRGBAAt(sampleX, sampleY).A
+	solid := SurfaceSolid
+	ms.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(mw2, mh2)
+	ms.Draw(solidImg)
+	solidAlpha := solidImg.NRGBAAt(sampleX, sampleY).A
+	if solidAlpha != 255 || ultraAlpha >= solidAlpha {
+		t.Fatalf("menu local surface override wrong: ultra=%d solid=%d", ultraAlpha, solidAlpha)
+	}
+}
+
+func TestTableRendering(t *testing.T) {
+	theme := DefaultTheme()
+	table := NewTable(theme)
+	if table.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("table container default must be ContainerOff")
+	}
+	table.AddColumn("TASK", 160, TableAlignLeft)
+	table.AddColumn("TIME", 100, TableAlignRight)
+	table.AddColumn("STATE", 0, TableAlignCenter)
+	table.AddRow("WRITE DOCS", "45 MIN", "DONE")
+	table.AddRow("REVIEW PR", "20 MIN", "OPEN")
+	table.AddRowWithDisabled(true, "ARCHIVED", "0 MIN", "SKIP")
+	table.AddRow("SHIP", "10 MIN")
+	if table.ColumnCount() != 3 || table.RowCount() != 4 || !table.Rows[2].Disabled {
+		t.Fatalf("table bookkeeping wrong")
+	}
+	if table.SelectRow(2) {
+		t.Fatalf("disabled row must not be selectable")
+	}
+	if !table.SelectRow(1) || table.SelectedRow != 1 {
+		t.Fatalf("SelectRow failed")
+	}
+	table.ClearSelectedRow()
+	table.SetHoverRow(9)
+	if table.HoverRow != -1 {
+		t.Fatalf("out-of-range hover must clear to -1")
+	}
+	table.SetHoverRow(3)
+	if table.HoverRow != 3 {
+		t.Fatalf("SetHoverRow failed")
+	}
+	table.HoverRow = -1
+
+	headerH := RoleCaption.LineHeight() + tableCellPaddingBlock*2
+	rowH := RoleControl.LineHeight() + tableCellPaddingBlock*2
+	autoW := 0
+	{
+		maxText := 0
+		if tw, _ := MeasureText("STATE", RoleCaption.Size()); tw > maxText {
+			maxText = tw
+		}
+		for _, row := range table.Rows {
+			if len(row.Cells) > 2 {
+				if tw, _ := MeasureText(row.Cells[2], RoleControl.Size()); tw > maxText {
+					maxText = tw
+				}
+			}
+		}
+		autoW = maxInt(tableMinColumnWidth, maxText+tableCellPaddingInline*2)
+	}
+	wantW := 160 + 100 + autoW + CardChrome*2
+	wantH := headerH + 4*rowH + CardChrome*2
+	w, h := table.PreferredSize()
+	if w != wantW || h != wantH {
+		t.Fatalf("table preferred size = %dx%d, want %dx%d", w, h, wantW, wantH)
+	}
+	table.Rect = Rect{0, 0, w, h}
+	cols := table.ColumnWidths()
+	if len(cols) != 3 || cols[0] != 160 || cols[1] != 100 || cols[2] != autoW {
+		t.Fatalf("table column widths wrong: %v", cols)
+	}
+	shape := (Rect{0, 0, w, h}).Inset(CardChrome)
+	row0 := table.RowBounds(0)
+	if row0 != (Rect{shape.X, shape.Y + headerH, shape.W, rowH}) {
+		t.Fatalf("RowBounds(0) = %+v", row0)
+	}
+	if table.RowBounds(9) != (Rect{}) || table.RowBounds(-1) != (Rect{}) {
+		t.Fatalf("invalid RowBounds must be empty")
+	}
+	cell := table.CellBounds(1, 1)
+	if cell != (Rect{shape.X + 160, shape.Y + headerH + rowH, 100, rowH}) {
+		t.Fatalf("CellBounds(1,1) = %+v", cell)
+	}
+	if table.RowAt(shape.X+10, row0.Y+4) != 0 || table.RowAt(shape.X+10, shape.Y+4) != -1 {
+		t.Fatalf("RowAt hit testing wrong")
+	}
+
+	// Column widths expand across available width and shrink when constrained.
+	expanded := NewTable(theme)
+	expanded.AddColumn("A", 160, TableAlignLeft)
+	expanded.AddColumn("B", 100, TableAlignLeft)
+	expanded.AddColumn("C", 90, TableAlignLeft)
+	expanded.Rect = Rect{0, 0, 600, 200}
+	expCols := expanded.ColumnWidths()
+	sumExp := 0
+	for _, cw := range expCols {
+		sumExp += cw
+	}
+	if sumExp != 600-CardChrome*2 || expCols[0] < 160 || expCols[1] < 100 || expCols[2] < 90 {
+		t.Fatalf("table expanded columns wrong: %v (sum %d)", expCols, sumExp)
+	}
+	expanded.Rect = Rect{0, 0, 300, 200}
+	shrunk := expanded.ColumnWidths()
+	sumShrunk := 0
+	for _, cw := range shrunk {
+		sumShrunk += cw
+		if cw < 1 {
+			t.Fatalf("shrunk column width must stay positive: %v", shrunk)
+		}
+	}
+	if sumShrunk != 300-CardChrome*2 {
+		t.Fatalf("table shrunk columns sum = %d, want %d", sumShrunk, 300-CardChrome*2)
+	}
+
+	// ContainerOff keeps text but omits surface, header and row fills.
+	offImg := newImage(w, h)
+	table.Draw(offImg)
+	if a := offImg.NRGBAAt(shape.X+shape.W-3, row0.Y+rowH/2).A; a != 0 {
+		t.Fatalf("container-off table must not paint row/background fill, alpha=%d", a)
+	}
+	if countNear(offImg, theme.Color(ColorText), 40, 64) <= 5 ||
+		countNear(offImg, theme.Color(ColorMuted), 40, 64) <= 5 {
+		t.Fatalf("container-off table must keep header and cell text")
+	}
+	layoutBefore := table.RowBounds(1)
+	offMode := ContainerOff
+	table.SetContainerModeOverride(&offMode)
+	if table.RowBounds(1) != layoutBefore {
+		t.Fatalf("layout must not depend on container mode")
+	}
+	table.SetContainerModeOverride(nil)
+
+	onTheme := theme.WithContainerMode(ContainerOn)
+	onTable := NewTable(onTheme)
+	onTable.AddColumn("TASK", 160, TableAlignLeft)
+	onTable.AddColumn("TIME", 100, TableAlignRight)
+	onTable.AddColumn("STATE", 0, TableAlignCenter)
+	onTable.Rows = append(onTable.Rows, table.Rows...)
+	onTable.Rect = Rect{0, 0, w, h}
+	onImg := newImage(w, h)
+	onTable.Draw(onImg)
+	bodySample := onImg.NRGBAAt(shape.X+shape.W-6, row0.Y+rowH/2)
+	if bodySample.A != 255 {
+		t.Fatalf("container-on table surface/body must be opaque in fallback, alpha=%d", bodySample.A)
+	}
+	shadowBR := int(onImg.NRGBAAt(shape.X+shape.W-4, shape.Y+shape.H+5).A)
+	shadowTL := int(onImg.NRGBAAt(shape.X-6, shape.Y-6).A)
+	if shadowBR <= 0 || shadowBR <= shadowTL {
+		t.Fatalf("table shadow must be outward directional: br=%d tl=%d", shadowBR, shadowTL)
+	}
+	assertNoBorder(t, onImg, shape, theme.Color(ColorBorder))
+	headerSample := onImg.NRGBAAt(shape.X+shape.W-6, shape.Y+headerH/2)
+	if headerSample.A != 255 || !near(headerSample, theme.Color(ColorMist), 35) {
+		t.Fatalf("table header fill must use mist: %+v", headerSample)
+	}
+
+	// Hover, selected and disabled row states change rendering with visible fills.
+	baseRowSample := onImg.NRGBAAt(shape.X+shape.W-6, table.RowBounds(1).Y+rowH/2)
+	onTable.SetHoverRow(1)
+	hoverImg := newImage(w, h)
+	onTable.Draw(hoverImg)
+	if diffPixels(onImg, hoverImg) <= 20 {
+		t.Fatalf("table hover row must change rendering")
+	}
+	hoverRowSample := hoverImg.NRGBAAt(shape.X+shape.W-6, table.RowBounds(1).Y+rowH/2)
+	if hoverRowSample == baseRowSample {
+		t.Fatalf("table hover row fill missing: %+v", hoverRowSample)
+	}
+	onTable.HoverRow = -1
+	if !onTable.SelectRow(1) {
+		t.Fatalf("table SelectRow(1) failed")
+	}
+	selectedImg := newImage(w, h)
+	onTable.Draw(selectedImg)
+	if diffPixels(onImg, selectedImg) <= 20 {
+		t.Fatalf("table selected row must change rendering")
+	}
+	selectedRowSample := selectedImg.NRGBAAt(shape.X+shape.W-6, table.RowBounds(1).Y+rowH/2)
+	if selectedRowSample == baseRowSample || selectedRowSample == hoverRowSample {
+		t.Fatalf("table selected row fill must differ from base and hover: base=%+v hover=%+v selected=%+v",
+			baseRowSample, hoverRowSample, selectedRowSample)
+	}
+	onTable.ClearSelectedRow()
+
+	// Zebra: odd (second) row paints a surface fill over the glass root.
+	row0Sample := onImg.NRGBAAt(shape.X+shape.W-6, onTable.RowBounds(0).Y+rowH/2)
+	row1Sample := onImg.NRGBAAt(shape.X+shape.W-6, onTable.RowBounds(1).Y+rowH/2)
+	if row0Sample == row1Sample {
+		t.Fatalf("table zebra stripe must differ between rows: %+v vs %+v", row0Sample, row1Sample)
+	}
+	// Disabled row text is muted compared with an enabled copy.
+	enabledCopy := NewTable(onTheme)
+	enabledCopy.Columns = append(enabledCopy.Columns, onTable.Columns...)
+	enabledCopy.Rows = append(enabledCopy.Rows, onTable.Rows...)
+	enabledCopy.Rows[2].Disabled = false
+	enabledCopy.Rect = onTable.Rect
+	enabledImg := newImage(w, h)
+	enabledCopy.Draw(enabledImg)
+	if diffPixels(onImg, enabledImg) <= 10 {
+		t.Fatalf("disabled row state must change rendering")
+	}
+
+	// Empty state paints header + centered muted message; ContainerOff keeps text only.
+	empty := NewTable(onTheme)
+	empty.AddColumn("NAME", 0, TableAlignLeft)
+	empty.EmptyText = "NO RECORDS"
+	ew, eh := empty.PreferredSize()
+	emptyAutoW := 0
+	{
+		maxText := 0
+		tw, _ := MeasureText("NAME", RoleCaption.Size())
+		if tw > maxText {
+			maxText = tw
+		}
+		emptyAutoW = maxInt(tableMinColumnWidth, maxText+tableCellPaddingInline*2)
+	}
+	if ew != emptyAutoW+CardChrome*2 || eh != headerH+tableEmptyHeight+CardChrome*2 {
+		t.Fatalf("empty table preferred size = %dx%d, want %dx%d", ew, eh,
+			emptyAutoW+CardChrome*2, headerH+tableEmptyHeight+CardChrome*2)
+	}
+	empty.Rect = Rect{0, 0, ew, eh}
+	emptyImg := newImage(ew, eh)
+	empty.Draw(emptyImg)
+	if countNearOpaque(emptyImg, theme.Color(ColorMuted), 45) <= 5 {
+		t.Fatalf("empty table must draw muted empty-state/header text")
+	}
+	if empty.RowBounds(0) != (Rect{}) || empty.RowAt(CardChrome+10, CardChrome+headerH+10) != -1 {
+		t.Fatalf("empty table must have no row bounds")
+	}
+	emptyOffMode := ContainerOff
+	empty.SetContainerModeOverride(&emptyOffMode)
+	emptyOffImg := newImage(ew, eh)
+	empty.Draw(emptyOffImg)
+	emptyShape := (Rect{0, 0, ew, eh}).Inset(CardChrome)
+	if a := emptyOffImg.NRGBAAt(emptyShape.X+emptyShape.W/2, emptyShape.Y+2).A; a != 0 {
+		t.Fatalf("container-off empty table must omit fills, alpha=%d", a)
+	}
+	if countNear(emptyOffImg, theme.Color(ColorMuted), 45, 64) <= 3 {
+		t.Fatalf("container-off empty table must keep text")
+	}
+
+	// Alignment moves cell text horizontally.
+	alignTable := func(align TableAlign) *image.NRGBA {
+		tb := NewTable(theme)
+		tb.AddColumn("", 200, align)
+		tb.AddRow("AB")
+		tb.Rect = Rect{0, 0, 232, 118}
+		im := newImage(232, 118)
+		tb.Draw(im)
+		return im
+	}
+	leftImg := alignTable(TableAlignLeft)
+	rightImg := alignTable(TableAlignRight)
+	centerImg := alignTable(TableAlignCenter)
+	if diffPixels(leftImg, rightImg) <= 5 || diffPixels(leftImg, centerImg) <= 5 {
+		t.Fatalf("table alignment must move rendered text")
+	}
+	minTextX := func(im *image.NRGBA) int {
+		b := im.Bounds()
+		for x := b.Min.X; x < b.Max.X; x++ {
+			for y := b.Min.Y; y < b.Max.Y; y++ {
+				if im.NRGBAAt(x, y).A > 32 {
+					return x
+				}
+			}
+		}
+		return -1
+	}
+	leftX, centerX, rightX := minTextX(leftImg), minTextX(centerImg), minTextX(rightImg)
+	if !(leftX < centerX && centerX < rightX) {
+		t.Fatalf("table align x positions wrong: left=%d center=%d right=%d", leftX, centerX, rightX)
+	}
+
+	// Radius mapping and corners; local radius override wins.
+	none := RadiusModeNone
+	subtle := RadiusModeSubtle
+	rounded := NewTable(onTheme)
+	rounded.AddColumn("A", 120, TableAlignLeft)
+	rounded.AddRow("B")
+	rounded.Rect = Rect{0, 0, 160, 120}
+	roundedImg := newImage(160, 120)
+	rounded.Draw(roundedImg)
+	rShape := (Rect{0, 0, 160, 120}).Inset(CardChrome)
+	rounded.SetRadiusModeOverride(&subtle)
+	subtleImg := newImage(160, 120)
+	rounded.Draw(subtleImg)
+	rounded.SetRadiusModeOverride(&none)
+	squareImg := newImage(160, 120)
+	rounded.Draw(squareImg)
+	rCorner := int(roundedImg.NRGBAAt(rShape.X+2, rShape.Y+2).A)
+	sCorner := int(subtleImg.NRGBAAt(rShape.X+2, rShape.Y+2).A)
+	qCorner := int(squareImg.NRGBAAt(rShape.X+2, rShape.Y+2).A)
+	if qCorner <= rCorner || qCorner <= sCorner {
+		t.Fatalf("table radius corners wrong: default=%d subtle=%d none=%d", rCorner, sCorner, qCorner)
+	}
+
+	// Reduced transparency and local surface overrides.
+	translucent := DefaultTheme().WithBackdropBlurAvailable(true).
+		WithSurfaceMode(SurfaceFrosted).WithContainerMode(ContainerOn)
+	thinTable := NewTable(translucent)
+	thinTable.AddColumn("A", 160, TableAlignLeft)
+	thinTable.AddRow("ROW")
+	thinTable.Rect = Rect{0, 0, 220, 128}
+	thinImg := newImage(220, 128)
+	thinTable.Draw(thinImg)
+	tShape := (Rect{0, 0, 220, 128}).Inset(CardChrome)
+	sampleBase := thinImg.NRGBAAt(tShape.X+tShape.W-6, tShape.Y+headerH+rowH/2).A
+	reduced := TransparencyReduced
+	thinTable.SetTransparencyOverride(&reduced)
+	reducedImg := newImage(220, 128)
+	thinTable.Draw(reducedImg)
+	sampleReduced := reducedImg.NRGBAAt(tShape.X+tShape.W-6, tShape.Y+headerH+rowH/2).A
+	if sampleBase >= 255 || sampleReduced != 255 {
+		t.Fatalf("table reduced transparency/surface override wrong: base=%d reduced=%d",
+			sampleBase, sampleReduced)
+	}
+	solid := SurfaceSolid
+	thinTable.SetTransparencyOverride(nil)
+	thinTable.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(220, 128)
+	thinTable.Draw(solidImg)
+	if a := solidImg.NRGBAAt(tShape.X+tShape.W-6, tShape.Y+headerH+rowH/2).A; a != 255 {
+		t.Fatalf("table solid surface override must be opaque, alpha=%d", a)
 	}
 }

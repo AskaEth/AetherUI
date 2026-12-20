@@ -288,6 +288,9 @@ type transparencyInfo struct {
 	action                      [2]float64
 	status                      [2]float64
 	track                       [2]float64
+	tableHead                   [2]float64
+	tableRow                    [2]float64
+	tableHover                  [2]float64
 	washStart, washMid, washEnd float64
 	dialogBackdrop              float64
 }
@@ -296,18 +299,22 @@ var transparencyInfos = [4]transparencyInfo{
 	{"mica", "默认 · 云母", "Mica · Default",
 		[2]float64{0.94, 0.94}, [2]float64{0.78, 0.84}, [2]float64{0.68, 0.76},
 		[2]float64{0.84, 0.88}, [2]float64{0.86, 0.86}, [2]float64{0.84, 0.84},
+		[2]float64{0.76, 0.82}, [2]float64{0.72, 0.76}, [2]float64{0.12, 0.14},
 		0.12, 0.05, 0.14, 0.42},
 	{"frosted", "半透明磨砂", "Frosted",
 		[2]float64{0.90, 0.92}, [2]float64{0.52, 0.62}, [2]float64{0.42, 0.54},
 		[2]float64{0.65, 0.72}, [2]float64{0.64, 0.70}, [2]float64{0.62, 0.66},
+		[2]float64{0.58, 0.64}, [2]float64{0.48, 0.56}, [2]float64{0.08, 0.10},
 		0.10, 0.04, 0.12, 0.34},
 	{"ultra", "超高透明磨砂", "Ultra-clear frosted",
 		[2]float64{0.82, 0.86}, [2]float64{0.28, 0.38}, [2]float64{0.20, 0.30},
 		[2]float64{0.40, 0.46}, [2]float64{0.38, 0.44}, [2]float64{0.36, 0.42},
+		[2]float64{0.36, 0.42}, [2]float64{0.28, 0.34}, [2]float64{0.06, 0.07},
 		0.08, 0.03, 0.10, 0.26},
 	{"reduced", "降低透明", "Reduced transparency",
 		[2]float64{1, 1}, [2]float64{1, 1}, [2]float64{1, 1},
 		[2]float64{1, 1}, [2]float64{1, 1}, [2]float64{1, 1},
+		[2]float64{1, 1}, [2]float64{1, 1}, [2]float64{0.12, 0.14},
 		0.12, 0.05, 0.14, 0.42},
 }
 
@@ -349,6 +356,20 @@ func (l TransparencyLevel) StatusOpacity(mode ThemeMode) float64 {
 }
 func (l TransparencyLevel) TrackOpacity(mode ThemeMode) float64 {
 	return l.info().track[modeIndex(mode)]
+}
+
+// TableHeadOpacity / TableRowOpacity / TableHoverOpacity mirror
+// tokens.transparencyLevels.levels.*.stateOpacity.{tableHead,tableRow,tableHover}.
+func (l TransparencyLevel) TableHeadOpacity(mode ThemeMode) float64 {
+	return l.info().tableHead[modeIndex(mode)]
+}
+
+func (l TransparencyLevel) TableRowOpacity(mode ThemeMode) float64 {
+	return l.info().tableRow[modeIndex(mode)]
+}
+
+func (l TransparencyLevel) TableHoverOpacity(mode ThemeMode) float64 {
+	return l.info().tableHover[modeIndex(mode)]
 }
 
 func TransparencyLevelFromKey(key string) TransparencyLevel {

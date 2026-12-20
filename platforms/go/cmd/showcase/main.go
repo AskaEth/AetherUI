@@ -24,7 +24,7 @@ import (
 
 const (
 	showcaseWidth  = 980
-	showcaseHeight = 1970
+	showcaseHeight = 2820
 )
 
 func main() {
@@ -118,6 +118,8 @@ func renderShowcase(theme *aetherui.Theme) *image.NRGBA {
 	drawStateCard(img, theme)
 	drawControlsCard(img, theme)
 	drawAdvancedCard(img, theme)
+	drawLayoutCard(img, theme)
+	drawDataCard(img, theme)
 	return img
 }
 
@@ -393,4 +395,76 @@ func drawAdvancedCard(img *image.NRGBA, theme *aetherui.Theme) {
 	offCard.Rect = aetherui.Rect{X: x + 288, Y: y + 602, W: 260, H: 76}
 	offCard.Draw(img)
 	label(img, theme, "NO SHELL - LAYOUT KEPT", aetherui.RoleCaption, aetherui.ColorMuted, x+312, y+630, true)
+}
+
+func drawLayoutCard(img *image.NRGBA, theme *aetherui.Theme) {
+	card := aetherui.NewGlassCard(theme)
+	card.Rect = aetherui.Rect{X: 32, Y: 1948, W: 916, H: 350}
+	card.Draw(img)
+
+	x, y := card.Rect.X+40, card.Rect.Y+40
+	label(img, theme, "Layout shells", aetherui.RoleSectionTitle, aetherui.ColorText, x, y, false)
+	label(img, theme, "Topbar, bottombar and sidebar (ContainerMode on).",
+		aetherui.RoleCaption, aetherui.ColorMuted, x, y+32, false)
+
+	topbar := aetherui.NewTopbar(theme)
+	topbar.AddChild("AETHER", 0, 0)
+	topbar.AddChild("DOCS", 0, 0)
+	topbar.AddChild("SETTINGS", 0, 0)
+	topbar.Rect = aetherui.Rect{X: x, Y: y + 64, W: 420, H: 96}
+	topbar.Draw(img)
+
+	bottombar := aetherui.NewBottombar(theme)
+	bottombar.AddChild("READY", 0, 0)
+	bottombar.AddChild("V0.1.0", 0, 0)
+	bottombar.Rect = aetherui.Rect{X: x, Y: y + 174, W: 420, H: 96}
+	bottombar.Draw(img)
+
+	sidebar := aetherui.NewSidebar(theme)
+	sidebar.AddChild("OVERVIEW", 0, 0)
+	sidebar.AddChild("PROJECTS", 0, 0)
+	sidebar.AddChild("SETTINGS", 0, 0)
+	sidebar.Rect = aetherui.Rect{X: x + 444, Y: y + 64, W: 380, H: 208}
+	sidebar.Draw(img)
+}
+
+func drawDataCard(img *image.NRGBA, theme *aetherui.Theme) {
+	card := aetherui.NewGlassCard(theme)
+	card.Rect = aetherui.Rect{X: 32, Y: 2314, W: 916, H: 480}
+	card.Draw(img)
+
+	x, y := card.Rect.X+40, card.Rect.Y+40
+	label(img, theme, "Menu & table", aetherui.RoleSectionTitle, aetherui.ColorText, x, y, false)
+	label(img, theme, "Floating menu, empty state and data table with zebra/hover/selected rows.",
+		aetherui.RoleCaption, aetherui.ColorMuted, x, y+32, false)
+
+	menu := aetherui.NewMenu(theme)
+	menu.AddItem("COPY LINK")
+	menu.AddItem("EXPORT DATA")
+	menu.AddDisabledItem("ARCHIVE")
+	menu.AddItem("DELETE")
+	menu.Select(1)
+	menu.HoverIndex = 0
+	menu.FocusIndex = 1
+	menu.Rect = aetherui.Rect{X: x, Y: y + 64, W: 224, H: 188}
+	menu.Draw(img)
+
+	empty := aetherui.NewTable(theme)
+	empty.AddColumn("EMPTY", 0, aetherui.TableAlignLeft)
+	empty.EmptyText = "NO RECORDS"
+	empty.Rect = aetherui.Rect{X: x, Y: y + 268, W: 224, H: 146}
+	empty.Draw(img)
+
+	table := aetherui.NewTable(theme)
+	table.AddColumn("TASK", 220, aetherui.TableAlignLeft)
+	table.AddColumn("TIME", 100, aetherui.TableAlignRight)
+	table.AddColumn("STATE", 0, aetherui.TableAlignCenter)
+	table.AddRow("WRITE DOCS", "45 MIN", "DONE")
+	table.AddRow("REVIEW PR", "20 MIN", "OPEN")
+	table.AddRowWithDisabled(true, "ARCHIVE OLD", "0 MIN", "SKIP")
+	table.AddRow("SHIP 0.1.0", "10 MIN", "DONE")
+	table.SelectRow(1)
+	table.SetHoverRow(0)
+	table.Rect = aetherui.Rect{X: x + 248, Y: y + 64, W: 588, H: 250}
+	table.Draw(img)
 }

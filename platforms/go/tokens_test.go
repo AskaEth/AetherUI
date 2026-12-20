@@ -196,6 +196,9 @@ func TestTokensAlignWithFoundations(t *testing.T) {
 			checkClose(t, key+".stateOpacity."+mk+".action", level.ActionOpacity(mode), num(t, s["action"]))
 			checkClose(t, key+".stateOpacity."+mk+".status", level.StatusOpacity(mode), num(t, s["status"]))
 			checkClose(t, key+".stateOpacity."+mk+".track", level.TrackOpacity(mode), num(t, s["track"]))
+			checkClose(t, key+".stateOpacity."+mk+".tableHead", level.TableHeadOpacity(mode), num(t, s["tableHead"]))
+			checkClose(t, key+".stateOpacity."+mk+".tableRow", level.TableRowOpacity(mode), num(t, s["tableRow"]))
+			checkClose(t, key+".stateOpacity."+mk+".tableHover", level.TableHoverOpacity(mode), num(t, s["tableHover"]))
 		}
 		wash := obj(t, entry["washOpacity"])
 		checkClose(t, key+".washOpacity.start", level.WashStartOpacity(), num(t, wash["start"]))
@@ -630,6 +633,135 @@ func TestContainerModeTokens(t *testing.T) {
 	if c.ResolveSurfaceStyle().SurfaceMode != SurfaceSolid ||
 		c.EffectiveRadius(ShapeControl) != RadiusSubtleControl {
 		t.Fatalf("container mode must coexist with local surface/radius overrides")
+	}
+}
+
+func TestLayoutMenuTableTokens(t *testing.T) {
+	// Layout shell metrics derive from tokens.spacing and shared Web/JVM values.
+	metricChecks := []struct {
+		name      string
+		got, want int
+	}{
+		{"shellDefaultGap", shellDefaultGap, Spacing[2]},
+		{"shellBarPaddingBlock", shellBarPaddingBlock, Spacing[2]},
+		{"shellBarPaddingInline", shellBarPaddingInline, Spacing[3]},
+		{"shellSidebarPadding", shellSidebarPadding, Spacing[3]},
+		{"shellBarMinHeight", shellBarMinHeight, Spacing[6] + Spacing[1]},
+		{"shellSidebarDefaultWidth", shellSidebarDefaultWidth, Spacing[6]*5 + Spacing[4]},
+		{"shellChildMinWidth", shellChildMinWidth, Spacing[6]},
+		{"shellChildPadding", shellChildPadding, Spacing[2]},
+		{"menuDefaultMinWidth", menuDefaultMinWidth, Spacing[6] * 4},
+		{"menuItemRightPadding", menuItemRightPadding, Spacing[2]},
+		{"menuItemLeftInset", menuItemLeftInset, Spacing[2] + Spacing[1]},
+		{"menuSelectedBarInset", menuSelectedBarInset, Spacing[0]},
+		{"menuSelectedBarHeight", menuSelectedBarHeight, Spacing[4]},
+		{"menuDefaultRowHeight", menuDefaultRowHeight, 36},
+		{"menuDefaultPadding", menuDefaultPadding, 6},
+		{"menuDefaultMaxHeight", menuDefaultMaxHeight, 320},
+		{"tableCellPaddingBlock", tableCellPaddingBlock, Spacing[2]},
+		{"tableCellPaddingInline", tableCellPaddingInline, Spacing[3]},
+		{"tableMinColumnWidth", tableMinColumnWidth, Spacing[6]},
+	}
+	for _, mc := range metricChecks {
+		if mc.got != mc.want {
+			t.Fatalf("%s metric drift: got %d, want %d", mc.name, mc.got, mc.want)
+		}
+	}
+	if RadiusLG != 16 || RadiusSubtlePanel != 10 {
+		t.Fatalf("table radius tokens changed: radiusLG=%d subtlePanel=%d", RadiusLG, RadiusSubtlePanel)
+	}
+
+	// Shell constructors: defaults, sidebar width, container default OFF.
+	theme := DefaultTheme()
+	top := NewTopbar(theme)
+	if top.Gap != shellDefaultGap || top.PaddingBlock != shellBarPaddingBlock ||
+		top.PaddingInline != shellBarPaddingInline || top.MinHeight != shellBarMinHeight ||
+		top.EffectiveContainerMode() != ContainerOff || top.vertical {
+		t.Fatalf("topbar defaults wrong: %+v", top)
+	}
+	bottom := NewBottombar(theme)
+	if bottom.Gap != shellDefaultGap || bottom.PaddingBlock != shellBarPaddingBlock ||
+		bottom.PaddingInline != shellBarPaddingInline || bottom.MinHeight != shellBarMinHeight ||
+		bottom.EffectiveContainerMode() != ContainerOff || bottom.vertical {
+		t.Fatalf("bottombar defaults wrong: %+v", bottom)
+	}
+	side := NewSidebar(theme)
+	if side.Gap != shellDefaultGap || side.PaddingBlock != shellSidebarPadding ||
+		side.PaddingInline != shellSidebarPadding || side.MinHeight != 0 ||
+		side.SidebarWidth != shellSidebarDefaultWidth ||
+		side.EffectiveContainerMode() != ContainerOff || !side.vertical {
+		t.Fatalf("sidebar defaults wrong: %+v", side)
+	}
+
+	// Menu defaults: floating, min width/row height/padding/max height.
+	menu := NewMenu(theme)
+	if menu.MinWidth != menuDefaultMinWidth || menu.RowHeight != menuDefaultRowHeight ||
+		menu.Padding != menuDefaultPadding || menu.MaxHeight != menuDefaultMaxHeight ||
+		menu.SelectedIndex != -1 || menu.HoverIndex != -1 || menu.FocusIndex != -1 ||
+		!menu.Open || menu.OpenProgress != 1 {
+		t.Fatalf("menu defaults wrong: %+v", menu)
+	}
+	// Table defaults: no active rows, default empty text and radius mapping.
+	table := NewTable(theme)
+	if table.HoverRow != -1 || table.SelectedRow != -1 || table.EmptyText != "NO DATA" {
+		t.Fatalf("table defaults wrong: %+v", table)
+	}
+	if table.tableRadius() != RadiusLG || table.headerHeight() != RoleCaption.LineHeight()+Spacing[2]*2 ||
+		table.rowHeight() != RoleControl.LineHeight()+Spacing[2]*2 {
+		t.Fatalf("table default metrics wrong: radius=%v", table.tableRadius())
+	}
+	subtle := RadiusModeSubtle
+	none := RadiusModeNone
+	table.SetRadiusModeOverride(&subtle)
+	if table.tableRadius() != RadiusSubtlePanel {
+		t.Fatalf("table subtle radius = %v, want %d", table.tableRadius(), RadiusSubtlePanel)
+	}
+	table.SetRadiusModeOverride(&none)
+	if table.tableRadius() != RadiusNone {
+		t.Fatalf("table none radius = %v, want 0", table.tableRadius())
+	}
+	table.SetRadiusModeOverride(nil)
+	if table.tableRadius() != RadiusLG {
+		t.Fatalf("clearing table radius override must follow default, got %v", table.tableRadius())
+	}
+
+	// Reduced transparency collapses table fills to opaque while keeping hover visible.
+	if TransparencyReduced.TableHeadOpacity(ThemeLight) != 1 ||
+		TransparencyReduced.TableRowOpacity(ThemeLight) != 1 ||
+		TransparencyReduced.TableHoverOpacity(ThemeLight) <= 0 {
+		t.Fatalf("reduced table opacity fallback wrong")
+	}
+
+	// Container-mode inheritance and local overrides for shells, table and floating menu.
+	onTheme := theme.WithContainerMode(ContainerOn)
+	off := ContainerOff
+	shells := []struct {
+		name string
+		c    *Component
+	}{
+		{"topbar", &NewTopbar(onTheme).Component},
+		{"bottombar", &NewBottombar(onTheme).Component},
+		{"sidebar", &NewSidebar(onTheme).Component},
+		{"table", &NewTable(onTheme).Component},
+	}
+	for _, tc := range shells {
+		if tc.c.EffectiveContainerMode() != ContainerOn {
+			t.Fatalf("%s must inherit theme container on", tc.name)
+		}
+		tc.c.SetContainerModeOverride(&off)
+		if tc.c.EffectiveContainerMode() != ContainerOff {
+			t.Fatalf("%s local container off override wrong", tc.name)
+		}
+		tc.c.SetContainerModeOverride(nil)
+		if tc.c.EffectiveContainerMode() != ContainerOn {
+			t.Fatalf("%s clearing container override must follow theme", tc.name)
+		}
+		if tc.c.EffectiveContainerMode() == ContainerOff {
+			t.Fatalf("%s container resolution broken", tc.name)
+		}
+	}
+	if NewMenu(onTheme).EffectiveContainerMode() != ContainerOn {
+		t.Fatalf("menu component should still track component overrides")
 	}
 }
 
