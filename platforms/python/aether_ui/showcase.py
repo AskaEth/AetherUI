@@ -1,0 +1,607 @@
+# Aether UI · Python 0.1.0
+# Copyright 2026 AskaEth
+# SPDX-License-Identifier: Apache-2.0
+
+"""Showcase exporter equivalent to Go's cmd/showcase.
+
+Usage:
+    python3 -m aether_ui.showcase --out build/showcase.png
+    python3 -m aether_ui.showcase --out - > showcase.png
+    python3 -m aether_ui.showcase --dark --palette ice --fallback build/showcase-dark.png
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from typing import Optional
+
+from .components import AetherBadge, AetherButton, AetherLabel, AetherSwitch, GlassCard
+from .palette import PaletteName
+from .render import Canvas, Rect, paint_ambient_background
+from .theme import Theme, default_theme
+from .tokens import (
+    LIBRARY_VERSION,
+    BadgeTone,
+    ButtonVariant,
+    ColorRole,
+    ContainerMode,
+    PaletteName as _PaletteName,
+    SurfaceMode,
+    ThemeMode,
+    TypographyRole,
+    palette_name_from_key,
+)
+
+SHOWCASE_WIDTH = 980
+SHOWCASE_HEIGHT = 1420
+
+USAGE = (
+    "Usage: showcase [--out <path|->] [--dark] [--fallback] "
+    "[--palette <default|ice|blush|twilight|midnight>]"
+)
+
+
+def parse_args(argv):
+    out_path = ""
+    dark = False
+    fallback = False
+    palette = PaletteName.DEFAULT
+    show_help = False
+    args = list(argv)
+    index = 0
+    while index < len(args):
+        arg = args[index]
+        if arg in ("--out", "-o"):
+            if index + 1 >= len(args):
+                raise ValueError("missing path after " + arg)
+            index += 1
+            out_path = args[index]
+        elif arg == "--dark":
+            dark = True
+        elif arg == "--fallback":
+            fallback = True
+        elif arg == "--palette":
+            if index + 1 >= len(args):
+                raise ValueError("missing palette after --palette")
+            index += 1
+            palette = palette_name_from_key(args[index])
+        elif arg in ("--help", "-h"):
+            show_help = True
+        elif arg.startswith("-") and arg != "-":
+            raise ValueError("unknown flag " + arg)
+        else:
+            out_path = arg
+        index += 1
+    return {
+        "help": show_help,
+        "out": out_path,
+        "dark": dark,
+        "fallback": fallback,
+        "palette": palette,
+    }
+
+
+def build_theme(
+    dark: bool = False,
+    fallback: bool = False,
+    palette=PaletteName.DEFAULT,
+) -> Theme:
+    if not isinstance(palette, _PaletteName):
+        palette = palette_name_from_key(str(palette))
+    theme = (
+        default_theme()
+        .with_palette_name(palette)
+        .with_backdrop_blur_available(not fallback)
+        .with_container_mode(ContainerMode.ON)
+    )
+    if dark:
+        theme = theme.with_theme_mode(ThemeMode.DARK)
+    return theme
+
+
+def _label(
+    canvas: Canvas,
+    theme: Theme,
+    text: str,
+    role: TypographyRole,
+    color_role: ColorRole,
+    x: int,
+    y: int,
+    bold: bool = False,
+) -> None:
+    label = AetherLabel(theme, text, role, color_role)
+    label.bold = bold
+    w, h = label.preferred_size()
+    label.rect = Rect(x, y, w, h)
+    label.draw(canvas)
+
+
+def _button_layout(canvas: Canvas, theme: Theme, buttons, x: int, y: int, gap: int = 8) -> None:
+    cursor = x
+    for button in buttons:
+        w, h = button.preferred_size()
+        button.rect = Rect(cursor, y, w, h)
+        button.draw(canvas)
+        cursor += w + gap
+
+
+def _badge_layout(canvas: Canvas, theme: Theme, badges, x: int, y: int, gap: int = 8) -> None:
+    cursor = x
+    for badge in badges:
+        w, h = badge.preferred_size()
+        badge.rect = Rect(cursor, y, w, h)
+        badge.draw(canvas)
+        cursor += w + gap
+
+
+def _draw_focus_card(canvas: Canvas, theme: Theme) -> None:
+    card = GlassCard(theme)
+    card.rect = Rect(32, 78, 430, 400)
+    card.draw(canvas)
+
+    x, y, w = card.rect.x + 40, card.rect.y + 40, card.rect.w - 80
+    _label(canvas, theme, "Today's focus", TypographyRole.SECTION_TITLE, ColorRole.TEXT, x, y)
+    _label(
+        canvas,
+        theme,
+        "Completed rounds only.",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 32,
+    )
+
+    _badge_layout(
+        canvas,
+        theme,
+        [
+            AetherBadge(theme, "DONE", BadgeTone.SUCCESS),
+            AetherBadge(theme, "DUE SOON", BadgeTone.WARNING),
+            AetherBadge(theme, "ACTION", BadgeTone.DANGER),
+        ],
+        x,
+        y + 68,
+    )
+
+    _label(canvas, theme, "Sound cues", TypographyRole.CONTROL, ColorRole.TEXT, x, y + 124)
+    switch = AetherSwitch(theme, True)
+    switch.rect = Rect(x + w - 60, y + 116, 60, 40)
+    switch.draw(canvas)
+
+    _button_layout(
+        canvas,
+        theme,
+        [
+            AetherButton(theme, "Start", ButtonVariant.PRIMARY),
+            AetherButton(theme, "Edit", ButtonVariant.SECONDARY),
+            AetherButton(theme, "Delete", ButtonVariant.DANGER),
+        ],
+        x,
+        y + 168,
+    )
+
+    _label(
+        canvas,
+        theme,
+        "Try buttons and switches.",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 232,
+    )
+    _label(
+        canvas,
+        theme,
+        "No inner shadow or border",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 260,
+    )
+
+    nested = GlassCard(theme)
+    nested.set_nesting_depth(2)
+    nested.rect = Rect(x - 16, y + 294, w + 32, 46)
+    nested.draw(canvas)
+    _label(
+        canvas,
+        theme,
+        "Nested layer (depth 2)",
+        TypographyRole.CAPTION,
+        ColorRole.TEXT,
+        x + 10,
+        y + 307,
+        bold=True,
+    )
+
+
+def _draw_surface_card(canvas: Canvas, theme: Theme) -> None:
+    card = GlassCard(theme)
+    card.rect = Rect(494, 78, 454, 400)
+    card.draw(canvas)
+
+    x, y, w = card.rect.x + 40, card.rect.y + 40, card.rect.w - 80
+    _label(canvas, theme, "Surfaces & palettes", TypographyRole.SECTION_TITLE, ColorRole.TEXT, x, y)
+    _label(
+        canvas,
+        theme,
+        "Four modes, five paired palettes.",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 32,
+    )
+
+    swatch_w = (w - 12) // 2
+    swatch_h = 82
+    for index, mode in enumerate(
+        (SurfaceMode.SOLID, SurfaceMode.MICA, SurfaceMode.FROSTED, SurfaceMode.ULTRA)
+    ):
+        col, row = index % 2, index // 2
+        swatch = GlassCard(theme)
+        swatch.set_surface_mode_override(mode)
+        swatch.rect = Rect(
+            x + col * (swatch_w + 12),
+            y + 66 + row * (swatch_h + 12),
+            swatch_w,
+            swatch_h,
+        )
+        swatch.draw(canvas)
+        _label(
+            canvas,
+            theme,
+            mode.key.upper(),
+            TypographyRole.CONTROL,
+            ColorRole.TEXT,
+            swatch.rect.x + 24,
+            swatch.rect.y + 18,
+            bold=True,
+        )
+
+    _label(
+        canvas,
+        theme,
+        f"Palette: {theme.palette_name.key}",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 264,
+    )
+    _label(
+        canvas,
+        theme,
+        f"Surface: {theme.surface_mode.key} - alpha: {theme.transparency_level.key}",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 284,
+    )
+    _label(
+        canvas,
+        theme,
+        f"Density: {theme.density.key}",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 304,
+    )
+    if theme.backdrop_blur_available:
+        backdrop = "Backdrop: static translucency"
+    else:
+        backdrop = "Backdrop: opaque fallback"
+    _label(canvas, theme, backdrop, TypographyRole.CAPTION, ColorRole.MUTED, x, y + 324)
+
+
+def _draw_state_card(canvas: Canvas, theme: Theme) -> None:
+    card = GlassCard(theme)
+    card.rect = Rect(32, 494, 916, 238)
+    card.draw(canvas)
+
+    x, y = card.rect.x + 40, card.rect.y + 40
+    _label(canvas, theme, "Component states", TypographyRole.SECTION_TITLE, ColorRole.TEXT, x, y)
+    _label(
+        canvas,
+        theme,
+        "Variants, focus ring, disabled and badges.",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 32,
+    )
+
+    primary = AetherButton(theme, "Primary - focus", ButtonVariant.PRIMARY)
+    primary.show_focus_ring = True
+    disabled = AetherButton(theme, "Disabled", ButtonVariant.SECONDARY)
+    disabled.disabled = True
+    _button_layout(
+        canvas,
+        theme,
+        [
+            primary,
+            AetherButton(theme, "Secondary", ButtonVariant.SECONDARY),
+            AetherButton(theme, "Danger", ButtonVariant.DANGER),
+            disabled,
+        ],
+        x,
+        y + 64,
+        gap=12,
+    )
+
+    _badge_layout(
+        canvas,
+        theme,
+        [
+            AetherBadge(theme, "DRAFT", BadgeTone.NEUTRAL),
+            AetherBadge(theme, "DONE", BadgeTone.SUCCESS),
+            AetherBadge(theme, "DUE SOON", BadgeTone.WARNING),
+            AetherBadge(theme, "ACTION", BadgeTone.DANGER),
+        ],
+        x,
+        y + 136,
+        gap=10,
+    )
+
+    _label(
+        canvas,
+        theme,
+        "Reduced transparency",
+        TypographyRole.CONTROL,
+        ColorRole.TEXT,
+        x + 526,
+        y + 142,
+    )
+    switch = AetherSwitch(theme, theme.reduced_transparency)
+    switch.rect = Rect(x + 776, y + 130, 60, 40)
+    switch.draw(canvas)
+
+
+def _draw_container_card(canvas: Canvas, theme: Theme) -> None:
+    card = GlassCard(theme)
+    card.rect = Rect(32, 756, 916, 300)
+    card.draw(canvas)
+
+    x, y = card.rect.x + 40, card.rect.y + 40
+    _label(canvas, theme, "Container mode & surfaces", TypographyRole.SECTION_TITLE, ColorRole.TEXT, x, y)
+    _label(
+        canvas,
+        theme,
+        "ContainerMode defaults OFF; local override wins; reduced -> solid.",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 32,
+    )
+
+    _label(
+        canvas,
+        theme,
+        "CONTAINER ON",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 54,
+        bold=True,
+    )
+    _label(
+        canvas,
+        theme,
+        "CONTAINER OFF",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x + 288,
+        y + 54,
+        bold=True,
+    )
+    _label(
+        canvas,
+        theme,
+        "REDUCED TRANSPARENCY",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x + 576,
+        y + 54,
+        bold=True,
+    )
+
+    on_card = GlassCard(theme)
+    on_card.rect = Rect(x, y + 76, 260, 92)
+    on_card.draw(canvas)
+    _label(
+        canvas,
+        theme,
+        "GLASS SHELL",
+        TypographyRole.CAPTION,
+        ColorRole.TEXT,
+        x + 24,
+        y + 113,
+        bold=True,
+    )
+
+    off_card = GlassCard(theme)
+    off_card.set_container_mode_override(ContainerMode.OFF)
+    off_card.rect = Rect(x + 288, y + 76, 260, 92)
+    off_card.draw(canvas)
+    _label(
+        canvas,
+        theme,
+        "NO SHELL - DEFAULT",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x + 312,
+        y + 113,
+        bold=True,
+    )
+
+    reduced_theme = theme.with_reduced_transparency(True)
+    reduced_card = GlassCard(reduced_theme)
+    reduced_card.rect = Rect(x + 576, y + 76, 260, 92)
+    reduced_card.draw(canvas)
+    _label(
+        canvas,
+        theme,
+        "OPAQUE FALLBACK",
+        TypographyRole.CAPTION,
+        ColorRole.TEXT,
+        x + 600,
+        y + 113,
+        bold=True,
+    )
+
+
+def _draw_typography_card(canvas: Canvas, theme: Theme) -> None:
+    card = GlassCard(theme)
+    card.rect = Rect(32, 1072, 916, 300)
+    card.draw(canvas)
+
+    x, y = card.rect.x + 40, card.rect.y + 40
+    _label(canvas, theme, "Typography & tones", TypographyRole.SECTION_TITLE, ColorRole.TEXT, x, y)
+    _label(
+        canvas,
+        theme,
+        "Roles, semantic colours and bold weights.",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 32,
+    )
+
+    _label(canvas, theme, "Display", TypographyRole.DISPLAY, ColorRole.TEXT, x, y + 72)
+    _label(
+        canvas,
+        theme,
+        "Section title",
+        TypographyRole.SECTION_TITLE,
+        ColorRole.TEXT,
+        x + 430,
+        y + 76,
+    )
+    _label(canvas, theme, "Page title", TypographyRole.PAGE_TITLE, ColorRole.TEXT, x, y + 132)
+    _label(
+        canvas,
+        theme,
+        "Body 16 - top-left light",
+        TypographyRole.BODY,
+        ColorRole.TEXT,
+        x + 430,
+        y + 116,
+    )
+    _label(
+        canvas,
+        theme,
+        "Body 16 - zero dependency",
+        TypographyRole.BODY,
+        ColorRole.TEXT,
+        x,
+        y + 172,
+    )
+    _label(
+        canvas,
+        theme,
+        "Control 14 - GLASS",
+        TypographyRole.CONTROL,
+        ColorRole.TEXT,
+        x + 430,
+        y + 150,
+        bold=True,
+    )
+    _label(
+        canvas,
+        theme,
+        "Bitmap 5x7 fallback font",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x + 430,
+        y + 180,
+    )
+    _label(
+        canvas,
+        theme,
+        "Caption 12 - muted",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 200,
+    )
+
+    tones = (
+        ("PRIMARY", ColorRole.PRIMARY, 0),
+        ("ACCENT", ColorRole.ACCENT, 100),
+        ("SUCCESS", ColorRole.SUCCESS, 200),
+        ("WARNING", ColorRole.WARNING, 300),
+        ("DANGER", ColorRole.DANGER, 410),
+        ("MUTED", ColorRole.MUTED, 510),
+    )
+    for text, role, offset in tones:
+        _label(
+            canvas,
+            theme,
+            text,
+            TypographyRole.CONTROL,
+            role,
+            x + offset,
+            y + 224,
+            bold=True,
+        )
+
+
+def render_showcase(theme: Optional[Theme] = None) -> Canvas:
+    if theme is None:
+        theme = default_theme()
+    canvas = Canvas(SHOWCASE_WIDTH, SHOWCASE_HEIGHT)
+    paint_ambient_background(canvas, SHOWCASE_WIDTH, SHOWCASE_HEIGHT, theme)
+
+    _label(
+        canvas,
+        theme,
+        "Aether UI - Python " + LIBRARY_VERSION,
+        TypographyRole.PAGE_TITLE,
+        ColorRole.TEXT,
+        40,
+        18,
+    )
+    _label(
+        canvas,
+        theme,
+        "Zero-dep stdlib glass - top-left light - no borders",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        40,
+        54,
+    )
+
+    _draw_focus_card(canvas, theme)
+    _draw_surface_card(canvas, theme)
+    _draw_state_card(canvas, theme)
+    _draw_container_card(canvas, theme)
+    _draw_typography_card(canvas, theme)
+    return canvas
+
+
+def main(argv=None) -> int:
+    try:
+        options = parse_args(sys.argv[1:] if argv is None else argv)
+    except ValueError as exc:
+        print("showcase: " + str(exc), file=sys.stderr)
+        return 1
+    if options["help"]:
+        print(USAGE, file=sys.stderr)
+        return 0
+    theme = build_theme(options["dark"], options["fallback"], options["palette"])
+    canvas = render_showcase(theme)
+    png_bytes = canvas.to_png_bytes()
+    out_path = options["out"]
+    if out_path == "" or out_path == "-":
+        sys.stdout.buffer.write(png_bytes)
+        return 0
+    directory = os.path.dirname(os.path.abspath(out_path))
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    with open(out_path, "wb") as handle:
+        handle.write(png_bytes)
+    print("Exported showcase to " + os.path.abspath(out_path))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
