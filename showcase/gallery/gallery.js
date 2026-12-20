@@ -205,6 +205,57 @@
   sample('玻璃面板', 'Glass', '基础', `<div class="ae-card" style="width:100%;background:linear-gradient(125deg,var(--ae-mist),var(--ae-peach));padding:14px">
   <div class="ae-card ae-glass ae-tint-mist">Aether Mist</div>
 </div>`, '材质 面板 glass card');
+  sample('顶栏', 'Topbar', '布局', `<header class="ae-topbar" style="justify-content:space-between">
+  <strong>Aether</strong>
+  <nav aria-label="顶栏导航" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px">
+    <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#components" aria-current="page">组件</a>
+    <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#examples">示例</a>
+  </nav>
+  <label style="display:flex;align-items:center;gap:8px;font-size:14px">免打扰
+    <input class="ae-switch" type="checkbox" role="switch" aria-label="免打扰"
+      onchange="Aether.toast(this.checked ? '已开启免打扰' : '已关闭免打扰')">
+  </label>
+  <button class="ae-btn ae-btn-primary ae-btn-sm" type="button" onclick="Aether.toast('已新建项目')">新建</button>
+</header>`, '顶栏 header navbar 顶部 导航栏 横向 头部', `<header class="ae-topbar" data-ae-sticky="off" style="width:100%">
+  <strong>Aether</strong>
+  <nav aria-label="顶栏示例导航" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px">
+    <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#components" aria-current="page">组件</a>
+    <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#examples">示例</a>
+  </nav>
+  <label style="display:flex;align-items:center;gap:8px;font-size:14px">免打扰
+    <input class="ae-switch" type="checkbox" role="switch" aria-label="免打扰"
+      onchange="Aether.toast(this.checked ? '已开启免打扰' : '已关闭免打扰')">
+  </label>
+  <button class="ae-btn ae-btn-primary ae-btn-sm" type="button" onclick="Aether.toast('已新建项目')">新建</button>
+</header>`);
+  sample('底栏', 'Bottombar', '布局', `<footer class="ae-bottombar" style="justify-content:space-between">
+  <span style="font-size:14px;color:var(--ae-muted)">3 项待办</span>
+  <label style="display:flex;align-items:center;gap:8px;font-size:14px">自动保存
+    <input class="ae-switch" type="checkbox" role="switch" aria-label="自动保存" checked
+      onchange="Aether.toast(this.checked ? '自动保存已开启' : '自动保存已关闭')">
+  </label>
+  <button class="ae-btn ae-btn-primary ae-btn-sm" type="button" onclick="Aether.toast('已同步全部更改')">同步</button>
+</footer>`, '底栏 footer 底部 导航栏 横向 底部栏', `<footer class="ae-bottombar" data-ae-sticky="off" style="width:100%">
+  <span style="font-size:14px;color:var(--ae-muted)">3 项待办</span>
+  <label style="display:flex;align-items:center;gap:8px;font-size:14px">自动保存
+    <input class="ae-switch" type="checkbox" role="switch" aria-label="自动保存" checked
+      onchange="Aether.toast(this.checked ? '自动保存已开启' : '自动保存已关闭')">
+  </label>
+  <button class="ae-btn ae-btn-primary ae-btn-sm" type="button" onclick="Aether.toast('已同步全部更改')">同步</button>
+</footer>`);
+  sample('侧边栏', 'Sidebar', '布局', `<aside class="ae-sidebar" aria-label="工作区侧栏" style="--ae-sidebar-width:224px">
+  <strong style="font-size:16px">山岚工作区</strong>
+  <nav aria-label="侧栏导航" style="display:grid;gap:6px">
+    <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#components" aria-current="page" style="justify-content:flex-start">概览</a>
+    <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#foundations" style="justify-content:flex-start">设计基础</a>
+    <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#examples" style="justify-content:flex-start">示例</a>
+  </nav>
+  <label style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px">紧凑模式
+    <input class="ae-switch" type="checkbox" role="switch" aria-label="紧凑模式"
+      onchange="Aether.toast(this.checked ? '已启用紧凑模式' : '已恢复舒适模式')">
+  </label>
+  <button class="ae-btn" type="button" onclick="Aether.toast('设置已保存')">保存偏好</button>
+</aside>`, '侧边栏 侧栏 纵向 aside sidebar 导航栏 布局');
 
   // 两个视角共用内容模板；取码包含局部开关，在独立页面也能切换同一棵子树。
   function compare(name, english, pose, tint, width, content, aliases) {

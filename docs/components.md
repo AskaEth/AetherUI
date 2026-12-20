@@ -118,6 +118,46 @@
 - 直接子元素用 `data-ae-depth="far"`（4px）或 `near`（16px），整组图文和控件可放在同一层。普通行内文字用块级或 `inline-block` 容器承载。未标记的内容随面板投影。为键盘焦点和变形后的命中区留足空间。展开下拉菜单时，面板保持原有姿态，内部暂用平面堆叠以保障菜单可见和可点，收起后恢复层深。
 - 仅当场景同时设置 `data-ae-spatial="on"` 与 `data-ae-breathe="on"` 时浮动。悬停、按下或焦点进入时暂停，`prefers-reduced-motion: reduce` 时静止。移除呼吸属性或设为 `off` 即停；移除透视属性或设为 `off`，整组恢复平面。降低透明度沿用实色回退，高对比、强制颜色、缺少 3D 变换或 `:has()` 时使用平面版，保证下拉菜单的命中顺序。
 
+## 布局外壳 Topbar / Bottombar / Sidebar
+
+常规 2D 页面使用 `.ae-topbar`、`.ae-bottombar` 与 `.ae-sidebar` 搭建顶栏、底栏和纵向侧栏。三者直接继承 Aether 磨砂表面：默认读取当前 `data-ae-surface` 与 `data-ae-transparency`，支持 `.ae-glass`、`.ae-soft`、`.ae-solid` 和 `.ae-tint-*`，并复用全局或局部 `data-ae-radius`、嵌套表面分层、减少透明度、高对比/强制颜色与减少动效回退。它们不绘制实线边框或内阴影，只保留单方向柔和外投影。
+
+```html
+<header class="ae-topbar" style="justify-content:space-between">
+  <a class="ae-btn ae-btn-ghost" href="#home">Aether</a>
+  <nav aria-label="主导航" style="display:flex;flex-wrap:wrap;gap:4px">
+    <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#components" aria-current="page">组件</a>
+    <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#examples">示例</a>
+  </nav>
+  <label style="display:flex;align-items:center;gap:8px">免打扰
+    <input class="ae-switch" type="checkbox" role="switch" aria-label="免打扰">
+  </label>
+</header>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px">
+  <aside class="ae-sidebar" aria-label="工作区侧栏" style="--ae-sidebar-width:240px">
+    <strong>山岚工作区</strong>
+    <nav aria-label="侧栏导航" style="display:grid;gap:6px">
+      <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#components" aria-current="page" style="justify-content:flex-start">概览</a>
+      <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#examples" style="justify-content:flex-start">示例</a>
+    </nav>
+    <label style="display:flex;align-items:center;justify-content:space-between">紧凑模式
+      <input class="ae-switch" type="checkbox" role="switch" aria-label="紧凑模式">
+    </label>
+  </aside>
+  <main id="home">页面内容</main>
+</div>
+<footer class="ae-bottombar" style="justify-content:space-between">
+  <span>3 项待办</span>
+  <button class="ae-btn ae-btn-primary ae-btn-sm" type="button">同步</button>
+</footer>
+```
+
+- 语义标签：页级顶栏用 `<header class="ae-topbar">`，底栏用 `<footer class="ae-bottombar">`，侧栏用 `<aside class="ae-sidebar">` 并在内部给 `<nav>` 命名（如 `aria-label="主导航"` / `aria-label="侧栏导航"`）。导航项使用真实 `<a href>`，操作使用 `<button>`，开关使用原生 `<input class="ae-switch" type="checkbox" role="switch">` 并保留可见标签或 `aria-label`；当前页链接用 `aria-current="page"`。同一页面避免出现多个未命名的同角色地标，地标内的 `<header>` 不要重复声明 `role="banner"`。
+- 顶栏与底栏：`.ae-topbar` / `.ae-bottombar` 为横向 flex，默认 `flex-wrap: wrap`、居中、`gap: 12px`、`width: 100%`、最小高度 56px；直接子项允许收缩并限制在容器宽度内，长文本自动换行，窄屏不会横向溢出。两者默认 `position: sticky`（顶栏 `top: 0`、底栏 `bottom: 0`，层级 20）；加 `data-ae-sticky="off"` 改为静态，添加 `.ae-topbar-fixed` / `.ae-bottombar-fixed` 改为横向铺满视口的固定栏（层级 30，可配合页面内边距使用）。上下左右内边距与 `env(safe-area-inset-*)` 取最大值，适配刘海与圆角屏幕。间距、内边距、最小高度、偏移与层级可用 `--ae-topbar-gap`、`--ae-topbar-padding-block`、`--ae-topbar-padding-inline`、`--ae-topbar-min-height`、`--ae-topbar-top`、`--ae-topbar-z`（底栏对应 `--ae-bottombar-*`）局部覆盖。
+- 侧边栏：`.ae-sidebar` 为纵向 flex，默认宽度 `264px`、`max-width: 100%`、`max-height: 100dvh`、`overflow-y: auto` 且 `overscroll-behavior: contain`；内容超高时在自身内部滚动，不把整页拉宽。使用 `--ae-sidebar-width`、`--ae-sidebar-max-width`、`--ae-sidebar-max-height`、`--ae-sidebar-gap` 与 `--ae-sidebar-padding-block` / `--ae-sidebar-padding-inline` 调整宽度、最大尺寸、间距与内边距。720px 以下自动改为全宽、取消最大高度与内部滚动并解除固定宽度，按正常文档流堆叠。
+- 表面与无障碍：三者默认使用磨砂玻璃表面，可在根级或单个组件上用 `data-ae-surface="solid|mica|frosted|ultra"`、`data-ae-transparency="mica|frosted|ultra"`、`data-ae-radius="default|subtle|none"` 及色卡 `data-ae-palette` 控制；移除局部属性即恢复跟随全局。`data-ae-transparency="reduced"`、系统减少透明度、高对比、强制颜色以及缺少背景模糊支持时回退为实色表面与清晰系统轮廓；`prefers-reduced-motion: reduce` 下不产生额外位移或动画。键盘焦点沿用强调色虚线轮廓与单方向短投影，按 DOM 顺序在链接、按钮和开关间移动；为固定或粘性栏预留 `scroll-padding`，避免焦点被遮挡。固定高度产生内部滚动时，可为滚动区域补充可聚焦名称，或保证内部控件可键盘滚动且不被裁切。
+- 与 Spatial 2D 的关系：空间版演示继续使用 `.ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel[data-ae-pose="sidebar|dock|card"]` 与 `.ae-card`，原有透视、呼吸和层深行为不受影响。常规 `.ae-topbar` / `.ae-bottombar` / `.ae-sidebar` 是平面布局外壳，可与空间版组件同页共存；不要把 `.ae-sidebar` 与 `.ae-spatial-panel` 或 `data-ae-pose` 加在同一元素上，空间姿态面板请继续使用 `.ae-card.ae-spatial-panel`。
+
 ## 图表 Charts
 
 监控图表与代码卡片使用原生 DOM/SVG、`aether.css` 和经典 `aether.js`，无需联网或额外依赖。[中文离线入门](../platforms/web/dist/quickstart.html) 与 [English quickstart](../platforms/web/dist/quickstart.en.html) 可直接用 Chrome 的 `file://` 打开。API 调用应在脚本加载后执行；若外部脚本带 `defer`，可在内联脚本中注册 `DOMContentLoaded` 回调。两个工厂接收 DOM 元素、替换其子节点，并返回可用 `update(patch)` 局部更新的实例。靠近宿主的 `lang="zh"` / `lang="zh-*"` 使用中文内置文案。
