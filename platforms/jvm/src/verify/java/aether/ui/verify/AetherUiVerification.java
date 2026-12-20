@@ -14,7 +14,9 @@ import aether.ui.component.AetherButton;
 import aether.ui.component.AetherChart;
 import aether.ui.component.AetherCheckbox;
 import aether.ui.component.AetherCodeCard;
+import aether.ui.component.AetherDetailHeader;
 import aether.ui.component.AetherDialog;
+import aether.ui.component.AetherEmptyState;
 import aether.ui.component.AetherLabel;
 import aether.ui.component.AetherMenu;
 import aether.ui.component.AetherPathListEditor;
@@ -24,6 +26,8 @@ import aether.ui.component.AetherRadioGroup;
 import aether.ui.component.AetherSelect;
 import aether.ui.component.AetherSidebar;
 import aether.ui.component.AetherSlider;
+import aether.ui.component.AetherStat;
+import aether.ui.component.AetherSummary;
 import aether.ui.component.AetherSwitch;
 import aether.ui.component.AetherTable;
 import aether.ui.component.AetherTabs;
@@ -123,6 +127,10 @@ public final class AetherUiVerification {
             verifyCodeCard();
             verifyChart();
             verifyPathListEditor();
+            verifyEmptyState();
+            verifyStat();
+            verifySummary();
+            verifyDetailHeader();
             if (outDir != null) {
                 saveSamples(outDir);
             }
@@ -4657,6 +4665,792 @@ public final class AetherUiVerification {
         BufferedImage afterTheme = render(editor, themePref.width, themePref.height);
         check(diffPixels(beforeTheme, afterTheme) > 20,
                 "path editor theme change re-renders rows and controls");
+    }
+
+    private static void verifyEmptyState() {
+        AetherTheme theme = AetherTheme.defaults();
+        int chrome = AetherPainter.CARD_CHROME;
+        int inset = chrome + theme.density().cardPadding();
+        AetherEmptyState blank = new AetherEmptyState(theme);
+        check(blank.icon().equals(AetherEmptyState.DEFAULT_ICON) && blank.title().isEmpty()
+                        && blank.description().isEmpty()
+                        && blank.tone() == AetherEmptyState.Tone.NEUTRAL
+                        && blank.actions().isEmpty() && !blank.isContainerSurfaceVisible()
+                        && blank.effectiveRadius(RadiusShape.PANEL) == 24
+                        && blank.getAccessibleContext().getAccessibleName().equals("空状态"),
+                "empty state defaults and container OFF");
+
+        AetherEmptyState empty = new AetherEmptyState(theme, "媒体库为空",
+                "添加音轨或扫描目录以开始。", AetherEmptyState.Tone.NEUTRAL);
+        check(empty.title().equals("媒体库为空")
+                        && empty.description().equals("添加音轨或扫描目录以开始。")
+                        && empty.tone() == AetherEmptyState.Tone.NEUTRAL
+                        && empty.getAccessibleContext().getAccessibleName().equals("媒体库为空")
+                        && empty.getAccessibleContext().getAccessibleDescription().contains("neutral"),
+                "empty state exposes title, description, tone and accessible names");
+        AetherButton retry = new AetherButton(theme, "重试", AetherButton.Variant.PRIMARY);
+        AetherButton later = new AetherButton(theme, "稍后", AetherButton.Variant.SECONDARY);
+        empty.addAction(retry);
+        empty.addAction(later);
+        empty.addAction(retry);
+        check(empty.actions().size() == 2 && retry.getParent() == empty && later.getParent() == empty,
+                "empty state adds action buttons once");
+        Dimension pref = empty.getPreferredSize();
+        check(pref.width == AetherEmptyState.MIN_CONTENT_WIDTH + inset * 2
+                        && pref.height > AetherEmptyState.ICON_SIZE + inset * 2,
+                "empty state preferred size follows content width and padding");
+        BufferedImage img = render(empty, pref.width, pref.height);
+        Rectangle icon = empty.iconBounds();
+        check(icon.width == AetherEmptyState.ICON_SIZE && icon.height == AetherEmptyState.ICON_SIZE
+                        && Math.abs(icon.x + icon.width / 2 - pref.width / 2) <= 1
+                        && icon.y == inset,
+                "empty state centers the icon circle at the top padding");
+        Rectangle retryBounds = retry.getBounds();
+        Rectangle laterBounds = later.getBounds();
+        check(retryBounds.y == laterBounds.y
+                        && laterBounds.x == retryBounds.x + retryBounds.width + Tokens.SPACING[1]
+                        && Math.abs((retryBounds.x + laterBounds.x + laterBounds.width) / 2.0
+                        - pref.width / 2.0) <= 1.5
+                        && retryBounds.y > icon.y + icon.height,
+                "empty state centers action buttons in one row below the copy");
+        check(nonEmpty(img) && !containsOpaqueColor(img, theme.color(ColorRole.BORDER)),
+                "empty state renders without solid borders");
+        check(countNear(img, theme.color(ColorRole.ACCENT), 60, 120) > 3
+                        && countNear(img, theme.color(ColorRole.MUTED), 45, 80) > 5,
+                "empty state paints accent icon and muted description");
+        check(alpha(img.getRGB(pref.width / 2, chrome + 4)) == 0,
+                "OFF empty state paints no root surface");
+
+        empty.setTone(AetherEmptyState.Tone.DANGER);
+        check(empty.tone() == AetherEmptyState.Tone.DANGER && empty.isAnimating()
+                        && empty.toneProgress() < 0.999
+                        && empty.getAccessibleContext().getAccessibleDescription().contains("danger"),
+                "empty state tone change starts fast transition");
+        check(waitUntil(() -> !empty.isAnimating() && empty.toneProgress() >= 0.999, 1500),
+                "empty state tone transition completes");
+        BufferedImage dangerImg = render(empty, pref.width, pref.height);
+        check(countNear(dangerImg, theme.color(ColorRole.DANGER), 60, 120) > 3
+                        && diffPixels(img, dangerImg) > 20,
+                "empty state danger tone repaints icon and soft fill");
+        empty.setToneProgress(0.5);
+        check(close(empty.toneProgress(), 0.5) && !empty.isAnimating(),
+                "empty state tone progress setter is deterministic");
+        empty.setToneImmediate(AetherEmptyState.Tone.SUCCESS);
+        check(empty.tone() == AetherEmptyState.Tone.SUCCESS && empty.toneProgress() == 1.0
+                        && !empty.isAnimating(),
+                "empty state immediate tone skips transition");
+        AetherEmptyState reducedTone = new AetherEmptyState(theme.withReducedMotion(true),
+                "空", "说明");
+        reducedTone.setTone(AetherEmptyState.Tone.WARNING);
+        check(reducedTone.toneProgress() == 1.0 && !reducedTone.isAnimating(),
+                "reduced motion empty state tone jumps to final state");
+        AetherEmptyState decor = new AetherEmptyState(theme, "装饰", "");
+        decor.setIcon("");
+        AetherEmptyState glyph = new AetherEmptyState(theme, "装饰", "");
+        Dimension decorPref = decor.getPreferredSize();
+        check(diffPixels(render(decor, decorPref.width, decorPref.height),
+                        render(glyph, decorPref.width, decorPref.height)) > 10,
+                "empty state blank icon paints the geometric prism decoration");
+
+        BufferedImage enabledImg = render(empty, pref.width, pref.height);
+        empty.setEnabled(false);
+        check(!retry.isEnabled() && !later.isEnabled(),
+                "disabled empty state disables actions");
+        BufferedImage disabledImg = render(empty, pref.width, pref.height);
+        check(diffPixels(enabledImg, disabledImg) > 20,
+                "disabled empty state dims content");
+        empty.setEnabled(true);
+        check(retry.isEnabled() && later.isEnabled(),
+                "re-enabling empty state restores actions");
+        AetherTheme dark = theme.withThemeMode(ThemeMode.DARK);
+        BufferedImage beforeTheme = render(empty, pref.width, pref.height);
+        empty.setTheme(dark);
+        check(empty.theme() == dark && retry.theme() == dark && later.theme() == dark,
+                "empty state setTheme propagates to actions");
+        check(diffPixels(beforeTheme, render(empty, pref.width, pref.height)) > 20,
+                "empty state theme change re-renders");
+
+        AetherTheme onTheme = theme.withContainerMode(ContainerMode.ON);
+        AetherEmptyState plainOff = new AetherEmptyState(theme, "空", "说明");
+        AetherEmptyState plainOn = new AetherEmptyState(onTheme, "空", "说明");
+        Dimension plainPref = plainOff.getPreferredSize();
+        check(plainOn.isContainerSurfaceVisible()
+                        && plainOn.getPreferredSize().equals(plainPref),
+                "container ON keeps empty state layout and preferred size");
+        int sampleX = plainPref.width / 2;
+        int sampleY = chrome + 4;
+        BufferedImage onImg = render(plainOn, plainPref.width, plainPref.height);
+        check(alpha(onImg.getRGB(sampleX, sampleY)) == 255,
+                "ON empty state paints opaque surface in solid fallback");
+        check(alpha(onImg.getRGB(plainPref.width - chrome - 4,
+                        plainPref.height - chrome + 5)) > 0,
+                "ON empty state paints outward shadow");
+        BufferedImage offImg = render(plainOff, plainPref.width, plainPref.height);
+        check(alpha(offImg.getRGB(sampleX, sampleY)) == 0,
+                "OFF empty state root surface stays transparent");
+        AetherEmptyState localOn = new AetherEmptyState(theme, "空", "说明");
+        localOn.setContainerModeOverride(ContainerMode.ON);
+        check(localOn.isContainerSurfaceVisible()
+                        && alpha(render(localOn, plainPref.width, plainPref.height)
+                        .getRGB(sampleX, sampleY)) == 255,
+                "empty state local ON overrides global OFF");
+        AetherEmptyState localOff = new AetherEmptyState(onTheme, "空", "说明");
+        localOff.setContainerModeOverride(ContainerMode.OFF);
+        check(!localOff.isContainerSurfaceVisible()
+                        && alpha(render(localOff, plainPref.width, plainPref.height)
+                        .getRGB(sampleX, sampleY)) == 0,
+                "empty state local OFF clears surface under global ON");
+        localOff.setContainerModeOverride(null);
+        check(localOff.effectiveContainerMode() == ContainerMode.ON
+                        && alpha(render(localOff, plainPref.width, plainPref.height)
+                        .getRGB(sampleX, sampleY)) == 255,
+                "clearing empty state container override restores global ON");
+
+        AetherTheme glassTheme = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON);
+        AetherEmptyState glass = new AetherEmptyState(glassTheme, "空", "说明");
+        glass.setSurfaceModeOverride(SurfaceMode.MICA);
+        glass.setTransparencyOverride(TransparencyLevel.FROSTED);
+        glass.setRadiusModeOverride(RadiusMode.SUBTLE);
+        SurfaceStyle glassStyle = glass.resolveSurfaceStyle();
+        check(glassStyle.surfaceMode() == SurfaceMode.MICA
+                        && glass.effectiveTransparency() == TransparencyLevel.FROSTED
+                        && glass.effectiveRadius(RadiusShape.PANEL) == 10
+                        && glassStyle.translucent(),
+                "empty state local surface/transparency/radius overrides win");
+        Dimension glassPref = glass.getPreferredSize();
+        int glassAlpha = alpha(render(glass, glassPref.width, glassPref.height)
+                .getRGB(glassPref.width / 2, chrome + 4));
+        check(glassAlpha > 0 && glassAlpha < 255,
+                "translucent empty state surface has alpha (" + glassAlpha + ")");
+        AetherTheme reducedOn = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON).withReducedTransparency(true);
+        AetherEmptyState reduced = new AetherEmptyState(reducedOn, "空", "说明");
+        SurfaceStyle reducedStyle = reduced.resolveSurfaceStyle();
+        Dimension reducedPref = reduced.getPreferredSize();
+        check(!reducedStyle.translucent() && reducedStyle.blurRadius() == 0
+                        && reducedStyle.fillOpacity() == 1.0,
+                "reduced transparency empty state resolves opaque no-blur surface");
+        check(alpha(render(reduced, reducedPref.width, reducedPref.height)
+                        .getRGB(reducedPref.width / 2, chrome + 4)) == 255,
+                "reduced transparency empty state surface stays opaque");
+        AetherEmptyState rounded = new AetherEmptyState(onTheme, "空", "说明");
+        AetherEmptyState square = new AetherEmptyState(onTheme, "空", "说明");
+        square.setRadiusModeOverride(RadiusMode.NONE);
+        Dimension cornerPref = rounded.getPreferredSize();
+        BufferedImage roundedImg = render(rounded, cornerPref.width, cornerPref.height);
+        BufferedImage squareImg = render(square, cornerPref.width, cornerPref.height);
+        check(rounded.effectiveRadius(RadiusShape.PANEL) == 24
+                        && square.effectiveRadius(RadiusShape.PANEL) == 0
+                        && alpha(squareImg.getRGB(chrome + 2, chrome + 2))
+                        > alpha(roundedImg.getRGB(chrome + 2, chrome + 2)),
+                "empty state radius modes follow PANEL bucket");
+    }
+
+    private static void verifyStat() {
+        AetherTheme theme = AetherTheme.defaults();
+        int chrome = AetherPainter.CARD_CHROME;
+        int inset = chrome + theme.density().cardPadding();
+        AetherStat blank = new AetherStat(theme);
+        check(blank.label().isEmpty() && blank.trend().isEmpty() && blank.value().isEmpty()
+                        && blank.meta().isEmpty() && blank.footer().isEmpty()
+                        && blank.trendTone() == AetherStat.Tone.NEUTRAL
+                        && !blank.isContainerSurfaceVisible()
+                        && blank.effectiveRadius(RadiusShape.PANEL) == 24
+                        && blank.getAccessibleContext().getAccessibleName().equals("统计"),
+                "stat defaults and container OFF");
+
+        AetherStat layoutStat = new AetherStat(theme);
+        int h0 = layoutStat.getPreferredSize().height;
+        layoutStat.setLabel("曲目总数");
+        int h1 = layoutStat.getPreferredSize().height;
+        layoutStat.setValue("1,280");
+        int h2 = layoutStat.getPreferredSize().height;
+        layoutStat.setMeta("本次扫描新增 12 首");
+        int h3 = layoutStat.getPreferredSize().height;
+        layoutStat.setFooter("上次更新 2 分钟前");
+        int h4 = layoutStat.getPreferredSize().height;
+        check(h0 == inset * 2 && h1 > h0 && h2 > h1 && h3 > h2 && h4 > h3,
+                "stat stacks header, value, meta and footer heights");
+
+        AetherStat stat = new AetherStat(theme);
+        stat.setLabel("曲目总数");
+        stat.setTrend("+12");
+        stat.setTrendToneImmediate(AetherStat.Tone.SUCCESS);
+        stat.setValue("1,280");
+        stat.setMeta("本次扫描新增 12 首");
+        stat.setFooter("上次更新 2 分钟前");
+        check(stat.label().equals("曲目总数") && stat.trend().equals("+12")
+                        && stat.value().equals("1,280")
+                        && stat.meta().equals("本次扫描新增 12 首")
+                        && stat.footer().equals("上次更新 2 分钟前")
+                        && stat.trendTone() == AetherStat.Tone.SUCCESS
+                        && stat.getAccessibleContext().getAccessibleName().equals("曲目总数")
+                        && stat.getAccessibleContext().getAccessibleDescription().contains("1,280"),
+                "stat exposes label, trend tone, value, meta, footer and accessible names");
+        Dimension pref = stat.getPreferredSize();
+        render(stat, pref.width, pref.height);
+        Rectangle trendBounds = stat.trendBounds();
+        check(pref.width >= AetherStat.MIN_CONTENT_WIDTH + inset * 2
+                        && trendBounds != null
+                        && trendBounds.x + trendBounds.width == pref.width - inset
+                        && trendBounds.height == AetherStat.TREND_HEIGHT,
+                "stat places the trend pill at the header trailing edge");
+        BufferedImage img = render(stat, pref.width, pref.height);
+        check(nonEmpty(img) && !containsOpaqueColor(img, theme.color(ColorRole.BORDER)),
+                "stat renders without solid borders");
+        check(countNear(img, theme.color(ColorRole.SUCCESS), 60, 120) > 3
+                        && countNear(img, theme.color(ColorRole.TEXT), 40, 180) > 5
+                        && countNear(img, theme.color(ColorRole.MUTED), 45, 80) > 5,
+                "stat paints semantic trend, value and muted copy");
+        check(alpha(img.getRGB(pref.width / 2, chrome + 4)) == 0,
+                "OFF stat paints no root surface");
+
+        stat.setTrendTone(AetherStat.Tone.WARNING);
+        check(stat.trendTone() == AetherStat.Tone.WARNING && stat.isAnimating()
+                        && stat.trendProgress() < 0.999,
+                "stat trend tone change starts fast transition");
+        check(waitUntil(() -> !stat.isAnimating() && stat.trendProgress() >= 0.999, 1500),
+                "stat trend tone transition completes");
+        BufferedImage warningImg = render(stat, pref.width, pref.height);
+        check(countNear(warningImg, theme.color(ColorRole.WARNING), 60, 120) > 3
+                        && diffPixels(img, warningImg) > 10,
+                "stat warning trend repaints pill soft fill and text");
+        stat.setTrendProgress(0.5);
+        check(close(stat.trendProgress(), 0.5) && !stat.isAnimating(),
+                "stat trend progress setter is deterministic");
+        stat.setTrendToneImmediate(AetherStat.Tone.DANGER);
+        check(stat.trendTone() == AetherStat.Tone.DANGER && stat.trendProgress() == 1.0
+                        && !stat.isAnimating(),
+                "stat immediate trend tone skips transition");
+        AetherStat reducedStat = new AetherStat(theme.withReducedMotion(true), "标签", "1");
+        reducedStat.setTrend("+1");
+        reducedStat.setTrendTone(AetherStat.Tone.SUCCESS);
+        check(reducedStat.trendProgress() == 1.0 && !reducedStat.isAnimating(),
+                "reduced motion stat trend tone jumps to final state");
+
+        BufferedImage enabledImg = render(stat, pref.width, pref.height);
+        stat.setEnabled(false);
+        check(diffPixels(enabledImg, render(stat, pref.width, pref.height)) > 20,
+                "disabled stat dims content");
+        stat.setEnabled(true);
+        AetherTheme dark = theme.withThemeMode(ThemeMode.DARK);
+        BufferedImage beforeTheme = render(stat, pref.width, pref.height);
+        stat.setTheme(dark);
+        check(stat.theme() == dark
+                        && diffPixels(beforeTheme, render(stat, pref.width, pref.height)) > 20,
+                "stat theme change re-renders");
+
+        AetherTheme onTheme = theme.withContainerMode(ContainerMode.ON);
+        AetherStat offSame = new AetherStat(theme, "曲目总数", "1,280");
+        offSame.setTrend("+12");
+        AetherStat onSame = new AetherStat(onTheme, "曲目总数", "1,280");
+        onSame.setTrend("+12");
+        Dimension samePref = offSame.getPreferredSize();
+        check(onSame.isContainerSurfaceVisible()
+                        && onSame.getPreferredSize().equals(samePref),
+                "container ON keeps stat layout and preferred size");
+        int sampleX = samePref.width / 2;
+        int sampleY = chrome + 4;
+        BufferedImage onImg = render(onSame, samePref.width, samePref.height);
+        check(alpha(onImg.getRGB(sampleX, sampleY)) == 255,
+                "ON stat paints opaque surface in solid fallback");
+        check(alpha(onImg.getRGB(samePref.width - chrome - 4, samePref.height - chrome + 5)) > 0,
+                "ON stat paints outward shadow");
+        check(alpha(render(offSame, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 0,
+                "OFF stat root surface stays transparent");
+        AetherStat localOn = new AetherStat(theme, "曲目总数", "1,280");
+        localOn.setContainerModeOverride(ContainerMode.ON);
+        check(localOn.isContainerSurfaceVisible()
+                        && alpha(render(localOn, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 255,
+                "stat local ON overrides global OFF");
+        AetherStat localOff = new AetherStat(onTheme, "曲目总数", "1,280");
+        localOff.setContainerModeOverride(ContainerMode.OFF);
+        check(!localOff.isContainerSurfaceVisible()
+                        && alpha(render(localOff, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 0,
+                "stat local OFF clears surface under global ON");
+        localOff.setContainerModeOverride(null);
+        check(localOff.effectiveContainerMode() == ContainerMode.ON
+                        && alpha(render(localOff, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 255,
+                "clearing stat container override restores global ON");
+
+        AetherTheme glassTheme = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON);
+        AetherStat glass = new AetherStat(glassTheme, "曲目总数", "1,280");
+        glass.setTrend("+12");
+        glass.setSurfaceModeOverride(SurfaceMode.MICA);
+        glass.setTransparencyOverride(TransparencyLevel.FROSTED);
+        glass.setRadiusModeOverride(RadiusMode.SUBTLE);
+        SurfaceStyle glassStyle = glass.resolveSurfaceStyle();
+        check(glassStyle.surfaceMode() == SurfaceMode.MICA
+                        && glass.effectiveTransparency() == TransparencyLevel.FROSTED
+                        && glass.effectiveRadius(RadiusShape.PANEL) == 10
+                        && glassStyle.translucent(),
+                "stat local surface/transparency/radius overrides win");
+        Dimension glassPref = glass.getPreferredSize();
+        int glassAlpha = alpha(render(glass, glassPref.width, glassPref.height)
+                .getRGB(glassPref.width / 2, chrome + 4));
+        check(glassAlpha > 0 && glassAlpha < 255,
+                "translucent stat surface has alpha (" + glassAlpha + ")");
+        AetherTheme reducedOn = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON).withReducedTransparency(true);
+        AetherStat reduced = new AetherStat(reducedOn, "曲目总数", "1,280");
+        SurfaceStyle reducedStyle = reduced.resolveSurfaceStyle();
+        Dimension reducedPref = reduced.getPreferredSize();
+        check(!reducedStyle.translucent() && reducedStyle.blurRadius() == 0
+                        && reducedStyle.fillOpacity() == 1.0,
+                "reduced transparency stat resolves opaque no-blur surface");
+        check(alpha(render(reduced, reducedPref.width, reducedPref.height)
+                        .getRGB(reducedPref.width / 2, chrome + 4)) == 255,
+                "reduced transparency stat surface stays opaque");
+        AetherStat rounded = new AetherStat(onTheme, "曲目总数", "1,280");
+        AetherStat square = new AetherStat(onTheme, "曲目总数", "1,280");
+        square.setRadiusModeOverride(RadiusMode.NONE);
+        Dimension cornerPref = rounded.getPreferredSize();
+        BufferedImage roundedImg = render(rounded, cornerPref.width, cornerPref.height);
+        BufferedImage squareImg = render(square, cornerPref.width, cornerPref.height);
+        check(rounded.effectiveRadius(RadiusShape.PANEL) == 24
+                        && square.effectiveRadius(RadiusShape.PANEL) == 0
+                        && alpha(squareImg.getRGB(chrome + 2, chrome + 2))
+                        > alpha(roundedImg.getRGB(chrome + 2, chrome + 2)),
+                "stat radius modes follow PANEL bucket");
+    }
+
+    private static void verifySummary() {
+        AetherTheme theme = AetherTheme.defaults();
+        int chrome = AetherPainter.CARD_CHROME;
+        int inset = chrome + theme.density().cardPadding();
+        AetherSummary blank = new AetherSummary(theme);
+        check(blank.title().isEmpty() && blank.note().isEmpty() && blank.status().isEmpty()
+                        && blank.statusTone() == AetherSummary.Tone.NEUTRAL
+                        && blank.mode() == AetherSummary.Mode.GRID && blank.itemCount() == 0
+                        && !blank.isContainerSurfaceVisible()
+                        && blank.effectiveRadius(RadiusShape.PANEL) == 24
+                        && blank.getAccessibleContext().getAccessibleName().equals("摘要"),
+                "summary defaults and container OFF");
+
+        AetherSummary summary = new AetherSummary(theme, "扫描结果摘要", "刚刚完成");
+        summary.setStatusImmediate("已完成", AetherSummary.Tone.SUCCESS);
+        summary.addItem("已导入", "128 首");
+        summary.addItem("跳过", "3 个", AetherSummary.Tone.WARNING);
+        summary.addItem("失败", "0 个", "无错误", AetherSummary.Tone.DANGER);
+        summary.addItem(new AetherSummary.Item("耗时", "12 秒"));
+        check(summary.itemCount() == 4 && summary.item(2).meta().equals("无错误")
+                        && summary.item(1).tone() == AetherSummary.Tone.WARNING
+                        && summary.item(3).value().equals("12 秒")
+                        && summary.items().size() == 4,
+                "summary stores key/value items with meta and tone");
+        boolean unmodifiable = false;
+        try {
+            summary.items().add(new AetherSummary.Item("x", "y"));
+        } catch (UnsupportedOperationException expected) {
+            unmodifiable = true;
+        }
+        check(unmodifiable, "summary items returns an unmodifiable copy");
+        Dimension pref = summary.getPreferredSize();
+        check(pref.width == AetherSummary.MIN_CONTENT_WIDTH + inset * 2,
+                "summary preferred width follows content width and padding");
+        BufferedImage img = render(summary, pref.width, pref.height);
+        Rectangle b0 = summary.itemBounds(0);
+        Rectangle b1 = summary.itemBounds(1);
+        Rectangle b2 = summary.itemBounds(2);
+        Rectangle b3 = summary.itemBounds(3);
+        check(b0 != null && b1 != null && b2 != null && b3 != null
+                        && b0.y == b1.y && b1.y == b2.y
+                        && b1.x == b0.x + b0.width + 10
+                        && b2.x == b1.x + b1.width + 10
+                        && b0.width == b1.width && b1.width == b2.width
+                        && b2.height == b0.height && b0.height > b3.height
+                        && b3.y == b0.y + b0.height + 10,
+                "summary grid lays out 3-column items and wraps the fourth");
+        Rectangle statusBounds = summary.statusBounds();
+        check(statusBounds != null && statusBounds.x + statusBounds.width == pref.width - inset
+                        && statusBounds.height == AetherSummary.STATUS_HEIGHT,
+                "summary places the status pill at the header trailing edge");
+        check(nonEmpty(img) && !containsOpaqueColor(img, theme.color(ColorRole.BORDER)),
+                "summary renders without solid borders");
+        check(countNear(img, theme.color(ColorRole.SUCCESS), 45, 120) > 3
+                        && countNear(img, theme.color(ColorRole.WARNING), 45, 120) > 3
+                        && countNear(img, theme.color(ColorRole.DANGER), 45, 120) > 3
+                        && countNear(img, theme.color(ColorRole.MUTED), 45, 80) > 5,
+                "summary paints semantic values and muted header copy");
+        check(alpha(img.getRGB(pref.width / 2, chrome + 4)) == 0,
+                "OFF summary paints no root surface");
+
+        summary.setMode(AetherSummary.Mode.ROWS);
+        Dimension rowsPref = summary.getPreferredSize();
+        BufferedImage rowsImg = render(summary, rowsPref.width, rowsPref.height);
+        Rectangle r0 = summary.itemBounds(0);
+        Rectangle r1 = summary.itemBounds(1);
+        Rectangle r2 = summary.itemBounds(2);
+        check(summary.mode() == AetherSummary.Mode.ROWS
+                        && r0.width == rowsPref.width - inset * 2
+                        && r1.y == r0.y + r0.height + 2
+                        && r2.y == r1.y + r1.height + 2
+                        && r2.height > r0.height
+                        && diffPixels(img, rowsImg) > 20,
+                "summary rows mode stacks full-width rows with meta height");
+        summary.setMode(AetherSummary.Mode.GRID);
+
+        summary.setStatus("扫描中", AetherSummary.Tone.WARNING);
+        check(summary.status().equals("扫描中")
+                        && summary.statusTone() == AetherSummary.Tone.WARNING
+                        && summary.isAnimating() && summary.statusProgress() < 0.999,
+                "summary status change starts fast transition");
+        check(waitUntil(() -> !summary.isAnimating()
+                && summary.statusProgress() >= 0.999, 1500),
+                "summary status transition completes");
+        AetherSummary appear = new AetherSummary(theme);
+        appear.setStatus("完成", AetherSummary.Tone.SUCCESS);
+        check(appear.isAnimating() && appear.statusProgress() < 0.999,
+                "summary new status fades in");
+        check(waitUntil(() -> !appear.isAnimating()
+                && appear.statusProgress() >= 0.999, 1500),
+                "summary status fade-in completes");
+        Dimension appearPref = appear.getPreferredSize();
+        check(countNear(render(appear, appearPref.width, appearPref.height),
+                        theme.color(ColorRole.SUCCESS), 45, 120) > 2,
+                "summary success status renders after fade-in");
+        AetherSummary reducedStatus = new AetherSummary(theme.withReducedMotion(true));
+        reducedStatus.setStatus("完成", AetherSummary.Tone.SUCCESS);
+        check(reducedStatus.statusProgress() == 1.0 && !reducedStatus.isAnimating(),
+                "reduced motion summary status jumps to final state");
+        appear.setStatusProgress(0.5);
+        check(close(appear.statusProgress(), 0.5) && !appear.isAnimating(),
+                "summary status progress setter is deterministic");
+
+        BufferedImage enabledImg = render(summary, pref.width, pref.height);
+        summary.setEnabled(false);
+        check(diffPixels(enabledImg, render(summary, pref.width, pref.height)) > 20,
+                "disabled summary dims content");
+        summary.setEnabled(true);
+        AetherTheme dark = theme.withThemeMode(ThemeMode.DARK);
+        BufferedImage beforeTheme = render(summary, pref.width, pref.height);
+        summary.setTheme(dark);
+        check(summary.theme() == dark
+                        && diffPixels(beforeTheme, render(summary, pref.width, pref.height)) > 20,
+                "summary theme change re-renders");
+
+        AetherTheme onTheme = theme.withContainerMode(ContainerMode.ON);
+        AetherSummary offSame = new AetherSummary(theme, "扫描结果摘要", "刚刚完成");
+        offSame.addItem("已导入", "128 首");
+        AetherSummary onSame = new AetherSummary(onTheme, "扫描结果摘要", "刚刚完成");
+        onSame.addItem("已导入", "128 首");
+        Dimension samePref = offSame.getPreferredSize();
+        check(onSame.isContainerSurfaceVisible()
+                        && onSame.getPreferredSize().equals(samePref),
+                "container ON keeps summary layout and preferred size");
+        int sampleX = samePref.width / 2;
+        int sampleY = chrome + 4;
+        BufferedImage onImg = render(onSame, samePref.width, samePref.height);
+        check(alpha(onImg.getRGB(sampleX, sampleY)) == 255,
+                "ON summary paints opaque surface in solid fallback");
+        check(alpha(onImg.getRGB(samePref.width - chrome - 4, samePref.height - chrome + 5)) > 0,
+                "ON summary paints outward shadow");
+        check(alpha(render(offSame, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 0,
+                "OFF summary root surface stays transparent");
+        AetherSummary localOn = new AetherSummary(theme, "扫描结果摘要", "刚刚完成");
+        localOn.addItem("已导入", "128 首");
+        localOn.setContainerModeOverride(ContainerMode.ON);
+        check(localOn.isContainerSurfaceVisible()
+                        && alpha(render(localOn, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 255,
+                "summary local ON overrides global OFF");
+        AetherSummary localOff = new AetherSummary(onTheme, "扫描结果摘要", "刚刚完成");
+        localOff.addItem("已导入", "128 首");
+        localOff.setContainerModeOverride(ContainerMode.OFF);
+        check(!localOff.isContainerSurfaceVisible()
+                        && alpha(render(localOff, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 0,
+                "summary local OFF clears surface under global ON");
+        localOff.setContainerModeOverride(null);
+        check(localOff.effectiveContainerMode() == ContainerMode.ON
+                        && alpha(render(localOff, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 255,
+                "clearing summary container override restores global ON");
+
+        AetherTheme glassTheme = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON);
+        AetherSummary glass = new AetherSummary(glassTheme, "扫描结果摘要", "刚刚完成");
+        glass.addItem("已导入", "128 首");
+        glass.setSurfaceModeOverride(SurfaceMode.MICA);
+        glass.setTransparencyOverride(TransparencyLevel.FROSTED);
+        glass.setRadiusModeOverride(RadiusMode.SUBTLE);
+        SurfaceStyle glassStyle = glass.resolveSurfaceStyle();
+        check(glassStyle.surfaceMode() == SurfaceMode.MICA
+                        && glass.effectiveTransparency() == TransparencyLevel.FROSTED
+                        && glass.effectiveRadius(RadiusShape.PANEL) == 10
+                        && glassStyle.translucent(),
+                "summary local surface/transparency/radius overrides win");
+        Dimension glassPref = glass.getPreferredSize();
+        int glassAlpha = alpha(render(glass, glassPref.width, glassPref.height)
+                .getRGB(glassPref.width / 2, chrome + 4));
+        check(glassAlpha > 0 && glassAlpha < 255,
+                "translucent summary surface has alpha (" + glassAlpha + ")");
+        AetherTheme reducedOn = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON).withReducedTransparency(true);
+        AetherSummary reduced = new AetherSummary(reducedOn, "扫描结果摘要", "刚刚完成");
+        reduced.addItem("已导入", "128 首");
+        SurfaceStyle reducedStyle = reduced.resolveSurfaceStyle();
+        Dimension reducedPref = reduced.getPreferredSize();
+        check(!reducedStyle.translucent() && reducedStyle.blurRadius() == 0
+                        && reducedStyle.fillOpacity() == 1.0,
+                "reduced transparency summary resolves opaque no-blur surface");
+        check(alpha(render(reduced, reducedPref.width, reducedPref.height)
+                        .getRGB(reducedPref.width / 2, chrome + 4)) == 255,
+                "reduced transparency summary surface stays opaque");
+        AetherSummary rounded = new AetherSummary(onTheme, "扫描结果摘要", "刚刚完成");
+        AetherSummary square = new AetherSummary(onTheme, "扫描结果摘要", "刚刚完成");
+        square.setRadiusModeOverride(RadiusMode.NONE);
+        Dimension cornerPref = rounded.getPreferredSize();
+        BufferedImage roundedImg = render(rounded, cornerPref.width, cornerPref.height);
+        BufferedImage squareImg = render(square, cornerPref.width, cornerPref.height);
+        check(rounded.effectiveRadius(RadiusShape.PANEL) == 24
+                        && square.effectiveRadius(RadiusShape.PANEL) == 0
+                        && alpha(squareImg.getRGB(chrome + 2, chrome + 2))
+                        > alpha(roundedImg.getRGB(chrome + 2, chrome + 2)),
+                "summary radius modes follow PANEL bucket");
+    }
+
+    private static void verifyDetailHeader() {
+        AetherTheme theme = AetherTheme.defaults();
+        int chrome = AetherPainter.CARD_CHROME;
+        int inset = chrome + theme.density().cardPadding();
+        AetherDetailHeader blank = new AetherDetailHeader(theme);
+        check(blank.eyebrow().isEmpty() && blank.title().isEmpty()
+                        && blank.description().isEmpty() && blank.meta().isEmpty()
+                        && blank.actions().isEmpty() && blank.coverImage() == null
+                        && blank.coverProgress() == 0.0
+                        && !blank.isContainerSurfaceVisible()
+                        && blank.effectiveRadius(RadiusShape.PANEL) == 24
+                        && blank.getAccessibleContext().getAccessibleName().equals("详情头")
+                        && blank.getAccessibleContext().getAccessibleDescription()
+                        .equals("Aether detail header"),
+                "detail header defaults and container OFF");
+
+        AetherDetailHeader header = new AetherDetailHeader(theme, "向海的一面",
+                "四首原创器乐与同步短诗。");
+        header.setEyebrow("专辑");
+        header.setMeta(List.of("2026", "4 首曲目"));
+        AetherButton play = new AetherButton(theme, "播放全部", AetherButton.Variant.PRIMARY);
+        AetherButton like = new AetherButton(theme, "收藏", AetherButton.Variant.SECONDARY);
+        header.addAction(play);
+        header.addAction(like);
+        header.addAction(play);
+        check(header.eyebrow().equals("专辑") && header.title().equals("向海的一面")
+                        && header.description().equals("四首原创器乐与同步短诗。")
+                        && header.meta().equals(List.of("2026", "4 首曲目"))
+                        && header.actions().size() == 2
+                        && header.getAccessibleContext().getAccessibleName().equals("向海的一面")
+                        && header.getAccessibleContext().getAccessibleDescription().contains("专辑"),
+                "detail header exposes cover metadata, actions and accessible names");
+        Dimension pref = header.getPreferredSize();
+        check(pref.width == AetherDetailHeader.PREFERRED_INNER_WIDTH + inset * 2,
+                "detail header preferred width follows inner width and padding");
+        BufferedImage img = render(header, pref.width, pref.height);
+        Rectangle cover = header.coverBounds();
+        Rectangle content = header.contentBounds();
+        check(!header.isStackedLayout()
+                        && cover.width == AetherDetailHeader.COVER_SIZE
+                        && cover.height == AetherDetailHeader.COVER_SIZE
+                        && cover.x == inset
+                        && content.x == inset + AetherDetailHeader.COVER_SIZE + 20
+                        && content.width == AetherDetailHeader.PREFERRED_INNER_WIDTH
+                        - AetherDetailHeader.COVER_SIZE - 20
+                        && cover.y + cover.height == content.y + content.height
+                        && cover.y > inset,
+                "detail header aligns cover and content columns at the bottom");
+        Rectangle playBounds = play.getBounds();
+        Rectangle likeBounds = like.getBounds();
+        check(playBounds.y == likeBounds.y
+                        && likeBounds.x == playBounds.x + playBounds.width + Tokens.SPACING[1]
+                        && playBounds.x == content.x
+                        && playBounds.y + playBounds.height == content.y + content.height,
+                "detail header lays out actions in a wrapped row inside the content column");
+        check(nonEmpty(img) && !containsOpaqueColor(img, theme.color(ColorRole.BORDER)),
+                "detail header renders without solid borders");
+        check(countNear(img, theme.color(ColorRole.TEXT), 40, 180) > 5
+                        && countNear(img, theme.color(ColorRole.MUTED), 45, 80) > 5,
+                "detail header paints title and muted metadata copy");
+        check(alpha(img.getRGB(pref.width / 2, chrome + 4)) == 0,
+                "OFF detail header paints no root surface");
+
+        BufferedImage placeholderImg = render(header, pref.width, pref.height);
+        BufferedImage art = new BufferedImage(80, 80, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D artGraphics = art.createGraphics();
+        artGraphics.setColor(new Color(20, 140, 220));
+        artGraphics.fillRect(0, 0, 80, 80);
+        artGraphics.dispose();
+        header.setCoverImage(art);
+        check(header.coverImage() == art && header.isAnimating()
+                        && header.coverProgress() < 0.999,
+                "detail header cover image starts fade-in transition");
+        check(waitUntil(() -> !header.isAnimating() && header.coverProgress() >= 0.999, 1500),
+                "detail header cover fade-in completes");
+        BufferedImage imageImg = render(header, pref.width, pref.height);
+        check(diffPixels(placeholderImg, imageImg) > 500
+                        && countNear(imageImg, new Color(20, 140, 220), 12, 240) > 500,
+                "detail header draws the cover image over the placeholder");
+        header.setCoverImage(null);
+        check(header.coverImage() == null && header.coverProgress() == 0.0
+                        && !header.isAnimating(),
+                "clearing the cover image restores the placeholder immediately");
+        AetherDetailHeader reducedCover = new AetherDetailHeader(theme.withReducedMotion(true));
+        reducedCover.setCoverImage(art);
+        check(reducedCover.coverProgress() == 1.0 && !reducedCover.isAnimating(),
+                "reduced motion detail header cover jumps to final state");
+        header.setCoverImage(art);
+        header.setCoverProgress(0.5);
+        check(close(header.coverProgress(), 0.5) && !header.isAnimating(),
+                "detail header cover progress setter is deterministic");
+        header.setCoverImage(null);
+
+        header.addMeta("无损音质");
+        check(header.meta().size() == 3, "detail header addMeta appends an item");
+        header.setMeta(java.util.Arrays.asList("2026", "", null, "4 首曲目"));
+        check(header.meta().equals(List.of("2026", "4 首曲目")),
+                "detail header setMeta filters empty and null items");
+        header.clearMeta();
+        check(header.meta().isEmpty(), "detail header clearMeta empties meta");
+        header.setMeta(List.of("2026", "4 首曲目"));
+        AetherDetailHeader actionHeader = new AetherDetailHeader(theme);
+        AetherButton solo = new AetherButton(theme, "操作", AetherButton.Variant.SECONDARY);
+        actionHeader.addAction(solo);
+        actionHeader.addAction(solo);
+        check(actionHeader.actions().size() == 1 && solo.getParent() == actionHeader,
+                "detail header adds action buttons once");
+        actionHeader.removeAction(solo);
+        check(actionHeader.actions().isEmpty() && solo.getParent() == null,
+                "detail header removeAction detaches the button");
+
+        BufferedImage narrowImg = render(header, 480, 520);
+        Rectangle narrowCover = header.coverBounds();
+        Rectangle narrowContent = header.contentBounds();
+        check(header.isStackedLayout()
+                        && narrowCover.width == AetherDetailHeader.COVER_SIZE_SMALL
+                        && narrowCover.x == inset && narrowCover.y == inset
+                        && narrowContent.x == inset && narrowContent.width == 400
+                        && narrowContent.y == narrowCover.y + narrowCover.height + 20
+                        && nonEmpty(narrowImg),
+                "narrow detail header stacks cover above content with the small cover");
+        render(header, pref.width, pref.height);
+
+        BufferedImage enabledImg = render(header, pref.width, pref.height);
+        header.setEnabled(false);
+        check(!play.isEnabled() && !like.isEnabled(),
+                "disabled detail header disables actions");
+        check(diffPixels(enabledImg, render(header, pref.width, pref.height)) > 20,
+                "disabled detail header dims content");
+        header.setEnabled(true);
+        check(play.isEnabled() && like.isEnabled(),
+                "re-enabling detail header restores actions");
+        AetherTheme dark = theme.withThemeMode(ThemeMode.DARK);
+        BufferedImage beforeTheme = render(header, pref.width, pref.height);
+        header.setTheme(dark);
+        check(header.theme() == dark && play.theme() == dark && like.theme() == dark,
+                "detail header setTheme propagates to actions");
+        check(diffPixels(beforeTheme, render(header, pref.width, pref.height)) > 20,
+                "detail header theme change re-renders");
+
+        AetherTheme onTheme = theme.withContainerMode(ContainerMode.ON);
+        AetherDetailHeader offSame = new AetherDetailHeader(theme, "向海的一面",
+                "四首原创器乐与同步短诗。");
+        offSame.setEyebrow("专辑");
+        offSame.setMeta(List.of("2026", "4 首曲目"));
+        AetherButton offPlay = new AetherButton(theme, "播放全部", AetherButton.Variant.PRIMARY);
+        offSame.addAction(offPlay);
+        AetherDetailHeader onSame = new AetherDetailHeader(onTheme, "向海的一面",
+                "四首原创器乐与同步短诗。");
+        onSame.setEyebrow("专辑");
+        onSame.setMeta(List.of("2026", "4 首曲目"));
+        AetherButton onPlay = new AetherButton(onTheme, "播放全部", AetherButton.Variant.PRIMARY);
+        onSame.addAction(onPlay);
+        Dimension samePref = offSame.getPreferredSize();
+        check(onSame.isContainerSurfaceVisible()
+                        && onSame.getPreferredSize().equals(samePref),
+                "container ON keeps detail header layout and preferred size");
+        render(onSame, samePref.width, samePref.height);
+        render(offSame, samePref.width, samePref.height);
+        check(onPlay.getBounds().equals(offPlay.getBounds()),
+                "container ON keeps detail header action bounds");
+        int sampleX = samePref.width / 2;
+        int sampleY = chrome + 4;
+        BufferedImage onImg = render(onSame, samePref.width, samePref.height);
+        check(alpha(onImg.getRGB(sampleX, sampleY)) == 255,
+                "ON detail header paints opaque surface in solid fallback");
+        check(alpha(onImg.getRGB(samePref.width - chrome - 4, samePref.height - chrome + 5)) > 0,
+                "ON detail header paints outward shadow");
+        check(alpha(render(offSame, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 0,
+                "OFF detail header root surface stays transparent");
+        AetherDetailHeader localOn = new AetherDetailHeader(theme, "向海的一面",
+                "四首原创器乐与同步短诗。");
+        localOn.setContainerModeOverride(ContainerMode.ON);
+        check(localOn.isContainerSurfaceVisible()
+                        && alpha(render(localOn, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 255,
+                "detail header local ON overrides global OFF");
+        AetherDetailHeader localOff = new AetherDetailHeader(onTheme, "向海的一面",
+                "四首原创器乐与同步短诗。");
+        localOff.setContainerModeOverride(ContainerMode.OFF);
+        check(!localOff.isContainerSurfaceVisible()
+                        && alpha(render(localOff, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 0,
+                "detail header local OFF clears surface under global ON");
+        localOff.setContainerModeOverride(null);
+        check(localOff.effectiveContainerMode() == ContainerMode.ON
+                        && alpha(render(localOff, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 255,
+                "clearing detail header container override restores global ON");
+
+        AetherTheme glassTheme = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON);
+        AetherDetailHeader glass = new AetherDetailHeader(glassTheme, "向海的一面",
+                "四首原创器乐与同步短诗。");
+        glass.setSurfaceModeOverride(SurfaceMode.MICA);
+        glass.setTransparencyOverride(TransparencyLevel.FROSTED);
+        glass.setRadiusModeOverride(RadiusMode.SUBTLE);
+        SurfaceStyle glassStyle = glass.resolveSurfaceStyle();
+        check(glassStyle.surfaceMode() == SurfaceMode.MICA
+                        && glass.effectiveTransparency() == TransparencyLevel.FROSTED
+                        && glass.effectiveRadius(RadiusShape.PANEL) == 10
+                        && glassStyle.translucent(),
+                "detail header local surface/transparency/radius overrides win");
+        Dimension glassPref = glass.getPreferredSize();
+        int glassAlpha = alpha(render(glass, glassPref.width, glassPref.height)
+                .getRGB(glassPref.width / 2, chrome + 4));
+        check(glassAlpha > 0 && glassAlpha < 255,
+                "translucent detail header surface has alpha (" + glassAlpha + ")");
+        AetherTheme reducedOn = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON).withReducedTransparency(true);
+        AetherDetailHeader reduced = new AetherDetailHeader(reducedOn, "向海的一面",
+                "四首原创器乐与同步短诗。");
+        SurfaceStyle reducedStyle = reduced.resolveSurfaceStyle();
+        Dimension reducedPref = reduced.getPreferredSize();
+        check(!reducedStyle.translucent() && reducedStyle.blurRadius() == 0
+                        && reducedStyle.fillOpacity() == 1.0,
+                "reduced transparency detail header resolves opaque no-blur surface");
+        check(alpha(render(reduced, reducedPref.width, reducedPref.height)
+                        .getRGB(reducedPref.width / 2, chrome + 4)) == 255,
+                "reduced transparency detail header surface stays opaque");
+        AetherDetailHeader rounded = new AetherDetailHeader(onTheme, "向海的一面",
+                "四首原创器乐与同步短诗。");
+        AetherDetailHeader square = new AetherDetailHeader(onTheme, "向海的一面",
+                "四首原创器乐与同步短诗。");
+        square.setRadiusModeOverride(RadiusMode.NONE);
+        Dimension cornerPref = rounded.getPreferredSize();
+        BufferedImage roundedImg = render(rounded, cornerPref.width, cornerPref.height);
+        BufferedImage squareImg = render(square, cornerPref.width, cornerPref.height);
+        check(rounded.effectiveRadius(RadiusShape.PANEL) == 24
+                        && square.effectiveRadius(RadiusShape.PANEL) == 0
+                        && alpha(squareImg.getRGB(chrome + 2, chrome + 2))
+                        > alpha(roundedImg.getRGB(chrome + 2, chrome + 2)),
+                "detail header radius modes follow PANEL bucket");
     }
 
     private static void dispatchClick(Component component, int x, int y) {
