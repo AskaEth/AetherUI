@@ -12,8 +12,10 @@ import aether.ui.component.AetherBadge;
 import aether.ui.component.AetherBottombar;
 import aether.ui.component.AetherButton;
 import aether.ui.component.AetherCheckbox;
+import aether.ui.component.AetherCodeCard;
 import aether.ui.component.AetherDialog;
 import aether.ui.component.AetherLabel;
+import aether.ui.component.AetherMenu;
 import aether.ui.component.AetherProgress;
 import aether.ui.component.AetherRadio;
 import aether.ui.component.AetherRadioGroup;
@@ -21,6 +23,7 @@ import aether.ui.component.AetherSelect;
 import aether.ui.component.AetherSidebar;
 import aether.ui.component.AetherSlider;
 import aether.ui.component.AetherSwitch;
+import aether.ui.component.AetherTable;
 import aether.ui.component.AetherTabs;
 import aether.ui.component.AetherTextArea;
 import aether.ui.component.AetherTextField;
@@ -49,15 +52,19 @@ import aether.ui.token.Tokens;
 import aether.ui.token.TransparencyLevel;
 import aether.ui.token.Typography;
 
+import javax.accessibility.AccessibleRole;
 import javax.imageio.ImageIO;
 import javax.swing.JComponent;
+import javax.swing.JScrollPane;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseWheelEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -68,6 +75,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.event.ChangeEvent;
 
 /**
@@ -108,6 +116,9 @@ public final class AetherUiVerification {
             verifySelect();
             verifyDialog();
             verifyToasts();
+            verifyMenu();
+            verifyTable();
+            verifyCodeCard();
             if (outDir != null) {
                 saveSamples(outDir);
             }
@@ -268,6 +279,12 @@ public final class AetherUiVerification {
                         key + ".stateOpacity." + mk + ".status");
                 checkClose(level.trackOpacity(mode), num(state.get("track")),
                         key + ".stateOpacity." + mk + ".track");
+                checkClose(level.tableHeadOpacity(mode), num(state.get("tableHead")),
+                        key + ".stateOpacity." + mk + ".tableHead");
+                checkClose(level.tableRowOpacity(mode), num(state.get("tableRow")),
+                        key + ".stateOpacity." + mk + ".tableRow");
+                checkClose(level.tableHoverOpacity(mode), num(state.get("tableHover")),
+                        key + ".stateOpacity." + mk + ".tableHover");
             }
             Map<String, Object> wash = obj(l.get("washOpacity"));
             checkClose(level.washStartOpacity(), num(wash.get("start")), key + ".washOpacity.start");
@@ -2753,6 +2770,957 @@ public final class AetherUiVerification {
         two.enqueue(c);
         check(two.activeCount() == 2 && two.pendingCount() == 0,
                 "queue ignores duplicate enqueue");
+    }
+
+
+    // ------------------------------------------------------------------ rendering: menu
+
+    private static void verifyMenu() {
+        AetherTheme theme = AetherTheme.defaults();
+        int chrome = AetherPainter.CONTROL_CHROME;
+        AetherMenu menu = new AetherMenu(theme);
+        check(menu.itemCount() == 0 && menu.isOpen() && menu.openProgress() == 1.0,
+                "menu starts empty and open");
+        check(menu.addItem("复制") == 0, "menu first item index 0");
+        check(menu.addItem("导出") == 1, "menu second item index 1");
+        check(menu.addItem("删除", false) == 2, "menu disabled item added");
+        check(menu.addItem("分组", true, false) == 3, "menu non-selectable item added");
+        check(menu.itemCount() == 4 && menu.itemLabel(0).equals("复制"),
+                "menu exposes item labels");
+        check(menu.isItemEnabled(0) && !menu.isItemEnabled(2) && menu.isItemSelectable(0)
+                        && !menu.isItemSelectable(3),
+                "menu exposes enabled and selectable metadata");
+        check(menu.isFocusable() && "Menu".equals(menu.getAccessibleContext().getAccessibleName()),
+                "menu is focusable with accessible name");
+
+        Dimension pref = menu.getPreferredSize();
+        int expectedVisualHeight = 4 * AetherMenu.ROW_HEIGHT + AetherMenu.MENU_PADDING * 2;
+        check(pref.width >= AetherMenu.MENU_MIN_WIDTH + chrome * 2,
+                "menu width honours minimum 192px plus chrome");
+        check(pref.height == expectedVisualHeight + chrome * 2,
+                "menu height follows rows and padding");
+        check(menu.effectiveRadius(RadiusShape.CONTROL) == 12, "menu default control radius 12");
+
+        menu.setSelectedIndexImmediate(1);
+        BufferedImage selectedImg = render(menu, pref.width, pref.height);
+        check(nonEmpty(selectedImg), "menu renders non-empty");
+        check(!containsOpaqueColor(selectedImg, theme.color(ColorRole.BORDER)),
+                "menu draws no solid border");
+        check(countNear(selectedImg, theme.color(ColorRole.PRIMARY), 55, 100) > 5,
+                "selected menu item draws primary accent and text");
+        check(menu.selectedIndex() == 1 && menu.selectedLabel().equals("导出"),
+                "menu exposes selected index and label");
+
+        AtomicInteger menuChanges = new AtomicInteger();
+        menu.addChangeListener(e -> menuChanges.incrementAndGet());
+        menu.setSelectedIndex(0);
+        check(menu.selectedIndex() == 0 && menuChanges.get() == 1,
+                "menu selection updates and fires change listener once");
+        check(menu.isAnimating(), "menu selection transition animates");
+        boolean selectionDone = waitUntil(() -> !menu.isAnimating()
+                && menu.selectionProgress() >= 0.999, 1500);
+        check(selectionDone, "menu selection transition reaches target");
+        BufferedImage selectedZeroImg = render(menu, pref.width, pref.height);
+        check(diffPixels(selectedImg, selectedZeroImg) > 20,
+                "menu selection change alters render");
+        menu.setSelectionProgress(0.5);
+        BufferedImage midSelectionImg = render(menu, pref.width, pref.height);
+        check(diffPixels(midSelectionImg, selectedImg) > 10
+                        && diffPixels(midSelectionImg, selectedZeroImg) > 10,
+                "mid menu selection progress differs from both ends");
+        menu.setSelectedIndexImmediate(1);
+
+        // Selectable validation and non-selectable activation.
+        boolean nonSelectableRejected = false;
+        try {
+            menu.setSelectedIndex(3);
+        } catch (IllegalArgumentException expected) {
+            nonSelectableRejected = true;
+        }
+        check(nonSelectableRejected, "non-selectable menu item rejects selection");
+        AtomicInteger nonSelectableActions = new AtomicInteger();
+        AetherMenu actionMenu = new AetherMenu(theme.withReducedMotion(true));
+        actionMenu.addItem("普通", true, false);
+        actionMenu.addActionListener(e -> nonSelectableActions.incrementAndGet());
+        check(actionMenu.activateIndex(0) && actionMenu.selectedIndex() == -1
+                        && nonSelectableActions.get() == 1,
+                "non-selectable item activates without changing selection");
+        check(!actionMenu.activateIndex(5) && nonSelectableActions.get() == 1,
+                "out of range menu activation ignored");
+
+        // Reduced motion jumps, keyboard navigation helpers and activation.
+        AetherTheme reducedTheme = theme.withReducedMotion(true);
+        AetherMenu nav = new AetherMenu(reducedTheme);
+        nav.addItem("一");
+        nav.addItem("二", false);
+        nav.addItem("三");
+        nav.addItem("四");
+        AtomicInteger navChanges = new AtomicInteger();
+        AtomicReference<String> navCommand = new AtomicReference<>("");
+        AtomicInteger navActions = new AtomicInteger();
+        nav.addChangeListener(e -> navChanges.incrementAndGet());
+        nav.addActionListener(e -> {
+            navActions.incrementAndGet();
+            navCommand.set(e.getActionCommand());
+        });
+        nav.moveHighlight(1);
+        check(nav.highlightedIndex() == 0, "menu moveHighlight selects first enabled row");
+        nav.moveHighlight(1);
+        check(nav.highlightedIndex() == 2, "menu moveHighlight skips disabled rows");
+        nav.moveHighlight(1);
+        check(nav.highlightedIndex() == 3, "menu moveHighlight advances");
+        nav.moveHighlight(1);
+        check(nav.highlightedIndex() == 0, "menu moveHighlight wraps to first enabled row");
+        nav.moveHighlight(-1);
+        check(nav.highlightedIndex() == 3, "menu moveHighlight wraps backwards");
+        nav.highlightFirstEnabled();
+        check(nav.highlightedIndex() == 0, "menu highlightFirstEnabled");
+        nav.highlightLastEnabled();
+        check(nav.highlightedIndex() == 3, "menu highlightLastEnabled");
+        nav.getActionMap().get("aether-next").actionPerformed(null);
+        nav.setHighlightedIndex(0);
+        nav.getActionMap().get("aether-next").actionPerformed(null);
+        check(nav.highlightedIndex() == 2, "menu keyboard down skips disabled item");
+        nav.getActionMap().get("aether-prev").actionPerformed(null);
+        check(nav.highlightedIndex() == 0, "menu keyboard up moves highlight");
+        nav.getActionMap().get("aether-activate").actionPerformed(null);
+        check(nav.selectedIndex() == 0 && nav.selectedLabel().equals("一")
+                        && navChanges.get() == 1 && navActions.get() == 1
+                        && navCommand.get().equals("一"),
+                "menu keyboard activation selects item and fires both listeners");
+        check(nav.selectionProgress() == 1.0 && !nav.isAnimating(),
+                "reduced motion menu selection jumps to target");
+        nav.setHighlightedIndex(1);
+        check(!nav.activateHighlighted() && navActions.get() == 1 && navChanges.get() == 1,
+                "menu disabled item ignores activation");
+        nav.getActionMap().get("aether-last").actionPerformed(null);
+        nav.getActionMap().get("aether-activate").actionPerformed(null);
+        check(nav.selectedIndex() == 3 && navChanges.get() == 2 && navActions.get() == 2,
+                "menu End and activation selects last item");
+        nav.getActionMap().get("aether-first").actionPerformed(null);
+        check(nav.highlightedIndex() == 0, "menu Home moves highlight to first item");
+
+        // Mouse hover and click selection.
+        AetherMenu clickMenu = new AetherMenu(reducedTheme);
+        clickMenu.addItem("复制");
+        clickMenu.addItem("导出");
+        clickMenu.addItem("禁用", false);
+        Dimension clickPref = clickMenu.getPreferredSize();
+        BufferedImage restMenuImg = render(clickMenu, clickPref.width, clickPref.height);
+        int menuX = clickPref.width / 2;
+        int row0Y = chrome + AetherMenu.MENU_PADDING + AetherMenu.ROW_HEIGHT / 2;
+        int row1Y = chrome + AetherMenu.MENU_PADDING + AetherMenu.ROW_HEIGHT
+                + AetherMenu.ROW_HEIGHT / 2;
+        int row2Y = chrome + AetherMenu.MENU_PADDING + AetherMenu.ROW_HEIGHT * 2
+                + AetherMenu.ROW_HEIGHT / 2;
+        clickMenu.dispatchEvent(new MouseEvent(clickMenu, MouseEvent.MOUSE_MOVED,
+                System.currentTimeMillis(), 0, menuX, row1Y, 0, false));
+        check(clickMenu.hoverIndex() == 1 && clickMenu.hoverProgress() == 1.0,
+                "menu mouse move highlights enabled row (reduced motion)");
+        BufferedImage hoverMenuImg = render(clickMenu, clickPref.width, clickPref.height);
+        check(diffPixels(restMenuImg, hoverMenuImg) > 10, "menu hover changes render");
+        int actionsBeforeClick = navActions.get();
+        AtomicInteger clickActions = new AtomicInteger();
+        clickMenu.addActionListener(e -> clickActions.incrementAndGet());
+        clickMenu.dispatchEvent(new MouseEvent(clickMenu, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, menuX, row1Y, 1,
+                false, MouseEvent.BUTTON1));
+        clickMenu.dispatchEvent(new MouseEvent(clickMenu, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, menuX, row1Y, 1, false, MouseEvent.BUTTON1));
+        check(clickMenu.selectedIndex() == 1 && clickActions.get() == 1,
+                "menu mouse click selects enabled item and fires action");
+        clickMenu.dispatchEvent(new MouseEvent(clickMenu, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, menuX, row2Y, 1,
+                false, MouseEvent.BUTTON1));
+        clickMenu.dispatchEvent(new MouseEvent(clickMenu, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, menuX, row2Y, 1, false, MouseEvent.BUTTON1));
+        check(clickMenu.selectedIndex() == 1 && clickActions.get() == 1
+                        && actionsBeforeClick == navActions.get(),
+                "menu mouse click on disabled item is ignored");
+        clickMenu.dispatchEvent(new MouseEvent(clickMenu, MouseEvent.MOUSE_EXITED,
+                System.currentTimeMillis(), 0, 0, 0, 0, false));
+        check(clickMenu.hoverIndex() == -1, "menu mouse exit clears hover");
+
+        // Animated hover transition on normal motion.
+        AetherMenu hoverMenu = new AetherMenu(theme);
+        hoverMenu.addItem("悬停");
+        Dimension hoverPref = hoverMenu.getPreferredSize();
+        render(hoverMenu, hoverPref.width, hoverPref.height);
+        hoverMenu.setHoverIndex(0);
+        check(hoverMenu.hoverProgress() == 0.0 && hoverMenu.isAnimating(),
+                "menu hover starts emphasis transition");
+        boolean hoverDone = waitUntil(() -> !hoverMenu.isAnimating()
+                && hoverMenu.hoverProgress() >= 0.999, 1500);
+        check(hoverDone, "menu hover emphasis reaches target");
+        hoverMenu.setHoverProgress(0.5);
+        check(close(hoverMenu.hoverProgress(), 0.5),
+                "menu hover progress can be set deterministically");
+
+        // Focus ring, disabled state and scrolling.
+        clickMenu.setHighlightedIndex(0);
+        clickMenu.setShowFocusRing(true);
+        BufferedImage focusMenuImg = render(clickMenu, clickPref.width, clickPref.height);
+        check(countNear(focusMenuImg, theme.color(ColorRole.ACCENT), 45, 64) > 5,
+                "menu focus ring uses accent colour");
+        clickMenu.setShowFocusRing(false);
+
+        AetherMenu disabledMenu = new AetherMenu(reducedTheme);
+        disabledMenu.addItem("一");
+        disabledMenu.addItem("二");
+        disabledMenu.setEnabled(false);
+        BufferedImage disabledMenuImg = render(disabledMenu);
+        check(maxAlpha(disabledMenuImg) > 40 && maxAlpha(disabledMenuImg) <= 160,
+                "disabled menu rendered at reduced alpha (" + maxAlpha(disabledMenuImg) + ")");
+        disabledMenu.getActionMap().get("aether-next").actionPerformed(null);
+        check(disabledMenu.highlightedIndex() == -1 && disabledMenu.selectedIndex() == -1,
+                "disabled menu ignores keyboard navigation");
+        disabledMenu.dispatchEvent(new MouseEvent(disabledMenu, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, 40, 40, 1,
+                false, MouseEvent.BUTTON1));
+        disabledMenu.dispatchEvent(new MouseEvent(disabledMenu, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, 40, 40, 1, false, MouseEvent.BUTTON1));
+        check(disabledMenu.selectedIndex() == -1, "disabled menu ignores mouse clicks");
+
+        AetherMenu longMenu = new AetherMenu(theme);
+        for (int i = 0; i < 12; i++) {
+            longMenu.addItem("项目 " + (i + 1));
+        }
+        Dimension longPref = longMenu.getPreferredSize();
+        check(longPref.height <= AetherMenu.MAX_MENU_HEIGHT + chrome * 2
+                        && longPref.height == 8 * AetherMenu.ROW_HEIGHT
+                        + AetherMenu.MENU_PADDING * 2 + chrome * 2,
+                "menu preferred height capped by 320px max-height with whole rows");
+        BufferedImage longTopImg = render(longMenu, longPref.width, longPref.height);
+        longMenu.highlightLastEnabled();
+        check(longMenu.highlightedIndex() == 11 && longMenu.scrollOffset() > 0,
+                "menu keyboard highlight scrolls overflowing items into view");
+        BufferedImage longScrolledImg = render(longMenu, longPref.width, longPref.height);
+        check(diffPixels(longTopImg, longScrolledImg) > 20,
+                "menu scrolling overflowing items changes render");
+        int scrollBeforeWheel = longMenu.scrollOffset();
+        longMenu.dispatchEvent(new MouseWheelEvent(longMenu, MouseEvent.MOUSE_WHEEL,
+                System.currentTimeMillis(), 0, longPref.width / 2, 40, 0, false,
+                MouseWheelEvent.WHEEL_UNIT_SCROLL, 1, -1));
+        check(longMenu.scrollOffset() < scrollBeforeWheel,
+                "menu mouse wheel scrolls overflowing items");
+
+        // Open/close transition states.
+        AetherMenu opener = new AetherMenu(theme);
+        opener.addItem("一");
+        Dimension openPref = opener.getPreferredSize();
+        opener.setOpenImmediate(false);
+        BufferedImage closedMenuImg = render(opener, openPref.width, openPref.height);
+        check(!opener.isOpen() && opener.openProgress() == 0.0 && maxAlpha(closedMenuImg) == 0,
+                "closed menu paints nothing");
+        opener.setOpen(true);
+        check(opener.isOpen() && opener.isAnimating(), "menu open starts transition");
+        boolean openDone = waitUntil(() -> !opener.isAnimating()
+                && opener.openProgress() >= 0.999, 1500);
+        check(openDone, "menu open transition reaches target");
+        BufferedImage openMenuImg = render(opener, openPref.width, openPref.height);
+        check(diffPixels(closedMenuImg, openMenuImg) > 20, "menu open transition changes render");
+        opener.setOpenProgress(0.5);
+        BufferedImage midMenuImg = render(opener, openPref.width, openPref.height);
+        check(diffPixels(midMenuImg, closedMenuImg) > 10
+                        && diffPixels(midMenuImg, openMenuImg) > 10,
+                "menu mid open progress differs from both ends");
+
+        AetherMenu reducedOpener = new AetherMenu(reducedTheme);
+        reducedOpener.addItem("一");
+        reducedOpener.setOpenImmediate(false);
+        reducedOpener.setOpen(true);
+        check(reducedOpener.isOpen() && reducedOpener.openProgress() == 1.0
+                        && !reducedOpener.isAnimating(),
+                "reduced motion menu open jumps immediately");
+        reducedOpener.getActionMap().get("aether-close").actionPerformed(null);
+        check(!reducedOpener.isOpen() && reducedOpener.openProgress() == 0.0,
+                "menu Escape closes the overlay");
+
+        // Overlay ignores ContainerMode; local surface/transparency/radius overrides apply.
+        AetherMenu menuOff = new AetherMenu(theme);
+        menuOff.addItem("一");
+        menuOff.setSelectedIndexImmediate(0);
+        AetherMenu menuOn = new AetherMenu(theme.withContainerMode(ContainerMode.ON));
+        menuOn.addItem("一");
+        menuOn.setSelectedIndexImmediate(0);
+        menuOn.setContainerModeOverride(ContainerMode.OFF);
+        BufferedImage menuOffImg = render(menuOff);
+        BufferedImage menuOnImg = render(menuOn);
+        check(diffPixels(menuOffImg, menuOnImg) == 0 && maxAlpha(menuOffImg) == 255,
+                "menu overlay keeps its own surface regardless of container switch");
+        AetherMenu localMenu = new AetherMenu(theme);
+        localMenu.addItem("菜单项");
+        localMenu.setSurfaceModeOverride(SurfaceMode.MICA);
+        localMenu.setTransparencyOverride(TransparencyLevel.FROSTED);
+        localMenu.setRadiusModeOverride(RadiusMode.SUBTLE);
+        check(localMenu.resolveSurfaceStyle().surfaceMode() == SurfaceMode.MICA
+                        && localMenu.effectiveTransparency() == TransparencyLevel.FROSTED
+                        && localMenu.effectiveRadius(RadiusShape.CONTROL) == 6,
+                "menu local surface/transparency/radius overrides win");
+        AetherMenu roundedMenu = new AetherMenu(theme);
+        roundedMenu.addItem("菜单项");
+        roundedMenu.setSelectedIndexImmediate(0);
+        AetherMenu squareMenu = new AetherMenu(theme);
+        squareMenu.addItem("菜单项");
+        squareMenu.setSelectedIndexImmediate(0);
+        squareMenu.setRadiusModeOverride(RadiusMode.NONE);
+        Dimension menuCornerPref = roundedMenu.getPreferredSize();
+        BufferedImage roundedMenuImg = render(roundedMenu, menuCornerPref.width, menuCornerPref.height);
+        BufferedImage squareMenuImg = render(squareMenu, menuCornerPref.width, menuCornerPref.height);
+        int cornerX = chrome + 2;
+        int cornerY = chrome + 2;
+        check(alpha(squareMenuImg.getRGB(cornerX, cornerY))
+                        > alpha(roundedMenuImg.getRGB(cornerX, cornerY)),
+                "menu radius none fills the corner more than default radius");
+        AetherMenu glassMenu = new AetherMenu(theme.withBackdropBlurAvailable(true));
+        glassMenu.addItem("菜单项");
+        Dimension glassMenuPref = glassMenu.getPreferredSize();
+        BufferedImage glassMenuImg = render(glassMenu, glassMenuPref.width, glassMenuPref.height);
+        check(glassMenu.resolveSurfaceStyle().translucent(), "menu resolves translucent surface");
+        int glassSampleX = glassMenuPref.width - chrome - 24;
+        int glassSampleY = glassMenuPref.height / 2;
+        check(alpha(glassMenuImg.getRGB(glassSampleX, glassSampleY)) < 255
+                        && alpha(glassMenuImg.getRGB(glassSampleX, glassSampleY)) > 0,
+                "translucent menu surface has alpha");
+    }
+
+    // ------------------------------------------------------------------ rendering: table
+
+    private static AetherTable buildSampleTable(AetherTheme theme) {
+        AetherTable table = new AetherTable(theme);
+        table.addColumn("名称");
+        table.addColumn("角色", 120, AetherTable.Align.CENTER);
+        table.addColumn("状态", 100, AetherTable.Align.RIGHT);
+        table.addRow("林澄", "管理员", "启用");
+        table.addRow("周遥", "编辑");
+        table.addRow("陈墨", "访客", "停用");
+        return table;
+    }
+
+    private static void verifyTable() {
+        AetherTheme theme = AetherTheme.defaults();
+        int chrome = AetherPainter.CONTROL_CHROME;
+        AetherTable table = new AetherTable(theme);
+        check(table.columnCount() == 0 && table.rowCount() == 0,
+                "table starts empty");
+        check(table.addColumn("名称") == 0 && table.addColumn("角色", 120, AetherTable.Align.CENTER) == 1
+                        && table.addColumn("状态", 100, AetherTable.Align.RIGHT) == 2,
+                "table adds columns with indices");
+        check(table.columnLabel(0).equals("名称") && table.columnWidth(0)
+                        == AetherTable.DEFAULT_COLUMN_WIDTH && table.columnAlign(0) == AetherTable.Align.LEFT
+                        && table.columnWidth(1) == 120 && table.columnAlign(1) == AetherTable.Align.CENTER
+                        && table.columnAlign(2) == AetherTable.Align.RIGHT,
+                "table exposes column labels, widths and alignments");
+        table.setColumnWidth(2, 110);
+        check(table.columnWidth(2) == 110, "table column width setter updates width");
+        table.setColumnWidth(2, 100);
+        boolean badWidth = false;
+        try {
+            table.addColumn("坏列", 0);
+        } catch (IllegalArgumentException expected) {
+            badWidth = true;
+        }
+        check(badWidth, "table rejects non-positive column width");
+        check(table.addRow("林澄", "管理员", "启用") == 0, "table adds first row");
+        check(table.addRow("周遥", "编辑") == 1, "table accepts rows with fewer cells");
+        check(table.rowCount() == 2 && table.cellAt(0, 0).equals("林澄")
+                        && table.cellAt(1, 1).equals("编辑") && table.cellAt(1, 2).isEmpty(),
+                "table pads missing cells and exposes cell data");
+        boolean tooMany = false;
+        try {
+            table.addRow("一", "二", "三", "四");
+        } catch (IllegalArgumentException expected) {
+            tooMany = true;
+        }
+        check(tooMany, "table rejects rows with extra cells");
+        check(table.isFocusable() && "Data table".equals(
+                table.getAccessibleContext().getAccessibleName()), "table focusable with accessible name");
+
+        Dimension pref = table.getPreferredSize();
+        int totalWidth = AetherTable.DEFAULT_COLUMN_WIDTH + 120 + 100;
+        check(pref.width == Math.max(320, totalWidth) + chrome * 2,
+                "table preferred width follows column widths plus chrome");
+        check(table.headerHeight() == theme.density().controlHeight(),
+                "table header height follows density control height");
+        check(table.rowHeight() == theme.density().controlHeight() + Tokens.SPACING[0],
+                "table row height follows density plus spacing");
+        check(pref.height == table.headerHeight() + table.rowCount() * table.rowHeight() + chrome * 2,
+                "table preferred height follows header and rows plus chrome");
+        check(table.effectiveRadius(RadiusShape.PANEL) == 24, "table default PANEL radius 24");
+        check(!table.isContainerSurfaceVisible(), "table defaults to container OFF");
+
+        // Container OFF: no root surface/shadow, transparent header/row fills, text still visible.
+        BufferedImage offImg = render(table, pref.width, pref.height);
+        check(nonEmpty(offImg), "OFF table keeps header and row text visible");
+        int sampleEmptyHeaderX = chrome + 140;
+        int sampleHeaderY = chrome + table.headerHeight() / 2;
+        int sampleRow0Y = chrome + table.headerHeight() + table.rowHeight() / 2;
+        check(alpha(offImg.getRGB(sampleEmptyHeaderX, sampleHeaderY)) == 0,
+                "OFF table paints no header fill, background or shadow");
+        check(alpha(offImg.getRGB(sampleEmptyHeaderX, sampleRow0Y)) == 0,
+                "OFF table row fill is transparent");
+        check(!containsOpaqueColor(offImg, theme.color(ColorRole.BORDER)),
+                "table draws no solid border");
+
+        // Container ON: glass surface, shadow, header and zebra row fills.
+        AetherTheme onTheme = theme.withContainerMode(ContainerMode.ON);
+        AetherTable onTable = buildSampleTable(onTheme);
+        Dimension onPref = onTable.getPreferredSize();
+        check(onTable.isContainerSurfaceVisible()
+                        && onPref.equals(buildSampleTable(theme).getPreferredSize()),
+                "container ON keeps table layout and preferred size");
+        BufferedImage onImg = render(onTable, onPref.width, onPref.height);
+        check(alpha(onImg.getRGB(sampleEmptyHeaderX, sampleHeaderY)) == 255,
+                "ON table paints opaque surface in solid fallback");
+        check(nearColor(onImg.getRGB(sampleEmptyHeaderX, sampleHeaderY),
+                onTheme.color(ColorRole.MIST), 30),
+                "ON table header uses mist fill");
+        int zebraY = chrome + onTable.headerHeight() + onTable.rowHeight() + onTable.rowHeight() / 2;
+        check(nearColor(onImg.getRGB(sampleEmptyHeaderX, zebraY),
+                onTheme.color(ColorRole.SURFACE), 12),
+                "ON table zebra row paints surface fill");
+        check(alpha(onImg.getRGB(onPref.width - chrome - 4, onPref.height - chrome + 5)) > 0,
+                "ON table paints outward shadow");
+        check(countNear(onImg, theme.color(ColorRole.MUTED), 45, 120) > 5,
+                "table header uses muted text colour");
+        check(countNear(onImg, theme.color(ColorRole.TEXT), 45, 120) > 5,
+                "table rows use text colour");
+
+        // Local container overrides.
+        AetherTable localOn = buildSampleTable(theme);
+        localOn.setContainerModeOverride(ContainerMode.ON);
+        check(localOn.isContainerSurfaceVisible(), "table local ON overrides global OFF");
+        BufferedImage localOnImg = render(localOn, pref.width, pref.height);
+        check(alpha(localOnImg.getRGB(sampleEmptyHeaderX, sampleHeaderY)) == 255,
+                "table local ON paints header fill while global is OFF");
+        AetherTable localOff = buildSampleTable(onTheme);
+        localOff.setContainerModeOverride(ContainerMode.OFF);
+        check(!localOff.isContainerSurfaceVisible(), "table local OFF overrides global ON");
+        BufferedImage localOffImg = render(localOff, pref.width, pref.height);
+        check(alpha(localOffImg.getRGB(sampleEmptyHeaderX, sampleHeaderY)) == 0,
+                "table local OFF clears header fill under global ON");
+        localOff.setContainerModeOverride(null);
+        check(localOff.effectiveContainerMode() == ContainerMode.ON,
+                "clearing table container override follows global theme");
+        check(alpha(render(localOff, pref.width, pref.height)
+                .getRGB(sampleEmptyHeaderX, sampleHeaderY)) == 255,
+                "clearing table container override restores global ON surface");
+
+        // Hover row transition and mouse hover.
+        AetherTable hoverTable = buildSampleTable(theme);
+        Dimension hoverPref = hoverTable.getPreferredSize();
+        BufferedImage hoverBase = render(hoverTable, hoverPref.width, hoverPref.height);
+        hoverTable.setHoverRow(1);
+        check(hoverTable.hoverRow() == 1 && hoverTable.isAnimating(),
+                "table hover row starts transition");
+        boolean hoverDone = waitUntil(() -> !hoverTable.isAnimating()
+                && hoverTable.hoverProgress() >= 0.999, 1500);
+        check(hoverDone, "table hover transition reaches target");
+        BufferedImage hoverImg = render(hoverTable, hoverPref.width, hoverPref.height);
+        check(diffPixels(hoverBase, hoverImg) > 20, "table hover changes row render");
+        hoverTable.setHoverProgress(0.5);
+        BufferedImage midHoverImg = render(hoverTable, hoverPref.width, hoverPref.height);
+        check(diffPixels(midHoverImg, hoverBase) > 10 && diffPixels(midHoverImg, hoverImg) > 10,
+                "mid table hover progress differs from both ends");
+        hoverTable.setHoverRow(-1);
+        boolean hoverOutDone = waitUntil(() -> !hoverTable.isAnimating()
+                && hoverTable.hoverProgress() <= 1e-3, 1500);
+        check(hoverOutDone, "table hover returns to rest on leave");
+        int viewRow1Y = hoverTable.headerHeight() + hoverTable.rowHeight()
+                + hoverTable.rowHeight() / 2;
+        hoverTable.view().dispatchEvent(new MouseEvent(hoverTable.view(), MouseEvent.MOUSE_MOVED,
+                System.currentTimeMillis(), 0, 40, viewRow1Y, 0, false));
+        check(hoverTable.hoverRow() == 1, "table mouse move over row sets hover row");
+        hoverTable.view().dispatchEvent(new MouseEvent(hoverTable.view(), MouseEvent.MOUSE_EXITED,
+                System.currentTimeMillis(), 0, 0, 0, 0, false));
+        check(hoverTable.hoverRow() == -1, "table mouse exit clears hover row");
+
+        // Selection state, listeners, mouse click and keyboard navigation.
+        AetherTable selectTable = buildSampleTable(theme);
+        Dimension selectPref = selectTable.getPreferredSize();
+        BufferedImage selectBase = render(selectTable, selectPref.width, selectPref.height);
+        AtomicInteger tableChanges = new AtomicInteger();
+        selectTable.addChangeListener(e -> tableChanges.incrementAndGet());
+        selectTable.setSelectedRow(1);
+        check(selectTable.selectedRow() == 1 && tableChanges.get() == 1,
+                "table selection updates and fires change listener once");
+        selectTable.setSelectedRow(1);
+        check(tableChanges.get() == 1, "table setting same selection does not duplicate event");
+        BufferedImage selectedImg = render(selectTable, selectPref.width, selectPref.height);
+        check(diffPixels(selectBase, selectedImg) > 20, "table selection changes render");
+        check(countNear(selectedImg, theme.color(ColorRole.PRIMARY), 55, 120) > 5,
+                "selected table row draws primary accent");
+        selectTable.clearSelection();
+        check(selectTable.selectedRow() == -1 && tableChanges.get() == 2,
+                "table clearSelection resets selection and fires change");
+
+        AetherTable clickTable = buildSampleTable(theme);
+        Dimension clickPref = clickTable.getPreferredSize();
+        render(clickTable, clickPref.width, clickPref.height);
+        int clickRowY = clickTable.headerHeight() + clickTable.rowHeight() * 2
+                + clickTable.rowHeight() / 2;
+        clickTable.view().dispatchEvent(new MouseEvent(clickTable.view(), MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, 30, clickRowY, 1,
+                false, MouseEvent.BUTTON1));
+        clickTable.view().dispatchEvent(new MouseEvent(clickTable.view(), MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, 30, clickRowY, 1, false, MouseEvent.BUTTON1));
+        check(clickTable.selectedRow() == 2, "table mouse click selects row");
+        clickTable.getActionMap().get("aether-prev").actionPerformed(null);
+        check(clickTable.selectedRow() == 1, "table keyboard up moves selection");
+        clickTable.getActionMap().get("aether-next").actionPerformed(null);
+        clickTable.getActionMap().get("aether-next").actionPerformed(null);
+        check(clickTable.selectedRow() == 2, "table keyboard down clamps at last row");
+        clickTable.getActionMap().get("aether-first").actionPerformed(null);
+        check(clickTable.selectedRow() == 0, "table keyboard Home selects first row");
+        clickTable.getActionMap().get("aether-last").actionPerformed(null);
+        check(clickTable.selectedRow() == 2, "table keyboard End selects last row");
+
+        // Empty state.
+        AetherTable empty = new AetherTable(theme);
+        empty.addColumn("");
+        check(AetherTable.DEFAULT_EMPTY_TEXT.equals(empty.emptyText())
+                        && empty.emptyText().equals("暂无数据"), "table default empty text");
+        empty.setEmptyText("暂无记录");
+        check(empty.emptyText().equals("暂无记录"), "table empty text setter");
+        Dimension emptyPref = empty.getPreferredSize();
+        BufferedImage emptyImg = render(empty, emptyPref.width, emptyPref.height);
+        check(emptyPref.height == empty.headerHeight() + empty.rowHeight() * 2 + chrome * 2,
+                "empty table reserves header and empty body height");
+        check(countNear(emptyImg, theme.color(ColorRole.MUTED), 45, 80) > 5,
+                "empty table renders muted empty state text");
+
+        // Scrollable container: long vertical and wide horizontal tables.
+        AetherTable longTable = new AetherTable(theme);
+        longTable.addColumn("名称", 200);
+        longTable.addColumn("值", 200);
+        for (int i = 0; i < 20; i++) {
+            longTable.addRow("行 " + i, String.valueOf(i));
+        }
+        Dimension longPref = longTable.getPreferredSize();
+        check(longPref.height == AetherTable.MAX_VISIBLE_HEIGHT + chrome * 2,
+                "long table height capped at 24rem");
+        check(longTable.scrollPane() != null
+                        && longTable.scrollPane().getVerticalScrollBar().getUnitIncrement()
+                        == longTable.rowHeight(),
+                "table scroll pane unit increment follows row height");
+        check(longTable.scrollPane().getVerticalScrollBar().getPreferredSize().width
+                        == Tokens.SPACING[1],
+                "table scrollbar uses token thickness");
+        BufferedImage longTableImg = render(longTable, longPref.width, longPref.height);
+        check(nonEmpty(longTableImg), "long table renders visible viewport");
+        check(longTable.scrollPane().getVerticalScrollBar().isVisible(),
+                "long table shows vertical scrollbar");
+        check(longTable.view().getHeight() > longTable.scrollPane().getViewport().getHeight(),
+                "table view taller than viewport");
+        longTable.scrollPane().getVerticalScrollBar().setValue(longTable.rowHeight() * 2);
+        check(longTable.scrollPane().getViewport().getViewPosition().y > 0,
+                "table scroll bar updates viewport position");
+
+        AetherTable wideTable = new AetherTable(theme);
+        wideTable.addColumn("左列", 300);
+        wideTable.addColumn("右列", 300);
+        wideTable.addRow("一", "二");
+        Dimension widePref = wideTable.getPreferredSize();
+        check(widePref.width == 600 + chrome * 2, "wide table preferred width follows columns");
+        render(wideTable, 300, widePref.height);
+        check(wideTable.scrollPane().getHorizontalScrollBar().isVisible(),
+                "wide table shows horizontal scrollbar when narrower than columns");
+        check(wideTable.view().getWidth() > wideTable.scrollPane().getViewport().getWidth(),
+                "wide table view wider than viewport");
+
+        // Local surface/transparency/radius overrides, translucent and reduced fallbacks.
+        AetherTheme glassOn = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON);
+        AetherTable glassTable = new AetherTable(glassOn);
+        glassTable.addColumn("名称");
+        glassTable.addRow("林澄");
+        glassTable.setSurfaceModeOverride(SurfaceMode.MICA);
+        glassTable.setTransparencyOverride(TransparencyLevel.FROSTED);
+        glassTable.setRadiusModeOverride(RadiusMode.SUBTLE);
+        SurfaceStyle glassStyle = glassTable.resolveSurfaceStyle();
+        check(glassStyle.translucent()
+                        && close(glassStyle.tableHeadOpacity(),
+                        TransparencyLevel.FROSTED.tableHeadOpacity(ThemeMode.LIGHT))
+                        && glassTable.effectiveRadius(RadiusShape.PANEL) == 10,
+                "table local surface/transparency/radius overrides and table head opacity resolve");
+        Dimension glassPref = glassTable.getPreferredSize();
+        BufferedImage glassTableImg = render(glassTable, glassPref.width, glassPref.height);
+        int glassSampleX = glassPref.width - chrome - 40;
+        int glassSampleY = chrome + glassTable.headerHeight() / 2;
+        int glassAlpha = alpha(glassTableImg.getRGB(glassSampleX, glassSampleY));
+        check(glassAlpha > 0 && glassAlpha < 255,
+                "translucent table surface has alpha (" + glassAlpha + ")");
+
+        AetherTheme reducedOn = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON).withReducedTransparency(true);
+        AetherTable reducedTable = new AetherTable(reducedOn);
+        reducedTable.addColumn("名称");
+        reducedTable.addRow("林澄");
+        BufferedImage reducedTableImg = render(reducedTable,
+                reducedTable.getPreferredSize().width, reducedTable.getPreferredSize().height);
+        SurfaceStyle reducedStyle = reducedTable.resolveSurfaceStyle();
+        check(!reducedStyle.translucent() && reducedStyle.blurRadius() == 0
+                        && reducedStyle.tableHeadOpacity() == 1.0
+                        && reducedStyle.tableRowOpacity() == 1.0,
+                "reduced transparency table resolves opaque no-blur fills");
+        check(alpha(reducedTableImg.getRGB(glassSampleX, glassSampleY)) == 255,
+                "reduced transparency table header stays opaque");
+
+        // Radius modes and corner clipping.
+        AetherTable roundedTable = new AetherTable(onTheme);
+        roundedTable.addColumn("名称");
+        roundedTable.addRow("林澄");
+        AetherTable squareTable = new AetherTable(onTheme);
+        squareTable.addColumn("名称");
+        squareTable.addRow("林澄");
+        squareTable.setRadiusModeOverride(RadiusMode.NONE);
+        check(roundedTable.effectiveRadius(RadiusShape.PANEL) == 24
+                        && squareTable.effectiveRadius(RadiusShape.PANEL) == 0,
+                "table radius modes follow PANEL bucket");
+        Dimension cornerPref = roundedTable.getPreferredSize();
+        BufferedImage roundedTableImg = render(roundedTable, cornerPref.width, cornerPref.height);
+        BufferedImage squareTableImg = render(squareTable, cornerPref.width, cornerPref.height);
+        check(alpha(squareTableImg.getRGB(chrome + 2, chrome + 2))
+                        > alpha(roundedTableImg.getRGB(chrome + 2, chrome + 2)),
+                "table radius none fills outer corner more than default radius");
+
+        // Focus ring and disabled state.
+        AetherTable focusTable = buildSampleTable(onTheme);
+        focusTable.setShowFocusRing(true);
+        BufferedImage focusTableImg = render(focusTable);
+        check(countNear(focusTableImg, theme.color(ColorRole.ACCENT), 45, 64) > 5,
+                "table focus ring uses accent colour");
+        AetherTable disabledTable = buildSampleTable(onTheme);
+        disabledTable.setEnabled(false);
+        BufferedImage disabledTableImg = render(disabledTable);
+        check(maxAlpha(disabledTableImg) > 40 && maxAlpha(disabledTableImg) <= 160,
+                "disabled table rendered at reduced alpha (" + maxAlpha(disabledTableImg) + ")");
+        disabledTable.getActionMap().get("aether-next").actionPerformed(null);
+        check(disabledTable.selectedRow() == -1, "disabled table ignores keyboard selection");
+        disabledTable.view().dispatchEvent(new MouseEvent(disabledTable.view(), MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, 30,
+                disabledTable.headerHeight() + 5, 1, false, MouseEvent.BUTTON1));
+        disabledTable.view().dispatchEvent(new MouseEvent(disabledTable.view(), MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, 30, disabledTable.headerHeight() + 5, 1,
+                false, MouseEvent.BUTTON1));
+        check(disabledTable.selectedRow() == -1, "disabled table ignores mouse selection");
+
+        // Density affects header and row heights.
+        for (Density density : Density.values()) {
+            AetherTable densityTable = new AetherTable(theme.withDensity(density));
+            densityTable.addColumn("名称");
+            densityTable.addRow("值");
+            int expectedRow = density.controlHeight() + Tokens.SPACING[0];
+            check(densityTable.headerHeight() == density.controlHeight()
+                            && densityTable.rowHeight() == expectedRow
+                            && densityTable.getPreferredSize().height
+                            == density.controlHeight() + expectedRow + chrome * 2,
+                    "table heights follow density " + density.key());
+        }
+    }
+
+    // ------------------------------------------------------------------ rendering: code card
+
+    private static void verifyCodeCard() {
+        AetherTheme theme = AetherTheme.defaults();
+        int chrome = AetherPainter.CARD_CHROME;
+        AetherCodeCard card = new AetherCodeCard(theme);
+        check(card.title().equals("代码") && card.language().equals("text")
+                        && card.meta().isEmpty() && card.code().isEmpty()
+                        && card.lineNumbers() && !card.wrap() && !card.isCopied(),
+                "code card defaults match Web options");
+        check(card.lineCount() == 1 && card.lineHeight() == AetherCodeCard.CODE_LINE_HEIGHT
+                        && card.lineHeight() == 20,
+                "code card line height and empty line count");
+        check(card.codeFont().getSize() == AetherCodeCard.CODE_FONT_SIZE
+                        && card.codeFont().getSize() == 14,
+                "code card uses 14px code font");
+        check(card.codeFont().getFamily().equalsIgnoreCase(Font.MONOSPACED)
+                        || card.codeFont().getName().equalsIgnoreCase(Font.MONOSPACED),
+                "code card font is monospaced");
+        check(card.getFontMetrics(card.codeFont()).charWidth('i')
+                        == card.getFontMetrics(card.codeFont()).charWidth('M'),
+                "code card glyphs measure monospaced width");
+        check(card.charWidth() == card.getFontMetrics(card.codeFont()).charWidth('M'),
+                "code card char width uses code font metrics");
+
+        AtomicInteger copyCalls = new AtomicInteger();
+        AtomicInteger copyEvents = new AtomicInteger();
+        AtomicReference<String> copyCommand = new AtomicReference<>("");
+        AtomicReference<String> copiedCode = new AtomicReference<>("");
+        card.setTitle("pulse.js");
+        card.setLanguage("  js  ");
+        check(card.language().equals("js"), "code card trims language label");
+        card.setLanguage("   ");
+        check(card.language().equals("text"), "blank code card language normalizes to text");
+        card.setLanguage("js");
+        card.setMeta("离线示例");
+        card.setCode("const value = 42;\nconsole.log(value);");
+        card.setCopyAction(() -> {
+            copyCalls.incrementAndGet();
+            copiedCode.set(card.code());
+        });
+        card.addActionListener(e -> {
+            copyEvents.incrementAndGet();
+            copyCommand.set(e.getActionCommand());
+        });
+        check(card.title().equals("pulse.js") && card.meta().equals("离线示例")
+                        && card.lineCount() == 2 && card.code().contains("const value"),
+                "code card setters and line count update");
+        check(card.gutterWidth() > 0 && card.gutterWidth()
+                        == card.charWidth() + Tokens.SPACING[1] * 2,
+                "code card gutter width follows digits and padding");
+
+        int inset = chrome + theme.density().cardPadding();
+        Dimension pref = card.getPreferredSize();
+        check(pref.width >= 384 + inset * 2, "code card preferred width honours minimum content width");
+        check(pref.height == inset * 2 + AetherCodeCard.HEADER_HEIGHT + Tokens.SPACING[3]
+                        + card.lineCount() * AetherCodeCard.CODE_LINE_HEIGHT,
+                "code card preferred height follows header, gap and line height");
+
+        // Container OFF/ON: root surface follows ContainerMode, content stays rendered.
+        AetherCodeCard offCard = new AetherCodeCard(theme, "x", "text", "");
+        Dimension offPref = offCard.getPreferredSize();
+        int sampleW = Math.max(480, offPref.width);
+        int sampleH = offPref.height;
+        BufferedImage offCardImg = render(offCard, sampleW, sampleH);
+        int headerEmptyX = sampleW / 2;
+        int headerEmptyY = inset + AetherCodeCard.HEADER_HEIGHT / 2;
+        check(!offCard.isContainerSurfaceVisible() && offCard.effectiveRadius(RadiusShape.PANEL) == 24,
+                "code card defaults to container OFF with PANEL radius");
+        check(alpha(offCardImg.getRGB(headerEmptyX, headerEmptyY)) == 0,
+                "OFF code card paints no header surface or shadow");
+        check(alpha(offCardImg.getRGB(0, 0)) == 0, "OFF code card chrome stays transparent");
+        AetherTheme onTheme = theme.withContainerMode(ContainerMode.ON);
+        AetherCodeCard onCard = new AetherCodeCard(onTheme, "x", "text", "");
+        check(onCard.isContainerSurfaceVisible()
+                        && onCard.getPreferredSize().equals(offPref),
+                "container ON keeps code card layout and preferred size");
+        BufferedImage onCardImg = render(onCard, sampleW, sampleH);
+        check(alpha(onCardImg.getRGB(headerEmptyX, headerEmptyY)) == 255,
+                "ON code card paints opaque surface in solid fallback");
+        check(nearColor(onCardImg.getRGB(headerEmptyX, headerEmptyY),
+                onTheme.color(ColorRole.SURFACE), 26),
+                "ON code card surface uses surface colour");
+        check(alpha(onCardImg.getRGB(sampleW - chrome - 4, sampleH - chrome + 5)) > 0,
+                "ON code card paints outward shadow");
+        check(!containsOpaqueColor(onCardImg, theme.color(ColorRole.BORDER)),
+                "code card draws no solid border");
+
+        AetherCodeCard localOn = new AetherCodeCard(theme, "x", "text", "");
+        localOn.setContainerModeOverride(ContainerMode.ON);
+        BufferedImage localOnImg = render(localOn, sampleW, sampleH);
+        check(alpha(localOnImg.getRGB(headerEmptyX, headerEmptyY)) == 255,
+                "code card local ON overrides global OFF");
+        AetherCodeCard localOff = new AetherCodeCard(onTheme, "x", "text", "");
+        localOff.setContainerModeOverride(ContainerMode.OFF);
+        BufferedImage localOffImg = render(localOff, sampleW, sampleH);
+        check(alpha(localOffImg.getRGB(headerEmptyX, headerEmptyY)) == 0,
+                "code card local OFF clears surface under global ON");
+        localOff.setContainerModeOverride(null);
+        check(localOff.effectiveContainerMode() == ContainerMode.ON
+                        && alpha(render(localOff, sampleW, sampleH)
+                        .getRGB(headerEmptyX, headerEmptyY)) == 255,
+                "clearing code card container override restores global ON");
+
+        // Header content render and language badge.
+        AetherCodeCard headerCard = new AetherCodeCard(onTheme, "pulse.js", "js",
+                "const value = 42;");
+        headerCard.setMeta("离线示例");
+        Dimension headerPref = headerCard.getPreferredSize();
+        BufferedImage headerImg = render(headerCard, Math.max(520, headerPref.width), headerPref.height);
+        check(nonEmpty(headerImg), "code card renders non-empty");
+        check(countNear(headerImg, theme.color(ColorRole.TEXT), 45, 100) > 8,
+                "code card draws title, badge and code in text colour");
+        check(countNear(headerImg, theme.color(ColorRole.MUTED), 45, 100) > 3,
+                "code card draws meta and line numbers in muted colour");
+
+        // Line numbers, gutter divider and odd/even stripes on a container OFF card.
+        AetherCodeCard stripeCard = new AetherCodeCard(theme, "a", "text",
+                "line one\nline two");
+        Dimension stripePref = stripeCard.getPreferredSize();
+        BufferedImage offStripeImg = render(stripeCard, Math.max(480, stripePref.width),
+                stripePref.height);
+        int contentX = inset;
+        int codeTop = inset + AetherCodeCard.HEADER_HEIGHT + Tokens.SPACING[3];
+        int farRightX = Math.max(480, stripePref.width) - inset - 20;
+        int row0Y = codeTop + AetherCodeCard.CODE_LINE_HEIGHT / 2;
+        int row1Y = codeTop + AetherCodeCard.CODE_LINE_HEIGHT + AetherCodeCard.CODE_LINE_HEIGHT / 2;
+        int stripeAlphaRow0 = alpha(offStripeImg.getRGB(farRightX, row0Y));
+        int stripeAlphaRow1 = alpha(offStripeImg.getRGB(farRightX, row1Y));
+        check(stripeAlphaRow0 > 0 && stripeAlphaRow1 == 0,
+                "code card odd line has subtle stripe while even line stays clear OFF");
+        int gutterX = contentX + stripeCard.gutterWidth();
+        int dividerAlpha = alpha(offStripeImg.getRGB(gutterX, row0Y));
+        int gutterBgAlpha = alpha(offStripeImg.getRGB(gutterX + 4, row0Y));
+        check(dividerAlpha > gutterBgAlpha,
+                "code card draws quiet gutter divider right of line numbers");
+        check(countNear(offStripeImg, theme.color(ColorRole.MUTED), 45, 60) > 3,
+                "code card draws muted line numbers");
+
+        BufferedImage withNumbersImg = render(stripeCard, Math.max(480, stripePref.width),
+                stripePref.height);
+        stripeCard.setLineNumbers(false);
+        BufferedImage withoutNumbersImg = render(stripeCard, Math.max(480, stripePref.width),
+                stripePref.height);
+        check(diffPixels(withNumbersImg, withoutNumbersImg) > 10,
+                "code card line numbers toggle changes render");
+        check(stripeCard.gutterWidth() > 0, "code card keeps gutter metric when numbers hidden");
+        stripeCard.setLineNumbers(true);
+
+        // Wrap toggle: measured wrapping keeps gutter; non-wrap uses horizontal scrolling.
+        String longLine = "const message = 'abcdefghijklmnopqrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz';";
+        AetherCodeCard wrapCard = new AetherCodeCard(theme, "long.js", "js", longLine);
+        check(wrapCard.scrollPane().getHorizontalScrollBarPolicy()
+                        == JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED,
+                "non-wrapped code card allows horizontal scrolling");
+        Dimension nonWrapPref = wrapCard.getPreferredSize();
+        wrapCard.setWrap(true);
+        check(wrapCard.wrap() && wrapCard.scrollPane().getHorizontalScrollBarPolicy()
+                        == JScrollPane.HORIZONTAL_SCROLLBAR_NEVER,
+                "wrap disables horizontal scrolling");
+        Dimension wrapPref = wrapCard.getPreferredSize();
+        check(wrapPref.width < nonWrapPref.width,
+                "wrapped code card preferred width no longer grows with the long line");
+        int narrowWidth = 360;
+        render(wrapCard, narrowWidth, wrapPref.height);
+        check(wrapCard.visualRowCount() > wrapCard.lineCount(),
+                "wrapped code card splits long line into multiple visual rows");
+        check(!wrapCard.scrollPane().getHorizontalScrollBar().isVisible(),
+                "wrapped code card hides horizontal scrollbar");
+        BufferedImage wrapImg = render(wrapCard, narrowWidth, wrapPref.height);
+        wrapCard.setWrap(false);
+        BufferedImage nonWrapImg = render(wrapCard, narrowWidth, nonWrapPref.height);
+        check(nonWrapPref.width > narrowWidth, "long non-wrapped line exceeds narrow viewport width");
+        check(wrapCard.scrollPane().getViewport().getView().getWidth()
+                        > wrapCard.scrollPane().getViewport().getWidth(),
+                "non-wrapped code view is wider than the viewport");
+        check(wrapCard.scrollPane().getHorizontalScrollBar().isVisible(),
+                "non-wrapped code card shows horizontal scrollbar when line is too long");
+        check(diffPixels(wrapImg, nonWrapImg) > 20, "wrap toggle changes rendered layout");
+        wrapCard.setWrap(true);
+        check(wrapCard.visualRowCount() == wrapCard.lineCount()
+                        || wrapCard.lineCount() == 1, "single-line wrap row count consistent");
+
+        AetherTheme reducedTheme = theme.withReducedMotion(true);
+        AetherCodeCard reducedWrapCard = new AetherCodeCard(reducedTheme, "long.js", "js", longLine);
+        reducedWrapCard.setWrap(true);
+        render(reducedWrapCard, 320, reducedWrapCard.getPreferredSize().height);
+        check(reducedWrapCard.visualRowCount() > 1, "reduced motion still wraps long line");
+
+        // Copy button semantics, callbacks and copied state.
+        AetherCodeCard copyCard = new AetherCodeCard(theme, "a.java", "java", "class A {}");
+        AtomicInteger cardCopyCalls = new AtomicInteger();
+        AtomicInteger cardCopyEvents = new AtomicInteger();
+        copyCard.setCopyAction(cardCopyCalls::incrementAndGet);
+        copyCard.addActionListener(e -> cardCopyEvents.incrementAndGet());
+        check(copyCard.copyButton().getAccessibleContext().getAccessibleRole()
+                        == AccessibleRole.PUSH_BUTTON,
+                "code card copy control exposes push button accessible role");
+        check("复制代码".equals(copyCard.copyButton().getAccessibleContext().getAccessibleName()),
+                "code card copy button has accessible name");
+        Dimension copyCardPref = copyCard.getPreferredSize();
+        BufferedImage beforeCopyImg = render(copyCard, copyCardPref.width, copyCardPref.height);
+        copyCard.performCopy();
+        check(copyCard.isCopied() && cardCopyCalls.get() == 1 && cardCopyEvents.get() == 1,
+                "performCopy triggers callback and action listener once");
+        BufferedImage afterCopyImg = render(copyCard, copyCardPref.width, copyCardPref.height);
+        check(diffPixels(beforeCopyImg, afterCopyImg) > 5, "copied state changes copy button render");
+        copyCard.resetCopied();
+        check(!copyCard.isCopied(), "resetCopied clears copied state");
+        copyCard.copyButton().getActionMap().get("aether-copy").actionPerformed(null);
+        check(copyCard.isCopied() && cardCopyCalls.get() == 2 && cardCopyEvents.get() == 2,
+                "copy button keyboard action performs copy");
+        copyCard.resetCopied();
+        Dimension buttonSize = copyCard.copyButton().getPreferredSize();
+        copyCard.copyButton().setSize(buttonSize);
+        copyCard.copyButton().dispatchEvent(new MouseEvent(copyCard.copyButton(),
+                MouseEvent.MOUSE_PRESSED, System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK,
+                buttonSize.width / 2, buttonSize.height / 2, 1, false, MouseEvent.BUTTON1));
+        copyCard.copyButton().dispatchEvent(new MouseEvent(copyCard.copyButton(),
+                MouseEvent.MOUSE_RELEASED, System.currentTimeMillis(), 0,
+                buttonSize.width / 2, buttonSize.height / 2, 1, false, MouseEvent.BUTTON1));
+        check(copyCard.isCopied() && cardCopyCalls.get() == 3 && cardCopyEvents.get() == 3,
+                "copy button mouse click performs copy");
+        check(copyCard.copyButton().getPreferredSize().height == 24,
+                "copy button height matches badge height");
+
+        // Copy hover transition.
+        AetherCodeCard hoverCard = new AetherCodeCard(theme, "a.java", "java", "class A {}");
+        Dimension hoverCardPref = hoverCard.getPreferredSize();
+        BufferedImage cardRestImg = render(hoverCard, hoverCardPref.width, hoverCardPref.height);
+        hoverCard.copyButton().dispatchEvent(new MouseEvent(hoverCard.copyButton(),
+                MouseEvent.MOUSE_ENTERED, System.currentTimeMillis(), 0, 2, 2, 0, false));
+        check(hoverCard.isAnimating() && hoverCard.copyHoverProgress() == 0.0,
+                "code card copy hover starts transition");
+        boolean copyHoverDone = waitUntil(() -> !hoverCard.isAnimating()
+                && hoverCard.copyHoverProgress() >= 0.999, 1500);
+        check(copyHoverDone, "code card copy hover reaches target");
+        BufferedImage cardHoverImg = render(hoverCard, hoverCardPref.width, hoverCardPref.height);
+        check(diffPixels(cardRestImg, cardHoverImg) > 5, "copy hover changes button render");
+        hoverCard.copyButton().dispatchEvent(new MouseEvent(hoverCard.copyButton(),
+                MouseEvent.MOUSE_EXITED, System.currentTimeMillis(), 0, 2, 2, 0, false));
+        boolean copyHoverOut = waitUntil(() -> !hoverCard.isAnimating()
+                && hoverCard.copyHoverProgress() <= 1e-3, 1500);
+        check(copyHoverOut, "code card copy hover returns to rest");
+
+        AetherCodeCard reducedHoverCard = new AetherCodeCard(reducedTheme, "a.java", "java", "x");
+        render(reducedHoverCard);
+        reducedHoverCard.copyButton().dispatchEvent(new MouseEvent(reducedHoverCard.copyButton(),
+                MouseEvent.MOUSE_ENTERED, System.currentTimeMillis(), 0, 2, 2, 0, false));
+        check(reducedHoverCard.copyHoverProgress() == 1.0 && !reducedHoverCard.isAnimating(),
+                "reduced motion copy hover jumps immediately");
+
+        // Local surface/transparency/radius overrides, translucent and reduced fallbacks.
+        AetherTheme glassOn = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON);
+        AetherCodeCard glassCard = new AetherCodeCard(glassOn, "x", "text", "");
+        glassCard.setSurfaceModeOverride(SurfaceMode.MICA);
+        glassCard.setTransparencyOverride(TransparencyLevel.FROSTED);
+        glassCard.setRadiusModeOverride(RadiusMode.SUBTLE);
+        SurfaceStyle glassStyle = glassCard.resolveSurfaceStyle();
+        check(glassStyle.surfaceMode() == SurfaceMode.MICA
+                        && glassCard.effectiveTransparency() == TransparencyLevel.FROSTED
+                        && glassCard.effectiveRadius(RadiusShape.PANEL) == 10
+                        && glassStyle.translucent(),
+                "code card local surface/transparency/radius overrides win");
+        BufferedImage glassCardImg = render(glassCard, sampleW, sampleH);
+        int glassCardAlpha = alpha(glassCardImg.getRGB(headerEmptyX, headerEmptyY));
+        check(glassCardAlpha > 0 && glassCardAlpha < 255,
+                "translucent code card surface has alpha (" + glassCardAlpha + ")");
+
+        AetherTheme reducedOn = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON).withReducedTransparency(true);
+        AetherCodeCard reducedCard = new AetherCodeCard(reducedOn, "x", "text", "");
+        BufferedImage reducedCardImg = render(reducedCard, sampleW, sampleH);
+        SurfaceStyle reducedStyle = reducedCard.resolveSurfaceStyle();
+        check(!reducedStyle.translucent() && reducedStyle.blurRadius() == 0
+                        && reducedStyle.fillOpacity() == 1.0,
+                "reduced transparency code card resolves opaque no-blur surface");
+        check(alpha(reducedCardImg.getRGB(headerEmptyX, headerEmptyY)) == 255,
+                "reduced transparency code card stays opaque");
+
+        // Radius none corner and disabled state.
+        AetherCodeCard roundedCard = new AetherCodeCard(onTheme, "x", "text", "");
+        AetherCodeCard squareCard = new AetherCodeCard(onTheme, "x", "text", "");
+        squareCard.setRadiusModeOverride(RadiusMode.NONE);
+        check(roundedCard.effectiveRadius(RadiusShape.PANEL) == 24
+                        && squareCard.effectiveRadius(RadiusShape.PANEL) == 0,
+                "code card radius modes follow PANEL bucket");
+        BufferedImage roundedCardImg = render(roundedCard, sampleW, sampleH);
+        BufferedImage squareCardImg = render(squareCard, sampleW, sampleH);
+        check(alpha(squareCardImg.getRGB(chrome + 2, chrome + 2))
+                        > alpha(roundedCardImg.getRGB(chrome + 2, chrome + 2)),
+                "code card radius none fills outer corner more than default radius");
+        AetherCodeCard disabledCard = new AetherCodeCard(onTheme, "a.java", "java", "class A {}");
+        disabledCard.setEnabled(false);
+        BufferedImage disabledCardImg = render(disabledCard);
+        check(maxAlpha(disabledCardImg) > 40 && maxAlpha(disabledCardImg) <= 160,
+                "disabled code card rendered at reduced alpha (" + maxAlpha(disabledCardImg) + ")");
+        int disabledCopies = disabledCard.isCopied() ? 1 : 0;
+        disabledCard.performCopy();
+        check(!disabledCard.isCopied() && disabledCopies == 0,
+                "disabled code card ignores copy action");
     }
 
     // ------------------------------------------------------------------ sample output & helpers
