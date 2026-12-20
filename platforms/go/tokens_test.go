@@ -990,6 +990,20 @@ func TestCodeCardChartTokens(t *testing.T) {
 		t.Fatalf("unknown chart type must fall back to line")
 	}
 
+	noLabels := NewChart(theme, ChartLine)
+	if idx := noLabels.AddSeries("S", 1); idx != -1 {
+		t.Fatalf("empty labels must reject non-empty series values")
+	}
+	if idx := noLabels.AddSeries("S"); idx != 0 {
+		t.Fatalf("empty labels must accept empty series values, got %d", idx)
+	}
+	if noLabels.SetSeriesValues(0, 1) {
+		t.Fatalf("empty labels must reject non-empty SetSeriesValues")
+	}
+	if !noLabels.SetSeriesValues(0) {
+		t.Fatalf("empty labels must accept empty SetSeriesValues")
+	}
+
 	chart.SetLabels("A", "B", "C")
 	if idx := chart.AddSeries(" ", 1, 2, 3); idx != -1 {
 		t.Fatalf("blank series name must be rejected")

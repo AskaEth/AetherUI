@@ -3753,6 +3753,21 @@ func TestChartRendering(t *testing.T) {
 		t.Fatalf("ChartValueMissing predicate wrong")
 	}
 
+	// Series length validation is unconditional, even with empty labels.
+	preLabels := NewChart(theme, ChartLine)
+	if idx := preLabels.AddSeries("NO_LABELS", 1); idx != -1 {
+		t.Fatalf("series values must be rejected when labels are empty")
+	}
+	if idx := preLabels.AddSeries("NO_LABELS"); idx != 0 {
+		t.Fatalf("empty values should match empty labels, got index %d", idx)
+	}
+	if preLabels.SetSeriesValues(0, 1) {
+		t.Fatalf("SetSeriesValues must reject values when labels are empty")
+	}
+	if !preLabels.SetSeriesValues(0) {
+		t.Fatalf("SetSeriesValues with empty values should match empty labels")
+	}
+
 	labels := []string{"09:00", "09:05", "09:10", "09:15"}
 	chart.SetLabels(labels...)
 	if idx := chart.AddSeries("", 1, 2, 3, 4); idx != -1 {
@@ -3793,6 +3808,12 @@ func TestChartRendering(t *testing.T) {
 	}
 	if _, ok := chart.ValueAt(9, 0); ok {
 		t.Fatalf("out-of-range series must report missing")
+	}
+	if chart.SetSeriesValues(0, 1, 2, 3) {
+		t.Fatalf("SetSeriesValues must reject mismatched label length")
+	}
+	if !chart.SetSeriesValues(0, 120, 132, ChartMissing, 144) {
+		t.Fatalf("SetSeriesValues with matching label length should succeed")
 	}
 
 	chart.SetSelectedIndex(2)
@@ -3896,6 +3917,81 @@ func TestChartRendering(t *testing.T) {
 		t.Fatalf("chart must draw title/axis/legend/summary text")
 	}
 
+	// Bottom time labels draw labels[0] left and labels[n-1] right in the reserved band.
+	timesChart := NewChart(theme, ChartLine)
+	timesChart.Title = chart.Title
+	timesChart.Unit = chart.Unit
+	timesChart.SetLabels("XS00", "09:05", "09:10", "XS15")
+	timesChart.AddSeries("SEARCH", 120, 132, ChartMissing, 144)
+	timesChart.AddSeries("AUTH", 88, 91, 95, 89)
+	timesChart.AddSeries("CACHE", 10, math.NaN(), 12, 14)
+	timesChart.AddSeries("EDGE", 1, 2, 3, math.Inf(1))
+	timesChart.SelectedIndex = chart.SelectedIndex
+	timesChart.Rect = chart.Rect
+	timesImg := newImage(w, h)
+	timesChart.Draw(timesImg)
+	contentY := inset
+	timesY := contentY + RoleBody.LineHeight() + chartLegendTopGap + RoleCaption.LineHeight() +
+		chartFrameGap + chartPlotHeight + chartTimesGap
+	timesBand := Rect{inset, timesY, w - inset*2, RoleCaption.LineHeight()}
+	regionDiff := func(a, b *image.NRGBA, r Rect) int {
+		count := 0
+		for y := r.Y; y < r.Y+r.H && y < a.Bounds().Dy(); y++ {
+			for x := r.X; x < r.X+r.W && x < a.Bounds().Dx(); x++ {
+				ca, cb := a.NRGBAAt(x, y), b.NRGBAAt(x, y)
+				delta := func(p, q uint8) int {
+					if p > q {
+						return int(p - q)
+					}
+					return int(q - p)
+				}
+				if delta(ca.R, cb.R) > 2 || delta(ca.G, cb.G) > 2 ||
+					delta(ca.B, cb.B) > 2 || delta(ca.A, cb.A) > 2 {
+					count++
+				}
+			}
+		}
+		return count
+	}
+	if regionDiff(lineImg, timesImg, timesBand) <= 5 {
+		t.Fatalf("chart must draw bottom time labels in reserved band")
+	}
+	if regionDiff(lineImg, timesImg, Rect{0, 0, w, timesBand.Y}) != 0 ||
+		regionDiff(lineImg, timesImg, Rect{0, timesBand.Y + timesBand.H, w, h - timesBand.Y - timesBand.H}) != 0 {
+		t.Fatalf("changing first/last labels should only change the bottom time band")
+	}
+	axisWidth := 0
+	for _, axisLabel := range []string{formatChartNumber(144), formatChartNumber(72), formatChartNumber(0)} {
+		tw, _ := MeasureText(axisLabel, RoleCaption.Size())
+		if tw > axisWidth {
+			axisWidth = tw
+		}
+	}
+	if axisWidth > 0 {
+		axisWidth += chartAxisGap
+	}
+	minTimeX, maxTimeX := w, -1
+	for y := timesBand.Y; y < timesBand.Y+timesBand.H; y++ {
+		for x := timesBand.X; x < timesBand.X+timesBand.W; x++ {
+			c := lineImg.NRGBAAt(x, y)
+			if int(c.A) >= 64 && near(c, theme.Color(ColorMuted), 10) {
+				if x < minTimeX {
+					minTimeX = x
+				}
+				if x > maxTimeX {
+					maxTimeX = x
+				}
+			}
+		}
+	}
+	expectedLeftX := inset + axisWidth
+	if minTimeX < expectedLeftX || minTimeX > expectedLeftX+4 {
+		t.Fatalf("first time label must be left aligned to plot: minX=%d want ~%d", minTimeX, expectedLeftX)
+	}
+	if maxTimeX < w-inset-2 {
+		t.Fatalf("last time label must be right aligned to content: maxX=%d want ~%d", maxTimeX, w-inset-1)
+	}
+
 	// Hiding a series changes rendering and selection changes the summary.
 	chart.SetSeriesHidden(1, true)
 	hiddenImg := newImage(w, h)
@@ -3968,6 +4064,9 @@ func TestChartRendering(t *testing.T) {
 	typeChart.Draw(typeSpark)
 	if diffPixels(typeLine, typeSpark) <= 20 {
 		t.Fatalf("sparkline must differ from line chart")
+	}
+	if countNear(typeSpark, theme.Color(ColorMuted), 10, 64) != 0 {
+		t.Fatalf("sparkline must not draw axis or bottom time labels")
 	}
 
 	// Empty/all-missing data still draws title and NO DATA state.

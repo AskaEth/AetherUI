@@ -152,8 +152,8 @@ func (c *AetherChart) ensureHidden() {
 }
 
 // AddSeries appends a series when the name is non-empty, unique, there are fewer than
-// four series and the value count matches the configured labels length. It returns the
-// series index, or -1 when rejected.
+// four series and the value count unconditionally equals len(Labels) (empty labels accept
+// only zero values). It returns the series index, or -1 when rejected.
 func (c *AetherChart) AddSeries(name string, values ...float64) int {
 	if len(c.Series) >= chartMaxSeries || strings.TrimSpace(name) == "" {
 		return -1
@@ -163,7 +163,7 @@ func (c *AetherChart) AddSeries(name string, values ...float64) int {
 			return -1
 		}
 	}
-	if len(c.Labels) > 0 && len(values) != len(c.Labels) {
+	if len(values) != len(c.Labels) {
 		return -1
 	}
 	c.Series = append(c.Series, ChartSeries{Name: name, Values: append([]float64(nil), values...)})
@@ -172,11 +172,13 @@ func (c *AetherChart) AddSeries(name string, values ...float64) int {
 	return len(c.Series) - 1
 }
 
+// SetSeriesValues replaces a series' values when the length unconditionally matches
+// len(Labels) (empty labels accept only zero values).
 func (c *AetherChart) SetSeriesValues(index int, values ...float64) bool {
 	if index < 0 || index >= len(c.Series) {
 		return false
 	}
-	if len(c.Labels) > 0 && len(values) != len(c.Labels) {
+	if len(values) != len(c.Labels) {
 		return false
 	}
 	c.Series[index].Values = append([]float64(nil), values...)
@@ -555,6 +557,9 @@ func (c *AetherChart) paint(layer *image.NRGBA) {
 		DrawTextCentered(layer, "NO DATA", RoleControl.Size(), palette.Color(ColorMuted),
 			Rect{plot.X, plot.Y, plot.W, plot.H}, false)
 	}
+	if !spark && hasData && n > 0 && plot.W > 0 && plot.H > 0 {
+		c.drawTimes(layer, content, plot, n, palette)
+	}
 
 	summaryY := y + plotH + timesH + chartSummaryGap
 	summary := c.SummaryText()
@@ -630,6 +635,43 @@ func (c *AetherChart) drawLegendItem(layer *image.NRGBA, content Rect, item char
 			[]chartPoint{{float64(textX), strikeY}, {float64(textX + minInt(tw, maxTextW)), strikeY}},
 			WithAlpha(palette.Color(ColorMuted), 0.65), 1.0, nil)
 	}
+}
+
+func (c *AetherChart) drawTimes(layer *image.NRGBA, content, plot Rect, n int, palette Palette) {
+	if n <= 0 || plot.W <= 0 {
+		return
+	}
+	size := RoleCaption.Size()
+	color := palette.Color(ColorMuted)
+	lineH := RoleCaption.LineHeight()
+	y := plot.Y + plot.H + chartTimesGap
+	if y+lineH > content.Y+content.H {
+		return
+	}
+	maxW := plot.W
+	if n > 1 {
+		maxW = maxInt(1, plot.W/2)
+	}
+	first := fitTextWidth(c.Labels[0], size, maxW)
+	if first != "" {
+		DrawTextLeft(layer, first, size, color, plot.X, Rect{plot.X, y, maxW, lineH}, false)
+	}
+	if n < 2 {
+		return
+	}
+	last := fitTextWidth(c.Labels[n-1], size, maxW)
+	if last == "" {
+		return
+	}
+	lw, _ := MeasureText(last, size)
+	x := plot.X + plot.W - lw
+	if x < plot.X {
+		x = plot.X
+	}
+	if x+lw > content.X+content.W {
+		x = maxInt(content.X, content.X+content.W-lw)
+	}
+	DrawTextLeft(layer, last, size, color, x, Rect{x, y, lw, lineH}, false)
 }
 
 func (c *AetherChart) drawAxis(layer *image.NRGBA, content, plot Rect,
