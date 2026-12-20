@@ -49,6 +49,57 @@
     input.style.setProperty('--played', (100 * input.valueAsNumber / input.max) + '%');
   }
 
+  // 直接接管 range 的指针交互：点击轨道任意位置即预览定位，拖动期间捕获指针，松手提交。
+  function pointerRange(input) {
+    let active = null;
+    function valueAt(clientX) {
+      const min = Number(input.min) || 0;
+      const max = Number(input.max);
+      if (!Number.isFinite(max) || max <= min) return min;
+      const rect = input.getBoundingClientRect();
+      const pad = Math.min(7, rect.width / 2);
+      const span = Math.max(1, rect.width - pad * 2);
+      const ratio = Math.min(1, Math.max(0, (clientX - rect.left - pad) / span));
+      let value = min + ratio * (max - min);
+      const step = Number(input.step);
+      if (input.step !== 'any' && Number.isFinite(step) && step > 0) {
+        value = min + Math.round((value - min) / step) * step;
+      }
+      return Math.max(min, Math.min(max, value));
+    }
+    function apply(clientX) {
+      const value = String(valueAt(clientX));
+      if (input.value === value) return;
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    input.addEventListener('pointerdown', event => {
+      if (input.disabled || event.isPrimary === false || event.button > 0) return;
+      event.preventDefault();
+      active = event.pointerId;
+      input.focus({ preventScroll: true });
+      try { input.setPointerCapture(event.pointerId); } catch {}
+      apply(event.clientX);
+    });
+    input.addEventListener('pointermove', event => {
+      if (event.pointerId !== active) return;
+      event.preventDefault();
+      apply(event.clientX);
+    });
+    input.addEventListener('pointerup', event => {
+      if (event.pointerId !== active) return;
+      active = null;
+      try { input.releasePointerCapture(event.pointerId); } catch {}
+      apply(event.clientX);
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    input.addEventListener('pointercancel', event => {
+      if (event.pointerId !== active) return;
+      active = null;
+      try { input.releasePointerCapture(event.pointerId); } catch {}
+    });
+  }
+
   function mountTransport(root, player, { compact = false } = {}) {
     const audio = player.audio;
     const life = new AbortController();
@@ -100,6 +151,7 @@
     const elapsed = element('span', 'ae-transport-elapsed');
     const total = element('span', 'ae-transport-total');
     const seek = range('播放进度', 1, 'any');
+    pointerRange(seek);
     timeline.dir = 'ltr';
     timeline.append(elapsed, seek, total);
 
@@ -120,6 +172,7 @@
 
       const sound = element('div', 'ae-transport-sound');
       const volume = range('音量', 100, 1);
+      pointerRange(volume);
       const percent = element('span', 'ae-transport-percent');
       const mute = button('volume', '静音', () => {
         if (audio.volume === 0) {
@@ -176,7 +229,7 @@
       seek.style.setProperty('--buffered', stops.length ? `linear-gradient(to right, ${stops.join(',')})` : 'none');
     }
 
-    // 拖动时只预览，松手或键盘提交时再定位，避免 timeupdate 把滑块拉回。
+    // 拖动期间只预览当前位置，松手或键盘提交时再定位，避免 timeupdate 把滑块拉回。
     listen(seek, 'input', () => {
       preview = true;
       updateTime();

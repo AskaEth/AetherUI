@@ -105,6 +105,40 @@
               z-index 0ms;
   cursor: pointer;
 }
+.ae-timed-text[data-ae-align="center"] .ae-timed-text-line {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: .5rem;
+  text-align: center;
+}
+.ae-timed-text[data-ae-align="center"] .ae-timed-text-time { flex: none; }
+.ae-timed-text[data-ae-align="center"] .ae-timed-text-words {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-align: center;
+}
+.ae-timed-text[data-ae-align="right"] .ae-timed-text-line {
+  grid-template-columns: minmax(0, 1fr) min(3.25rem, 28%);
+  grid-template-areas: 'words time';
+  text-align: right;
+}
+.ae-timed-text[data-ae-align="right"] .ae-timed-text-words {
+  grid-area: words;
+  justify-self: end;
+  text-align: right;
+}
+.ae-timed-text[data-ae-align="right"] .ae-timed-text-time {
+  grid-area: time;
+  justify-self: end;
+  text-align: right;
+}
+.ae-timed-text[data-ae-align="center"] .ae-timed-text-plain { text-align: center; }
+.ae-timed-text[data-ae-align="right"] .ae-timed-text-plain { text-align: right; }
+.ae-timed-text[data-ae-align="right"] .ae-timed-text-empty {
+  place-content: center end;
+  text-align: right;
+}
 .ae-timed-text .ae-timed-text-view:not(.is-browsing) .ae-timed-text-line[data-timed-text-distance="1"] {
   opacity: .8;
   filter: blur(.1px);
@@ -181,6 +215,10 @@
     gap: .35rem;
     padding-inline: 6px;
     font-size: .9375rem;
+  }
+  .ae-timed-text[data-ae-align="center"] .ae-timed-text-line { gap: .35rem; }
+  .ae-timed-text[data-ae-align="right"] .ae-timed-text-line {
+    grid-template-columns: minmax(0, 1fr) min(2.8rem, 25%);
   }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
