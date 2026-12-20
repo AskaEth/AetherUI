@@ -55,10 +55,12 @@ import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Native-painted tab strip with optional content panels. The tab list is a frosted control
- * surface; the selected tab raises a soft-shadowed surface with an accent underline while
- * its selection animates with the shared slow duration/ease curve (reduced motion jumps).
- * Keyboard arrows, Home and End move selection. No border and no inner shadow.
+ * Native-painted tab strip with optional content panels. The tab list is a frosted container
+ * surface that follows ContainerMode (OFF by default: no background, gradient, blur or
+ * shadow while keeping layout, radius and tab states); the selected tab raises a
+ * soft-shadowed surface with an accent underline while its selection animates with the
+ * shared slow duration/ease curve (reduced motion jumps). Keyboard arrows, Home and End
+ * move selection. No border and no inner shadow.
  */
 public class AetherTabs extends AetherComponent {
     private static final long serialVersionUID = 1L;
@@ -564,10 +566,13 @@ public class AetherTabs extends AetherComponent {
                         listHeight + AetherPainter.CONTROL_CHROME * 2),
                 AetherPainter.CONTROL_CHROME, radius);
 
-        AetherPainter.paintSoftShadow(g2, listShape, radius, Tokens.shadowDirectional(mode));
-        AetherPainter.paintGlassSurface(g2, listShape, theme(), style,
-                palette.color(ColorRole.SURFACE), palette.color(ColorRole.MIST),
-                palette.color(ColorRole.PEACH), style.fillOpacity(), true);
+        if (isContainerSurfaceVisible()) {
+            AetherPainter.paintSoftShadow(g2, listShape, radius,
+                    Tokens.shadowDirectional(mode), theme());
+            AetherPainter.paintGlassSurface(g2, listShape, theme(), style,
+                    palette.color(ColorRole.SURFACE), palette.color(ColorRole.MIST),
+                    palette.color(ColorRole.PEACH), style.fillOpacity(), true);
+        }
 
         double tabRadius = Math.min(effectiveRadius(RadiusShape.MICRO), tabHeight() / 2.0);
         boolean focusVisible = isFocusRingVisible();
@@ -611,7 +616,7 @@ public class AetherTabs extends AetherComponent {
                 g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER,
                         (float) Math.max(0.0, Math.min(1.0, progress))));
                 ShadowSpec selectedShadow = Tokens.shadows(mode).get(0);
-                AetherPainter.paintSoftShadow(g2, selectedRect, tabRadius, selectedShadow);
+                AetherPainter.paintSoftShadow(g2, selectedRect, tabRadius, selectedShadow, theme());
                 AetherPainter.paintGlassSurface(g2, selectedRect, theme(), style,
                         palette.color(ColorRole.SURFACE), palette.color(ColorRole.MIST),
                         palette.color(ColorRole.PEACH), style.fillOpacity(), true);

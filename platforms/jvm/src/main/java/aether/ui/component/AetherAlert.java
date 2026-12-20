@@ -167,7 +167,7 @@ public class AetherAlert extends AetherComponent {
                 new Rectangle2D.Double(0, 0, width, height), AetherPainter.CONTROL_CHROME, radius);
 
         List<ShadowSpec> shadows = Tokens.shadows(theme().themeMode());
-        AetherPainter.paintSoftShadow(g2, shape, radius, shadows.get(0));
+        AetherPainter.paintSoftShadow(g2, shape, radius, shadows.get(0), theme());
 
         Color base;
         Color textColor;

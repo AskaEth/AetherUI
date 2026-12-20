@@ -391,7 +391,7 @@ public class AetherButton extends AetherComponent {
             directional = new ShadowSpec(directional.x() + 1, directional.y() + 1, directional.blur() + 2,
                     directional.spread(), directional.rgb(), Math.min(1.0, directional.opacity() * 1.15));
         }
-        AetherPainter.paintSoftShadow(g2, shape, radius, directional);
+        AetherPainter.paintSoftShadow(g2, shape, radius, directional, theme());
         if (focusVisible) {
             AetherPainter.paintFocusShadow(g2, shape, radius, accent);
         }

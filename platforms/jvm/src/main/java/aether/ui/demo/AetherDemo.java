@@ -17,6 +17,7 @@ import aether.ui.render.SurfaceResolver;
 import aether.ui.render.SurfaceStyle;
 import aether.ui.token.AetherTheme;
 import aether.ui.token.ColorRole;
+import aether.ui.token.ContainerMode;
 import aether.ui.token.PaletteName;
 import aether.ui.token.SurfaceMode;
 import aether.ui.token.ThemeMode;
@@ -257,6 +258,7 @@ public final class AetherDemo {
 
         private GlassCard card(int x, int y, int width, int height) {
             GlassCard card = new GlassCard(theme);
+            card.setContainerModeOverride(ContainerMode.ON);
             card.setBounds(x, y, width, height);
             add(card);
             return card;

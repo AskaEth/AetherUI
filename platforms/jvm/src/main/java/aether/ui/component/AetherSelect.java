@@ -886,7 +886,7 @@ public class AetherSelect extends AetherComponent {
                     directional.blur() + 2, directional.spread(), directional.rgb(),
                     Math.min(1.0, directional.opacity() * 1.25));
         }
-        AetherPainter.paintSoftShadow(g2, shape, radius, directional);
+        AetherPainter.paintSoftShadow(g2, shape, radius, directional, theme());
         if (focusVisible) {
             AetherPainter.paintFocusShadow(g2, shape, radius, accent);
         }
@@ -1117,7 +1117,8 @@ public class AetherSelect extends AetherComponent {
             double radius = effectiveRadius(RadiusShape.CONTROL);
             RoundRectangle2D.Double shape = AetherPainter.insetRounded(
                     new Rectangle2D.Double(0, 0, width, height), chrome, radius);
-            AetherPainter.paintShadows(g2, shape, radius, Tokens.shadowsFloat(theme().themeMode()));
+            AetherPainter.paintShadows(g2, shape, radius,
+                    Tokens.shadowsFloat(theme().themeMode()), theme());
             AetherPainter.paintGlassSurface(g2, shape, theme(), style,
                     palette.color(ColorRole.SURFACE), palette.color(ColorRole.MIST),
                     palette.color(ColorRole.PEACH), style.fillOpacity(), true);

@@ -404,7 +404,7 @@ public class AetherTextArea extends AetherComponent {
                     directional.blur() + 2, directional.spread(), directional.rgb(),
                     Math.min(1.0, directional.opacity() * 1.25));
         }
-        AetherPainter.paintSoftShadow(g2, shape, radius, directional);
+        AetherPainter.paintSoftShadow(g2, shape, radius, directional, theme());
         if (focusVisible) {
             AetherPainter.paintFocusShadow(g2, shape, radius, accent);
         }

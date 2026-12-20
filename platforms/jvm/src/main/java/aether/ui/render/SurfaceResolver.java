@@ -17,10 +17,11 @@ import aether.ui.token.TransparencyLevel;
  *
  * <p>Rules:
  * <ul>
- *   <li>Translucency requires backdrop capability, no reduced-transparency flag, a non-reduced
- *       transparency level and a surface mode other than solid.</li>
+ *   <li>Translucency requires backdrop capability, no reduced-transparency flag, no high-contrast
+ *       preference, a non-reduced transparency level and a surface mode other than solid.</li>
  *   <li>When translucency is unavailable the surface paints opaque (fill 1), blur 0, while
- *       keeping in-surface tint (wash) and state feedback, matching reducedTransparency.</li>
+ *       keeping in-surface tint (wash) and state feedback, matching reducedTransparency.
+ *       High contrast additionally drops the wash gradient.</li>
  *   <li>Semantic action/status fills keep the palette colour and use at least the surface
  *       mode's controlOpacity for legibility (max of controlOpacity and level state opacity).</li>
  * </ul>
@@ -36,6 +37,7 @@ public final class SurfaceResolver {
 
         boolean translucent = theme.backdropBlurAvailable()
                 && !theme.reducedTransparency()
+                && !theme.highContrast()
                 && !level.isReduced()
                 && mode != SurfaceMode.SOLID;
 
@@ -52,6 +54,7 @@ public final class SurfaceResolver {
         int blur = translucent ? mode.blurRadius() : Tokens.REDUCED_BLUR;
 
         TransparencyLevel washLevel = level.isReduced() ? TransparencyLevel.MICA : level;
+        boolean wash = !theme.highContrast();
         return new SurfaceStyle(
                 mode,
                 level,
@@ -62,9 +65,9 @@ public final class SurfaceResolver {
                 soft,
                 track,
                 hover,
-                washLevel.washStartOpacity(),
-                washLevel.washMiddleOpacity(),
-                washLevel.washEndOpacity(),
+                wash ? washLevel.washStartOpacity() : 0.0,
+                wash ? washLevel.washMiddleOpacity() : 0.0,
+                wash ? washLevel.washEndOpacity() : 0.0,
                 blur);
     }
 }

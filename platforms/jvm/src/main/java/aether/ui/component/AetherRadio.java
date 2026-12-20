@@ -393,7 +393,7 @@ public class AetherRadio extends AetherComponent {
             shadow = new ShadowSpec(shadow.x(), shadow.y() + 1, shadow.blur() + 2, shadow.spread(),
                     shadow.rgb(), Math.min(1.0, shadow.opacity() * 1.4));
         }
-        AetherPainter.paintSoftShadow(g2, box, radius, shadow);
+        AetherPainter.paintSoftShadow(g2, box, radius, shadow, theme());
         if (focusVisible) {
             AetherPainter.paintFocusShadow(g2, box, radius, accent);
         }
