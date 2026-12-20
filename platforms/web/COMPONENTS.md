@@ -54,12 +54,12 @@
 | 按钮 Button | `.ae-btn`、`.ae-btn-primary`、`.ae-btn-soft`、`.ae-btn-ghost`、`.ae-btn-danger`、`.ae-btn-sm`、`.ae-btn-lg`、`.ae-btn-icon` | `<button class="ae-btn ae-btn-primary" type="button">保存</button>`。不可逆操作配 `.ae-btn-danger` 并先确认。 |
 | 输入框 Input | `.ae-input`、`.ae-textarea`、`.ae-select` | `<label>名称<input class="ae-input" required></label>`。错误时设 `aria-invalid="true"` 并关联说明。 |
 | 搜索框 SearchField | `.ae-input[type="search"]` + 图标组合（无独立 `.ae-search` 类） | 用 `.ae-field-control` 包裹图标与输入框：`<div class="ae-field-control"><svg aria-hidden="true">…</svg><input class="ae-input" type="search" aria-label="搜索"></div>`。页面监听 `input` 事件筛选列表。 |
-| 开关 / 复选 / 单选 / 滑块 | `.ae-switch`、`.ae-check`、`.ae-radio`、`.ae-range` | `<label><input class="ae-switch" type="checkbox" role="switch"> 启用</label>`；`aether.js` 为缺少 `role` 的 `.ae-switch` 补充 `role="switch"`。 |
+| 开关 / 复选 / 单选 / 滑块 | `.ae-switch`、`.ae-check`、`.ae-radio`、`.ae-range` | `<label><input class="ae-switch" type="checkbox" role="switch"> 启用</label>`；`aether.js` 为缺少 `role` 的 `.ae-switch` 补充 `role="switch"`，并为 `.ae-range` 在初始与 `input` / `change` 时同步 `--played` 进度变量，用主色绘制已走过部分。滑块容器自身透明、无背景模糊与阴影。 |
 | 表单 Form / SettingsForm | `.ae-form`、`.ae-field`、`.ae-field-label`、`.ae-field-control`、`.ae-field-hint`、`.ae-field-error`、`.ae-field-row`、`.ae-field-group`、`.ae-fieldset`、`.ae-form-actions` | `<form class="ae-form">…</form>`；设置页使用 `.ae-field-row`（标签在左、控件在右，窄屏折行）组合开关、选择框与滑块。无内置提交逻辑。 |
 | 徽标 Badge | `.ae-badge` | `<span class="ae-badge">草稿</span>`。 |
 | 状态徽标 StatusBadge | `.ae-badge` + `.ae-success` / `.ae-warning` / `.ae-danger` | `<span class="ae-badge ae-success">已连接</span>`；角色标签、需要重启标签等都用此组合，不加新类。 |
 | 提示条 Alert | `.ae-alert` + `.ae-success` / `.ae-warning` / `.ae-danger` | `<div class="ae-alert ae-warning" role="status">…</div>`。 |
-| 进度指示 ProgressIndicator | `.ae-progress`、`.ae-spinner`、`.ae-spinner-sm`、`.ae-spinner-lg`、`.ae-sr-only` | `<progress class="ae-progress" max="100" value="68">68%</progress>`；未知进度用 `<span class="ae-spinner" role="status" aria-label="扫描中"></span>` 或省略 `value` 的进度条。 |
+| 进度指示 ProgressIndicator | `.ae-progress`、`.ae-spinner`、`.ae-spinner-sm`、`.ae-spinner-lg`、`.ae-spinner-orbit`、`.ae-spinner-prism`、`.ae-spinner-fold`、`.ae-spinner-echo`、`.ae-sr-only` | `<progress class="ae-progress" max="100" value="68">68%</progress>`；未知进度用 `<span class="ae-spinner" role="status" aria-label="扫描中"></span>` 或省略 `value` 的进度条。`.ae-spinner-orbit`（轨道）、`.ae-spinner-prism`（棱镜折面）、`.ae-spinner-fold`（玻璃折板）与 `.ae-spinner-echo`（同心回声）为纯 CSS 几何变体，共享尺寸与颜色变量，尊重减少动效与强制颜色。 |
 | 加载骨架 Skeleton | `.ae-skeleton`、`.ae-skeleton-text`、`.ae-skeleton-block`、`.ae-skeleton-circle` | `<div class="ae-skeleton ae-skeleton-block" aria-hidden="true"></div>`；容器设 `aria-busy="true"`，结束后替换为真实内容。 |
 
 ## 布局、导航与容器
@@ -77,7 +77,8 @@
 | 标签页 Tabs | `.ae-tabs`、`[role="tablist"]`、`.ae-tab`、`[role="tabpanel"]` | 按 WAI-ARIA 写出 `tab` / `tabpanel` 与 `aria-selected`、`aria-controls`、`hidden`；`aether.js` 在首次就绪时绑定方向键与面板切换。 |
 | 列表 List / DataList（播放列表列表视图） | `.ae-list`、`.ae-list-item`、`.ae-list-item-leading`、`.ae-list-item-body`、`.ae-list-item-title`、`.ae-list-item-meta`、`.ae-list-item-trailing` | `<ul class="ae-list"><li><button type="button" class="ae-list-item" aria-current="true"><span class="ae-list-item-body"><span class="ae-list-item-title">曲目</span><span class="ae-list-item-meta">艺人</span></span></button></li></ul>`；当前项用 `aria-current` 或 `aria-selected="true"`。通用媒体列表另有 `mountList`，见下节。 |
 | 表格 DataTable | `.ae-table`、`.ae-data-scroll` | 宽表或长表套可聚焦滚动容器：`<div class="ae-data-scroll" tabindex="0" role="region" aria-label="用户表格"> <table class="ae-table">…</table></div>`；`caption` 说明数据，表头用 `scope`。 |
-| 详情头图 DetailHeader / Hero | `.ae-detail-header`、`.ae-detail-cover`、`.ae-detail-content`、`.ae-detail-eyebrow`、`.ae-detail-title`、`.ae-detail-description`、`.ae-detail-meta`、`.ae-detail-actions` | 专辑详情头图：`<header class="ae-detail-header"><div class="ae-detail-cover"><img …></div><div class="ae-detail-content"><p class="ae-detail-eyebrow">专辑</p><h1 class="ae-detail-title">…</h1><ul class="ae-detail-meta">…</ul><div class="ae-detail-actions">…</div></div></header>`。 |
+| 详情头图 DetailHeader / Hero | `.ae-detail-header`、`.ae-detail-cover`、`.ae-detail-content`、`.ae-detail-eyebrow`、`.ae-detail-title`、`.ae-detail-description`、`.ae-detail-meta`、`.ae-detail-actions` | 专辑详情头图：`<header class="ae-detail-header"><div class="ae-detail-cover"><img …></div><div class="ae-detail-content"><p class="ae-detail-eyebrow">专辑</p><h1 class="ae-detail-title">…</h1><ul class="ae-detail-meta">…</ul><div class="ae-detail-actions">…</div></div></header>`。`.ae-detail-cover` 可放封面图或 `aria-hidden="true"` 的装饰几何 SVG。 |
+| 内容面板 ContentPanel | `.ae-content-panel`、`data-ae-align="left\|center\|right"`、`.ae-content-panel-title`、`.ae-content-panel-body`、`.ae-content-panel-actions` | `<section class="ae-content-panel ae-card" data-ae-align="center"><h3 class="ae-content-panel-title">…</h3><p class="ae-content-panel-body">…</p><div class="ae-content-panel-actions"><button class="ae-btn">…</button></div></section>`；可独立使用或与 `.ae-card` 组合，标题、正文与操作随对齐变化。`mountTimedText` 的 `align` 选项输出同名 `data-ae-align`。 |
 | 摘要 Summary（扫描结果摘要） | `.ae-summary`、`.ae-summary-header`、`.ae-summary-title`、`.ae-summary-note`、`.ae-summary-list` / `.ae-summary-grid`、`.ae-summary-item`、`.ae-summary-key`、`.ae-summary-value`、`.ae-summary-meta`、`.ae-summary-rows`、`.ae-summary-row` | 用 `<dl class="ae-summary-list">` 与 `.ae-summary-item` 展示键值；`.ae-summary-value` 可加 `.ae-success` / `.ae-warning` / `.ae-danger`。 |
 | 统计卡 StatCard / MetricCard（管理统计卡片） | `.ae-stat`、`.ae-stat-header`、`.ae-stat-label`、`.ae-stat-value`、`.ae-stat-trend`、`.ae-stat-meta`、`.ae-stat-footer` | `<article class="ae-stat"><div class="ae-stat-header"><span class="ae-stat-label">曲目</span><span class="ae-stat-trend ae-success">+12</span></div><strong class="ae-stat-value">1,280</strong><p class="ae-stat-meta">本次扫描</p></article>`。 |
 | 空状态 EmptyState | `.ae-empty-state`、`.ae-empty-state-icon`、`.ae-empty-state-title`、`.ae-empty-state-description`、`.ae-empty-state-actions` | 内含标题、说明与下一步按钮；可加 `.ae-success` / `.ae-warning` / `.ae-danger` 改变图标颜色。 |
@@ -103,7 +104,7 @@
 | `Aether.media.createPlayer(audio)` | 原生 `<audio>` | 播放器实例，见下节。 |
 | `Aether.media.mountTransport(root, player, options?)` | 空容器、播放器、`{ compact?: boolean }` | 返回清理函数。 |
 | `Aether.media.mountList(root, player, options?)` | 空容器、播放器、`{ variant?: 'queue', heading?, addLabel?, searchPlaceholder?, … }` | 返回清理函数；`variant: 'queue'` 为播放队列。 |
-| `Aether.media.mountTimedText(root, player, options?)` | 空容器、播放器、`{ textKey?, heading?, … }` | 返回清理函数；默认读取 `track.timedText`。 |
+| `Aether.media.mountTimedText(root, player, options?)` | 空容器、播放器、`{ textKey?, heading?, align?: 'left' \| 'center' \| 'right', … }` | 返回清理函数；默认读取 `track.timedText`。`align` 默认 `left`，输出 `data-ae-align`，与 `.ae-content-panel[data-ae-align]` 契约一致。 |
 
 ## 通用媒体组件 `dist/media/`
 
@@ -111,7 +112,7 @@
 | --- | --- | --- |
 | 播放器 MediaPlayer | `dist/media/player.js` → `Aether.media.createPlayer(audio)`；控制条 `transport.css` + `mountTransport` | `const p = Aether.media.createPlayer(document.querySelector('audio')); const stop = Aether.media.mountTransport(root, p);`。实例提供 `setTracks`、`addFiles`、`play`、`pause`、`toggle`、`seek`、`next`、`previous`、`setRepeat`、`setShuffle`、`remove`、`subscribe`、`destroy`，只读属性 `audio`、`tracks`、`current`、`error`、`repeat`、`shuffle`。`mountTransport(root, p, { compact: true })` 挂载迷你播放条，定位与安全区由宿主负责。 |
 | 正在播放页 DetailView / NowPlayingView | 组合：`.ae-detail-header`（可选）+ `mountTransport` + `mountTimedText` / `mountList` | 无独立组件类；把同一播放器 `p` 传给控制条、列表与时间同步文本，组合为正在播放视图，切换显示时保留挂载。 |
-| 时间同步文本 ContentPanel / 歌词面板 | `dist/media/timed-text.css`、`timed-text.js` → `Aether.media.mountTimedText(root, p, options)` | 宿主放 `<div id="words"></div>`，调用 `mountTimedText(document.getElementById('words'), p, { heading: '歌词', textKey: 'lyrics' })`。外层可套 `.ae-card` 或 `.ae-drawer-body` 作为内容面板；通用组件不绑定音乐内容。 |
+| 时间同步文本 ContentPanel / 歌词面板 | `.ae-content-panel` + `data-ae-align="left\|center\|right"`；`dist/media/timed-text.css`、`timed-text.js` → `Aether.media.mountTimedText(root, p, options)` | 宿主放 `<div id="words"></div>`，调用 `mountTimedText(document.getElementById('words'), p, { heading: '歌词', textKey: 'lyrics', align: 'center' })`；`align` 支持 `left` / `center` / `right`，默认 `left`，输出 `data-ae-align`。外层可套 `.ae-content-panel`、`.ae-card` 或 `.ae-drawer-body`；通用组件不绑定音乐内容。 |
 | 媒体列表 / 播放列表 List | `dist/media/list.css`、`list.js` → `Aether.media.mountList(root, p, options)` | 默认列表视图提供搜索、分组、文件选择与当前项；`mountList(root, p, { variant: 'queue', heading: '播放队列' })` 为播放队列模式，支持移除与稳定顺序。静态列表也可直接用 `.ae-list`。 |
 | 媒体库路径编辑器 PathListEditor / CollectionEditor | **未提供独立组件或 API** | 当前发行包没有 `.ae-path-editor` / `.ae-collection-editor` 或对应 JS 工厂；请用 `.ae-form` + `.ae-field` + `.ae-list`（每行路径/目录条目，含移除按钮）+ `.ae-input` 与添加按钮组合，并保留后续正式组件项；不要把它们当作已实现的单一组件引用。 |
 
@@ -122,11 +123,12 @@
 | 播放器 | `Aether.media.createPlayer` + `mountTransport`（`dist/media/player.js`、`transport.*`） |
 | 正在播放页 | 组合：`.ae-detail-header` + `mountTransport` + `mountTimedText` / `mountList` |
 | 播放队列抽屉 | `.ae-dialog.ae-drawer` + `mountList(..., { variant: 'queue' })` |
-| 歌词面板 | `mountTimedText`（`timed-text.*`），外层 `.ae-card` 或 `.ae-drawer-body`（ContentPanel 组合） |
+| 歌词面板 | `mountTimedText`（`timed-text.*`）或 `.ae-content-panel` + `data-ae-align`，外层 `.ae-card` 或 `.ae-drawer-body`（ContentPanel 组合） |
+| 内容面板对齐 | `.ae-content-panel[data-ae-align="left\|center\|right"]` 或 `mountTimedText(..., { align })` |
 | 专辑卡片 / 艺人卡片 | `.ae-card` + `.ae-detail-cover` / `.ae-detail-actions` |
 | 曲目列表 | `.ae-list` / `.ae-list-item` 或 `mountList`（DataList 使用同一列表） |
 | 媒体库路径编辑器 | 未提供独立组件；用 `.ae-form` + `.ae-field` + `.ae-list` + `.ae-input` 组合或列为后续项 |
-| 扫描进度 | `.ae-progress`、`.ae-spinner` |
+| 扫描进度 | `.ae-progress`、`.ae-spinner`、`.ae-spinner-orbit` / `-prism` / `-fold` / `-echo` |
 | 管理统计卡片 | `.ae-stat`（MetricCard / StatCard 别名） |
 | 用户表格 | `.ae-table` + `.ae-data-scroll` 可滚动容器 |
 | 管理配置表单 | `.ae-form` + `.ae-field` / `.ae-field-row` / `.ae-fieldset` / `.ae-form-actions` |

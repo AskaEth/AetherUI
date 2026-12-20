@@ -202,6 +202,41 @@
     }, duration);
   }
 
+  function syncRangeProgress(range) {
+    if (!(range instanceof HTMLInputElement) || range.type !== 'range') return;
+    const rawMin = Number.parseFloat(range.min);
+    const rawMax = Number.parseFloat(range.max);
+    const low = Number.isFinite(rawMin) ? rawMin : 0;
+    const high = Number.isFinite(rawMax) ? rawMax : 100;
+    const value = Number.isFinite(range.valueAsNumber) ? range.valueAsNumber : Number.parseFloat(range.value);
+    const span = high - low;
+    const ratio = span > 0 && Number.isFinite(value) ? Math.min(1, Math.max(0, (value - low) / span)) : 0;
+    range.style.setProperty('--played', `${(ratio * 100).toFixed(2)}%`);
+  }
+
+  function setupRangeProgress() {
+    const syncAll = root => {
+      if (root instanceof Element && root.matches('.ae-range')) syncRangeProgress(root);
+      root.querySelectorAll?.('.ae-range').forEach(syncRangeProgress);
+    };
+    const syncEvent = event => {
+      const range = event.target instanceof Element ? event.target.closest('.ae-range[type="range"]') : null;
+      if (range) syncRangeProgress(range);
+    };
+    document.addEventListener('input', syncEvent, true);
+    document.addEventListener('change', syncEvent, true);
+    syncAll(document);
+    if (typeof MutationObserver === 'function' && document.body) {
+      new MutationObserver(records => {
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (node instanceof Element) syncAll(node);
+          }
+        }
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
   function setupRangePressFeedback() {
     function clear(event) {
       document.querySelectorAll('.ae-range[data-ae-pressed]').forEach(range => {
@@ -390,6 +425,7 @@
     document.querySelectorAll('.ae-tabs [role="tablist"]').forEach(setupTabs);
     document.querySelectorAll('details.ae-dropdown').forEach(setupDropdown);
     document.querySelectorAll('input.ae-switch[type="checkbox"]:not([role])').forEach(input => input.setAttribute('role', 'switch'));
+    setupRangeProgress();
     setupRangePressFeedback();
     setupDialogs();
   }
