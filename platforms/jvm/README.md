@@ -1,0 +1,196 @@
+# Aether UI · JVM / Java Swing 基础包
+
+Aether UI 的第二个语言/平台包：Java 17 + Swing，**零外部依赖**，包名 `aether.ui`。
+对应设计语言 **Aether Mist v0.1.0**（`language/v0.1.0`），本包版本 `0.1.0`。
+
+- 共享语义来自 `foundations/tokens.json` 与 `docs/design-language.md`；本包独立实现，不导入 Web 运行时。
+- 所有数值在 Java 常量中标注 token 来源路径；`src/verify` 会解析 `foundations/tokens.json` 逐项校验对齐。
+- 无内阴影、无实线边框；柔彩磨砂通过面内雾蓝/浅粉洗色、左上受光和单向柔影表达。
+
+## 文件结构
+
+```text
+platforms/jvm/
+├── README.md
+├── .gitignore
+└── src/
+    ├── main/java/aether/ui/
+    │   ├── Aether.java                     入口：版本、applyTheme
+    │   ├── token/
+    │   │   ├── Tokens.java                 共享设计值常量（带 token 路径注释）
+    │   │   ├── AetherTheme.java            不可变主题配置 + 独立外观控制轴
+    │   │   ├── ThemeMode.java              light / dark
+    │   │   ├── PaletteName.java            五套色卡（default/ice/blush/twilight/midnight）
+    │   │   ├── Palette.java                语义色解析结果
+    │   │   ├── PaletteValues.java          由 tokens.json palettes 生成的色值表
+    │   │   ├── ColorRole.java              26 个语义色角色
+    │   │   ├── SurfaceMode.java            solid / mica / frosted / ultra
+    │   │   ├── TransparencyLevel.java      mica / frosted / ultra / reduced
+    │   │   ├── RadiusMode.java             default / subtle / none
+    │   │   ├── RadiusShape.java            panel / control / micro 圆角桶
+    │   │   ├── Density.java                compact / comfortable / spacious
+    │   │   ├── Typography.java             展示/页标题/区块标题/正文/控件/注释
+    │   │   ├── Motion.java                 时长、缓动、按压缩放
+    │   │   └── ShadowSpec.java             阴影层描述
+    │   ├── render/
+    │   │   ├── AetherColors.java           透明度、混色、对比度工具
+    │   │   ├── Easing.java                 三次贝塞尔求值
+    │   │   ├── SurfaceStyle.java           合成后的表面参数
+    │   │   ├── SurfaceResolver.java        表面模式 × 透明档 × 无障碍回退
+    │   │   └── AetherPainter.java          玻璃面、柔影、高光、焦点环、环境背景绘制
+    │   ├── component/
+    │   │   ├── AetherComponent.java        主题 + 局部 surface/transparency/radius 覆盖
+    │   │   ├── GlassCard.java              玻璃卡片/面板（含染色、浮起、嵌套层）
+    │   │   ├── AetherButton.java           主/次/危险按钮与状态
+    │   │   ├── AetherBadge.java            中性/成功/警告/危险徽标
+    │   │   ├── AetherSwitch.java           原生绘制开关与状态过渡
+    │   │   └── AetherLabel.java            排版角色文本辅助组件
+    │   └── demo/AetherDemo.java            可运行示例（窗口 + 无头导出）
+    └── verify/java/aether/ui/verify/
+        └── AetherUiVerification.java       最小验证：token 对齐 + 无头渲染断言
+```
+
+## 编译与运行
+
+需要 JDK 17（`java` / `javac`），无需 Gradle/Maven。
+
+```bash
+cd platforms/jvm
+mkdir -p build/classes build/verify-classes
+
+# 编译全部源码（含示例）
+javac -encoding UTF-8 -d build/classes $(find src/main/java -name '*.java')
+
+# 桌面环境：打开示例窗口
+java -cp build/classes aether.ui.demo.AetherDemo
+
+# 无头环境：导出展示图（默认开启静态半透明近似）
+java -Djava.awt.headless=true -cp build/classes aether.ui.demo.AetherDemo --export build/showcase.png
+
+# 无头环境：实色回退模式（库默认的回退行为）
+java -Djava.awt.headless=true -cp build/classes aether.ui.demo.AetherDemo --export build/showcase-fallback.png --fallback
+
+# 编译并运行最小验证
+javac -encoding UTF-8 -cp build/classes -d build/verify-classes $(find src/verify/java -name '*.java')
+java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.verify.AetherUiVerification
+
+# 可选：同时输出验证样张
+java -Djava.awt.headless=true -cp build/classes:build/verify-classes \
+  aether.ui.verify.AetherUiVerification --out build/verify-out
+```
+
+Windows 下 classpath 分隔符用 `;`；示例参数：`--dark` 以深色启动，`--fallback` 关闭背景透出近似。
+
+## tokens.json → Java 映射
+
+| tokens.json / 共享语义 | Java 映射 | 说明 |
+| --- | --- | --- |
+| `defaults` | `Tokens.DEFAULT_*`、`AetherTheme.defaults()` | 默认 light / default / comfortable / frosted / mica / default |
+| `themes.*.color`、`palettes.*` | `ThemeMode`、`PaletteName`、`Palette`、`ColorRole` | 5 色卡 × 2 主题 × 26 色角色，含 `actionTint` 与 4 个数据色；未知色卡回退 `default` |
+| `surfaceModes.modes` | `SurfaceMode` | `solid/mica/frosted/ultra` 的浅/深填充不透明度（1/1、.84/.88、.40/.52、.18/.30）、模糊参考（0/10/20/28）、`controlOpacity`（action/status：1/1、.92、.86、.82） |
+| `surfaceModes.nestedLayers` | `Tokens.NESTED_*`、`GlassCard.setNestingDepth` | 最多 3 层：Mist/Iris/Peach 混合 12%/18%/22%，每层按模式步长提升不透明度；显式局部 surface 覆盖时跳过自动分层 |
+| `transparencyLevels` | `TransparencyLevel` | `mica/frosted/ultra` 的 soft/frosted/glass 填充、action/status/track 状态面、wash 洗色与遮罩不透明度 |
+| `reducedTransparency` | `TransparencyLevel.REDUCED`、`AetherTheme.withReducedTransparency(true)` | 强制实色、模糊 0，保留面内染色与状态反馈，优先于局部覆盖 |
+| `radius`、`radiusModes` | `Tokens.RADIUS_*`、`RadiusMode`、`RadiusShape` | panel/control/micro：default 24/12/8，subtle 10/6/3，none 0 |
+| `density` | `Density` | compact 36/16，comfortable 40/24，spacious 44/32（控件高/卡片内边距） |
+| `spacing` | `Tokens.SPACING` | 4/8/12/16/24/32/48 |
+| `typography` | `Typography.Role`、`Typography.FONT_CANDIDATES` | display/pageTitle/sectionTitle/body/control/caption 的字号、行高、字重；Java 使用 `SansSerif` 逻辑字体，字重 ≥600 映射 BOLD，其余 PLAIN |
+| `motion` | `Motion`、`Easing` | fast 140ms、slow 220ms、reduced 0、ease `[.2,.8,.2,1]`、按压 scale .98 / 80ms / releaseEase `[.22,1.4,.42,1]` |
+| `themes.*.highlight`、`lighting` | `Tokens.highlightColor/Opacity`、`HIGHLIGHT_END`、`AetherPainter.paintHighlight` | 左上受光线性渐隐至 56%，浅色 18% 白 / 深色 4% `#e6eaff` |
+| `ambient` | `Tokens.AMBIENT_*`、`Tokens.tintPair` | 雾蓝+浅粉洗色，`tintPairs` mist→peach、iris→iris、peach→peach、mint→mint |
+| `themes.*.shadow`、`shadowFloat`、`shadowDirectional` | `ShadowSpec`、`Tokens.shadows/shadowsFloat/shadowDirectional` | 卡片双层次投影、按钮/控件单向柔影（`x/y` 右下偏移） |
+| `controlGlass` | `Tokens.actionInk/dangerInk/trackInk`、`*_OPACITY` | 开关轨道/操作墨色与不透明度 |
+| `paletteApi` | `PaletteName.fromKey` | 未知值回退 `default`，主题与色卡独立 |
+
+色值表 `PaletteValues.java` 由 `foundations/tokens.json` 的 `palettes` 生成；验证程序会读取该 JSON 逐项核对全部 260 个色值、主题色、阴影、圆角、密度、排版、动效、表面/透明/嵌套参数。
+
+## 组件与用法
+
+```java
+import aether.ui.Aether;
+import aether.ui.component.*;
+import aether.ui.token.*;
+
+AetherTheme theme = AetherTheme.defaults()
+        .withThemeMode(ThemeMode.LIGHT)
+        .withPaletteName(PaletteName.DEFAULT)
+        .withDensity(Density.COMFORTABLE)
+        .withRadiusMode(RadiusMode.DEFAULT)
+        .withSurfaceMode(SurfaceMode.FROSTED)
+        .withTransparencyLevel(TransparencyLevel.MICA);
+
+GlassCard card = new GlassCard(theme);
+card.setTint(ColorRole.MIST);            // 局部染色；pair 自动跟随 tintPairs
+card.setNestingDepth(1);                 // 0..3 嵌套层
+card.setElevated(false);                 // true 使用 shadowFloat
+
+AetherButton primary = new AetherButton(theme, "开始专注", AetherButton.Variant.PRIMARY);
+AetherButton secondary = new AetherButton(theme, "修改目标", AetherButton.Variant.SECONDARY);
+AetherButton danger = new AetherButton(theme, "删除记录", AetherButton.Variant.DANGER);
+AetherBadge badge = new AetherBadge(theme, "已完成", AetherBadge.Tone.SUCCESS);
+AetherSwitch sound = new AetherSwitch(theme, true);
+AetherLabel label = new AetherLabel(theme, "只统计已完成的轮次。",
+        Typography.Role.CAPTION, ColorRole.MUTED);
+
+// 局部覆盖：null 恢复跟随全局
+primary.setSurfaceModeOverride(SurfaceMode.MICA);
+primary.setTransparencyOverride(TransparencyLevel.FROSTED);
+primary.setRadiusModeOverride(RadiusMode.SUBTLE);
+
+// 切换主题/色卡后应用到组件树
+Aether.applyTheme(card, theme.withThemeMode(ThemeMode.DARK).withPaletteName(PaletteName.ICE));
+```
+
+### 组件状态
+
+- **GlassCard**：`solid/mica/frosted/ultra` 表面、mica/peach 染色、左上高光、外向柔影；圆角走 PANEL 桶（24/10/0）；无边框、无内阴影。
+- **AetherButton**：主/次/危险；默认、悬停、按压（scale .98，松开按 releaseEase 回弹）、键盘焦点（2px 虚线强调色轮廓 + 短方向投影）、禁用（整层 55% 不透明度，不响应事件）；主/危险保留语义色。鼠标/键盘 Space、Enter 激活，支持 `ActionListener`。
+- **AetherBadge**：中性/成功/警告/危险；状态色文字配 `successSoft/warningSoft/dangerSoft` 柔色底，微型圆角（8/3/0），无边框。
+- **AetherSwitch**：原生绘制 44×24 轨道 + 18px 滑块，状态变化时轨道颜色与位置按 fast 140ms + `Motion.EASE` 平滑过渡，快速反向从当前位置继续；`setCheckedImmediate` / `setKnobProgress` 供确定性渲染；减少动效直接到终态；鼠标点击、Space 切换，支持 `ChangeListener`。
+- **AetherLabel**：按排版角色与语义色绘制文本（辅助组件）。
+
+## 表面合成、圆角与回退
+
+- **独立轴**：主题、色卡、表面模式、透明度档、圆角、密度互不覆盖；局部 `setSurfaceModeOverride` / `setTransparencyOverride` / `setRadiusModeOverride` 优先于全局，传 `null` 恢复跟随。
+- **表面与透明合成**：
+  - 可半透明条件：`backdropBlurAvailable && !reducedTransparency && transparencyLevel != REDUCED && surfaceMode != SOLID`。
+  - 面填充使用 `surfaceModes.modes[mode].opacity[theme]`；语义操作/状态面使用 `max(surfaceMode.controlOpacity, transparencyLevel.stateOpacity[action/status])`（“可读性最低填充”原则），并保持当前色卡语义色；开关轨道使用透明度档的 track/action 不透明度与 `controlGlass` 墨色。
+  - 透明档同时决定洗色 `washOpacity` 与 soft/track 等面填充。
+- **Swing 回退**：Swing 没有背景采样/模糊能力，`AetherTheme.defaults()` 中 `backdropBlurAvailable=false`，表面按 `reducedTransparency` 规则回退为**实色填充、模糊 0**，仍保留面内雾蓝/浅粉洗色、左上高光、语义色和状态反馈。`withBackdropBlurAvailable(true)` 仅作为宿主提供可控环境背景时的静态透出近似（alpha 填充叠在宿主背景上，无真实模糊）。`reducedTransparency(true)`、`TransparencyLevel.REDUCED` 与 `SurfaceMode.SOLID` 始终强制实色回退，局部覆盖不能绕过。
+- **无边框/无内阴影**：`border` 只作为低对比轨道色角色保留；所有组件不画实线描边或内阴影。
+
+## 最小验证记录
+
+环境：OpenJDK `17.0.21.1`（`java` / `javac` 17.0.21.1，headless）。
+
+```bash
+cd platforms/jvm
+rm -rf build
+mkdir -p build/classes build/verify-classes
+javac -encoding UTF-8 -Xlint:all -d build/classes $(find src/main/java -name '*.java')
+javac -encoding UTF-8 -Xlint:all -cp build/classes -d build/verify-classes $(find src/verify/java -name '*.java')
+java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.verify.AetherUiVerification
+# 结果：Aether UI JVM verification PASSED (1041 checks)
+```
+
+验证内容：
+
+1. **token 对齐**：解析 `foundations/tokens.json`，核对版本、默认值、两主题颜色/高光/阴影、五套色卡全部 260 个语义色、圆角/圆角模式、间距、密度、排版、三次贝塞尔动效、四档 surface、嵌套层、三档 transparency 与 reduced 回退、`controlGlass`、环境洗色与单向投影。
+2. **无头渲染**（`BufferedImage`）：
+   - 卡片：实色回退 alpha 255、半透明 `mica > frosted > ultra` alpha 顺序、reduced 回退不透明、单向柔影存在、默认圆角 vs `none` 圆角、局部/全局圆角优先级、嵌套层提升、tint 变化、深浅主题、无实线边框色。
+   - 按钮：主/次/危险语义色与文字色、悬停/按压/焦点/禁用状态绘制差异与事件、按压缩放 0.98 与回弹、键盘激活、禁用不触发、语义控制面在四档表面下的 alpha 顺序。
+   - 徽标：四档状态软底与语义文字色、深浅主题、圆角与无边框。
+   - 开关：off/on/中间态轨道混合与滑块位置、焦点环、禁用 alpha、动画过渡完成、减少动效立即到达、鼠标切换。
+   - 主题/色卡：5×2 组合主按钮渲染、色卡不改变表面参数、全部语义文字/底色对比 ≥ 4.5:1、`Aether.applyTheme` 递归生效。
+3. 另在 `--out` 下导出浅色、深色/ice 展示 PNG 供人工查看（`build/` 已忽略并清理，不提交）。
+
+`AetherDemo` 也在 headless 下通过 `--export` 实际渲染并导出 PNG（含 `--fallback` 实色回退模式）。
+
+## 已知差异与未实现范围
+
+- **无真实背景模糊/采样**：Java Swing 无 backdrop blur API；半透明档仅在显式 `withBackdropBlurAvailable(true)` 时做静态 alpha 透出近似，柔影用多层圆角矩形近似高斯投影，不追求与 Web 逐像素一致。
+- **字体**：`typography.font` 候选链映射到 JVM 逻辑字体 `SansSerif`，中文由宿主字体回退；Java 逻辑字体只有常规/粗体，字重 ≥600 取 BOLD、其余取 PLAIN。未实现系统字号缩放与动态字体。
+- **无障碍/系统偏好**：`reducedTransparency`、`reducedMotion` 需由宿主设置；未接入操作系统高对比/强制颜色、减少动态/透明度的自动探测。组件已提供可访问名称、键盘焦点和触发支持，但未做完整读屏遍历验证。
+- **组件范围**：本轮只实现任务要求的卡片/面板、按钮、徽标与开关；输入框、复选框、单选、滑块、进度条、标签页、菜单、对话框、Toast、表格、图表、代码卡片与 Spatial 2D 未实现，`spatial` token 暂未映射。
+- **构建/打包**：仅提供 `javac` 直接编译与验证命令，未提供 Maven/Gradle 构建或 JAR 发布元数据；无外部依赖。
+- **色值参考**：严格以 `foundations/tokens.json` 为准；若与 Web 分发 CSS 中个别历史值不同，本包保持 token 同步并由验证程序校验。
