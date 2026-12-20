@@ -24,7 +24,7 @@ import (
 
 const (
 	showcaseWidth  = 980
-	showcaseHeight = 1180
+	showcaseHeight = 1970
 )
 
 func main() {
@@ -64,7 +64,8 @@ func main() {
 
 	theme := aetherui.DefaultTheme().
 		WithPaletteName(palette).
-		WithBackdropBlurAvailable(!fallback)
+		WithBackdropBlurAvailable(!fallback).
+		WithContainerMode(aetherui.ContainerOn)
 	if dark {
 		theme = theme.WithThemeMode(aetherui.ThemeDark)
 	}
@@ -116,6 +117,7 @@ func renderShowcase(theme *aetherui.Theme) *image.NRGBA {
 	drawSurfaceCard(img, theme)
 	drawStateCard(img, theme)
 	drawControlsCard(img, theme)
+	drawAdvancedCard(img, theme)
 	return img
 }
 
@@ -321,4 +323,74 @@ func label(img *image.NRGBA, theme *aetherui.Theme, text string, role aetherui.T
 	w, h := l.PreferredSize()
 	l.Rect = aetherui.Rect{X: x, Y: y, W: w, H: h}
 	l.Draw(img)
+}
+
+func drawAdvancedCard(img *image.NRGBA, theme *aetherui.Theme) {
+	card := aetherui.NewGlassCard(theme)
+	card.Rect = aetherui.Rect{X: 32, Y: 1172, W: 916, H: 760}
+	card.Draw(img)
+
+	x, y := card.Rect.X+40, card.Rect.Y+40
+	label(img, theme, "Advanced controls & containers", aetherui.RoleSectionTitle, aetherui.ColorText, x, y, false)
+	label(img, theme, "Text fields, select menu, dialog, toast tones and container switch.",
+		aetherui.RoleCaption, aetherui.ColorMuted, x, y+32, false)
+
+	field := aetherui.NewTextField(theme, "EMAIL ADDRESS")
+	field.Rect = aetherui.Rect{X: x, Y: y + 64, W: 240, H: 56}
+	field.Draw(img)
+
+	valueField := aetherui.NewTextField(theme, "")
+	valueField.Text = "HELLO AETHER"
+	valueField.ShowFocusRing = true
+	valueField.Rect = aetherui.Rect{X: x + 252, Y: y + 64, W: 240, H: 56}
+	valueField.Draw(img)
+
+	selectBox := aetherui.NewSelect(theme, "CHOOSE...")
+	selectBox.AddOption("ALPHA")
+	selectBox.AddOption("BETA")
+	selectBox.AddOption("GAMMA")
+	selectBox.SelectIndex(1)
+	selectBox.Rect = aetherui.Rect{X: x + 504, Y: y + 64, W: 240, H: 56}
+	selectBox.Draw(img)
+
+	area := aetherui.NewTextArea(theme, "WRITE A NOTE...")
+	area.Rect = aetherui.Rect{X: x, Y: y + 134, W: 340, H: 116}
+	area.Draw(img)
+
+	selectBox.SetOpen(true)
+	selectBox.SetHighlightedIndex(2)
+	mw, mh := selectBox.MenuPreferredSize()
+	selectBox.MenuRect = aetherui.Rect{X: x + 368, Y: y + 134, W: mw, H: mh}
+	selectBox.DrawMenu(img)
+
+	dialog := aetherui.NewDialog(theme, "CONFIRM", "APPLY CHANGES?")
+	dialog.AddAction("CANCEL")
+	dialog.AddAction("APPLY")
+	dialog.Rect = aetherui.Rect{X: x, Y: y + 292, W: 420, H: 220}
+	dialog.Draw(img)
+
+	toasts := []*aetherui.AetherToast{
+		aetherui.NewToast(theme, "INFO: SYNC STARTED", aetherui.ToastInfo),
+		aetherui.NewToast(theme, "SUCCESS: SAVED", aetherui.ToastSuccess),
+		aetherui.NewToast(theme, "WARNING: CHECK INPUT", aetherui.ToastWarning),
+		aetherui.NewToast(theme, "DANGER: SYNC FAILED", aetherui.ToastDanger),
+	}
+	for i, toast := range toasts {
+		toast.Rect = aetherui.Rect{X: x + 436, Y: y + 292 + i*68, W: 384, H: 64}
+		toast.Draw(img)
+	}
+
+	label(img, theme, "CONTAINER ON", aetherui.RoleCaption, aetherui.ColorMuted, x, y+580, true)
+	onCard := aetherui.NewGlassCard(theme)
+	onCard.Rect = aetherui.Rect{X: x, Y: y + 602, W: 260, H: 76}
+	onCard.Draw(img)
+	label(img, theme, "GLASS SHELL", aetherui.RoleCaption, aetherui.ColorText, x+24, y+630, true)
+
+	label(img, theme, "CONTAINER OFF (DEFAULT)", aetherui.RoleCaption, aetherui.ColorMuted, x+288, y+580, true)
+	offCard := aetherui.NewGlassCard(theme)
+	offMode := aetherui.ContainerOff
+	offCard.SetContainerModeOverride(&offMode)
+	offCard.Rect = aetherui.Rect{X: x + 288, Y: y + 602, W: 260, H: 76}
+	offCard.Draw(img)
+	label(img, theme, "NO SHELL - LAYOUT KEPT", aetherui.RoleCaption, aetherui.ColorMuted, x+312, y+630, true)
 }

@@ -19,6 +19,7 @@ type Component struct {
 	SurfaceOverride      *SurfaceMode
 	TransparencyOverride *TransparencyLevel
 	RadiusOverride       *RadiusMode
+	ContainerOverride    *ContainerMode
 }
 
 func NewComponent(theme *Theme) Component {
@@ -47,6 +48,9 @@ func (c *Component) SetTransparencyOverride(level *TransparencyLevel) {
 	c.TransparencyOverride = level
 }
 func (c *Component) SetRadiusModeOverride(mode *RadiusMode) { c.RadiusOverride = mode }
+func (c *Component) SetContainerModeOverride(mode *ContainerMode) {
+	c.ContainerOverride = mode
+}
 
 func (c *Component) EffectiveSurfaceMode() SurfaceMode {
 	if c.SurfaceOverride != nil {
@@ -67,6 +71,10 @@ func (c *Component) EffectiveRadiusMode() RadiusMode {
 		return *c.RadiusOverride
 	}
 	return c.theme().RadiusMode
+}
+
+func (c *Component) EffectiveContainerMode() ContainerMode {
+	return ResolveContainerMode(c.theme(), c.ContainerOverride)
 }
 
 // ResolveSurfaceStyle resolves the surface style with local overrides applied.
@@ -173,6 +181,9 @@ func (g *GlassCard) Draw(dst *image.NRGBA) {
 	if g.Rect.W <= 0 || g.Rect.H <= 0 {
 		w, h := g.PreferredSize()
 		g.Rect.W, g.Rect.H = w, h
+	}
+	if g.EffectiveContainerMode() == ContainerOff {
+		return
 	}
 	layer := image.NewNRGBA(image.Rect(0, 0, g.Rect.W, g.Rect.H))
 	style := g.ResolveSurfaceStyle()

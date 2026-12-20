@@ -15,6 +15,7 @@ type Theme struct {
 	SurfaceMode           SurfaceMode
 	TransparencyLevel     TransparencyLevel
 	RadiusMode            RadiusMode
+	ContainerMode         ContainerMode
 	ReducedTransparency   bool
 	ReducedMotion         bool
 	BackdropBlurAvailable bool
@@ -30,6 +31,7 @@ func DefaultTheme() *Theme {
 		SurfaceMode:       SurfaceFrosted,
 		TransparencyLevel: TransparencyMica,
 		RadiusMode:        RadiusModeDefault,
+		ContainerMode:     ContainerOff,
 	}
 }
 
@@ -56,6 +58,11 @@ func (t *Theme) WithTransparencyLevel(v TransparencyLevel) *Theme {
 	return c
 }
 func (t *Theme) WithRadiusMode(v RadiusMode) *Theme { c := t.Clone(); c.RadiusMode = v; return c }
+func (t *Theme) WithContainerMode(v ContainerMode) *Theme {
+	c := t.Clone()
+	c.ContainerMode = v
+	return c
+}
 func (t *Theme) WithReducedTransparency(v bool) *Theme {
 	c := t.Clone()
 	c.ReducedTransparency = v
@@ -118,4 +125,25 @@ func (t *Theme) WithRadiusOverride(v *RadiusMode) *Theme {
 		c.RadiusMode = *v
 	}
 	return c
+}
+
+// WithContainerOverride returns a Theme copy with the container switch replaced.
+func (t *Theme) WithContainerOverride(v *ContainerMode) *Theme {
+	c := t.Clone()
+	if v != nil {
+		c.ContainerMode = *v
+	}
+	return c
+}
+
+// ResolveContainerMode resolves the effective container switch: a local override wins,
+// otherwise the theme value applies, and a nil theme falls back to ContainerOff.
+func ResolveContainerMode(theme *Theme, override *ContainerMode) ContainerMode {
+	if override != nil {
+		return *override
+	}
+	if theme == nil {
+		return ContainerOff
+	}
+	return theme.ContainerMode
 }

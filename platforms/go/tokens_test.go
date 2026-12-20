@@ -461,6 +461,176 @@ func TestControlMetricsAlignWithTokens(t *testing.T) {
 		expectedCheckboxH := maxInt(checkboxBoxSize, RoleControl.LineHeight()) + ControlChrome*2
 		checkInt(t, "checkboxPreferredHeight."+tc.key, checkboxH, expectedCheckboxH)
 	}
+
+	// Advanced control metrics derived from tokens.spacing and density.
+	checkInt(t, "inputHorizontalPadding=spacing[2]", inputHorizontalPadding, sp(2))
+	checkInt(t, "textAreaVerticalPadding=spacing[2]", textAreaVerticalPadding, sp(2))
+	checkInt(t, "fieldPreferredWidth=spacing[6]*5", fieldPreferredWidth, sp(6)*5)
+	checkInt(t, "selectMenuMinWidth=spacing[6]*4", selectMenuMinWidth, sp(6)*4)
+	checkInt(t, "selectItemRightPadding=spacing[2]", selectItemRightPadding, sp(2))
+	checkInt(t, "selectTextLeftInset=spacing[2]+spacing[1]", selectTextLeftInset, sp(2)+sp(1))
+	checkInt(t, "selectSelectedBarInset=spacing[0]", selectSelectedBarInset, sp(0))
+	checkInt(t, "selectSelectedBarWidth=spacing[0]-1", selectSelectedBarWidth, sp(0)-1)
+	checkInt(t, "selectSelectedBarHeight=spacing[4]", selectSelectedBarHeight, sp(4))
+	checkInt(t, "selectRowHeight", selectRowHeight, 36)
+	checkInt(t, "selectMenuPadding", selectMenuPadding, 6)
+	checkInt(t, "selectMaxMenuHeight", selectMaxMenuHeight, 320)
+	checkClose(t, "selectMenuOffsetY=spacing[0]", selectMenuOffsetY, float64(sp(0)))
+	checkClose(t, "selectMenuScaleStart=motion.press.scale", selectMenuScaleStart, MotionPressScale)
+	checkInt(t, "dialogEdgeMargin=spacing[3]", dialogEdgeMargin, sp(3))
+	checkInt(t, "dialogCloseSize=spacing[4]", dialogCloseSize, sp(4))
+	checkInt(t, "dialogHeaderBodyGap=spacing[2]", dialogHeaderBodyGap, sp(2))
+	checkInt(t, "dialogActionsGap=spacing[3]", dialogActionsGap, sp(3))
+	checkInt(t, "dialogActionGap=spacing[0]", dialogActionGap, sp(0))
+	checkInt(t, "dialogOffsetY=spacing[1]", dialogOffsetY, sp(1))
+	checkClose(t, "dialogScaleStart=motion.press.scale", dialogScaleStart, MotionPressScale)
+	checkInt(t, "toastPreferredWidth=spacing[6]*8", toastPreferredWidth, sp(6)*8)
+	checkInt(t, "toastMinHeight=spacing[6]", toastMinHeight, sp(6))
+	checkInt(t, "toastPaddingV=spacing[2]", toastPaddingV, sp(2))
+	checkInt(t, "toastPaddingH=spacing[3]", toastPaddingH, sp(3))
+	checkInt(t, "toastContentGap=spacing[2]", toastContentGap, sp(2))
+	checkInt(t, "toastDotSize=spacing[1]", toastDotSize, sp(1))
+	checkInt(t, "toastEnterOffsetY=spacing[1]", toastEnterOffsetY, sp(1))
+	checkClose(t, "toastEnterScaleStart=motion.press.scale", toastEnterScaleStart, MotionPressScale)
+
+	// Height pairing per density for new controls.
+	for _, tc := range []struct {
+		key     string
+		density Density
+	}{
+		{"compact", DensityCompact},
+		{"comfortable", DensityComfortable},
+		{"spacious", DensitySpacious},
+	} {
+		info := obj(t, density[tc.key])
+		controlHeight := int(num(t, info["controlHeight"]))
+		cardPadding := int(num(t, info["cardPadding"]))
+		theme := DefaultTheme().WithDensity(tc.density)
+
+		fieldW, fieldH := NewTextField(theme, "").PreferredSize()
+		checkInt(t, "textFieldPreferredWidth."+tc.key, fieldW, sp(6)*5)
+		checkInt(t, "textFieldPreferredHeight."+tc.key, fieldH, controlHeight+ControlChrome*2)
+
+		area := NewTextArea(theme, "")
+		areaW, areaH := area.PreferredSize()
+		checkInt(t, "textAreaPreferredWidth."+tc.key, areaW, sp(6)*5)
+		minContent := int(math.Round(float64(controlHeight) * textAreaMinHeightFactor))
+		expectedAreaContent := maxInt(minContent,
+			textAreaDefaultRows*RoleControl.LineHeight()+textAreaVerticalPadding*2)
+		checkInt(t, "textAreaPreferredHeight."+tc.key, areaH, expectedAreaContent+ControlChrome*2)
+
+		sel := NewSelect(theme, "")
+		selW, selH := sel.PreferredSize()
+		checkInt(t, "selectPreferredWidth."+tc.key, selW, sp(6)*5)
+		checkInt(t, "selectPreferredHeight."+tc.key, selH, controlHeight+ControlChrome*2)
+
+		dialog := NewDialog(theme, "T", "M")
+		dialog.AddAction("OK")
+		_, dialogH := dialog.PreferredSize()
+		expectedDialogH := cardPadding*2 + dialogCloseSize + dialogHeaderBodyGap +
+			RoleBody.LineHeight() + dialogActionsGap + controlHeight + dialogEdgeMargin*2
+		checkInt(t, "dialogPreferredHeight."+tc.key, dialogH, expectedDialogH)
+
+		toast := NewToast(theme, "OK", ToastInfo)
+		toastW, toastH := toast.PreferredSize()
+		checkInt(t, "toastPreferredWidth."+tc.key, toastW, sp(6)*8+ControlChrome*2)
+		checkInt(t, "toastPreferredHeight."+tc.key, toastH,
+			maxInt(sp(6), RoleControl.LineHeight()+sp(2)*2)+ControlChrome*2)
+	}
+
+	// Select menu caps visible rows to the Web 320px max height.
+	many := NewSelect(DefaultTheme(), "")
+	for i := 0; i < 20; i++ {
+		many.AddOption("OPTION")
+	}
+	_, menuH := many.MenuPreferredSize()
+	maxRows := (selectMaxMenuHeight - selectMenuPadding*2) / selectRowHeight
+	checkInt(t, "selectMenuMaxHeight", menuH, maxRows*selectRowHeight+selectMenuPadding*2+ControlChrome*2)
+	if menuH > selectMaxMenuHeight+ControlChrome*2 {
+		t.Fatalf("select menu exceeds max height: %d", menuH)
+	}
+}
+
+func TestContainerModeTokens(t *testing.T) {
+	if DefaultTheme().ContainerMode != ContainerOff {
+		t.Fatalf("default container mode must be ContainerOff")
+	}
+	if ContainerOff.Key() != "off" || ContainerOn.Key() != "on" {
+		t.Fatalf("container mode keys must align with Web data-ae-container: %q %q",
+			ContainerOff.Key(), ContainerOn.Key())
+	}
+	if ContainerModeFromKey("on") != ContainerOn || ContainerModeFromKey("ON") != ContainerOn ||
+		ContainerModeFromKey("off") != ContainerOff || ContainerModeFromKey("bogus") != ContainerOff {
+		t.Fatalf("container mode key lookup wrong")
+	}
+	on := ContainerOn
+	off := ContainerOff
+	base := DefaultTheme()
+	if ResolveContainerMode(nil, nil) != ContainerOff || ResolveContainerMode(base, nil) != ContainerOff {
+		t.Fatalf("container mode default fallback must be off")
+	}
+	if ResolveContainerMode(base, &on) != ContainerOn {
+		t.Fatalf("local container on override must win")
+	}
+	onTheme := base.WithContainerMode(ContainerOn)
+	if onTheme.ContainerMode != ContainerOn || base.ContainerMode != ContainerOff {
+		t.Fatalf("WithContainerMode must return a copy")
+	}
+	if ResolveContainerMode(onTheme, &off) != ContainerOff {
+		t.Fatalf("local container off override must win over theme on")
+	}
+	if ResolveContainerMode(onTheme, nil) != ContainerOn {
+		t.Fatalf("nil override must follow theme container mode")
+	}
+	if onTheme.WithContainerOverride(&off).ContainerMode != ContainerOff {
+		t.Fatalf("WithContainerOverride must replace container mode")
+	}
+	if onTheme.WithContainerOverride(nil).ContainerMode != ContainerOn {
+		t.Fatalf("nil WithContainerOverride must keep theme value")
+	}
+
+	// Component local override and fallback for both container components.
+	card := NewGlassCard(base)
+	if card.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("default card container mode wrong")
+	}
+	card.SetContainerModeOverride(&on)
+	if card.EffectiveContainerMode() != ContainerOn {
+		t.Fatalf("card local container on override wrong")
+	}
+	card.SetContainerModeOverride(nil)
+	if card.EffectiveContainerMode() != base.ContainerMode {
+		t.Fatalf("clearing card container override must follow theme")
+	}
+	tabs := NewTabs(onTheme)
+	if tabs.EffectiveContainerMode() != ContainerOn {
+		t.Fatalf("tabs must inherit theme container on")
+	}
+	tabs.SetContainerModeOverride(&off)
+	if tabs.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("tabs local container off override wrong")
+	}
+	tabs.SetContainerModeOverride(nil)
+	if tabs.EffectiveContainerMode() != ContainerOn {
+		t.Fatalf("clearing tabs container override must follow theme")
+	}
+
+	// Container switch must not alter surface/transparency/radius resolution or fallback.
+	translucent := base.WithBackdropBlurAvailable(true)
+	styleOff := ResolveSurface(translucent, nil, nil)
+	styleOn := ResolveSurface(translucent.WithContainerMode(ContainerOn), nil, nil)
+	if styleOff != styleOn {
+		t.Fatalf("container mode must not change resolved surface: %+v vs %+v", styleOff, styleOn)
+	}
+	solid := SurfaceSolid
+	offRadius := RadiusModeSubtle
+	c := NewComponent(onTheme)
+	c.SetSurfaceModeOverride(&solid)
+	c.SetRadiusModeOverride(&offRadius)
+	if c.ResolveSurfaceStyle().SurfaceMode != SurfaceSolid ||
+		c.EffectiveRadius(ShapeControl) != RadiusSubtleControl {
+		t.Fatalf("container mode must coexist with local surface/radius overrides")
+	}
 }
 
 // ---------- helpers ----------
