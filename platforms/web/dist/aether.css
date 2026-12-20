@@ -332,7 +332,7 @@ html[data-ae-radius="none"] {
       --ae-status-opacity: var(--ae-transparency-status-opacity);
       --ae-track-opacity: var(--ae-transparency-track-opacity);
     }
-    :root:not([data-ae-transparency="reduced"]) :is(.ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
+    :root:not([data-ae-transparency="reduced"]) :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
         :where(.ae-tabs) [role="tablist"], .ae-menu, .ae-dialog, .ae-toast, .ae-list-item) {
       --ae-fill-soft: color-mix(in srgb, var(--ae-soft) var(--ae-transparency-soft-opacity), transparent);
       --ae-fill-frosted: color-mix(in srgb, var(--ae-surface) var(--ae-transparency-frosted-opacity), transparent);
@@ -432,7 +432,7 @@ html[data-ae-radius="none"] {
   }
 }
 
-:is(.ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check,
+:is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check,
     .ae-radio, .ae-range, .ae-badge, .ae-alert, .ae-progress, .ae-table, .ae-tabs,
     .ae-tab, .ae-dialog, .ae-dropdown, .ae-menu, .ae-toast-region, .ae-toast,
     .ae-data-scroll, .ae-chart-data-toggle, .ae-list-item, .ae-form, .ae-field, .ae-detail-cover,
@@ -443,15 +443,15 @@ html[data-ae-radius="none"] {
   color-scheme: var(--ae-scheme);
 }
 
-.ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-tabs, .ae-dialog, .ae-dropdown { color: var(--ae-text); }
-.ae-card, .ae-dialog {
+.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-tabs, .ae-dialog, .ae-dropdown { color: var(--ae-text); }
+.ae-card, .ae-content-panel, .ae-dialog {
   padding: var(--ae-card-padding);
   border-radius: var(--ae-radius-xl);
   overflow-wrap: anywhere;
 }
 
 /* 每个面独立取色；嵌套控件沿用当前透明档位，但各自确定染色与尺寸。 */
-.ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
+.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
 :where(.ae-tabs) [role="tablist"], .ae-menu, .ae-dialog, .ae-toast {
   --ae-fill: var(--ae-fill-frosted);
   --ae-filter: var(--ae-filter-frosted);
@@ -471,7 +471,7 @@ html[data-ae-radius="none"] {
 }
 /* 含 var() 的混色在计算时才可能失效，不能依赖前一条同名声明回退。 */
 @supports (color: color-mix(in srgb, blue, white)) {
-  .ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
+  .ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
   :where(.ae-tabs) [role="tablist"], .ae-menu, .ae-dialog, .ae-toast {
     --ae-wash: linear-gradient(115deg,
       color-mix(in srgb, var(--ae-pair) var(--ae-transparency-wash-start-opacity), transparent),
@@ -520,6 +520,40 @@ html[data-ae-radius="none"] {
 }
 .ae-card.ae-solid,
 :is(.ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary).ae-solid { --ae-filter: none; background: var(--ae-surface); box-shadow: var(--ae-shadow); }
+
+.ae-content-panel {
+  display: grid;
+  align-content: start;
+  gap: var(--ae-content-gap, 8px);
+  min-width: 0;
+  text-align: left;
+}
+.ae-content-panel > * { min-width: 0; }
+.ae-content-panel[data-ae-align="left"] { text-align: left; }
+.ae-content-panel[data-ae-align="center"] { text-align: center; }
+.ae-content-panel[data-ae-align="right"] { text-align: right; }
+.ae-content-panel-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.ae-content-panel-body {
+  margin: 0;
+  color: var(--ae-muted);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.ae-content-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+}
+.ae-content-panel[data-ae-align="center"] .ae-content-panel-actions { justify-content: center; }
+.ae-content-panel[data-ae-align="right"] .ae-content-panel-actions { justify-content: flex-end; }
 
 .ae-tint-mist { --ae-tint: var(--ae-mist); --ae-pair: var(--ae-peach); }
 .ae-tint-iris { --ae-tint: var(--ae-iris); --ae-pair: var(--ae-iris); }
@@ -777,24 +811,34 @@ html[data-ae-radius="none"] {
 .ae-radio::after { width: 8px; height: 8px; border-radius: var(--ae-part-radius, 50%); background: var(--ae-on-primary); transform: scale(0); }
 .ae-radio:checked::after { transform: scale(1); }
 .ae-range {
+  --ae-range-played: var(--played, 0%);
+  --ae-range-line: linear-gradient(to right, var(--ae-primary) 0 var(--ae-range-played), transparent var(--ae-range-played) 100%), var(--ae-track-fill, var(--ae-track-ink));
   width: 100%;
   height: 24px;
   appearance: none;
   background: transparent;
+  background-color: transparent;
+  border: 0;
+  box-shadow: none;
+  filter: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   accent-color: var(--ae-primary);
   -webkit-tap-highlight-color: transparent;
 }
 .ae-range::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: var(--ae-part-radius, 99px);
-  background: var(--ae-track-fill, var(--ae-track-ink));
-  transition: background-color var(--ae-fast) var(--ae-state-ease), box-shadow var(--ae-fast) var(--ae-state-ease);
+  background: var(--ae-range-line);
+  box-shadow: none;
+  transition: background var(--ae-fast) var(--ae-state-ease), box-shadow var(--ae-fast) var(--ae-state-ease);
 }
 .ae-range::-moz-range-track {
   height: 6px;
   border-radius: var(--ae-part-radius, 99px);
-  background: var(--ae-track-fill, var(--ae-track-ink));
-  transition: background-color var(--ae-fast) var(--ae-state-ease), box-shadow var(--ae-fast) var(--ae-state-ease);
+  background: var(--ae-range-line);
+  box-shadow: none;
+  transition: background var(--ae-fast) var(--ae-state-ease), box-shadow var(--ae-fast) var(--ae-state-ease);
 }
 .ae-range::-webkit-slider-thumb {
   appearance: none;
@@ -896,7 +940,12 @@ html[data-ae-radius="none"] {
   overflow: hidden;
   appearance: none;
   background: transparent;
+  background-color: transparent;
   border: 0;
+  box-shadow: none;
+  filter: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border-radius: 999px;
 }
 .ae-progress::-webkit-progress-bar { background: transparent; border-radius: inherit; }
@@ -1036,7 +1085,7 @@ html[data-ae-radius="none"] {
 }
 :is(.ae-tabs [role="tabpanel"], .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-drawer, .ae-drawer-header, .ae-drawer-body,
     .ae-drawer-footer, .ae-empty-state, .ae-skeleton, .ae-spinner, .ae-stat, .ae-list, .ae-list-item,
-    .ae-form, .ae-field, .ae-detail-header, .ae-summary, .ae-confirm-actions,
+    .ae-form, .ae-field, .ae-detail-header, .ae-summary, .ae-content-panel, .ae-confirm-actions,
     .ae-btn, .ae-tab, .ae-switch, .ae-check, .ae-radio, .ae-input,
     .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-progress, .ae-dropdown, .ae-menu > button)[hidden] { display: none; }
 
@@ -1174,7 +1223,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
   border-radius: var(--ae-page-control-radius);
 }
 html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
-:is(.ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-dialog, .ae-menu, .ae-table, .ae-spatial-panel, .ae-radius-panel):not([data-ae-radius]) {
+:is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-dialog, .ae-menu, .ae-table, .ae-spatial-panel, .ae-radius-panel):not([data-ae-radius]) {
   border-radius: var(--ae-page-panel-radius);
 }
 html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-table:not([data-ae-radius]) {
@@ -1187,7 +1236,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
   border-radius: var(--ae-page-micro-radius);
 }
 :root [data-ae-radius="subtle"] { border-radius: var(--ae-radius-subtle-control); }
-:is(.ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-dialog, .ae-menu, .ae-table, .ae-spatial-panel, .ae-radius-panel)[data-ae-radius="subtle"] {
+:is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-dialog, .ae-menu, .ae-table, .ae-spatial-panel, .ae-radius-panel)[data-ae-radius="subtle"] {
   border-radius: var(--ae-radius-subtle-panel);
 }
 :is(.ae-switch, .ae-radio, .ae-check, .ae-range, .ae-progress, .ae-badge, .ae-radius-micro)[data-ae-radius="subtle"] {
@@ -1292,7 +1341,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 @keyframes ae-toast-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* 焦点最后绘制，覆盖 hover/active，保留输入框的出错提示。 */
-:is(.ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-check, .ae-switch, .ae-range,
+:is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-check, .ae-switch, .ae-range,
     .ae-radio, :where(.ae-menu) > button, :where(.ae-dropdown) > summary, .ae-list-item, .ae-chart-data-toggle,
     :where(.ae-tabs) [role="tabpanel"]):focus-visible {
   outline: 2px dashed var(--ae-accent);
@@ -1305,6 +1354,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
               transform var(--ae-slow) var(--ae-release-ease),
               scale var(--ae-slow) var(--ae-release-ease);
 }
+.ae-range:focus-visible { box-shadow: none; }
 :is(.ae-input, .ae-select, .ae-textarea):focus-visible {
   box-shadow: var(--ae-elevation);
 }
@@ -1732,6 +1782,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
   --ae-spinner-size: 24px;
   --ae-spinner-width: 3px;
   --ae-spinner-ink: var(--ae-primary);
+  position: relative;
   display: inline-block;
   flex: none;
   width: var(--ae-spinner-size);
@@ -1746,6 +1797,115 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
 .ae-spinner-sm { --ae-spinner-size: 16px; --ae-spinner-width: 2px; }
 .ae-spinner-lg { --ae-spinner-size: 32px; --ae-spinner-width: 4px; }
 @keyframes ae-spin { to { transform: rotate(1turn); } }
+
+/* 变体：轨道、折面棱镜、玻璃折板与同心回声，全部复用尺寸与颜色变量。 */
+.ae-spinner-orbit {
+  -webkit-mask: none;
+  mask: none;
+  background: none;
+  border: var(--ae-spinner-width) solid color-mix(in srgb, var(--ae-spinner-ink) 24%, transparent);
+  animation: none;
+}
+.ae-spinner-orbit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 0, var(--ae-spinner-ink) 0 calc(var(--ae-spinner-width) * .7), transparent calc(var(--ae-spinner-width) * .7 + 1px));
+  animation: ae-spin 1.3s linear infinite;
+}
+.ae-spinner-orbit::after {
+  content: "";
+  position: absolute;
+  inset: 36%;
+  border-radius: 50%;
+  background: var(--ae-spinner-ink);
+  opacity: .55;
+}
+.ae-spinner-prism {
+  -webkit-mask: none;
+  mask: none;
+  border-radius: 0;
+  background: conic-gradient(from 30deg,
+    var(--ae-spinner-ink) 0 60deg,
+    color-mix(in srgb, var(--ae-spinner-ink) 55%, transparent) 60deg 120deg,
+    color-mix(in srgb, var(--ae-spinner-ink) 28%, transparent) 120deg 180deg,
+    var(--ae-spinner-ink) 180deg 240deg,
+    color-mix(in srgb, var(--ae-spinner-ink) 55%, transparent) 240deg 300deg,
+    color-mix(in srgb, var(--ae-spinner-ink) 28%, transparent) 300deg 360deg);
+  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  animation: ae-spinner-prism 1.7s cubic-bezier(.65, 0, .35, 1) infinite;
+}
+@keyframes ae-spinner-prism {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(.84); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+.ae-spinner-fold {
+  -webkit-mask: none;
+  mask: none;
+  background: none;
+  border-radius: 0;
+  perspective: calc(var(--ae-spinner-size) * 4);
+  animation: none;
+}
+.ae-spinner-fold::before,
+.ae-spinner-fold::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--ae-spinner-ink), color-mix(in srgb, var(--ae-spinner-ink) 32%, transparent));
+  backface-visibility: visible;
+}
+.ae-spinner-fold::before {
+  left: 0;
+  transform-origin: right center;
+  border-radius: calc(var(--ae-spinner-size) * .12) 0 0 calc(var(--ae-spinner-size) * .12);
+  animation: ae-spinner-fold-left 1.25s cubic-bezier(.6, 0, .4, 1) infinite;
+}
+.ae-spinner-fold::after {
+  right: 0;
+  transform-origin: left center;
+  border-radius: 0 calc(var(--ae-spinner-size) * .12) calc(var(--ae-spinner-size) * .12) 0;
+  animation: ae-spinner-fold-right 1.25s cubic-bezier(.6, 0, .4, 1) infinite;
+}
+@keyframes ae-spinner-fold-left {
+  0%, 100% { transform: rotateY(0deg); opacity: 1; }
+  50% { transform: rotateY(-150deg); opacity: .5; }
+}
+@keyframes ae-spinner-fold-right {
+  0%, 100% { transform: rotateY(0deg); opacity: 1; }
+  50% { transform: rotateY(150deg); opacity: .5; }
+}
+.ae-spinner-echo {
+  -webkit-mask: none;
+  mask: none;
+  background: none;
+  box-shadow: inset 0 0 0 var(--ae-spinner-width) var(--ae-spinner-ink);
+  animation: ae-spinner-echo-core 1.6s ease-in-out infinite;
+}
+.ae-spinner-echo::before,
+.ae-spinner-echo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--ae-spinner-width) solid var(--ae-spinner-ink);
+  border-radius: 50%;
+  transform: scale(.7);
+  opacity: .45;
+  animation: ae-spinner-echo 1.6s cubic-bezier(.2, .7, .3, 1) infinite;
+}
+.ae-spinner-echo::after { animation-delay: -.8s; }
+@keyframes ae-spinner-echo {
+  0% { transform: scale(.32); opacity: .9; }
+  70%, 100% { transform: scale(1); opacity: 0; }
+}
+@keyframes ae-spinner-echo-core {
+  0%, 100% { transform: scale(.86); opacity: .9; }
+  50% { transform: scale(1); opacity: .5; }
+}
 .ae-sr-only {
   position: absolute;
   width: 1px;
@@ -2223,7 +2383,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
   .ae-dialog[open], .ae-dialog[open].ae-dialog-closing, .ae-toast,
   .ae-dialog.ae-drawer[open], .ae-dialog.ae-drawer[data-ae-side="left"][open],
   .ae-dialog.ae-drawer[open].ae-dialog-closing, .ae-dialog.ae-drawer[data-ae-side="left"][open].ae-dialog-closing,
-  .ae-skeleton, .ae-spinner { animation: none; }
+  .ae-skeleton, .ae-spinner, .ae-spinner::before, .ae-spinner::after { animation: none; }
   .ae-skeleton { background-image: none; }
   .ae-dialog::backdrop, .ae-dialog.ae-dialog-closing::backdrop { animation: none; transition-duration: 0ms; }
   :is(.ae-btn, .ae-tab, .ae-menu > button, .ae-dropdown > summary, a.ae-card,
@@ -2244,7 +2404,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
     --ae-code-row-stripe: transparent;
     --ae-code-gutter-line: currentColor;
   }
-  :is(.ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table, .ae-chart-data-toggle,
+  :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table, .ae-chart-data-toggle,
       .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast, .ae-progress) {
     background-image: none;
     box-shadow: none;
@@ -2260,7 +2420,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
     outline: 2px solid currentColor;
   }
   .ae-summary-item, .ae-summary-row:nth-child(odd) { background-color: transparent; }
-  :is(.ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-check, .ae-switch, .ae-range,
+  :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-check, .ae-switch, .ae-range,
       .ae-radio, :where(.ae-menu) > button, :where(.ae-dropdown) > summary, .ae-list-item, .ae-chart-data-toggle,
       :where(.ae-tabs) [role="tabpanel"]):focus-visible {
     outline: 3px solid var(--ae-text);
@@ -2275,12 +2435,14 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
   .ae-progress { forced-color-adjust: none; background: Canvas; }
   .ae-range::-webkit-slider-thumb { forced-color-adjust: none; background: Highlight; outline: 2px solid Canvas; }
   .ae-range::-moz-range-thumb { forced-color-adjust: none; background: Highlight; outline: 2px solid Canvas; }
-  .ae-range::-webkit-slider-runnable-track { forced-color-adjust: none; background: ButtonText; }
-  .ae-range::-moz-range-track { forced-color-adjust: none; background: ButtonText; }
+  .ae-range::-webkit-slider-runnable-track { forced-color-adjust: none; background: linear-gradient(to right, Highlight 0 var(--played, 0%), ButtonText var(--played, 0%)); }
+  .ae-range::-moz-range-track { forced-color-adjust: none; background: linear-gradient(to right, Highlight 0 var(--played, 0%), ButtonText var(--played, 0%)); }
   .ae-progress::-webkit-progress-value { forced-color-adjust: none; background: Highlight; }
   .ae-progress::-moz-progress-bar { forced-color-adjust: none; background: Highlight; }
   .ae-skeleton { animation: none; background-image: none; background-color: ButtonFace; outline: 1px solid CanvasText; }
-  .ae-spinner { forced-color-adjust: none; background: conic-gradient(from 0deg, transparent 0 70deg, Highlight 330deg); }
+  .ae-spinner:not(.ae-spinner-orbit, .ae-spinner-prism, .ae-spinner-fold, .ae-spinner-echo) { forced-color-adjust: none; background: conic-gradient(from 0deg, transparent 0 70deg, Highlight 330deg); }
+  :is(.ae-spinner-orbit, .ae-spinner-prism, .ae-spinner-fold, .ae-spinner-echo) { --ae-spinner-ink: Highlight; forced-color-adjust: none; }
+  .ae-spinner-orbit { border-color: Highlight; }
   .ae-list-item:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) { outline: 2px solid Highlight; }
   .ae-list-item::before { background: Highlight; }
   .ae-empty-state-icon { background-color: Canvas; outline: 2px solid currentColor; }
@@ -2298,12 +2460,12 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
       --ae-surface-layer-depth: 0;
     }
     :root:not([data-ae-transparency="reduced"]) :is(
-      .ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn:not(.ae-btn-primary, .ae-btn-danger), .ae-input, .ae-select, .ae-textarea,
+      .ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn:not(.ae-btn-primary, .ae-btn-danger), .ae-input, .ae-select, .ae-textarea,
       .ae-badge, .ae-alert, .ae-table, .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast,
       .ae-chart-data-toggle, .ae-tab, .ae-menu > button
     ):not([data-ae-surface]),
     :root:not([data-ae-transparency="reduced"]) [data-ae-surface]:is(
-      .ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn:not(.ae-btn-primary, .ae-btn-danger), .ae-input, .ae-select, .ae-textarea,
+      .ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn:not(.ae-btn-primary, .ae-btn-danger), .ae-input, .ae-select, .ae-textarea,
       .ae-badge, .ae-alert, .ae-table, .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast,
       .ae-chart-data-toggle, .ae-tab, .ae-menu > button
     ) {
@@ -2316,10 +2478,10 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
       background-color: var(--ae-surface-fill);
     }
     :root:not([data-ae-transparency="reduced"]) :is(
-      .ae-btn-primary, .ae-btn-danger, .ae-switch, .ae-check, .ae-radio, .ae-range, .ae-progress
+      .ae-btn-primary, .ae-btn-danger, .ae-switch, .ae-check, .ae-radio
     ):not([data-ae-surface]),
     :root:not([data-ae-transparency="reduced"]) [data-ae-surface]:is(
-      .ae-btn-primary, .ae-btn-danger, .ae-switch, .ae-check, .ae-radio, .ae-range, .ae-progress
+      .ae-btn-primary, .ae-btn-danger, .ae-switch, .ae-check, .ae-radio
     ) {
       --ae-surface-role-paint: var(--ae-action-ink);
       --ae-surface-action-ink: var(--ae-action-ink);
@@ -2335,16 +2497,16 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
       background-color: color-mix(in srgb, var(--ae-fill) var(--ae-surface-status-opacity), transparent);
     }
     :root:not([data-ae-transparency="reduced"]) :is(
-      .ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
-      .ae-range, .ae-badge, .ae-alert, .ae-progress, .ae-table, .ae-tabs [role="tablist"], .ae-tab,
+      .ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
+      .ae-badge, .ae-alert, .ae-table, .ae-tabs [role="tablist"], .ae-tab,
       .ae-menu, .ae-dialog, .ae-toast, .ae-chart-data-toggle
     ):not([data-ae-surface]):not(:is(
-      .ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
-      .ae-range, .ae-badge, .ae-alert, .ae-progress, .ae-table, .ae-tabs [role="tablist"], .ae-tab,
+      .ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
+      .ae-badge, .ae-alert, .ae-table, .ae-tabs [role="tablist"], .ae-tab,
       .ae-menu, .ae-dialog, .ae-toast, .ae-chart-data-toggle
     ) :is(
-      .ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
-      .ae-range, .ae-badge, .ae-alert, .ae-progress, .ae-table, .ae-tabs [role="tablist"], .ae-tab,
+      .ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
+      .ae-badge, .ae-alert, .ae-table, .ae-tabs [role="tablist"], .ae-tab,
       .ae-menu, .ae-dialog, .ae-toast, .ae-chart-data-toggle
     )) { --ae-surface-paint-0: var(--ae-surface-role-paint); }
     .ae-table {
@@ -2372,12 +2534,12 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
       backdrop-filter: var(--ae-surface-filter);
     }
     :root:not([data-ae-transparency="reduced"]) :is(
-      .ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
-      .ae-range, .ae-badge, .ae-alert, .ae-progress, .ae-table, .ae-tabs [role="tablist"],
+      .ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
+      .ae-badge, .ae-alert, .ae-table, .ae-tabs [role="tablist"],
       .ae-tab, .ae-menu, .ae-dialog, .ae-toast, .ae-chart-data-toggle
     ):not([data-ae-surface]) :is(
-      .ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
-      .ae-range, .ae-badge, .ae-alert, .ae-progress, .ae-table, .ae-tabs [role="tablist"],
+      .ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
+      .ae-badge, .ae-alert, .ae-table, .ae-tabs [role="tablist"],
       .ae-tab, .ae-menu, .ae-dialog, .ae-toast, .ae-chart-data-toggle
     ):not([data-ae-surface]) {
       --ae-surface-layer-depth: 1;
@@ -2386,16 +2548,16 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
       --ae-surface-paint: var(--ae-surface-paint-1);
     }
     :root:not([data-ae-transparency="reduced"]) :is(
-      .ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
-      .ae-range, .ae-badge, .ae-alert, .ae-progress, .ae-table, .ae-tabs [role="tablist"],
+      .ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
+      .ae-badge, .ae-alert, .ae-table, .ae-tabs [role="tablist"],
       .ae-tab, .ae-menu, .ae-dialog, .ae-toast, .ae-chart-data-toggle
     ):not([data-ae-surface]) :is(
-      .ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
-      .ae-range, .ae-badge, .ae-alert, .ae-progress, .ae-table, .ae-tabs [role="tablist"],
+      .ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
+      .ae-badge, .ae-alert, .ae-table, .ae-tabs [role="tablist"],
       .ae-tab, .ae-menu, .ae-dialog, .ae-toast, .ae-chart-data-toggle
     ):not([data-ae-surface]) :is(
-      .ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
-      .ae-range, .ae-badge, .ae-alert, .ae-progress, .ae-table, .ae-tabs [role="tablist"],
+      .ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
+      .ae-badge, .ae-alert, .ae-table, .ae-tabs [role="tablist"],
       .ae-tab, .ae-menu, .ae-dialog, .ae-toast, .ae-chart-data-toggle
     ):not([data-ae-surface]) {
       --ae-surface-layer-depth: 2;
@@ -2404,20 +2566,20 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
       --ae-surface-paint: var(--ae-surface-paint-2);
     }
     :root:not([data-ae-transparency="reduced"]) :is(
-      .ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
-      .ae-range, .ae-badge, .ae-alert, .ae-progress, .ae-table, .ae-tabs [role="tablist"],
+      .ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
+      .ae-badge, .ae-alert, .ae-table, .ae-tabs [role="tablist"],
       .ae-tab, .ae-menu, .ae-dialog, .ae-toast, .ae-chart-data-toggle
     ):not([data-ae-surface]) :is(
-      .ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
-      .ae-range, .ae-badge, .ae-alert, .ae-progress, .ae-table, .ae-tabs [role="tablist"],
+      .ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
+      .ae-badge, .ae-alert, .ae-table, .ae-tabs [role="tablist"],
       .ae-tab, .ae-menu, .ae-dialog, .ae-toast, .ae-chart-data-toggle
     ):not([data-ae-surface]) :is(
-      .ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
-      .ae-range, .ae-badge, .ae-alert, .ae-progress, .ae-table, .ae-tabs [role="tablist"],
+      .ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
+      .ae-badge, .ae-alert, .ae-table, .ae-tabs [role="tablist"],
       .ae-tab, .ae-menu, .ae-dialog, .ae-toast, .ae-chart-data-toggle
     ):not([data-ae-surface]) :is(
-      .ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
-      .ae-range, .ae-badge, .ae-alert, .ae-progress, .ae-table, .ae-tabs [role="tablist"],
+      .ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
+      .ae-badge, .ae-alert, .ae-table, .ae-tabs [role="tablist"],
       .ae-tab, .ae-menu, .ae-dialog, .ae-toast, .ae-chart-data-toggle
     ):not([data-ae-surface]) {
       --ae-surface-layer-depth: 3;
@@ -2428,7 +2590,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
   }
 }
 
-:root[data-ae-transparency="reduced"] :is(.ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
+:root[data-ae-transparency="reduced"] :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
     .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast, .ae-list-item) {
   --ae-fill: var(--ae-surface) !important;
   --ae-fill-soft: var(--ae-surface) !important;
@@ -2448,14 +2610,14 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-:root[data-ae-transparency="reduced"] :is(.ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-input, .ae-select, .ae-textarea, .ae-table,
+:root[data-ae-transparency="reduced"] :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-input, .ae-select, .ae-textarea, .ae-table,
     .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast) {
   background-color: var(--ae-surface) !important;
 }
 :root[data-ae-transparency="reduced"] .ae-dialog::backdrop { background: var(--ae-bg); }
 
 @supports not (((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) and (color: color-mix(in srgb, blue, white))) {
-  :root :is(.ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-input, .ae-select, .ae-textarea, .ae-table,
+  :root :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-input, .ae-select, .ae-textarea, .ae-table,
       .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast, .ae-list-item) {
     --ae-fill: var(--ae-surface) !important;
     --ae-fill-soft: var(--ae-surface) !important;
@@ -2468,14 +2630,14 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  :root :is(.ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-input, .ae-select, .ae-textarea, .ae-table,
+  :root :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-input, .ae-select, .ae-textarea, .ae-table,
       .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast) {
     background: var(--ae-surface) !important;
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :root :is(.ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
+  :root :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
       .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast, .ae-list-item) {
     --ae-fill: var(--ae-surface) !important;
     --ae-fill-soft: var(--ae-surface) !important;
@@ -2495,7 +2657,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  :root :is(.ae-card, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-input, .ae-select, .ae-textarea, .ae-table,
+  :root :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-input, .ae-select, .ae-textarea, .ae-table,
       .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast) {
     background-color: var(--ae-surface) !important;
   }

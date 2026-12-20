@@ -120,6 +120,10 @@ small { margin-left: 10px; font: 500 14px/1 var(--ae-font); color: var(--ae-mute
 .preview > :is(.ae-stat, .ae-list, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-form, .ae-card) { max-width: 100%; }
 .tile .preview .ae-detail-header { --ae-detail-cover-size: 104px; }
 .tile .preview .ae-stat { --ae-card-padding: 16px; }
+.tile .preview .ae-content-panel { --ae-card-padding: 16px; }
+.preview .ae-content-panel[data-ae-align="left"] .ae-content-panel-actions { justify-content: flex-start; }
+.preview .ae-content-panel[data-ae-align="center"] .ae-content-panel-actions { justify-content: center; }
+.preview .ae-content-panel[data-ae-align="right"] .ae-content-panel-actions { justify-content: flex-end; }
 .preview .ae-tabs { max-width: 100%; text-align: center; }
 .preview [role="tabpanel"] { color: var(--ae-muted); font-size: 14px; }
 .preview input { vertical-align: middle; }

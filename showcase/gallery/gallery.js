@@ -136,7 +136,7 @@
   音量 <output style="float:right;color:var(--ae-primary)">64%</output>
   <input class="ae-range" type="range" min="0" max="100" value="64" aria-label="音量"
     style="display:block;margin-top:10px" oninput="this.previousElementSibling.value = this.value + '%'">
-</label>`, 'slider 滑动条');
+</label>`, 'slider 滑动条 进度 拖动');
   sample('复选框', 'Checkbox', '表单', `<label><input class="ae-check" type="checkbox" checked> 阅读</label>
 <label><input class="ae-check" type="checkbox"> 写作</label>
 <label><input class="ae-check" type="checkbox"> 运动</label>`, '多选');
@@ -305,12 +305,23 @@
   </div>
   <span class="ae-skeleton ae-skeleton-block" style="--ae-skeleton-height:72px"></span>
 </div>`, 'Skeleton 骨架屏 加载占位 占位 loading placeholder 状态 加载');
-  sample('加载指示器', 'Spinner', '状态/加载', `<div role="status" aria-label="加载中" style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">
-  <span class="ae-spinner ae-spinner-sm"></span>
-  <span class="ae-spinner"></span>
-  <span class="ae-spinner ae-spinner-lg"></span>
-  <span>加载中…</span>
-</div>`, 'Spinner 加载 旋转 进度指示 loading 状态 加载');
+  sample('加载指示器', 'Spinner', '状态/加载', `<div role="status" aria-label="加载中" style="display:flex;align-items:center;justify-content:center;gap:14px 18px;flex-wrap:wrap">
+  <span style="display:grid;justify-items:center;gap:8px;font-size:12px;color:var(--ae-muted)">
+    <span class="ae-spinner"></span>经典
+  </span>
+  <span style="display:grid;justify-items:center;gap:8px;font-size:12px;color:var(--ae-muted)">
+    <span class="ae-spinner ae-spinner-orbit"></span>轨道
+  </span>
+  <span style="display:grid;justify-items:center;gap:8px;font-size:12px;color:var(--ae-muted)">
+    <span class="ae-spinner ae-spinner-prism"></span>棱镜
+  </span>
+  <span style="display:grid;justify-items:center;gap:8px;font-size:12px;color:var(--ae-muted)">
+    <span class="ae-spinner ae-spinner-fold"></span>折板
+  </span>
+  <span style="display:grid;justify-items:center;gap:8px;font-size:12px;color:var(--ae-muted)">
+    <span class="ae-spinner ae-spinner-echo"></span>回声
+  </span>
+</div>`, 'Spinner 加载 旋转 进度指示 loading 状态 加载 轨道 行星 orbit 棱镜 折面 prism 折板 折叠 fold 回声 同心 相位 echo');
   sample('指标卡', 'StatCard', '数据展示', `<article class="ae-stat ae-tint-mist" style="width:100%">
   <div class="ae-stat-header">
     <span class="ae-stat-label">本周专注</span>
@@ -357,7 +368,13 @@
 </form>`, 'Form Field FormField SettingsForm 表单 字段 设置行 输入 表单');
   sample('详情页头', 'DetailHeader', '数据展示', `<header class="ae-detail-header ae-tint-mist" style="width:100%">
   <div class="ae-detail-cover" aria-hidden="true">
-    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M32 8 56 54H8Z"/><path d="M32 28v12"/><circle cx="32" cy="47" r="1.5"/></svg>
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M32 7 55 20v24L32 57 9 44V20Z" fill="currentColor" fill-opacity=".16"/>
+      <path d="M32 7 55 20 32 33 9 20Z" fill="currentColor" fill-opacity=".34"/>
+      <path d="M9 20 32 33v24L9 44Z" fill="currentColor" fill-opacity=".22"/>
+      <path d="M55 20 32 33v24l23-13Z" fill="currentColor" fill-opacity=".44"/>
+      <path d="M32 7v13M9 20l23 13 23-13M32 33v24"/>
+    </svg>
   </div>
   <div class="ae-detail-content">
     <p class="ae-detail-eyebrow">AETHER FLOW · 示例项目</p>
@@ -390,19 +407,39 @@
       <small style="margin:0">Aether Sound</small>
     </div>
   </div>
-  <progress class="ae-progress" aria-label="播放进度" value="42" max="100">42%</progress>
+  <label style="display:grid;gap:6px;width:100%">
+    <input class="ae-range" type="range" min="0" max="150" value="63" step="1" aria-label="播放进度" aria-valuetext="1:03 / 2:30"
+      oninput="const t=Math.floor(+this.value), f=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); this.setAttribute('aria-valuetext', f(t)+' / 2:30'); this.nextElementSibling.firstElementChild.value=f(t)">
+    <span style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ae-muted);font-variant-numeric:tabular-nums">
+      <output>1:03</output><span>2:30</span>
+    </span>
+  </label>
   <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap">
     <button class="ae-btn ae-btn-sm" type="button">上一首</button>
     <button class="ae-btn ae-btn-primary ae-btn-sm" type="button" onclick="Aether.toast('正在播放潮汐之门')">播放</button>
     <button class="ae-btn ae-btn-sm" type="button">下一首</button>
   </div>
-</article>`, 'MediaPlayer 媒体播放器 播放器 音乐 音频 transport 播放 媒体 播放进度 数据展示');
-  sample('内容面板', 'ContentPanel', '数据展示', `<div class="ae-card ae-tint-mist" style="width:100%;display:grid;gap:8px;text-align:center">
-  <small style="margin:0">歌词</small>
-  <p style="margin:0;color:var(--ae-muted)">雨落在松针上</p>
-  <p style="margin:0;font-weight:650">山路变得柔软</p>
-  <p style="margin:0;color:var(--ae-muted)">沿溪寻一盏灯</p>
-</div>`, 'ContentPanel 内容面板 文本面板 歌词 面板 timed text lyrics 内容 数据展示');
+</article>`, 'MediaPlayer 媒体播放器 播放器 音乐 音频 transport 播放 媒体 播放进度 数据展示 进度条 拖动 可点击');
+  sample('内容面板', 'ContentPanel', '数据展示', `<div data-content-demo style="display:grid;justify-items:center;gap:10px;width:100%">
+  <div role="group" aria-label="内容对齐" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px">
+    <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" aria-pressed="true"
+      onclick="const d=this.closest('[data-content-demo]'); d.querySelector('.ae-content-panel').dataset.aeAlign='left'; this.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b===this)))">居左</button>
+    <button class="ae-btn ae-btn-sm" type="button" aria-pressed="false"
+      onclick="const d=this.closest('[data-content-demo]'); d.querySelector('.ae-content-panel').dataset.aeAlign='center'; this.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b===this)))">居中</button>
+    <button class="ae-btn ae-btn-sm" type="button" aria-pressed="false"
+      onclick="const d=this.closest('[data-content-demo]'); d.querySelector('.ae-content-panel').dataset.aeAlign='right'; this.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b===this)))">居右</button>
+  </div>
+  <section class="ae-content-panel ae-card ae-tint-mist" data-ae-align="left" aria-label="歌词面板" style="width:100%">
+    <small style="margin:0">歌词</small>
+    <p class="ae-content-panel-body">雨落在松针上</p>
+    <p class="ae-content-panel-title">山路变得柔软</p>
+    <p class="ae-content-panel-body">沿溪寻一盏灯</p>
+    <div class="ae-content-panel-actions">
+      <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" onclick="Aether.toast('已收藏')">收藏</button>
+      <button class="ae-btn ae-btn-sm" type="button">分享</button>
+    </div>
+  </section>
+</div>`, 'ContentPanel 内容面板 文本面板 歌词 面板 timed text lyrics 内容 数据展示 对齐 align 居左 居中 居右 left center right');
   sample('确认对话框', 'ConfirmDialog', '反馈', `<button class="ae-btn ae-btn-danger" type="button" onclick="Aether.confirm({title:'删除这项任务？', message:'删除后无法恢复。', confirmText:'删除', cancelText:'取消', danger:true}).then(ok => { if (ok) Aether.toast('已删除任务'); })">删除任务</button>`, 'ConfirmDialog confirm 确认框 确认对话框 危险操作 二次确认 删除 alertdialog 弹出');
 
   // 两个视角共用内容模板；取码包含局部开关，在独立页面也能切换同一棵子树。

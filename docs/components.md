@@ -64,7 +64,7 @@
 
 单行输入框和选择框的默认大圆角为胶囊，多行文本框默认使用圆角矩形；subtle 为小圆角矩形，none 为直角矩形。控件两端不绘制模糊椭圆装饰，单个控件可用 `data-ae-radius` 覆盖全局档位。默认、悬停、聚焦和报错均使用平滑磨砂底与左上受光切面，状态改变通过底色、边缘色和短距离单向外投影过渡；不绘制两端光斑、四周环绕光或内阴影。报错用危险色配合关联说明，键盘聚焦保留错误与清晰轮廓；在浅色、深色和 320 CSS px 窄屏下检查轮廓、可读性与焦点反馈。
 
-即时开关与多选框以原生 `checked` 为准，空格切换；互斥项共用 `name`，方向键选取。范围控件用方向键调整，必要时显示当前值与单位，并在 `input` 事件中同步 `aria-valuetext`。选择框保留系统弹层，文本框允许中文输入法完成组词再响应快捷键。
+即时开关与多选框以原生 `checked` 为准，空格切换；互斥项共用 `name`，方向键选取。范围控件用方向键调整，必要时显示当前值与单位，并在 `input` 事件中同步 `aria-valuetext`。`.ae-range` 自动获得当前进度：`aether.js` 在初始化与 `input` / `change` 时同步 `--played` 百分比，轨道上用当前主色叠加已走过部分，未走过部分保留轨道语义。滑块容器自身完全透明，不设置背景色、阴影或背景模糊/滤镜，放在有色卡片上不产生材质带；强制颜色下轨道与滑块改用系统 Highlight / ButtonText / Canvas 区分。选择框保留系统弹层，文本框允许中文输入法完成组词再响应快捷键。
 
 ## 全局透明度与局部覆盖
 
@@ -239,7 +239,7 @@
 
 ## 详情头图 DetailHeader 与摘要 Summary
 
-`.ae-detail-header` 组合封面、眉标、标题、描述、元信息与操作，用于专辑、艺人或媒体详情的头图区域；窄屏自动折排并缩小封面。`.ae-detail-cover` 承载图片或占位，`.ae-detail-content` 包裹 `.ae-detail-eyebrow`、`.ae-detail-title`、`.ae-detail-description`、`.ae-detail-meta`（`ul`）与 `.ae-detail-actions`。头图继承磨砂表面、染色、圆角与透明度档位，焦点和交互按钮沿用全局样式。
+`.ae-detail-header` 组合封面、眉标、标题、描述、元信息与操作，用于专辑、艺人或媒体详情的头图区域；窄屏自动折排并缩小封面。`.ae-detail-cover` 承载图片或装饰性占位 SVG（如折叠玻璃棱面/方砖折面，装饰层加 `aria-hidden="true"`，用 `currentColor` 与透明度适配主题和色卡），`.ae-detail-content` 包裹 `.ae-detail-eyebrow`、`.ae-detail-title`、`.ae-detail-description`、`.ae-detail-meta`（`ul`）与 `.ae-detail-actions`。头图继承磨砂表面、染色、圆角与透明度档位，焦点和交互按钮沿用全局样式。
 
 ```html
 <header class="ae-detail-header ae-tint-mist">
@@ -295,7 +295,7 @@
 </section>
 ```
 
-`.ae-skeleton` 用于加载骨架：`.ae-skeleton-text`、`.ae-skeleton-block`、`.ae-skeleton-circle` 分别表示文字行、块和圆形占位，容器设 `aria-busy="true"` 并在加载完成后替换为真实内容；装饰骨架加 `aria-hidden="true"`。`.ae-spinner` 表示旋转进度，支持 `.ae-spinner-sm` / `.ae-spinner-lg`，配合 `.ae-sr-only` 或 `role="status"` 提供隐藏或可见文案。两者兼容全局/局部圆角、减少动效（停止闪烁与旋转）与高对比回退。
+`.ae-skeleton` 用于加载骨架：`.ae-skeleton-text`、`.ae-skeleton-block`、`.ae-skeleton-circle` 分别表示文字行、块和圆形占位，容器设 `aria-busy="true"` 并在加载完成后替换为真实内容；装饰骨架加 `aria-hidden="true"`。`.ae-spinner` 表示加载进度，支持 `.ae-spinner-sm` / `.ae-spinner-lg` 尺寸，并内置四种纯 CSS 几何变体：`.ae-spinner-orbit`（轨道行星）、`.ae-spinner-prism`（折面棱镜）、`.ae-spinner-fold`（玻璃折板折叠）与 `.ae-spinner-echo`（同心回声相位）。变体共用 `--ae-spinner-size`、`--ae-spinner-width`、`--ae-spinner-ink` 变量，无外部资源；配合 `.ae-sr-only` 或 `role="status"` 提供隐藏或可见文案。两者兼容全局/局部圆角、减少动效（停止闪烁、旋转与所有变体动画并保留静态图形）与高对比/强制颜色回退（变体保留可辨轮廓）。
 
 ## 确认框 ConfirmDialog
 
@@ -371,6 +371,24 @@
 
 两种卡片都服从根级 `html[data-ae-radius="default|subtle|none"]` 与宿主的显式局部覆盖；内部按钮、图例和数据表独立跟随全局等级。底色维持较稳的磨砂阅读面，正文与图表线条不透明，系列用蓝、玫、青、石墨四种主题色搭配不同线型；高对比/强制颜色下仍可按图例与数据表读取。卡片默认平面，短趋势可按 Spatial 2D 契约倾斜。
 
+## 内容面板 ContentPanel
+
+`.ae-content-panel` 是通用内容/文本面板容器，可单独使用（自带磨砂表面、圆角、透明度与嵌套分层，规则与 `.ae-card` 一致），也可与 `.ae-card` 组合。通过 `data-ae-align="left|center|right"` 切换内部标题、正文与操作的对齐方式；省略时等同 `left`。可选的 `.ae-content-panel-title`、`.ae-content-panel-body` 与 `.ae-content-panel-actions` 分别约束标题、正文与操作行，操作行会随面板对齐到起始、居中或末尾。
+
+```html
+<section class="ae-content-panel ae-card ae-tint-mist" data-ae-align="center">
+  <small>歌词</small>
+  <h3 class="ae-content-panel-title">山路变得柔软</h3>
+  <p class="ae-content-panel-body">雨落在松针上，沿溪寻一盏灯。</p>
+  <div class="ae-content-panel-actions">
+    <button class="ae-btn ae-btn-primary" type="button">收藏</button>
+    <button class="ae-btn" type="button">分享</button>
+  </div>
+</section>
+```
+
+内容面板与时间同步文本共用对齐契约：`Aether.media.mountTimedText(root, player, { align: 'left' | 'center' | 'right' })` 默认 `left`，并在渲染结果上输出对应的 `data-ae-align` 属性。不传 `align` 时保持左对齐；需要居中歌词或右对齐旁白时直接传入对齐值即可，无需额外 CSS。
+
 ## 通用媒体组件 `dist/media/`
 
 通用媒体组件位于 `platforms/web/dist/media/`（npm 子路径 `@askaeth/aether-ui/media/*`），不绑定音乐或具体内容类型。加载顺序固定为：`aether.css`、`aether.js` → `media/player.js` → 按需加载 `transport` / `list` / `timed-text` 各自的 `.css` 与经典 `defer` 脚本，最后把同一个播放器实例传入各挂载函数。每个挂载函数接收空容器、返回清理函数；宿主离页时依次调用清理函数与 `player.destroy()`。
@@ -378,7 +396,7 @@
 - `Aether.media.createPlayer(audio)`：接收原生 `<audio>`，提供 `setTracks`、`addFiles`、`play`、`pause`、`toggle`、`seek`、`next`、`previous`、`setRepeat`、`setShuffle`、`remove`、`subscribe`、`destroy` 及只读状态 `audio`、`tracks`、`current`、`repeat`、`shuffle`、`error`。
 - `Aether.media.mountTransport(root, player, { compact })`：封面、进度、音量、上下一条、循环与随机；`compact: true` 为迷你播放条。
 - `Aether.media.mountList(root, player, options)`：通用媒体列表（搜索、分组、文件选择、当前项）；`variant: 'queue'` 为播放队列，标题、计数单位与文案可用选项覆盖。列表样式与通用 `.ae-list` 分开，组件自带磨砂卡片。
-- `Aether.media.mountTimedText(root, player, options)`：时间同步文本（LRC 时间标记）跟随、定位、纯文本与空状态，默认读取 `track.timedText`，可用 `textKey`、`heading` 等覆盖。
+- `Aether.media.mountTimedText(root, player, options)`：时间同步文本（LRC 时间标记）跟随、定位、纯文本与空状态，默认读取 `track.timedText`，可用 `textKey`、`heading` 与 `align`（`left` / `center` / `right`，默认 `left`，输出 `data-ae-align`）等覆盖。
 
 播放器、控制条、列表与时间同步文本都沿用当前主题、色卡、圆角、表面和透明档位，并遵循减少动效、减少透明度、高对比与强制颜色回退。媒体组件的完整组合示例、Track 数据结构与音乐流媒体示例路径见 [通用媒体组件与音乐流媒体示例](music.md)；发行包内的组件目录与最小用法见 [COMPONENTS.md](../platforms/web/COMPONENTS.md)。
 
