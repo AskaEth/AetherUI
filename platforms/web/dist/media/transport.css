@@ -11,6 +11,14 @@
   line-height: 1.5;
 }
 .ae-transport-mini { padding: 12px min(16px, 4%); }
+.ae-transport.ae-transport-surface-none {
+  border: 0;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .ae-transport-deck {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default" data-ae-container="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>内嵌底栏 Dock · Aether Examples</title>
+  <link rel="icon" href="../gallery/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../gallery/atmosphere.css">
+  <link rel="stylesheet" href="flow.css">
+  <link rel="stylesheet" href="canonical.css">
+  <link rel="stylesheet" href="../../platforms/web/dist/media/transport.css">
+  <link rel="stylesheet" href="dock-bar.css">
+  <script src="../../platforms/web/dist/aether.js" defer></script>
+  <script src="../../platforms/web/dist/media/player.js" defer></script>
+  <script src="../../platforms/web/dist/media/transport.js" defer></script>
+  <script src="canonical.js" defer></script>
+  <script src="dock-bar.js" defer></script>
+</head>
+<body>
+  <header class="ae-card ae-glass ae-tint-mist bar" data-ae-container="on">
+    <a class="brand ae-radius-control" href="index.html"><img src="../gallery/mark.svg" alt="" width="36" height="36">Aether Examples</a>
+    <nav aria-label="示例导航">
+      <a class="ae-radius-control" href="index.html">示例索引</a>
+      <a class="ae-radius-control" href="table.html">数据表</a>
+      <a class="ae-radius-control" href="app-shell.html">应用外壳</a>
+      <a class="ae-radius-control" href="monitoring.html">监控</a>
+      <a class="ae-radius-control" href="music-streaming/index.html">播放器</a>
+      <a class="ae-radius-control" href="timed-text.html">异步歌词</a>
+      <a class="ae-radius-control" href="dock-bar.html" aria-current="page">内嵌底栏</a>
+    </nav>
+    <div class="actions">
+      <button class="ae-btn ae-btn-icon ae-tint-mist" id="theme" type="button" aria-label="切换深色模式"></button>
+      <a class="ae-btn ae-btn-sm" href="../index.html#examples">展示中心 ↗</a>
+    </div>
+  </header>
+  <main>
+    <div class="page-head">
+      <p class="eyebrow">EMBEDDED DOCK · 内嵌底栏</p>
+      <h1>底栏内嵌 Dock Transport</h1>
+      <p>页面根元素启用 <code>data-ae-container="on"</code>。外层 <code>.ae-bottombar</code> 本地开启容器表面，并通过 <code>mountTransport(..., { variant: 'dock', surface: 'none' })</code> 内嵌 Transport；Transport 根节点在本地关闭自身容器表面，因此画面中只有底栏一层背景，内部控件、进度轨道与焦点样式保持完整。</p>
+    </div>
+    <section class="dock-demo" aria-label="内嵌底栏示例">
+      <article class="ae-card ae-glass ae-tint-mist dock-panel" data-ae-container="on">
+        <h2>只有外层底栏绘制背景</h2>
+        <ul>
+          <li>根级 <code>data-ae-container="on"</code> 只作用于容器型组件自身，普通子元素不继承。</li>
+          <li><code>surface: 'none'</code> 在生成的 <code>.ae-card.ae-transport</code> 根节点本地设置 <code>data-ae-container="off"</code>，关闭 Transport 自身的背景、模糊与阴影。</li>
+          <li>内部按钮、音量与进度轨道、焦点轮廓和 <code>aria</code> 状态全部保留。</li>
+        </ul>
+        <pre class="dock-code"><code>&lt;footer class="ae-bottombar" data-ae-container="on"&gt;
+  &lt;div id="dock"&gt;&lt;/div&gt;
+&lt;/footer&gt;
+&lt;script&gt;
+  Aether.media.mountTransport(document.getElementById('dock'), player, {
+    variant: 'dock',
+    surface: 'none'
+  });
+&lt;/script&gt;</code></pre>
+      </article>
+      <article class="ae-card ae-glass ae-tint-mist dock-panel" data-ae-container="on">
+        <h2>对照：默认 <code>surface: 'card'</code></h2>
+        <p>默认 dock 自身仍绘制卡片容器表面，适合独立使用；嵌入已经绘制背景的宿主容器时传入 <code>surface: 'none'</code> 即可避免双层底板。</p>
+        <div id="card-dock"></div>
+      </article>
+    </section>
+    <p class="note">下方固定底栏中的 Transport 由 <code>mountTransport(dock, player, { variant: 'dock', surface: 'none' })</code> 生成，只有外层 <code>.ae-bottombar</code> 有背景。返回<a class="link ae-radius-control" href="index.html"> 示例索引</a>查看其他组合。</p>
+  </main>
+  <footer class="ae-bottombar ae-bottombar-fixed dock-bar" data-ae-container="on" aria-label="内嵌播放底栏">
+    <div id="dock" class="dock-slot"></div>
+  </footer>
+  <audio id="audio" preload="metadata"></audio>
+</body>
+</html>

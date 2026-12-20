@@ -65,12 +65,12 @@
 | `data-ae-density` | `compact`、`comfortable`（默认）、`spacious` |
 | `data-ae-transparency` | `mica`（默认）、`frosted`、`ultra`；`reduced` 为独立无障碍实色回退 |
 | `data-ae-surface` | `solid`、`mica`、`frosted`（默认）、`ultra` |
-| `data-ae-container` | `off`（默认）、`on`；仅作用于容器型组件自身，局部设置优先且不从普通祖先继承 |
+| `data-ae-container` | `off`（默认）、`on`；仅作用于容器型组件自身，局部设置优先且不从普通祖先继承；脚本生成的 Transport 卡片可用 `surface: 'none'` 或局部 `off` 关闭自身表面 |
 
 - 圆角：卡片、列表、表单、路径编辑器、统计卡、详情头图、摘要、抽屉、对话框、菜单、表格与媒体组件沿用根级档位或局部 `data-ae-radius`；自绘表面可加 `.ae-radius-panel`、`.ae-radius-control`、`.ae-radius-micro`。
 - 表面与透明度：`.ae-stat`、`.ae-list`、`.ae-path-editor`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary` 等新增表面与 `.ae-card` 共用同一磨砂材质、嵌套分层、`data-ae-transparency="reduced"`、高对比与强制颜色回退。
-- 容器表面：`data-ae-container` 默认 `off`，关闭 `.ae-card`、`.ae-content-panel`、`.ae-topbar`、`.ae-bottombar`、`.ae-sidebar`、`.ae-stat`、`.ae-list`、`.ae-path-editor`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary`、`.ae-table` 与 `.ae-tabs [role="tablist"]` 的背景、渐变、背景模糊与阴影（表格表头与行填充同时透明，空间版 `.ae-spatial-panel.ae-card` 的背景伪元素同步透明）。在 `<html>` 上设置 `data-ae-container="on"` 可全局启用；单元素上的 `on`/`off` 局部覆盖根级设置，且只作用于该元素自身，不向普通子元素继承。按钮、输入、选择、开关、滑块、徽标、提示条等控件与菜单、对话框、Toast 浮层保持自身表面。容器开关只决定是否绘制容器外壳，不改变 `data-ae-surface`、`data-ae-transparency`、`data-ae-radius` 与色卡的取值和回退。由脚本生成的 `.ae-card`（图表、代码卡片与媒体卡片）按根级开关决定。
-- 标记示例：`<article class="ae-card" data-ae-container="on">…</article>` 局部开启可见卡片；`<html data-ae-container="on">` 全局开启，`<section class="ae-card" data-ae-container="off">…</section>` 局部关闭；默认省略或 `off` 时卡片不绘制容器表面。
+- 容器表面：`data-ae-container` 默认 `off`，关闭 `.ae-card`、`.ae-content-panel`、`.ae-topbar`、`.ae-bottombar`、`.ae-sidebar`、`.ae-stat`、`.ae-list`、`.ae-path-editor`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary`、`.ae-table` 与 `.ae-tabs [role="tablist"]` 的背景、渐变、背景模糊与阴影（表格表头与行填充同时透明，空间版 `.ae-spatial-panel.ae-card` 的背景伪元素同步透明）。在 `<html>` 上设置 `data-ae-container="on"` 可全局启用；单元素上的 `on`/`off` 局部覆盖根级设置，且只作用于该元素自身，不向普通子元素继承。按钮、输入、选择、开关、滑块、徽标、提示条等控件与菜单、对话框、Toast 浮层保持自身表面。容器开关只决定是否绘制容器外壳，不改变 `data-ae-surface`、`data-ae-transparency`、`data-ae-radius` 与色卡的取值和回退。由脚本生成的 `.ae-card`（图表、代码卡片与媒体卡片）按根级开关决定；其中 Transport 卡片可通过 `mountTransport(..., { surface: 'none' })` 局部关闭自身容器表面。
+- 标记示例：`<article class="ae-card" data-ae-container="on">…</article>` 局部开启可见卡片；`<html data-ae-container="on">` 全局开启，`<section class="ae-card" data-ae-container="off">…</section>` 局部关闭；默认省略或 `off` 时卡片不绘制容器表面。根级 `data-ae-container="on"` 只作用于容器型组件自身，普通子元素不继承；脚本生成的 Transport 根节点可通过 `surface: 'none'` 在本地设置 `data-ae-container="off"`，不影响外层 `.ae-bottombar` 等宿主容器。
 - 染色：`.ae-tint-mist`、`.ae-tint-iris`、`.ae-tint-peach`、`.ae-tint-mint`。
 - 无障碍：焦点统一使用强调色虚线轮廓与短方向投影；`prefers-reduced-motion: reduce` 下骨架、旋转指示与抽屉动画停止；装饰性图标加 `aria-hidden="true"`，仅图标按钮提供 `aria-label`。
 
@@ -131,7 +131,7 @@
 | `Aether.codeCard(host, options)` | `{ title?, language?, meta?, code?, lineNumbers?, wrap? }` | 代码卡片实例 `{ update(patch) }`；失效字段抛 `TypeError`。 |
 | `Aether.pathListEditor(host, options)` | 空容器、`{ label?, placeholder?, addLabel?, listLabel?, editLabel?, removeLabel?, saveLabel?, cancelLabel?, emptyTitle?, emptyDescription?, emptyError?, items?, disabled?, onChange? }` | 路径列表编辑器实例 `{ update(patch), add(value), remove(index), getItems(), setItems(items), setDisabled(disabled), destroy() }`；`items` 必须为字符串数组，无效选项或更新抛 `TypeError`；`Aether.collectionEditor` 为同一函数的别名。 |
 | `Aether.media.createPlayer(audio, options?)` | 原生 `<audio>`、`{ initialVolume?: number, initialMuted?: boolean, onVolumeChange?: (state) => void }` | 播放器实例，见下节。`initialVolume` 限制在 0–1；`onVolumeChange({ volume, muted })` 在音频 `volumechange` 时触发。 |
-| `Aether.media.mountTransport(root, player, options?)` | 空容器、播放器、`{ variant?: 'full' \| 'mini' \| 'dock', compact?: boolean, onOpenTrack?: (track) => void, trackHref?: (track) => string, onOpenQueue?: (player) => void, queueLabel?: string }` | 返回清理函数。`variant` 默认 `full`，非法值回退 `full`；`compact: true` 为 `mini` 的兼容别名，同时提供时显式 `variant` 优先。`trackHref` 优先渲染为 `<a href>`，否则 `onOpenTrack` 渲染为 `<button type="button">`；无当前条目时禁用。提供 `onOpenQueue` 时在 `mini`（含 `compact`）与 `dock` 渲染语义队列按钮，`queueLabel` 默认 `'播放队列'`。 |
+| `Aether.media.mountTransport(root, player, options?)` | 空容器、播放器、`{ variant?: 'full' \| 'mini' \| 'dock', compact?: boolean, surface?: 'card' \| 'none', onOpenTrack?: (track) => void, trackHref?: (track) => string, onOpenQueue?: (player) => void, queueLabel?: string }` | 返回清理函数。`variant` 默认 `full`，非法值回退 `full`；`surface` 默认 `card`，非法值回退 `card`；`none` 时在生成的 Transport 根节点本地设置 `data-ae-container="off"` 并加 `ae-transport-surface-none`，即使根元素 `data-ae-container="on"` 也关闭自身容器背景/模糊/阴影，保留内部控件、进度、焦点与无障碍状态；`full`/`mini`/`dock` 均支持。`compact: true` 为 `mini` 的兼容别名，同时提供时显式 `variant` 优先。`trackHref` 优先渲染为 `<a href>`，否则 `onOpenTrack` 渲染为 `<button type="button">`；无当前条目时禁用。提供 `onOpenQueue` 时在 `mini`（含 `compact`）与 `dock` 渲染语义队列按钮，`queueLabel` 默认 `'播放队列'`。 |
 | `Aether.media.mountList(root, player, options?)` | 空容器、播放器、`{ variant?: 'queue', heading?, addLabel?, searchPlaceholder?, … }` | 返回清理函数；`variant: 'queue'` 为播放队列。 |
 | `Aether.media.mountTimedText(root, player, options?)` | 空容器、播放器、`{ textKey?, heading?, ariaLabel?, align?: 'left' \| 'center' \| 'right', emptyText?, idleText?, followOn?, followOff? }` | 返回清理函数；默认读取 `track.timedText`。缺少或空字符串显示空状态（`emptyText` 默认 `'暂无同步文本'`，无当前曲目时 `idleText` 默认 `'选择一个条目查看同步文本'`）；纯文本无时间戳进入纯文本模式；LRC 渲染逐行同步歌词。订阅播放器变化，`player.updateTrack()` 更新当前曲目后自动重新解析渲染。`align` 默认 `left`，输出 `data-ae-align`，与 `.ae-content-panel[data-ae-align]` 契约一致。 |
 
@@ -167,7 +167,7 @@
 
 ### Transport 变体、槽位与队列动作
 
-`mountTransport(root, player, { variant?, compact?, onOpenTrack?, trackHref?, onOpenQueue?, queueLabel? })` 默认渲染非交互封面与曲目信息 DOM（除非提供导航选项）。
+`mountTransport(root, player, { variant?, compact?, surface?, onOpenTrack?, trackHref?, onOpenQueue?, queueLabel? })` 默认渲染非交互封面与曲目信息 DOM（除非提供导航选项）。
 
 | 项目 | 契约 |
 | --- | --- |
@@ -175,6 +175,8 @@
 | `variant: 'mini'` | 迷你播放条：`cover info controls` 一行、进度与状态在下；容器宽度 ≥580px 时进度并入首行，极窄容器（≤245px）折行为 `cover info` / `time` / `controls` / `status`。不渲染随机、循环与音量控件；非错误/等待状态时隐藏状态文案。`compact: true` 为等价兼容别名，同时提供时显式 `variant` 优先。 |
 | `variant: 'dock'` | 桌面停靠长条：左侧封面与标题/状态，中间播放控制与进度，右侧音量与队列；容器 ≤759px、≤559px 时通过容器查询依次折行重排。 |
 | 非法 `variant` | 回退为 `'full'`。 |
+| `surface` | `'card'`（默认）保持原有卡片容器表面；`'none'` 在根节点 `.ae-card.ae-transport` 本地设置 `data-ae-container="off"` 并加 `ae-transport-surface-none` 标记，即使根元素 `data-ae-container="on"` 也关闭自身背景、背景模糊与阴影，保留内部控制填充、进度轨道、焦点轮廓与无障碍状态；`full`、`mini`、`dock` 均支持；非法值回退 `'card'`。 |
+| 内嵌底栏示例 | `<footer class="ae-bottombar" data-ae-container="on"><div id="dock"></div></footer>`，调用 `mountTransport(document.getElementById('dock'), player, { variant: 'dock', surface: 'none' })`；只有外层 `.ae-bottombar` 绘制背景，Transport 根节点透明、无模糊、无阴影。完整示例见 `showcase/examples/dock-bar.html`。 |
 | 稳定槽位 | 生成节点带 `data-ae-slot`：`cover`（封面）、`info`（标题/艺人）、`status`（`role="status"` 状态标签）、`progress`（时间与进度条）、`controls`（播放控制）、`sound`（音量组，非 mini）、`queue`（队列按钮，仅在提供 `onOpenQueue` 且为 `mini`/`dock` 时渲染；mini 位于 `controls` 内，dock 位于 `sound` 内）。 |
 | 队列动作 | 提供 `onOpenQueue(player)` 时在 `mini`（含 `compact`）与 `dock` 渲染语义 `<button type="button">` 队列按钮（键盘可达、焦点样式、`aria-label`/`title` 取 `queueLabel`，默认 `'播放队列'`），点击调用 `onOpenQueue(player)`；未提供时不渲染。`full` 不渲染该按钮，相邻槽位组合仍可作为替代方案。 |
 | 导航钩子 | 提供 `trackHref(track)` 时，封面与曲目信息使用语义 `<a href>` 包装（优先于 `onOpenTrack`）；仅提供 `onOpenTrack(track)` 时使用 `<button type="button">` 包装。两种模式均原生支持键盘激活与读屏，`aria-label` 包含当前曲目名；无当前条目时按钮禁用、链接移除 `href` 并设 `aria-disabled="true"`。宿主不需要查询生成的内部 class 或手动绑定点击事件。 |
@@ -184,7 +186,7 @@
 
 | 通用名称 / 需求别名 | 文件 / API | 最小用法与组合 |
 | --- | --- | --- |
-| 播放器 MediaPlayer | `media/player.js` → `Aether.media.createPlayer(audio, options?)`；控制条 `transport.css` + `mountTransport` | `const p = Aether.media.createPlayer(document.querySelector('audio'), { initialVolume: 0.7, onVolumeChange: savePrefs }); const stop = Aether.media.mountTransport(root, p);`。实例提供 `setTracks`、`appendTracks`、`updateTracks`、`updateTrack`、`addFiles`、`play`、`pause`、`toggle`、`seek`、`next`、`previous`、`setRepeat`、`setShuffle`、`setVolume`、`setMuted`、`remove`、`subscribe`、`getSnapshot`、`destroy`，只读属性 `audio`、`tracks`、`current`、`error`、`repeat`、`shuffle`、`volume`、`muted`、`playing`、`waiting`。`mountTransport(root, p, { variant: 'mini' })`（或 `{ compact: true }`）挂载迷你播放条，`variant: 'dock'` 挂载停靠长条；定位与安全区由宿主负责。 |
+| 播放器 MediaPlayer | `media/player.js` → `Aether.media.createPlayer(audio, options?)`；控制条 `transport.css` + `mountTransport` | `const p = Aether.media.createPlayer(document.querySelector('audio'), { initialVolume: 0.7, onVolumeChange: savePrefs }); const stop = Aether.media.mountTransport(root, p);`。实例提供 `setTracks`、`appendTracks`、`updateTracks`、`updateTrack`、`addFiles`、`play`、`pause`、`toggle`、`seek`、`next`、`previous`、`setRepeat`、`setShuffle`、`setVolume`、`setMuted`、`remove`、`subscribe`、`getSnapshot`、`destroy`，只读属性 `audio`、`tracks`、`current`、`error`、`repeat`、`shuffle`、`volume`、`muted`、`playing`、`waiting`。`mountTransport(root, p, { variant: 'mini' })`（或 `{ compact: true }`）挂载迷你播放条，`variant: 'dock'` 挂载停靠长条，`{ variant: 'dock', surface: 'none' }` 嵌入宿主 `.ae-bottombar` 并只保留外层容器表面；定位与安全区由宿主负责。 |
 | 正在播放页 DetailView / NowPlayingView | 组合：`.ae-detail-header`（可选）+ `mountTransport` + `mountTimedText` / `mountList` | 无独立组件类；把同一播放器 `p` 传给控制条、列表与时间同步文本，组合为正在播放视图，切换显示时保留挂载。 |
 | 时间同步文本 ContentPanel / 歌词面板 | `.ae-content-panel` + `data-ae-align="left\|center\|right"`；`media/timed-text.css`、`timed-text.js` → `Aether.media.mountTimedText(root, p, options)` | 宿主放 `<div id="words"></div>`，调用 `mountTimedText(document.getElementById('words'), p, { heading: '歌词', textKey: 'lyrics', align: 'center', emptyText: '歌词加载中…' })`；`align` 支持 `left` / `center` / `right`，默认 `left`，输出 `data-ae-align`。缺少或空字符串显示空状态，纯文本无时间戳进入纯文本模式。同步文本应放在传给 `setTracks` 的 track 对象中，之后用 `p.updateTrack(id, { timedText: '...' })`（或自定义 `textKey` 字段）热更新，不重启播放，面板会自动重新渲染；示例见 `showcase/examples/timed-text.html`。外层可套 `.ae-content-panel`、`.ae-card` 或 `.ae-drawer-body`；通用组件不绑定音乐内容。 |
 | 媒体列表 / 播放列表 List | `media/list.css`、`list.js` → `Aether.media.mountList(root, p, options)` | 默认列表视图提供搜索、分组、文件选择与当前项；`mountList(root, p, { variant: 'queue', heading: '播放队列' })` 为播放队列模式，支持移除与稳定顺序。静态列表也可直接用 `.ae-list`。 |
@@ -235,4 +237,5 @@
 | 设置表单：字段、开关、选择与保存操作 | <https://askaeth.github.io/AetherUI/showcase/examples/settings.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/settings.html> |
 | 媒体播放器组合：听音室、队列与时间同步文本 | <https://askaeth.github.io/AetherUI/showcase/examples/music-streaming/index.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/music-streaming/index.html> |
 | 异步歌词：空状态、纯文本与 `updateTrack` 热更新 | <https://askaeth.github.io/AetherUI/showcase/examples/timed-text.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/timed-text.html> |
+| 内嵌底栏 dock：`surface: 'none'` 与 `.ae-bottombar` 单层表面 | <https://askaeth.github.io/AetherUI/showcase/examples/dock-bar.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/dock-bar.html> |
 | 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/showcase/examples/landing.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/landing.html> |
