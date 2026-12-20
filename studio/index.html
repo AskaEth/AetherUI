@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default" data-ae-density="comfortable" data-ae-transparency="mica" data-ae-surface="frosted">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aether Studio · 只读预览</title>
+  <meta name="description" content="Aether Studio 只读版：本地离线浏览跨端设计语义、平台映射与差异边界。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2320577f'/%3E%3Cpath d='M16 7 25 16 16 25 7 16Z' fill='%23ffffff'/%3E%3Cpath d='M16 11 21 16 16 21 11 16Z' fill='%23cbe7f5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../platforms/web/dist/aether-palettes.css">
+  <link rel="stylesheet" href="./studio.css">
+  <script src="../platforms/web/dist/aether.js" defer></script>
+  <script src="./studio-tokens.js" defer></script>
+  <script src="./studio.js" defer></script>
+</head>
+<body>
+  <a class="skip-link ae-btn ae-btn-soft" href="#main">跳到主要内容</a>
+
+  <div class="studio-shell">
+    <header class="ae-card ae-glass ae-tint-mist studio-header">
+      <div class="brand-block">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="4" y="4" width="40" height="40" rx="12" fill="var(--ae-primary)" opacity=".18"/>
+          <path d="M24 8 40 24 24 40 8 24Z" fill="var(--ae-primary)"/>
+          <path d="M24 15 33 24 24 33 15 24Z" fill="var(--ae-surface)"/>
+          <path d="M24 20 28 24 24 28 20 24Z" fill="var(--ae-accent)"/>
+        </svg>
+        <div class="brand-text">
+          <div class="eyebrow">AETHER UI · STUDIO</div>
+          <h1>Aether Studio <span class="ae-badge ae-tint-mist" id="studio-version-badge">只读 · v0.1.0</span></h1>
+          <p class="lede">在本地离线浏览 Aether 的跨端语义、平台映射与差异边界。数据来自嵌入的 <code>foundations/tokens.json</code> 只读快照，界面复用 <code>platforms/web/dist/</code> 公共运行时。</p>
+        </div>
+      </div>
+      <div class="header-side">
+        <span class="ae-badge ae-success">只读阶段</span>
+        <span class="ae-badge">不编辑 · 不导出</span>
+        <p class="header-note">Studio 是独立查看器，不参与 Web 运行时依赖。</p>
+      </div>
+    </header>
+
+    <section class="ae-card ae-tint-peach studio-controls" aria-labelledby="controls-title">
+      <div class="controls-head">
+        <div>
+          <h2 id="controls-title">查看状态</h2>
+          <p>仅切换本页预览状态（写入根级 <code>data-ae-*</code> 属性），不会修改嵌入快照或共享 token。</p>
+        </div>
+        <button type="button" class="ae-btn ae-btn-soft" id="preview-reset">恢复默认</button>
+      </div>
+      <div class="controls-grid">
+        <label class="control-field switch-field" for="preview-dark">
+          <input type="checkbox" class="ae-switch" id="preview-dark" role="switch">
+          <span>深色主题</span>
+        </label>
+        <label class="control-field" for="preview-palette">
+          <span>色卡</span>
+          <select class="ae-select" id="preview-palette">
+            <option value="default">蓝白粉 · 默认</option>
+            <option value="ice">冰雾蓝</option>
+            <option value="blush">粉紫雾</option>
+            <option value="twilight">红蓝暮光</option>
+            <option value="midnight">深夜蓝粉</option>
+          </select>
+        </label>
+        <label class="control-field" for="preview-surface">
+          <span>表面模式</span>
+          <select class="ae-select" id="preview-surface">
+            <option value="solid">solid · 纯色</option>
+            <option value="mica">mica · 云母</option>
+            <option value="frosted">frosted · 磨砂玻璃（默认）</option>
+            <option value="ultra">ultra · 高透玻璃</option>
+          </select>
+        </label>
+        <label class="control-field" for="preview-transparency">
+          <span>透明度档位</span>
+          <select class="ae-select" id="preview-transparency">
+            <option value="mica">mica · 云母（默认）</option>
+            <option value="frosted">frosted · 半透明磨砂</option>
+            <option value="ultra">ultra · 超高透明磨砂</option>
+            <option value="reduced">reduced · 无障碍实色回退</option>
+          </select>
+        </label>
+        <label class="control-field" for="preview-radius">
+          <span>全局圆角</span>
+          <select class="ae-select" id="preview-radius">
+            <option value="default">default · 组件默认</option>
+            <option value="subtle">subtle · 小圆角</option>
+            <option value="none">none · 无圆角</option>
+          </select>
+        </label>
+        <label class="control-field" for="preview-density">
+          <span>密度</span>
+          <select class="ae-select" id="preview-density">
+            <option value="compact">compact · 紧凑</option>
+            <option value="comfortable">comfortable · 舒适（默认）</option>
+            <option value="spacious">spacious · 宽松</option>
+          </select>
+        </label>
+      </div>
+      <p class="preview-status" id="preview-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <main id="main">
+      <div class="ae-tabs studio-tabs">
+        <div role="tablist" aria-label="Studio 视图">
+          <button class="ae-tab" id="tab-overview" role="tab" aria-selected="true" aria-controls="view-overview">概览</button>
+          <button class="ae-tab" id="tab-tokens" role="tab" aria-selected="false" aria-controls="view-tokens">令牌</button>
+          <button class="ae-tab" id="tab-platforms" role="tab" aria-selected="false" aria-controls="view-platforms">平台映射</button>
+          <button class="ae-tab" id="tab-boundaries" role="tab" aria-selected="false" aria-controls="view-boundaries">差异与边界</button>
+        </div>
+        <section id="view-overview" role="tabpanel" aria-labelledby="tab-overview"></section>
+        <section id="view-tokens" role="tabpanel" aria-labelledby="tab-tokens" hidden></section>
+        <section id="view-platforms" role="tabpanel" aria-labelledby="tab-platforms" hidden></section>
+        <section id="view-boundaries" role="tabpanel" aria-labelledby="tab-boundaries" hidden></section>
+      </div>
+    </main>
+
+    <footer class="studio-footer">
+      <p>只读数据快照：<code>foundations/tokens.json</code>（版本 <span id="footer-version">v0.1.0</span>）· 公共运行时：<code>platforms/web/dist/</code> Aether Web v0.1.0。</p>
+      <p>Studio 只读阶段不提供编辑、导出或运行时转换；对共享语义的变更仍需规范评审后进入共享层。</p>
+    </footer>
+  </div>
+</body>
+</html>
