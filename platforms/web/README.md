@@ -142,16 +142,19 @@ import '@askaeth/aether-ui/aether.js';
 
 | 场景 | GitHub Pages | 源码 |
 | --- | --- | --- |
-| 服务监控：指标网格、图表与数据表 | <https://askaeth.github.io/AetherUI/examples/monitoring.html> | `showcase/examples/monitoring.html` |
-| 应用外壳：响应式工作台与表格 | <https://askaeth.github.io/AetherUI/examples/dashboard.html> | `showcase/examples/dashboard.html` |
-| 设置表单：字段、开关、选择与保存操作 | <https://askaeth.github.io/AetherUI/examples/settings.html> | `showcase/examples/settings.html` |
-| 媒体播放器组合：听音室、队列与时间同步文本 | <https://askaeth.github.io/AetherUI/examples/music-streaming/index.html> | `showcase/examples/music-streaming/index.html` |
-| 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/examples/landing.html> | `showcase/examples/landing.html` |
+| 标准示例索引：全部场景组合入口 | <https://askaeth.github.io/AetherUI/showcase/examples/index.html> | `showcase/examples/index.html` |
+| 数据表：发布记录、状态徽标与本地筛选 | <https://askaeth.github.io/AetherUI/showcase/examples/table.html> | `showcase/examples/table.html` |
+| 服务监控：指标网格、图表与数据表 | <https://askaeth.github.io/AetherUI/showcase/examples/monitoring.html> | `showcase/examples/monitoring.html` |
+| 响应式应用外壳：顶栏、侧栏与内容区自适应 | <https://askaeth.github.io/AetherUI/showcase/examples/app-shell.html> | `showcase/examples/app-shell.html` |
+| 应用外壳：响应式工作台与表格 | <https://askaeth.github.io/AetherUI/showcase/examples/dashboard.html> | `showcase/examples/dashboard.html` |
+| 设置表单：字段、开关、选择与保存操作 | <https://askaeth.github.io/AetherUI/showcase/examples/settings.html> | `showcase/examples/settings.html` |
+| 媒体播放器组合：听音室、队列与时间同步文本 | <https://askaeth.github.io/AetherUI/showcase/examples/music-streaming/index.html> | `showcase/examples/music-streaming/index.html` |
+| 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/showcase/examples/landing.html> | `showcase/examples/landing.html` |
 
 ## 版本与来源
 
 - 源码仓库：<https://github.com/AskaEth/AetherUI>
-- GitHub Pages 展示：<https://askaeth.github.io/AetherUI/>
+- GitHub Pages：产品首页 <https://askaeth.github.io/AetherUI/>，展示中心 <https://askaeth.github.io/AetherUI/showcase/>
 - npm 包 `@askaeth/aether-ui@0.1.1` 与静态发行包 `web/v0.1.1` 同步，文件内容取自同一 `platforms/web/dist/`；回退时请整套切换到上一已验证版本，避免混用不同版本的 CSS 与脚本。
 - 展示中心、组件画廊、快速上手页与产品示例仅保留在源码仓库的 `showcase/` 中，不随 npm 包或静态发行包分发。
 

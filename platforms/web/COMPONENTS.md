@@ -207,8 +207,11 @@
 
 | 场景 | GitHub Pages | 源码 |
 | --- | --- | --- |
-| 服务监控：指标网格、图表与数据表 | <https://askaeth.github.io/AetherUI/examples/monitoring.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/monitoring.html> |
-| 应用外壳：响应式工作台与表格 | <https://askaeth.github.io/AetherUI/examples/dashboard.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/dashboard.html> |
-| 设置表单：字段、开关、选择与保存操作 | <https://askaeth.github.io/AetherUI/examples/settings.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/settings.html> |
-| 媒体播放器组合：听音室、队列与时间同步文本 | <https://askaeth.github.io/AetherUI/examples/music-streaming/index.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/music-streaming/index.html> |
-| 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/examples/landing.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/landing.html> |
+| 标准示例索引：全部场景组合入口 | <https://askaeth.github.io/AetherUI/showcase/examples/index.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/index.html> |
+| 数据表：发布记录、状态徽标与本地筛选 | <https://askaeth.github.io/AetherUI/showcase/examples/table.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/table.html> |
+| 服务监控：指标网格、图表与数据表 | <https://askaeth.github.io/AetherUI/showcase/examples/monitoring.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/monitoring.html> |
+| 响应式应用外壳：顶栏、侧栏与内容区自适应 | <https://askaeth.github.io/AetherUI/showcase/examples/app-shell.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/app-shell.html> |
+| 应用外壳：响应式工作台与表格 | <https://askaeth.github.io/AetherUI/showcase/examples/dashboard.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/dashboard.html> |
+| 设置表单：字段、开关、选择与保存操作 | <https://askaeth.github.io/AetherUI/showcase/examples/settings.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/settings.html> |
+| 媒体播放器组合：听音室、队列与时间同步文本 | <https://askaeth.github.io/AetherUI/showcase/examples/music-streaming/index.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/music-streaming/index.html> |
+| 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/showcase/examples/landing.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/landing.html> |
