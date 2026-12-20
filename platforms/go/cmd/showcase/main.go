@@ -1,0 +1,261 @@
+// Aether UI · Go 0.1.0
+// Copyright 2026 AskaEth
+// SPDX-License-Identifier: Apache-2.0
+
+// Command showcase renders the Aether UI Go showcase to a PNG file or stdout.
+//
+// Usage:
+//
+//	go run ./cmd/showcase --out build/showcase.png
+//	go run ./cmd/showcase --out - > showcase.png
+//	go run ./cmd/showcase --dark --palette ice --fallback build/showcase.png
+package main
+
+import (
+	"fmt"
+	"image"
+	"image/png"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/AskaEth/AetherUI/platforms/go"
+)
+
+const (
+	showcaseWidth  = 980
+	showcaseHeight = 760
+)
+
+func main() {
+	outPath := ""
+	dark := false
+	fallback := false
+	palette := aetherui.PaletteDefault
+	args := os.Args[1:]
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "--out", "-o":
+			if i+1 >= len(args) {
+				fail("missing path after " + args[i])
+			}
+			i++
+			outPath = args[i]
+		case "--dark":
+			dark = true
+		case "--fallback":
+			fallback = true
+		case "--palette":
+			if i+1 >= len(args) {
+				fail("missing palette after --palette")
+			}
+			i++
+			palette = aetherui.PaletteNameFromKey(args[i])
+		case "--help", "-h":
+			usage()
+			return
+		default:
+			if strings.HasPrefix(args[i], "-") && args[i] != "-" {
+				fail("unknown flag " + args[i])
+			}
+			outPath = args[i]
+		}
+	}
+
+	theme := aetherui.DefaultTheme().
+		WithPaletteName(palette).
+		WithBackdropBlurAvailable(!fallback)
+	if dark {
+		theme = theme.WithThemeMode(aetherui.ThemeDark)
+	}
+	img := renderShowcase(theme)
+
+	if outPath == "" || outPath == "-" {
+		if err := png.Encode(os.Stdout, img); err != nil {
+			fail("encode PNG: " + err.Error())
+		}
+		return
+	}
+	if dir := filepath.Dir(outPath); dir != "" && dir != "." {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			fail("create output directory: " + err.Error())
+		}
+	}
+	f, err := os.Create(outPath)
+	if err != nil {
+		fail("create output file: " + err.Error())
+	}
+	if err := png.Encode(f, img); err != nil {
+		f.Close()
+		fail("encode PNG: " + err.Error())
+	}
+	if err := f.Close(); err != nil {
+		fail("close output file: " + err.Error())
+	}
+	abs, _ := filepath.Abs(outPath)
+	fmt.Println("Exported showcase to " + abs)
+}
+
+func fail(message string) {
+	fmt.Fprintln(os.Stderr, "showcase: "+message)
+	os.Exit(1)
+}
+
+func usage() {
+	fmt.Fprintln(os.Stderr, "Usage: showcase [--out <path|->] [--dark] [--fallback] [--palette <default|ice|blush|twilight|midnight>]")
+}
+
+func renderShowcase(theme *aetherui.Theme) *image.NRGBA {
+	img := image.NewNRGBA(image.Rect(0, 0, showcaseWidth, showcaseHeight))
+	aetherui.PaintAmbientBackground(img, showcaseWidth, showcaseHeight, theme)
+
+	label(img, theme, "Aether UI - Go "+aetherui.LibraryVersion, aetherui.RolePageTitle, aetherui.ColorText, 40, 18, false)
+	label(img, theme, "Zero-dep stdlib glass - top-left light - no borders", aetherui.RoleCaption, aetherui.ColorMuted, 40, 54, false)
+
+	drawFocusCard(img, theme)
+	drawSurfaceCard(img, theme)
+	drawStateCard(img, theme)
+	return img
+}
+
+func drawFocusCard(img *image.NRGBA, theme *aetherui.Theme) {
+	card := aetherui.NewGlassCard(theme)
+	card.Rect = aetherui.Rect{X: 32, Y: 78, W: 430, H: 400}
+	card.Draw(img)
+
+	x, y, w := card.Rect.X+40, card.Rect.Y+40, card.Rect.W-80
+	label(img, theme, "Today's focus", aetherui.RoleSectionTitle, aetherui.ColorText, x, y, false)
+	label(img, theme, "Completed rounds only.", aetherui.RoleCaption, aetherui.ColorMuted, x, y+32, false)
+
+	// Badges row.
+	bx := x
+	for _, b := range []*aetherui.AetherBadge{
+		aetherui.NewBadge(theme, "DONE", aetherui.BadgeSuccess),
+		aetherui.NewBadge(theme, "DUE SOON", aetherui.BadgeWarning),
+		aetherui.NewBadge(theme, "ACTION", aetherui.BadgeDanger),
+	} {
+		bw, bh := b.PreferredSize()
+		b.Rect = aetherui.Rect{X: bx, Y: y + 68, W: bw, H: bh}
+		b.Draw(img)
+		bx += bw + 8
+	}
+
+	// Label + switch row.
+	label(img, theme, "Sound cues", aetherui.RoleControl, aetherui.ColorText, x, y+124, false)
+	sw := aetherui.NewSwitch(theme, true)
+	sw.Rect = aetherui.Rect{X: x + w - 60, Y: y + 116, W: 60, H: 40}
+	sw.Draw(img)
+
+	// Buttons row.
+	btnX := x
+	for _, b := range []*aetherui.AetherButton{
+		aetherui.NewButton(theme, "Start", aetherui.ButtonPrimary),
+		aetherui.NewButton(theme, "Edit", aetherui.ButtonSecondary),
+		aetherui.NewButton(theme, "Delete", aetherui.ButtonDanger),
+	} {
+		bw, bh := b.PreferredSize()
+		b.Rect = aetherui.Rect{X: btnX, Y: y + 168, W: bw, H: bh}
+		b.Draw(img)
+		btnX += bw + 8
+	}
+
+	label(img, theme, "Try buttons and switches.", aetherui.RoleCaption, aetherui.ColorMuted, x, y+232, false)
+	label(img, theme, "No inner shadow or border", aetherui.RoleCaption, aetherui.ColorMuted, x, y+260, false)
+
+	// A nested surface demonstrating depth differentiation.
+	nested := aetherui.NewGlassCard(theme)
+	nested.SetNestingDepth(2)
+	nested.Rect = aetherui.Rect{X: x - 16, Y: y + 294, W: w + 32, H: 46}
+	nested.Draw(img)
+	label(img, theme, "Nested layer (depth 2)", aetherui.RoleCaption, aetherui.ColorText, x+10, y+307, true)
+}
+
+func drawSurfaceCard(img *image.NRGBA, theme *aetherui.Theme) {
+	card := aetherui.NewGlassCard(theme)
+	card.Rect = aetherui.Rect{X: 494, Y: 78, W: 454, H: 400}
+	card.Draw(img)
+
+	x, y, w := card.Rect.X+40, card.Rect.Y+40, card.Rect.W-80
+	label(img, theme, "Surfaces & palettes", aetherui.RoleSectionTitle, aetherui.ColorText, x, y, false)
+	label(img, theme, "Four modes, five paired palettes.", aetherui.RoleCaption, aetherui.ColorMuted, x, y+32, false)
+
+	modes := []aetherui.SurfaceMode{
+		aetherui.SurfaceSolid, aetherui.SurfaceMica, aetherui.SurfaceFrosted, aetherui.SurfaceUltra,
+	}
+	swatchW := (w - 12) / 2
+	swatchH := 82
+	for i, mode := range modes {
+		col, row := i%2, i/2
+		sw := aetherui.NewGlassCard(theme)
+		m := mode
+		sw.SetSurfaceModeOverride(&m)
+		sw.Rect = aetherui.Rect{X: x + col*(swatchW+12), Y: y + 66 + row*(swatchH+12), W: swatchW, H: swatchH}
+		sw.Draw(img)
+		label(img, theme, strings.ToUpper(mode.Key()), aetherui.RoleControl, aetherui.ColorText,
+			sw.Rect.X+24, sw.Rect.Y+18, true)
+	}
+
+	label(img, theme, fmt.Sprintf("Palette: %s", theme.PaletteName.Key()),
+		aetherui.RoleCaption, aetherui.ColorMuted, x, y+264, false)
+	label(img, theme, fmt.Sprintf("Surface: %s - alpha: %s", theme.SurfaceMode.Key(), theme.TransparencyLevel.Key()),
+		aetherui.RoleCaption, aetherui.ColorMuted, x, y+284, false)
+	label(img, theme, fmt.Sprintf("Density: %s", theme.Density.Key()),
+		aetherui.RoleCaption, aetherui.ColorMuted, x, y+304, false)
+	if theme.BackdropBlurAvailable {
+		label(img, theme, "Backdrop: host static translucency", aetherui.RoleCaption, aetherui.ColorMuted, x, y+324, false)
+	} else {
+		label(img, theme, "Backdrop: opaque fallback", aetherui.RoleCaption, aetherui.ColorMuted, x, y+324, false)
+	}
+}
+
+func drawStateCard(img *image.NRGBA, theme *aetherui.Theme) {
+	card := aetherui.NewGlassCard(theme)
+	card.Rect = aetherui.Rect{X: 32, Y: 494, W: 916, H: 238}
+	card.Draw(img)
+
+	x, y := card.Rect.X+40, card.Rect.Y+40
+	label(img, theme, "Component states", aetherui.RoleSectionTitle, aetherui.ColorText, x, y, false)
+	label(img, theme, "Variants, focus ring, disabled and badges.",
+		aetherui.RoleCaption, aetherui.ColorMuted, x, y+32, false)
+
+	primary := aetherui.NewButton(theme, "Primary - focus", aetherui.ButtonPrimary)
+	primary.ShowFocusRing = true
+	secondary := aetherui.NewButton(theme, "Secondary", aetherui.ButtonSecondary)
+	danger := aetherui.NewButton(theme, "Danger", aetherui.ButtonDanger)
+	disabled := aetherui.NewButton(theme, "Disabled", aetherui.ButtonSecondary)
+	disabled.Disabled = true
+	btnX := x
+	for _, b := range []*aetherui.AetherButton{primary, secondary, danger, disabled} {
+		bw, bh := b.PreferredSize()
+		b.Rect = aetherui.Rect{X: btnX, Y: y + 64, W: bw, H: bh}
+		b.Draw(img)
+		btnX += bw + 12
+	}
+
+	badgeX := x
+	for _, b := range []*aetherui.AetherBadge{
+		aetherui.NewBadge(theme, "DRAFT", aetherui.BadgeNeutral),
+		aetherui.NewBadge(theme, "DONE", aetherui.BadgeSuccess),
+		aetherui.NewBadge(theme, "DUE SOON", aetherui.BadgeWarning),
+		aetherui.NewBadge(theme, "ACTION", aetherui.BadgeDanger),
+	} {
+		bw, bh := b.PreferredSize()
+		b.Rect = aetherui.Rect{X: badgeX, Y: y + 136, W: bw, H: bh}
+		b.Draw(img)
+		badgeX += bw + 10
+	}
+
+	label(img, theme, "Reduced transparency", aetherui.RoleControl, aetherui.ColorText, x+526, y+142, false)
+	sw := aetherui.NewSwitch(theme, theme.ReducedTransparency)
+	sw.Rect = aetherui.Rect{X: x + 776, Y: y + 130, W: 60, H: 40}
+	sw.Draw(img)
+}
+
+func label(img *image.NRGBA, theme *aetherui.Theme, text string, role aetherui.TypographyRole,
+	colorRole aetherui.ColorRole, x, y int, bold bool) {
+	l := aetherui.NewLabelWithRole(theme, text, role, colorRole)
+	l.Bold = bold
+	w, h := l.PreferredSize()
+	l.Rect = aetherui.Rect{X: x, Y: y, W: w, H: h}
+	l.Draw(img)
+}

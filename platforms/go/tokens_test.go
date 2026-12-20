@@ -1,0 +1,512 @@
+// Aether UI · Go 0.1.0
+// Copyright 2026 AskaEth
+// SPDX-License-Identifier: Apache-2.0
+
+package aetherui
+
+import (
+	"encoding/json"
+	"image/color"
+	"math"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestTokensAlignWithFoundations(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "foundations", "tokens.json"))
+	if err != nil {
+		t.Fatalf("read ../../foundations/tokens.json: %v", err)
+	}
+	var tokens map[string]any
+	if err := json.Unmarshal(raw, &tokens); err != nil {
+		t.Fatalf("parse tokens.json: %v", err)
+	}
+
+	checkStr(t, "tokens.name", str(t, get(tokens, "name")), DesignLanguageName)
+	checkStr(t, "tokens.version", str(t, get(tokens, "version")), DesignLanguageVersion)
+
+	defaults := obj(t, tokens["defaults"])
+	if ThemeModeFromKey(str(t, defaults["theme"])) != ThemeLight {
+		t.Fatalf("default theme mismatch: %v", defaults["theme"])
+	}
+	if PaletteNameFromKey(str(t, defaults["palette"])) != PaletteDefault {
+		t.Fatalf("default palette mismatch: %v", defaults["palette"])
+	}
+	if DensityFromKey(str(t, defaults["density"])) != DensityComfortable {
+		t.Fatalf("default density mismatch: %v", defaults["density"])
+	}
+	if SurfaceModeFromKey(str(t, defaults["surface"])) != SurfaceFrosted {
+		t.Fatalf("default surface mismatch: %v", defaults["surface"])
+	}
+	if TransparencyLevelFromKey(str(t, defaults["transparency"])) != TransparencyMica {
+		t.Fatalf("default transparency mismatch: %v", defaults["transparency"])
+	}
+	if RadiusModeFromKey(str(t, defaults["radius"])) != RadiusModeDefault {
+		t.Fatalf("default radius mismatch: %v", defaults["radius"])
+	}
+
+	// Themes: semantic colours, highlight, shadows and shadowFloat.
+	for _, mode := range []ThemeMode{ThemeLight, ThemeDark} {
+		modeKey := mode.Key()
+		colors := obj(t, get(tokens, "themes", modeKey, "color"))
+		for key, value := range colors {
+			role, ok := ColorRoleFromJSONKey(key)
+			if !ok {
+				t.Fatalf("unknown colour role in tokens.json: %s", key)
+			}
+			checkColor(t, "themes."+modeKey+".color."+key,
+				PaletteColor(PaletteDefault, mode, role), str(t, value))
+		}
+		hl := obj(t, get(tokens, "themes", modeKey, "highlight"))
+		checkColor(t, "themes."+modeKey+".highlight.color", HighlightColor(mode), str(t, hl["color"]))
+		checkClose(t, "themes."+modeKey+".highlight.opacity", HighlightOpacity(mode), num(t, hl["opacity"]))
+
+		checkShadows(t, "themes."+modeKey+".shadow", arr(t, get(tokens, "themes", modeKey, "shadow")), Shadows(mode))
+		checkShadows(t, "themes."+modeKey+".shadowFloat",
+			arr(t, get(tokens, "themes", modeKey, "shadowFloat")), ShadowsFloat(mode))
+	}
+
+	// Five palettes x two themes x 26 roles.
+	palettes := obj(t, tokens["palettes"])
+	paletteNames := []PaletteName{PaletteDefault, PaletteIce, PaletteBlush, PaletteTwilight, PaletteMidnight}
+	if len(paletteNames) != 5 {
+		t.Fatalf("expected five palettes")
+	}
+	for _, name := range paletteNames {
+		expectedLabel := str(t, get(tokens, "palettes", name.Key(), "label"))
+		checkStr(t, "palettes."+name.Key()+".label", name.Label(), expectedLabel)
+		for _, mode := range []ThemeMode{ThemeLight, ThemeDark} {
+			values := obj(t, get(palettes, name.Key(), mode.Key()))
+			if len(values) != int(ColorRoleCount) {
+				t.Fatalf("palette %s/%s has %d roles, want %d", name.Key(), mode.Key(), len(values), ColorRoleCount)
+			}
+			for i := 0; i < int(ColorRoleCount); i++ {
+				role := ColorRole(i)
+				value, ok := values[role.JSONKey()]
+				if !ok {
+					t.Fatalf("missing role %s in palette %s/%s", role.JSONKey(), name.Key(), mode.Key())
+				}
+				checkColor(t, "palettes."+name.Key()+"."+mode.Key()+"."+role.JSONKey(),
+					PaletteColor(name, mode, role), str(t, value))
+			}
+		}
+	}
+	if PaletteNameFromKey("unknown-palette") != PaletteDefault {
+		t.Fatalf("unknown palette must resolve to default")
+	}
+	if PaletteNameFromKey("ICE") != PaletteIce {
+		t.Fatalf("palette lookup must be case-insensitive")
+	}
+
+	// Radius scales and modes.
+	radius := obj(t, tokens["radius"])
+	checkInt(t, "radius.sm", RadiusSM, int(num(t, radius["sm"])))
+	checkInt(t, "radius.md", RadiusMD, int(num(t, radius["md"])))
+	checkInt(t, "radius.lg", RadiusLG, int(num(t, radius["lg"])))
+	checkInt(t, "radius.xl", RadiusXL, int(num(t, radius["xl"])))
+	subtle := obj(t, get(tokens, "radiusModes", "subtle"))
+	checkInt(t, "radiusModes.subtle.panel", RadiusSubtlePanel, int(num(t, subtle["panel"])))
+	checkInt(t, "radiusModes.subtle.control", RadiusSubtleControl, int(num(t, subtle["control"])))
+	checkInt(t, "radiusModes.subtle.micro", RadiusSubtleMicro, int(num(t, subtle["micro"])))
+	checkInt(t, "radiusModes.none", RadiusNone, int(num(t, get(tokens, "radiusModes", "none"))))
+	for _, tc := range []struct {
+		shape  RadiusShape
+		mode   RadiusMode
+		expect int
+	}{
+		{ShapePanel, RadiusModeDefault, 24},
+		{ShapeControl, RadiusModeDefault, 12},
+		{ShapeMicro, RadiusModeDefault, 8},
+		{ShapePanel, RadiusModeSubtle, 10},
+		{ShapeControl, RadiusModeSubtle, 6},
+		{ShapeMicro, RadiusModeSubtle, 3},
+		{ShapePanel, RadiusModeNone, 0},
+		{ShapeControl, RadiusModeNone, 0},
+		{ShapeMicro, RadiusModeNone, 0},
+	} {
+		checkInt(t, "RadiusShape."+tc.mode.Key(), tc.expect, tc.shape.Radius(tc.mode))
+	}
+
+	// Spacing and density.
+	spacing := arr(t, tokens["spacing"])
+	if len(spacing) != len(Spacing) {
+		t.Fatalf("spacing length %d, want %d", len(spacing), len(Spacing))
+	}
+	for i := range spacing {
+		checkInt(t, "spacing", Spacing[i], int(num(t, spacing[i])))
+	}
+	for _, d := range []Density{DensityCompact, DensityComfortable, DensitySpacious} {
+		entry := obj(t, get(tokens, "density", d.Key()))
+		checkInt(t, "density."+d.Key()+".controlHeight", d.ControlHeight(), int(num(t, entry["controlHeight"])))
+		checkInt(t, "density."+d.Key()+".cardPadding", d.CardPadding(), int(num(t, entry["cardPadding"])))
+	}
+
+	// Surface modes and nested layers.
+	surfaceModes := obj(t, tokens["surfaceModes"])
+	checkStr(t, "surfaceModes.default", str(t, surfaceModes["default"]), SurfaceFrosted.Key())
+	checkStr(t, "surfaceModes.overrideAttribute", str(t, surfaceModes["overrideAttribute"]), "data-ae-surface")
+	for _, key := range []string{"solid", "mica", "frosted", "ultra"} {
+		mode := SurfaceModeFromKey(key)
+		checkStr(t, "surfaceModes mode key", mode.Key(), key)
+		m := obj(t, get(surfaceModes, "modes", key))
+		checkClose(t, "surfaceModes."+key+".opacity.light", mode.Opacity(ThemeLight), num(t, get(m, "opacity", "light")))
+		checkClose(t, "surfaceModes."+key+".opacity.dark", mode.Opacity(ThemeDark), num(t, get(m, "opacity", "dark")))
+		checkInt(t, "surfaceModes."+key+".blur", mode.BlurRadius(), int(num(t, m["blur"])))
+		checkClose(t, "surfaceModes."+key+".controlOpacity.action",
+			mode.ActionControlOpacity(), num(t, get(m, "controlOpacity", "action")))
+		checkClose(t, "surfaceModes."+key+".controlOpacity.status",
+			mode.StatusControlOpacity(), num(t, get(m, "controlOpacity", "status")))
+		checkStr(t, "surfaceModes."+key+".label.zh", mode.LabelZh(), str(t, get(m, "label", "zh")))
+		checkStr(t, "surfaceModes."+key+".label.en", mode.LabelEn(), str(t, get(m, "label", "en")))
+	}
+	nested := obj(t, surfaceModes["nestedLayers"])
+	checkInt(t, "nestedLayers.maxDepth", NestedMaxDepth, int(num(t, nested["maxDepth"])))
+	steps := obj(t, nested["opacityStep"])
+	for _, mode := range []SurfaceMode{SurfaceSolid, SurfaceMica, SurfaceFrosted, SurfaceUltra} {
+		checkClose(t, "nestedLayers.opacityStep."+mode.Key(),
+			mode.LayerOpacityStep(), num(t, steps[mode.Key()]))
+	}
+	levels := arr(t, nested["levels"])
+	if len(levels) != 3 {
+		t.Fatalf("nestedLayers.levels length %d, want 3", len(levels))
+	}
+	for i, raw := range levels {
+		level := obj(t, raw)
+		depth := int(num(t, level["depth"]))
+		checkInt(t, "nestedLayers.levels.depth", i+1, depth)
+		checkStr(t, "nestedLayers.levels.tint", NestedTint(depth).JSONKey(), str(t, level["tint"]))
+		checkClose(t, "nestedLayers.levels.mix", NestedMix(depth), num(t, level["mix"]))
+	}
+
+	// Transparency levels and reduced fallback.
+	tl := obj(t, get(tokens, "transparencyLevels", "levels"))
+	for _, key := range []string{"mica", "frosted", "ultra"} {
+		level := TransparencyLevelFromKey(key)
+		entry := obj(t, tl[key])
+		fill := obj(t, entry["fillOpacity"])
+		state := obj(t, entry["stateOpacity"])
+		for _, mode := range []ThemeMode{ThemeLight, ThemeDark} {
+			mk := mode.Key()
+			f := obj(t, fill[mk])
+			checkClose(t, key+".fillOpacity."+mk+".soft", level.SoftOpacity(mode), num(t, f["soft"]))
+			checkClose(t, key+".fillOpacity."+mk+".frosted", level.FrostedOpacity(mode), num(t, f["frosted"]))
+			checkClose(t, key+".fillOpacity."+mk+".glass", level.GlassOpacity(mode), num(t, f["glass"]))
+			s := obj(t, state[mk])
+			checkClose(t, key+".stateOpacity."+mk+".action", level.ActionOpacity(mode), num(t, s["action"]))
+			checkClose(t, key+".stateOpacity."+mk+".status", level.StatusOpacity(mode), num(t, s["status"]))
+			checkClose(t, key+".stateOpacity."+mk+".track", level.TrackOpacity(mode), num(t, s["track"]))
+		}
+		wash := obj(t, entry["washOpacity"])
+		checkClose(t, key+".washOpacity.start", level.WashStartOpacity(), num(t, wash["start"]))
+		checkClose(t, key+".washOpacity.middle", level.WashMiddleOpacity(), num(t, wash["middle"]))
+		checkClose(t, key+".washOpacity.end", level.WashEndOpacity(), num(t, wash["end"]))
+		checkClose(t, key+".dialogBackdropOpacity", level.DialogBackdropOpacity(), num(t, entry["dialogBackdropOpacity"]))
+		checkStr(t, key+".label.zh", level.LabelZh(), str(t, get(entry, "label", "zh")))
+		checkStr(t, key+".label.en", level.LabelEn(), str(t, get(entry, "label", "en")))
+	}
+	reduced := obj(t, tokens["reducedTransparency"])
+	checkInt(t, "reducedTransparency.blur", ReducedBlur, int(num(t, reduced["blur"])))
+	checkClose(t, "reducedTransparency.fillOpacity", ReducedFillOpacity, num(t, reduced["fillOpacity"]))
+	if !TransparencyLevelFromKey(str(t, reduced["attributeValue"])).IsReduced() {
+		t.Fatalf("reduced attribute value must map to reduced level")
+	}
+	if !TransparencyReduced.IsReduced() || TransparencyMica.IsReduced() {
+		t.Fatalf("IsReduced mismatch")
+	}
+
+	// Control glass.
+	cg := obj(t, tokens["controlGlass"])
+	checkClose(t, "controlGlass.actionOpacity", ControlGlassActionOpacity, num(t, cg["actionOpacity"]))
+	for _, mode := range []ThemeMode{ThemeLight, ThemeDark} {
+		mk := mode.Key()
+		checkClose(t, "controlGlass.statusOpacity."+mk, ControlGlassStatusOpacity,
+			num(t, get(cg, "statusOpacity", mk)))
+		checkClose(t, "controlGlass.trackOpacity."+mk, ControlGlassTrackOpacity,
+			num(t, get(cg, "trackOpacity", mk)))
+		ink := obj(t, cg[mk])
+		checkColor(t, "controlGlass."+mk+".actionInk", ActionInk(mode), str(t, ink["actionInk"]))
+		checkColor(t, "controlGlass."+mk+".dangerInk", DangerInk(mode), str(t, ink["dangerInk"]))
+		checkColor(t, "controlGlass."+mk+".trackInk", TrackInk(mode), str(t, ink["trackInk"]))
+	}
+
+	// Typography.
+	fontStack := arr(t, get(tokens, "typography", "font"))
+	if len(fontStack) != len(FontCandidates) {
+		t.Fatalf("typography.font length %d, want %d", len(fontStack), len(FontCandidates))
+	}
+	for i := range fontStack {
+		checkStr(t, "typography.font", FontCandidates[i], str(t, fontStack[i]))
+	}
+	for _, role := range []TypographyRole{RoleDisplay, RolePageTitle, RoleSectionTitle, RoleBody, RoleControl, RoleCaption} {
+		metrics := obj(t, get(tokens, "typography", "roles", role.Key()))
+		checkInt(t, "typography."+role.Key()+".size", role.Size(), int(num(t, metrics["size"])))
+		checkInt(t, "typography."+role.Key()+".lineHeight", role.LineHeight(), int(num(t, metrics["lineHeight"])))
+		checkInt(t, "typography."+role.Key()+".weight", role.Weight(), int(num(t, metrics["weight"])))
+	}
+
+	// Motion.
+	motion := obj(t, tokens["motion"])
+	checkInt(t, "motion.fast", MotionFastMs, int(num(t, motion["fast"])))
+	checkInt(t, "motion.slow", MotionSlowMs, int(num(t, motion["slow"])))
+	checkInt(t, "motion.reduced", MotionReducedMs, int(num(t, motion["reduced"])))
+	checkCurve(t, "motion.ease", MotionEase[:], arr(t, motion["ease"]))
+	press := obj(t, motion["press"])
+	checkClose(t, "motion.press.scale", MotionPressScale, num(t, press["scale"]))
+	checkInt(t, "motion.press.duration", MotionPressDuration, int(num(t, press["duration"])))
+	checkCurve(t, "motion.press.releaseEase", MotionReleaseEase[:], arr(t, press["releaseEase"]))
+
+	// Lighting, ambient, directional shadow.
+	checkStr(t, "lighting.source", str(t, get(tokens, "lighting", "source")), LightingSource)
+	checkClose(t, "lighting.highlightEnd", HighlightEnd, num(t, get(tokens, "lighting", "highlightEnd")))
+	ambientRoles := arr(t, get(tokens, "ambient", "colorRoles"))
+	if len(ambientRoles) != 2 {
+		t.Fatalf("ambient.colorRoles length %d, want 2", len(ambientRoles))
+	}
+	for i, key := range []ColorRole{ColorMist, ColorPeach} {
+		checkStr(t, "ambient.colorRoles", key.JSONKey(), str(t, ambientRoles[i]))
+	}
+	checkInt(t, "ambient.blurReference", AmbientBlurReference, int(num(t, get(tokens, "ambient", "blurReference"))))
+	checkClose(t, "ambient.tintOpacity.start", AmbientWashStart, num(t, get(tokens, "ambient", "tintOpacity", "start")))
+	checkClose(t, "ambient.tintOpacity.middle", AmbientWashMiddle, num(t, get(tokens, "ambient", "tintOpacity", "middle")))
+	checkClose(t, "ambient.tintOpacity.end", AmbientWashEnd, num(t, get(tokens, "ambient", "tintOpacity", "end")))
+	tintPairs := obj(t, get(tokens, "ambient", "tintPairs"))
+	for _, key := range []string{"mist", "iris", "peach", "mint"} {
+		role, _ := ColorRoleFromJSONKey(key)
+		checkStr(t, "ambient.tintPairs."+key, TintPair(role).JSONKey(), str(t, tintPairs[key]))
+	}
+	directional := obj(t, tokens["shadowDirectional"])
+	for _, mode := range []ThemeMode{ThemeLight, ThemeDark} {
+		s := obj(t, directional[mode.Key()])
+		spec := ShadowDirectional(mode)
+		checkClose(t, "shadowDirectional."+mode.Key()+".x", spec.X, num(t, s["x"]))
+		checkClose(t, "shadowDirectional."+mode.Key()+".y", spec.Y, num(t, s["y"]))
+		checkClose(t, "shadowDirectional."+mode.Key()+".blur", spec.Blur, num(t, s["blur"]))
+		checkClose(t, "shadowDirectional."+mode.Key()+".spread", spec.Spread, num(t, s["spread"]))
+		checkClose(t, "shadowDirectional."+mode.Key()+".opacity", spec.Opacity, num(t, s["opacity"]))
+		checkColor(t, "shadowDirectional."+mode.Key()+".color", spec.Color, str(t, s["color"]))
+	}
+}
+
+func TestSurfaceResolver(t *testing.T) {
+	base := DefaultTheme()
+	if base.BackdropBlurAvailable {
+		t.Fatalf("default theme must not assume backdrop blur")
+	}
+	fallback := ResolveSurface(base, nil, nil)
+	if fallback.Translucent || fallback.FillOpacity != 1 || fallback.BlurRadius != 0 ||
+		fallback.ActionOpacity != 1 || fallback.StatusOpacity != 1 {
+		t.Fatalf("default fallback must be opaque/blur 0: %+v", fallback)
+	}
+	if fallback.WashStartOpacity != 0.12 || fallback.WashMiddleOpacity != 0.05 || fallback.WashEndOpacity != 0.14 {
+		t.Fatalf("fallback keeps mica wash: %+v", fallback)
+	}
+
+	translucent := base.WithBackdropBlurAvailable(true)
+	frosted := ResolveSurface(translucent.WithSurfaceMode(SurfaceFrosted), nil, nil)
+	if !frosted.Translucent || frosted.FillOpacity != 0.40 || frosted.BlurRadius != 20 {
+		t.Fatalf("frosted light resolved wrong: %+v", frosted)
+	}
+	if frosted.ActionOpacity != 0.86 || frosted.StatusOpacity != 0.86 {
+		t.Fatalf("frosted control opacity wrong: %+v", frosted)
+	}
+	if frosted.SoftOpacity != 0.94 || frosted.TrackOpacity != 0.84 {
+		t.Fatalf("frosted level opacities wrong: %+v", frosted)
+	}
+
+	mica := ResolveSurface(translucent.WithSurfaceMode(SurfaceMica), nil, nil)
+	frost := ResolveSurface(translucent.WithSurfaceMode(SurfaceFrosted), nil, nil)
+	ultra := ResolveSurface(translucent.WithSurfaceMode(SurfaceUltra), nil, nil)
+	solid := ResolveSurface(translucent.WithSurfaceMode(SurfaceSolid), nil, nil)
+	if solid.Translucent || solid.FillOpacity != 1 || solid.BlurRadius != 0 {
+		t.Fatalf("solid must stay opaque even with backdrop capability: %+v", solid)
+	}
+	if !(mica.FillOpacity > frost.FillOpacity && frost.FillOpacity > ultra.FillOpacity) {
+		t.Fatalf("fill ordering mica>frosted>ultra violated: %v %v %v",
+			mica.FillOpacity, frost.FillOpacity, ultra.FillOpacity)
+	}
+	if mica.ActionOpacity != 0.92 || ultra.ActionOpacity != 0.84 {
+		t.Fatalf("control opacity resolution wrong: mica=%v ultra=%v", mica.ActionOpacity, ultra.ActionOpacity)
+	}
+	// Local transparency override composes with surface mode.
+	level := TransparencyFrosted
+	custom := ResolveSurface(translucent.WithSurfaceMode(SurfaceFrosted), nil, &level)
+	if custom.FillOpacity != 0.40 || custom.SoftOpacity != 0.90 || custom.TrackOpacity != 0.62 ||
+		custom.ActionOpacity != 0.86 || custom.StatusOpacity != 0.86 {
+		t.Fatalf("transparency override composition wrong: %+v", custom)
+	}
+	ultraLevel := TransparencyUltra
+	customUltra := ResolveSurface(translucent.WithSurfaceMode(SurfaceUltra), nil, &ultraLevel)
+	if customUltra.WashStartOpacity != 0.08 || customUltra.TrackOpacity != 0.36 || customUltra.ActionOpacity != 0.82 {
+		t.Fatalf("ultra transparency override wrong: %+v", customUltra)
+	}
+
+	reducedFlag := ResolveSurface(translucent.WithReducedTransparency(true), nil, nil)
+	if reducedFlag.Translucent || reducedFlag.FillOpacity != 1 || reducedFlag.BlurRadius != 0 {
+		t.Fatalf("reduced flag must force opaque fallback: %+v", reducedFlag)
+	}
+	reducedLevel := ResolveSurface(translucent, nil, &[]TransparencyLevel{TransparencyReduced}[0])
+	if reducedLevel.Translucent || reducedLevel.FillOpacity != 1 || reducedLevel.WashStartOpacity != 0.12 {
+		t.Fatalf("reduced level must force opaque fallback with mica wash: %+v", reducedLevel)
+	}
+	// Local surface override wins over theme.
+	solidOverride := SurfaceSolid
+	over := ResolveSurface(translucent, &solidOverride, nil)
+	if over.Translucent || over.SurfaceMode != SurfaceSolid {
+		t.Fatalf("local solid override must win: %+v", over)
+	}
+	// Dark values.
+	darkFrosted := ResolveSurface(translucent.WithThemeMode(ThemeDark).WithSurfaceMode(SurfaceFrosted), nil, nil)
+	if darkFrosted.FillOpacity != 0.52 || darkFrosted.BlurRadius != 20 {
+		t.Fatalf("dark frosted values wrong: %+v", darkFrosted)
+	}
+	darkMica := ResolveSurface(translucent.WithThemeMode(ThemeDark).WithSurfaceMode(SurfaceMica), nil, nil)
+	if darkMica.FillOpacity != 0.88 {
+		t.Fatalf("dark mica fill wrong: %v", darkMica.FillOpacity)
+	}
+	// Nested opacity step ordering.
+	if !(SurfaceFrosted.LayerOpacityStep() > SurfaceMica.LayerOpacityStep() &&
+		SurfaceMica.LayerOpacityStep() > SurfaceSolid.LayerOpacityStep()) {
+		t.Fatalf("nested layer step ordering wrong")
+	}
+}
+
+func TestEasing(t *testing.T) {
+	if Ease(0) != 0 || Ease(1) != 1 {
+		t.Fatalf("Ease endpoints wrong: %v %v", Ease(0), Ease(1))
+	}
+	if ReleaseEase(0) != 0 || ReleaseEase(1) != 1 {
+		t.Fatalf("ReleaseEase endpoints wrong")
+	}
+	prev := 0.0
+	for i := 1; i <= 10; i++ {
+		v := Ease(float64(i) / 10.0)
+		if v < prev-1e-6 {
+			t.Fatalf("Ease not monotonic at %v", float64(i)/10.0)
+		}
+		prev = v
+	}
+	if Ease(0.5) <= 0.5 {
+		t.Fatalf("Ease(0.5)=%v should accelerate past linear", Ease(0.5))
+	}
+	if got := CubicBezier(0.2, 0.8, 0.2, 1, 0.25); math.Abs(got-Ease(0.25)) > 1e-9 {
+		t.Fatalf("CubicBezier mismatch: %v vs %v", got, Ease(0.25))
+	}
+	// Release ease overshoots above 1 somewhere (spring-like release curve).
+	overshoot := false
+	for i := 0; i <= 100; i++ {
+		if ReleaseEase(float64(i)/100.0) > 1.001 {
+			overshoot = true
+			break
+		}
+	}
+	if !overshoot {
+		t.Fatalf("release ease should overshoot")
+	}
+}
+
+// ---------- helpers ----------
+
+func get(v any, path ...string) any {
+	cur := v
+	for _, key := range path {
+		m, ok := cur.(map[string]any)
+		if !ok {
+			return nil
+		}
+		cur = m[key]
+	}
+	return cur
+}
+
+func obj(t *testing.T, v any) map[string]any {
+	t.Helper()
+	m, ok := v.(map[string]any)
+	if !ok {
+		t.Fatalf("expected JSON object, got %T", v)
+	}
+	return m
+}
+
+func arr(t *testing.T, v any) []any {
+	t.Helper()
+	a, ok := v.([]any)
+	if !ok {
+		t.Fatalf("expected JSON array, got %T", v)
+	}
+	return a
+}
+
+func str(t *testing.T, v any) string {
+	t.Helper()
+	s, ok := v.(string)
+	if !ok {
+		t.Fatalf("expected JSON string, got %T (%v)", v, v)
+	}
+	return s
+}
+
+func num(t *testing.T, v any) float64 {
+	t.Helper()
+	f, ok := v.(float64)
+	if !ok {
+		t.Fatalf("expected JSON number, got %T (%v)", v, v)
+	}
+	return f
+}
+
+func checkStr(t *testing.T, label, got, want string) {
+	t.Helper()
+	if got != want {
+		t.Errorf("%s: got %q, want %q", label, got, want)
+	}
+}
+
+func checkInt(t *testing.T, label string, got, want int) {
+	t.Helper()
+	if got != want {
+		t.Errorf("%s: got %d, want %d", label, got, want)
+	}
+}
+
+func checkClose(t *testing.T, label string, got, want float64) {
+	t.Helper()
+	if math.Abs(got-want) > 1e-9 {
+		t.Errorf("%s: got %v, want %v", label, got, want)
+	}
+}
+
+func checkColor(t *testing.T, label string, got color.NRGBA, wantHex string) {
+	t.Helper()
+	want := ParseHex(wantHex)
+	if got != want {
+		t.Errorf("%s: got #%02x%02x%02x%02x, want %s", label, got.R, got.G, got.B, got.A, wantHex)
+	}
+}
+
+func checkShadows(t *testing.T, label string, raw []any, specs []ShadowSpec) {
+	t.Helper()
+	if len(raw) != len(specs) {
+		t.Fatalf("%s: got %d layers, want %d", label, len(raw), len(specs))
+	}
+	for i, item := range raw {
+		s := obj(t, item)
+		spec := specs[i]
+		checkClose(t, label+".x", spec.X, num(t, s["x"]))
+		checkClose(t, label+".y", spec.Y, num(t, s["y"]))
+		checkClose(t, label+".blur", spec.Blur, num(t, s["blur"]))
+		checkClose(t, label+".spread", spec.Spread, num(t, s["spread"]))
+		checkClose(t, label+".opacity", spec.Opacity, num(t, s["opacity"]))
+		checkColor(t, label+".color", spec.Color, str(t, s["color"]))
+	}
+}
+
+func checkCurve(t *testing.T, label string, got []float64, raw []any) {
+	t.Helper()
+	if len(raw) != len(got) {
+		t.Fatalf("%s: length %d, want %d", label, len(raw), len(got))
+	}
+	for i := range got {
+		checkClose(t, label, got[i], num(t, raw[i]))
+	}
+}
