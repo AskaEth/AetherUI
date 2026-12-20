@@ -207,3 +207,29 @@ ID 引用不带 `#`。基于原生 `showModal()`，进入后焦点应在框内�
 ```
 
 沿用原生展开控件与按钮语义。Enter / 空格切换展开，Tab 可进入操作；上下键导航，Home / End 移至首尾。Escape 收起并回到摘要，点击外部或选择操作后收起。页面负责绑定操作；定位时检查视口边缘和祖先容器的裁剪。
+
+
+## 全局色卡与数据系列
+
+Web 页面可在 `<html>` 上独立切换色卡和明暗主题：
+
+```html
+<html data-ae-theme="light" data-ae-palette="default">
+<link rel="stylesheet" href="./aether.css">
+<link rel="stylesheet" href="./aether-palettes.css">
+```
+
+可选 `default`、`ice`、`blush`、`twilight`、`midnight`。`data-ae-palette` 省略或填入未知值时按 `default` 处理；它不改变 `data-ae-theme`、`data-ae-radius`、透明度或密度。入口页面的显示设置会同步修改根属性，弹层、通知、动态图表和代码卡片随根属性即时更新。
+
+`Aether.chart` 的四组数据色变量是 `--ae-data-blue`、`--ae-data-rose`、`--ae-data-teal`、`--ae-data-slate`。每条序列还应使用不同线型、图例和可展开数据表。切换色卡后不要缓存旧的 computed color；按当前主题重绘图表和代码高亮。
+
+透明按钮的文字和面填充是独立层。真实产品应在最终背景上核对半透明主操作；不透明底或 `data-ae-transparency="reduced"` 可作为可靠回退。调试对比度时，明确注明测量的是实际合成面还是无背景图的不透明诊断面。
+
+## 点击高亮过渡
+
+活动导航、筛选按钮、圆角选择和色卡选择在默认状态下保留 `background-color`、`color` 与 `box-shadow` 的平滑过渡。按下反馈立即开始，松开或反向切换自然接续；`focus-visible` 仍即时显示清晰焦点。高对比模式用系统轮廓，`prefers-reduced-motion: reduce` 时移除位移和非必要过渡，但保留可感知的终态。
+
+
+### 玻璃控件焦点层
+
+搜索框、选择器和文本域的聚焦表面使用局部折面色差与近距方向性柔影，不使用四周模糊光圈或实线环框。焦点必须在第一帧可辨，背景色差随后平滑进入；点击松开、选中交接和快速反向切换都应从当前状态连续过渡。`forced-colors` / 高对比模式保留系统轮廓，减少动效模式取消位移但保留静态焦点与选中状态。

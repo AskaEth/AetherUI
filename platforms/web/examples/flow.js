@@ -9,12 +9,12 @@
   const breathe = document.getElementById('breathe');
   const scene = document.querySelector('.ae-spatial-scene');
   const defaults = {
-    theme: 'light', density: 'comfortable', reduced: '0', goal: '120', duration: '25', notice: '1',
+    theme: 'light', palette: 'default', radius: 'default', density: 'comfortable', reduced: '0', goal: '120', duration: '25', notice: '1',
     spatial: '1', breathe: '0'
   };
   const values = { ...defaults };
   const options = {
-    theme: ['light', 'dark'], density: ['compact', 'comfortable', 'spacious'],
+    theme: ['light', 'dark'], palette: ['default', 'ice', 'blush', 'twilight', 'midnight'], radius: ['default', 'subtle', 'none'], density: ['compact', 'comfortable', 'spacious'],
     spatial: ['0', '1'], breathe: ['0', '1'],
     reduced: ['0', '1'], notice: ['0', '1'], duration: ['15', '25', '45', '60'],
     goal: Array.from({ length: 19 }, (_, i) => String(30 + i * 15))
@@ -46,11 +46,17 @@
       if (storage) storage.textContent = '浏览器已限制保存，偏好将随示例链接传递。';
     }
     for (const link of document.querySelectorAll('a[href]')) {
-      const page = link.getAttribute('href').split('?')[0];
+      const page = link.getAttribute('href').split(/[?#]/)[0];
       if (/^(dashboard|landing|settings)\.html$/.test(page)) link.setAttribute('href', `${page}?${params}`);
+      else if (page === '../index.html') {
+        const appearance = new URLSearchParams({theme: values.theme, palette: values.palette, radius: values.radius});
+        link.search = appearance.toString();
+      }
     }
     const dark = values.theme === 'dark';
     root.dataset.aeTheme = values.theme;
+    root.dataset.aePalette = values.palette;
+    root.dataset.aeRadius = values.radius;
     root.dataset.aeDensity = values.density;
     root.dataset.aeTransparency = values.reduced === '1' ? 'reduced' : 'normal';
     root.dataset.duration = values.duration;

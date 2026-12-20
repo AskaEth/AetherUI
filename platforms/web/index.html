@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="zh-CN" data-ae-theme="light" data-ae-radius="default" data-ae-density="comfortable">
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default" data-ae-density="comfortable">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>组件总览 · Aether UI</title>
   <link rel="icon" href="gallery/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="dist/aether.css">
+  <link rel="stylesheet" href="dist/aether-palettes.css">
   <link rel="stylesheet" href="gallery/atmosphere.css">
   <link rel="stylesheet" href="gallery/gallery.css">
   <script src="gallery/gallery.js" defer></script>
@@ -145,6 +146,12 @@
     <label>界面密度
       <select class="ae-select" id="density">
         <option value="compact">紧凑</option><option value="comfortable" selected>舒适</option><option value="spacious">宽松</option>
+      </select>
+    </label>
+    <label>全局色卡
+      <select class="ae-select" id="palette-select">
+        <option value="default">蓝白粉 · 默认</option><option value="ice">冰雾蓝</option>
+        <option value="blush">粉紫雾</option><option value="twilight">红蓝暮光</option><option value="midnight">深夜蓝粉</option>
       </select>
     </label>
     <label class="between">降低透明度<input id="opaque" type="checkbox" class="ae-switch"></label>

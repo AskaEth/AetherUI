@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN" data-ae-palette="default" data-ae-theme="light" data-ae-radius="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>柔彩色卡 · Aether UI</title>
+  <link rel="stylesheet" href="./aether.css">
+  <link rel="stylesheet" href="./aether-palettes.css">
+  <style>
+    :root { background: var(--ae-bg); }
+    body { min-width: 0; margin: 0; color: var(--ae-text); background: transparent; font: 1rem/1.6 var(--ae-font); }
+    @supports (color: color-mix(in srgb, blue, transparent)) {
+      body::before {
+        content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+        background: radial-gradient(ellipse 44% 62% at 0 12%, color-mix(in srgb, var(--ae-mist) 36%, transparent), transparent 72%),
+                    radial-gradient(ellipse 42% 58% at 100% 56%, color-mix(in srgb, var(--ae-peach) 34%, transparent), transparent 74%);
+      }
+    }
+    main { width: min(100% - 2rem, 68rem); margin: auto; padding: clamp(1.25rem, 5vw, 3.5rem) 0; }
+    h1, h2, p { margin: 0; }
+    h1 { margin-top: .4rem; font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.15; }
+    h2 { margin-bottom: .8rem; font-size: 1.2rem; line-height: 1.35; }
+    p { color: var(--ae-muted); }
+    .intro { max-width: 44rem; margin-bottom: 1.5rem; }
+    .intro p { margin-top: .7rem; }
+    .eyebrow { color: var(--ae-accent); font-size: .8rem; font-weight: 700; letter-spacing: .08em; }
+    .layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; align-items: start; }
+    .panel { min-width: 0; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .8rem 1rem; align-items: end; }
+    .controls label { display: grid; gap: .35rem; min-width: 0; color: var(--ae-text); font-size: .875rem; font-weight: 600; }
+    .controls .ae-switch, .controls .ae-check { margin-inline-end: .45rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin-top: 1rem; }
+    .sample-card { min-width: 0; }
+    .sample-card h2 { margin-bottom: .3rem; }
+    .sample-card > p { margin-bottom: 1rem; }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .55rem; }
+    .swatch { min-width: 0; padding: .55rem; border-radius: var(--ae-radius-sm); background: var(--swatch); color: var(--ae-on-primary); font-size: .75rem; overflow-wrap: anywhere; }
+    .swatch span { display: block; margin-top: 1.2rem; font-weight: 650; }
+    .swatch code { font-size: .7rem; }
+    .chart { width: 100%; height: auto; margin-top: 1rem; overflow: visible; }
+    .chart path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .chart .series-blue { color: var(--ae-data-blue); }
+    .chart .series-rose { color: var(--ae-data-rose); }
+    .chart .series-teal { color: var(--ae-data-teal); }
+    .chart .series-slate { color: var(--ae-data-slate); }
+    .legend { display: flex; flex-wrap: wrap; gap: .35rem .75rem; margin-top: .7rem; color: var(--ae-muted); font-size: .78rem; }
+    .legend span::before { content: ""; display: inline-block; width: .65rem; height: .65rem; margin-inline-end: .3rem; border-radius: 50%; background: var(--key); vertical-align: -.05rem; }
+    .legend .blue { --key: var(--ae-data-blue); }
+    .legend .rose { --key: var(--ae-data-rose); }
+    .legend .teal { --key: var(--ae-data-teal); }
+    .legend .slate { --key: var(--ae-data-slate); }
+    .status { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    .ae-contrast-probe.ae-btn.ae-btn-primary { --ae-action-opacity: 100%; background: var(--ae-action-ink); background-image: none; }
+    .contrast { margin-top: .8rem; padding: .75rem 0 0; color: var(--ae-muted); font-size: .8rem; }
+    .source-head { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: center; margin: 1.5rem 0 .6rem; }
+    .source-head h2 { margin: 0; }
+    .source { min-height: 16rem; font: .8rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .ae-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    #copy-result { min-height: 1.5em; color: var(--ae-muted); font-size: .8rem; }
+    footer { margin-top: 1rem; color: var(--ae-muted); font-size: .8rem; }
+    footer a { color: var(--ae-accent); }
+    @media (max-width: 360px) {
+      main { width: min(100% - 1.25rem, 68rem); }
+      .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ae-btn { max-width: 100%; }
+    }
+    @media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+      body::before { display: none; }
+    }
+  </style>
+  <script src="./palettes.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <div class="eyebrow">AETHER UI · WEB 0.1.0</div>
+      <h1>柔彩色卡</h1>
+      <p>五套配对浅深色卡，色彩语义与页面主题分开选择。颜色只改变语义角色，玻璃填充和透光度保持由材质决定。</p>
+    </header>
+    <section class="layout" aria-label="色卡与主题预览">
+      <article class="ae-card ae-tint-mist panel">
+        <h2>页面设置</h2>
+        <p>选择会立即写入根级属性，可与全局和局部圆角一起试用。</p>
+        <div class="controls">
+          <label for="palette">色卡
+            <select class="ae-select" id="palette">
+              <option value="default">蓝白粉 · 默认</option>
+              <option value="ice">冰雾蓝</option>
+              <option value="blush">粉紫雾</option>
+              <option value="twilight">红蓝暮光</option>
+              <option value="midnight">深夜蓝粉</option>
+            </select>
+          </label>
+          <label for="radius">全局圆角
+            <select class="ae-select" id="radius">
+              <option value="default">大圆角 · 默认</option>
+              <option value="subtle">小圆角</option>
+              <option value="none">无圆角</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <label><input type="checkbox" class="ae-switch" id="dark" role="switch">深色主题</label>
+          <label><input type="checkbox" class="ae-check" id="reduce">降低透明度</label>
+        </div>
+        <div class="actions">
+          <label for="local-radius">示例卡片圆角
+            <select class="ae-select" id="local-radius">
+              <option value="follow">跟随全局</option>
+              <option value="default">覆盖为大圆角</option>
+              <option value="subtle">覆盖为小圆角</option>
+              <option value="none">覆盖为无圆角</option>
+            </select>
+          </label>
+          <button type="button" class="ae-btn ae-btn-primary" id="reset">恢复默认</button>
+        </div>
+      </article>
+      <article class="ae-card ae-tint-peach panel sample-card" id="sample">
+        <h2>语义颜色与数据色</h2>
+        <p>曲线、操作和状态各自使用语义颜色；图表线条可在主题切换时保持辨识。</p>
+        <div class="swatches" aria-label="当前色卡">
+          <div class="swatch" style="--swatch:var(--ae-primary)"><span>主要操作</span><code id="primary-value"></code></div>
+          <div class="swatch" style="--swatch:var(--ae-accent)"><span>强调文字</span><code id="accent-value"></code></div>
+          <div class="swatch" style="--swatch:var(--ae-data-blue)"><span>数据蓝</span><code id="blue-value"></code></div>
+          <div class="swatch" style="--swatch:var(--ae-data-rose)"><span>数据粉</span><code id="rose-value"></code></div>
+        </div>
+        <svg class="chart" viewBox="0 0 360 112" role="img" aria-label="四组配对数据色示例">
+          <path class="series-blue" d="M4 82 C44 73 52 31 94 47 S148 89 190 54 255 22 356 34"/>
+          <path class="series-rose" d="M4 57 C48 65 61 89 102 75 S165 25 207 48 293 79 356 61"/>
+          <path class="series-teal" d="M4 96 C53 84 63 55 109 64 S166 87 214 72 300 39 356 46"/>
+          <path class="series-slate" d="M4 35 C48 40 69 22 109 33 S162 59 206 31 288 29 356 18"/>
+        </svg>
+        <div class="legend" aria-label="数据系列">
+          <span class="blue">使用量</span><span class="rose">专注</span><span class="teal">成功</span><span class="slate">基线</span>
+        </div>
+        <div class="status" aria-label="预览操作与状态颜色">
+          <button type="button" class="ae-btn ae-btn-primary ae-contrast-probe" id="sample-action">主操作诊断（不透明）</button>
+          <span class="ae-badge ae-success">已完成</span>
+          <span class="ae-badge ae-warning">待确认</span>
+          <span class="ae-badge ae-danger">需处理</span>
+        </div>
+        <p class="contrast" id="contrast" aria-live="polite"></p>
+      </article>
+    </section>
+    <div class="source-head">
+      <h2>复制当前配置</h2>
+      <button type="button" class="ae-btn ae-btn-soft" id="copy">复制 HTML</button>
+      <span id="copy-result" role="status" aria-live="polite"></span>
+    </div>
+    <label class="ae-sr-only" for="source">当前配置代码</label>
+    <textarea class="ae-textarea source" id="source" readonly spellcheck="false" rows="12"></textarea>
+    <footer>变量清单见 <a href="./palettes.json">palettes.json</a>。请先引入 <code>aether.css</code>，再加载 <code>aether-palettes.css</code>；交互脚本可按需引入 <code>aether.js</code>。</footer>
+  </main>
+</body>
+</html>
