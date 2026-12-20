@@ -1260,10 +1260,12 @@ func (t *AetherTabs) paintContent(g *image.NRGBA) {
 		return
 	}
 	listShape := Rect{ControlChrome, ControlChrome, listWidth, listHeight}
-	PaintSoftShadow(g, listShape, radius, ShadowDirectional(mode))
-	PaintGlassSurface(g, listShape, radius, theme, style,
-		palette.Color(ColorSurface), palette.Color(ColorMist), palette.Color(ColorPeach),
-		style.FillOpacity, true)
+	if t.EffectiveContainerMode() == ContainerOn {
+		PaintSoftShadow(g, listShape, radius, ShadowDirectional(mode))
+		PaintGlassSurface(g, listShape, radius, theme, style,
+			palette.Color(ColorSurface), palette.Color(ColorMist), palette.Color(ColorPeach),
+			style.FillOpacity, true)
+	}
 
 	tabRadius := math.Min(float64(t.EffectiveRadius(ShapeMicro)), float64(tabHeight)/2.0)
 	focusIndex := -1

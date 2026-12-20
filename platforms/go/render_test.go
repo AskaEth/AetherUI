@@ -71,7 +71,7 @@ func TestColorHelpers(t *testing.T) {
 }
 
 func TestGlassCardRendering(t *testing.T) {
-	theme := DefaultTheme()
+	theme := DefaultTheme().WithContainerMode(ContainerOn)
 	card := NewGlassCard(theme)
 	card.Rect = Rect{0, 0, 320, 220}
 	img := newImage(320, 220)
@@ -138,7 +138,7 @@ func TestGlassCardRendering(t *testing.T) {
 	}
 
 	// Surface modes: fallback opaque; translucent ordering mica > frosted > ultra.
-	translucent := DefaultTheme().WithBackdropBlurAvailable(true)
+	translucent := theme.WithBackdropBlurAvailable(true)
 	centerX, centerY := 160, 110
 	solidAlpha := alphaOf(renderCardWithMode(translucent, SurfaceSolid), centerX, centerY)
 	micaAlpha := alphaOf(renderCardWithMode(translucent, SurfaceMica), centerX, centerY)
@@ -215,7 +215,7 @@ func TestGlassCardRendering(t *testing.T) {
 	}
 
 	// Dark theme card.
-	dark := NewGlassCard(DarkTheme())
+	dark := NewGlassCard(DarkTheme().WithContainerMode(ContainerOn))
 	dark.Rect = mistRect
 	di := newImage(320, 220)
 	dark.Draw(di)
@@ -241,7 +241,7 @@ func TestGlassCardRendering(t *testing.T) {
 
 	// Radius modes render without panic.
 	for _, mode := range []RadiusMode{RadiusModeDefault, RadiusModeSubtle, RadiusModeNone} {
-		c := NewGlassCard(DefaultTheme().WithRadiusMode(mode))
+		c := NewGlassCard(DefaultTheme().WithContainerMode(ContainerOn).WithRadiusMode(mode))
 		c.Rect = Rect{0, 0, 240, 160}
 		im := newImage(240, 160)
 		c.Draw(im)
@@ -1197,7 +1197,7 @@ func TestAlertRendering(t *testing.T) {
 }
 
 func TestTabsRendering(t *testing.T) {
-	theme := DefaultTheme()
+	theme := DefaultTheme().WithContainerMode(ContainerOn)
 	tabs := NewTabs(theme)
 	if tabs.SelectedIndex != -1 || tabs.SelectionProgress != 1 {
 		t.Fatalf("new tabs initial state wrong")
@@ -1333,6 +1333,11 @@ func TestInteractiveControlOverrides(t *testing.T) {
 		{"progress", &NewProgress(theme, 0.3).Component},
 		{"alert", &NewAlert(theme, "A", AlertInfo).Component},
 		{"tabs", &NewTabs(theme).Component},
+		{"textField", &NewTextField(theme, "A").Component},
+		{"textArea", &NewTextArea(theme, "A").Component},
+		{"select", &NewSelect(theme, "A").Component},
+		{"dialog", &NewDialog(theme, "A", "B").Component},
+		{"toast", &NewToast(theme, "A", ToastInfo).Component},
 	}
 	for _, tc := range components {
 		c := tc.c
@@ -1409,6 +1414,1032 @@ func checkboxBoxAlpha(base *Theme, mode SurfaceMode) int {
 	cb.Draw(img)
 	boxY := (h - checkboxBoxSize) / 2
 	return int(img.NRGBAAt(ControlChrome+checkboxBoxSize-4, boxY+checkboxBoxSize-4).A)
+}
+
+func TestContainerModeRendering(t *testing.T) {
+	theme := DefaultTheme()
+	if theme.ContainerMode != ContainerOff {
+		t.Fatalf("default container mode = %v, want ContainerOff", theme.ContainerMode)
+	}
+	if ContainerOff.Key() != "off" || ContainerOn.Key() != "on" {
+		t.Fatalf("container keys wrong: %q %q", ContainerOff.Key(), ContainerOn.Key())
+	}
+	if ContainerModeFromKey("ON") != ContainerOn || ContainerModeFromKey("off") != ContainerOff ||
+		ContainerModeFromKey("bogus") != ContainerOff {
+		t.Fatalf("container mode lookup fallback wrong")
+	}
+	var on = ContainerOn
+	var off = ContainerOff
+	if ResolveContainerMode(nil, nil) != ContainerOff ||
+		ResolveContainerMode(theme, &on) != ContainerOn ||
+		ResolveContainerMode(theme.WithContainerMode(ContainerOn), &off) != ContainerOff ||
+		ResolveContainerMode(theme.WithContainerMode(ContainerOn), nil) != ContainerOn {
+		t.Fatalf("ResolveContainerMode priority/fallback wrong")
+	}
+	onTheme := DefaultTheme().WithContainerMode(ContainerOn)
+	if onTheme.WithContainerOverride(&off).ContainerMode != ContainerOff || onTheme.ContainerMode != ContainerOn {
+		t.Fatalf("WithContainerOverride must not mutate original")
+	}
+	if onTheme.WithContainerOverride(nil).ContainerMode != ContainerOn {
+		t.Fatalf("nil container override must preserve theme value")
+	}
+
+	// Default OFF: GlassCard keeps layout and state but paints no shell.
+	card := NewGlassCard(theme)
+	prefW, prefH := card.PreferredSize()
+	card.Rect = Rect{0, 0, 320, 220}
+	card.SetTint(ColorIris)
+	card.SetNestingDepth(2)
+	offImg := newImage(320, 220)
+	card.Draw(offImg)
+	if maxAlpha(offImg) != 0 {
+		t.Fatalf("container off card must paint no shell, maxAlpha=%d", maxAlpha(offImg))
+	}
+	if card.Rect != (Rect{0, 0, 320, 220}) || card.NestingDepth != 2 || card.Tint != ColorIris {
+		t.Fatalf("container off card must preserve layout and state: %+v", card)
+	}
+	unset := NewGlassCard(theme)
+	unsetImg := newImage(prefW+10, prefH+10)
+	unset.Draw(unsetImg)
+	if unset.Rect.W != prefW || unset.Rect.H != prefH || maxAlpha(unsetImg) != 0 {
+		t.Fatalf("container off card must still resolve preferred layout: rect=%+v", unset.Rect)
+	}
+
+	// Local ON overrides default OFF and restores full glass shell and shadow.
+	card.SetContainerModeOverride(&on)
+	cardOnImg := newImage(320, 220)
+	card.Draw(cardOnImg)
+	if cardOnImg.NRGBAAt(160, 110).A != 255 {
+		t.Fatalf("local container on card centre must be opaque")
+	}
+	if countNearOpaque(cardOnImg, theme.Color(ColorSurface), 25) <= 100 {
+		t.Fatalf("local container on card must use surface fill")
+	}
+	shape := (Rect{0, 0, 320, 220}).Inset(CardChrome)
+	shadowBottomRight := cardOnImg.NRGBAAt(shape.X+shape.W-4, shape.Y+shape.H+5).A
+	shadowTopLeft := cardOnImg.NRGBAAt(shape.X-6, shape.Y-6).A
+	if shadowBottomRight == 0 || shadowBottomRight <= shadowTopLeft {
+		t.Fatalf("container on card shadow wrong: bottomRight=%d topLeft=%d", shadowBottomRight, shadowTopLeft)
+
+	}
+	card.SetContainerModeOverride(nil)
+	restored := newImage(320, 220)
+	card.Draw(restored)
+	if maxAlpha(restored) != 0 {
+		t.Fatalf("clearing local container override must follow theme off")
+	}
+
+	// Theme ON renders by default; local OFF overrides theme ON.
+	themed := NewGlassCard(onTheme)
+	themed.Rect = Rect{0, 0, 320, 220}
+	themedImg := newImage(320, 220)
+	themed.Draw(themedImg)
+	if maxAlpha(themedImg) == 0 {
+		t.Fatalf("theme container on must paint card shell")
+	}
+	themed.SetContainerModeOverride(&off)
+	themedOff := newImage(320, 220)
+	themed.Draw(themedOff)
+	if maxAlpha(themedOff) != 0 {
+		t.Fatalf("local container off must suppress theme on card shell")
+	}
+	themed.SetContainerModeOverride(nil)
+	themedAgain := newImage(320, 220)
+	themed.Draw(themedAgain)
+	if maxAlpha(themedAgain) == 0 {
+		t.Fatalf("clearing override must follow theme container on")
+	}
+
+	// Tabs: OFF keeps tab strip layout, selected tab surface/underline/text but drops list shell.
+	tabs := NewTabs(theme)
+	tabs.AddTab("ONE")
+	tabs.AddTab("TWO")
+	tabs.SetSelectedIndex(0)
+	tw, th := tabs.PreferredSize()
+	tabs.Rect = Rect{0, 0, tw, th}
+	offTabsImg := newImage(tw, th)
+	tabs.Draw(offTabsImg)
+	if tabs.Rect.W != tw || tabs.Rect.H != th {
+		t.Fatalf("container off tabs must preserve layout")
+	}
+	if countNearOpaque(offTabsImg, theme.Color(ColorPrimary), 60) <= 3 {
+		t.Fatalf("container off tabs must keep selected underline")
+	}
+	if countNearOpaque(offTabsImg, theme.Color(ColorText), 55) <= 2 {
+		t.Fatalf("container off tabs must keep tab labels")
+	}
+	_, listWidth := tabs.tabWidths()
+	listHeight := theme.Density.ControlHeight()
+	padX := ControlChrome + listWidth - 2
+	padY := ControlChrome + listHeight/2
+	shadowX := padX
+	shadowY := ControlChrome + listHeight + 3
+	if offTabsImg.NRGBAAt(padX, padY).A != 0 {
+		t.Fatalf("container off tab list padding must be transparent, alpha=%d", offTabsImg.NRGBAAt(padX, padY).A)
+	}
+	if offTabsImg.NRGBAAt(shadowX, shadowY).A != 0 {
+		t.Fatalf("container off tab list must not draw shell shadow")
+	}
+	onTabs := NewTabs(onTheme)
+	onTabs.AddTab("ONE")
+	onTabs.AddTab("TWO")
+	onTabs.SetSelectedIndex(0)
+	onTabs.Rect = Rect{0, 0, tw, th}
+	onTabsImg := newImage(tw, th)
+	onTabs.Draw(onTabsImg)
+	if onTabsImg.NRGBAAt(padX, padY).A == 0 {
+		t.Fatalf("container on tab list must paint shell background")
+	}
+	if onTabsImg.NRGBAAt(shadowX, shadowY).A <= offTabsImg.NRGBAAt(shadowX, shadowY).A {
+		t.Fatalf("container on tab list must paint shadow")
+	}
+	onTabs.SetContainerModeOverride(&off)
+	onTabsOffImg := newImage(tw, th)
+	onTabs.Draw(onTabsOffImg)
+	if onTabsOffImg.NRGBAAt(padX, padY).A != 0 {
+		t.Fatalf("local container off must suppress theme on tab list shell")
+	}
+
+	// Controls and floating layers keep their own surfaces regardless of container switch.
+	renderControls := func(th *Theme) []*image.NRGBA {
+		btn := NewButton(th, "OK", ButtonSecondary)
+		bw, bh := btn.PreferredSize()
+		btn.Rect = Rect{0, 0, bw, bh}
+		bi := newImage(bw, bh)
+		btn.Draw(bi)
+
+		cb := NewCheckbox(th, "A", true)
+		cw, ch := cb.PreferredSize()
+		cb.Rect = Rect{0, 0, cw, ch}
+		ci := newImage(cw, ch)
+		cb.Draw(ci)
+
+		al := NewAlert(th, "HELLO", AlertInfo)
+		aw, ah := al.PreferredSize()
+		al.Rect = Rect{0, 0, aw, ah}
+		ai := newImage(aw, ah)
+		al.Draw(ai)
+
+		sel := NewSelect(th, "PICK")
+		sel.AddOption("X")
+		sel.SelectIndex(0)
+		sw, sh := sel.PreferredSize()
+		sel.Rect = Rect{0, 0, sw, sh}
+		si := newImage(sw, sh)
+		sel.Draw(si)
+		mw, mh := sel.MenuPreferredSize()
+		sel.SetOpen(true)
+		sel.MenuRect = Rect{0, 0, mw, mh}
+		mi := newImage(mw, mh)
+		sel.DrawMenu(mi)
+		return []*image.NRGBA{bi, ci, ai, si, mi}
+	}
+	offControls := renderControls(theme)
+	onControls := renderControls(onTheme)
+	for i := range offControls {
+		if diffPixels(offControls[i], onControls[i]) != 0 {
+			t.Fatalf("control %d must ignore container mode", i)
+		}
+	}
+}
+
+func TestTextFieldRendering(t *testing.T) {
+	theme := DefaultTheme()
+	f := NewTextField(theme, "EMAIL")
+	w, h := f.PreferredSize()
+	if w != fieldPreferredWidth || h != theme.Density.ControlHeight()+ControlChrome*2 {
+		t.Fatalf("text field preferred size wrong: %dx%d", w, h)
+	}
+	f.Rect = Rect{0, 0, w, h}
+	shape := (Rect{0, 0, w, h}).Inset(ControlChrome)
+
+	phImg := newImage(w, h)
+	f.Draw(phImg)
+	if countNearOpaque(phImg, theme.Color(ColorMuted), 40) <= 3 {
+		t.Fatalf("text field placeholder must use muted colour")
+	}
+	assertNoBorder(t, phImg, shape, theme.Color(ColorBorder))
+
+	f.Text = "HELLO"
+	valueImg := newImage(w, h)
+	f.Draw(valueImg)
+	if countNearOpaque(valueImg, theme.Color(ColorText), 45) <= 4 {
+		t.Fatalf("text field value must use text colour")
+	}
+	if diffPixels(phImg, valueImg) <= 30 {
+		t.Fatalf("text field value must differ from placeholder")
+	}
+
+	f.Hovered = true
+	hoverImg := newImage(w, h)
+	f.Draw(hoverImg)
+	if diffPixels(valueImg, hoverImg) <= 10 {
+		t.Fatalf("hover must change text field render")
+	}
+	f.Hovered = false
+
+	f.ShowFocusRing = true
+	focusImg := newImage(w, h)
+	f.Draw(focusImg)
+	if countNear(focusImg, theme.Color(ColorAccent), 45, 64) <= 5 {
+		t.Fatalf("text field focus ring must draw accent")
+	}
+	f.ShowFocusRing = false
+
+	f.Invalid = true
+	invalidImg := newImage(w, h)
+	f.Draw(invalidImg)
+	if countNearOpaque(invalidImg, theme.Color(ColorDangerSoft), 35) <= 100 {
+		t.Fatalf("invalid text field must use dangerSoft fill")
+	}
+	f.ShowFocusRing = true
+	invalidFocus := newImage(w, h)
+	f.Draw(invalidFocus)
+	if countNear(invalidFocus, theme.Color(ColorDanger), 45, 64) <= 5 {
+		t.Fatalf("invalid text field focus ring must use danger colour")
+	}
+	f.Invalid = false
+	f.ShowFocusRing = false
+
+	disabled := NewTextField(theme, "DISABLED")
+	disabled.Disabled = true
+	disabled.Rect = Rect{0, 0, w, h}
+	di := newImage(w, h)
+	disabled.Draw(di)
+	if a := maxAlpha(di); a <= 50 || a > 150 {
+		t.Fatalf("disabled text field alpha out of range: %d", a)
+	}
+
+	// Non-zero placement paints at the absolute Rect offset inside the destination.
+	offset := NewTextField(theme, "OFFSET")
+	offset.Rect = Rect{40, 30, w, h}
+	canvas := newImage(340, 120)
+	offset.Draw(canvas)
+	if canvas.NRGBAAt(40+ControlChrome+w/2, 30+ControlChrome+h/2).A == 0 ||
+		canvas.NRGBAAt(2, 2).A != 0 {
+		t.Fatalf("offset text field must paint only at its Rect")
+	}
+
+	// Local surface override changes translucent interior alpha.
+	translucent := DefaultTheme().WithBackdropBlurAvailable(true).WithSurfaceMode(SurfaceUltra)
+	tf := NewTextField(translucent, "")
+	tf.Rect = Rect{0, 0, w, h}
+	ultraImg := newImage(w, h)
+	tf.Draw(ultraImg)
+	sampleX, sampleY := shape.X+shape.W/2, shape.Y+4
+	ultraAlpha := ultraImg.NRGBAAt(sampleX, sampleY).A
+	solid := SurfaceSolid
+	tf.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(w, h)
+	tf.Draw(solidImg)
+	solidAlpha := solidImg.NRGBAAt(sampleX, sampleY).A
+	if solidAlpha != 255 || ultraAlpha >= solidAlpha {
+		t.Fatalf("text field local surface override wrong: ultra=%d solid=%d", ultraAlpha, solidAlpha)
+	}
+
+	// Local radius override squares corners.
+	tf.SetSurfaceModeOverride(nil)
+	tf.SetRadiusModeOverride(nil)
+	roundedImg := newImage(w, h)
+	tf.Draw(roundedImg)
+	none := RadiusModeNone
+	tf.SetRadiusModeOverride(&none)
+	squareImg := newImage(w, h)
+	tf.Draw(squareImg)
+	if int(squareImg.NRGBAAt(shape.X+2, shape.Y+2).A) <= int(roundedImg.NRGBAAt(shape.X+2, shape.Y+2).A) {
+		t.Fatalf("text field radius none must square corners")
+	}
+}
+
+func TestTextAreaRendering(t *testing.T) {
+	theme := DefaultTheme()
+	a := NewTextArea(theme, "NOTES")
+	w, h := a.PreferredSize()
+	minContent := int(math.Round(float64(theme.Density.ControlHeight()) * textAreaMinHeightFactor))
+	expectedContent := maxInt(minContent, textAreaDefaultRows*RoleControl.LineHeight()+textAreaVerticalPadding*2)
+	if w != fieldPreferredWidth || h != expectedContent+ControlChrome*2 {
+		t.Fatalf("text area preferred size wrong: %dx%d want h=%d", w, h, expectedContent+ControlChrome*2)
+	}
+	a.Rect = Rect{0, 0, w, h}
+	shape := (Rect{0, 0, w, h}).Inset(ControlChrome)
+
+	phImg := newImage(w, h)
+	a.Draw(phImg)
+	if countNearOpaque(phImg, theme.Color(ColorMuted), 40) <= 3 {
+		t.Fatalf("text area placeholder must use muted colour")
+	}
+	assertNoBorder(t, phImg, shape, theme.Color(ColorBorder))
+
+	a.Text = "FIRST LINE\nSECOND LINE"
+	valueImg := newImage(w, h)
+	a.Draw(valueImg)
+	if countNearOpaque(valueImg, theme.Color(ColorText), 45) <= 6 {
+		t.Fatalf("text area must render multi-line text")
+	}
+	if diffPixels(phImg, valueImg) <= 50 {
+		t.Fatalf("text area value must differ from placeholder")
+	}
+	firstLineText := countNearOpaque(valueImg, theme.Color(ColorText), 45)
+	a.Text = "FIRST LINE"
+	oneLine := newImage(w, h)
+	a.Draw(oneLine)
+	if countNearOpaque(oneLine, theme.Color(ColorText), 45) >= firstLineText {
+		t.Fatalf("text area second line must add rendered text")
+	}
+
+	a.Rows = 6
+	if _, h6 := a.PreferredSize(); h6 <= h {
+		t.Fatalf("text area rows must increase preferred height: %d <= %d", h6, h)
+	}
+	a.Rows = 3
+	a.Text = ""
+
+	a.Hovered = true
+	hoverImg := newImage(w, h)
+	a.Draw(hoverImg)
+	if diffPixels(phImg, hoverImg) <= 10 {
+		t.Fatalf("hover must change text area render")
+	}
+	a.Hovered = false
+
+	a.ShowFocusRing = true
+	focusImg := newImage(w, h)
+	a.Draw(focusImg)
+	if countNear(focusImg, theme.Color(ColorAccent), 45, 64) <= 5 {
+		t.Fatalf("text area focus ring must draw accent")
+	}
+
+	a.Invalid = true
+	a.Text = "BAD"
+	invalidImg := newImage(w, h)
+	a.Draw(invalidImg)
+	if countNearOpaque(invalidImg, theme.Color(ColorDangerSoft), 35) <= 100 {
+		t.Fatalf("invalid text area must use dangerSoft fill")
+	}
+	a.Invalid = false
+	a.ShowFocusRing = false
+	a.Text = ""
+
+	disabled := NewTextArea(theme, "DISABLED")
+	disabled.Disabled = true
+	_, dh := disabled.PreferredSize()
+	disabled.Rect = Rect{0, 0, w, dh}
+	di := newImage(w, dh)
+	disabled.Draw(di)
+	if alpha := maxAlpha(di); alpha <= 50 || alpha > 150 {
+		t.Fatalf("disabled text area alpha out of range: %d", alpha)
+	}
+
+	offsetArea := NewTextArea(theme, "OFFSET")
+	offsetArea.Rect = Rect{40, 30, w, h}
+	areaCanvas := newImage(340, 200)
+	offsetArea.Draw(areaCanvas)
+	if areaCanvas.NRGBAAt(40+ControlChrome+w/2, 30+ControlChrome+h/2).A == 0 ||
+		areaCanvas.NRGBAAt(2, 2).A != 0 {
+		t.Fatalf("offset text area must paint only at its Rect")
+	}
+
+	translucent := DefaultTheme().WithBackdropBlurAvailable(true).WithSurfaceMode(SurfaceUltra)
+	ta := NewTextArea(translucent, "")
+	_, th := ta.PreferredSize()
+	ta.Rect = Rect{0, 0, w, th}
+	tShape := (Rect{0, 0, w, th}).Inset(ControlChrome)
+	ultraImg := newImage(w, th)
+	ta.Draw(ultraImg)
+	sx, sy := tShape.X+tShape.W/2, tShape.Y+4
+	ultraAlpha := ultraImg.NRGBAAt(sx, sy).A
+	solid := SurfaceSolid
+	ta.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(w, th)
+	ta.Draw(solidImg)
+	solidAlpha := solidImg.NRGBAAt(sx, sy).A
+	if solidAlpha != 255 || ultraAlpha >= solidAlpha {
+		t.Fatalf("text area local surface override wrong: ultra=%d solid=%d", ultraAlpha, solidAlpha)
+	}
+}
+
+func TestSelectRendering(t *testing.T) {
+	theme := DefaultTheme()
+	s := NewSelect(theme, "CHOOSE")
+	if s.SelectedIndex != -1 || s.HighlightedIndex != -1 || s.Open {
+		t.Fatalf("new select initial state wrong: %+v", s)
+	}
+	s.AddOption("ALPHA")
+	s.AddDisabledOption("BETA")
+	s.AddOption("GAMMA")
+	if s.OptionCount() != 3 || s.OptionLabel(2) != "GAMMA" {
+		t.Fatalf("select option bookkeeping wrong")
+	}
+	w, h := s.PreferredSize()
+	if w != fieldPreferredWidth || h != theme.Density.ControlHeight()+ControlChrome*2 {
+		t.Fatalf("select preferred size wrong: %dx%d", w, h)
+	}
+	s.Rect = Rect{0, 0, w, h}
+	shape := (Rect{0, 0, w, h}).Inset(ControlChrome)
+
+	closedImg := newImage(w, h)
+	s.Draw(closedImg)
+	if countNearOpaque(closedImg, theme.Color(ColorMuted), 40) <= 3 {
+		t.Fatalf("select placeholder and chevron must use muted colour")
+	}
+	assertNoBorder(t, closedImg, shape, theme.Color(ColorBorder))
+
+	if s.SelectIndex(1) {
+		t.Fatalf("disabled option must not be selectable")
+	}
+	if !s.SelectIndex(2) || s.SelectedLabel() != "GAMMA" {
+		t.Fatalf("select index selection failed")
+	}
+	valueImg := newImage(w, h)
+	s.Draw(valueImg)
+	if countNearOpaque(valueImg, theme.Color(ColorText), 45) <= 3 {
+		t.Fatalf("select value must use text colour")
+	}
+	if diffPixels(closedImg, valueImg) <= 30 {
+		t.Fatalf("select selected value must differ from placeholder")
+	}
+	if s.SelectedIndex != 2 {
+		t.Fatalf("select selected index wrong: %d", s.SelectedIndex)
+	}
+
+	s.Hovered = true
+	hoverImg := newImage(w, h)
+	s.Draw(hoverImg)
+	if diffPixels(valueImg, hoverImg) <= 10 {
+		t.Fatalf("hover must change select render")
+	}
+	s.Hovered = false
+
+	s.ShowFocusRing = true
+	focusImg := newImage(w, h)
+	s.Draw(focusImg)
+	if countNear(focusImg, theme.Color(ColorAccent), 45, 64) <= 5 {
+		t.Fatalf("select focus ring must draw accent")
+	}
+	s.ShowFocusRing = false
+
+	disabled := NewSelect(theme, "X")
+	disabled.AddOption("A")
+	disabled.SelectIndex(0)
+	disabled.Disabled = true
+	disabled.Rect = Rect{0, 0, w, h}
+	di := newImage(w, h)
+	disabled.Draw(di)
+	if alpha := maxAlpha(di); alpha <= 50 || alpha > 150 {
+		t.Fatalf("disabled select alpha out of range: %d", alpha)
+	}
+	disabled.ToggleOpen()
+	if disabled.Open {
+		t.Fatalf("disabled select must ignore ToggleOpen")
+	}
+	if disabled.CommitHighlighted() {
+		t.Fatalf("disabled select must ignore CommitHighlighted")
+	}
+
+	offsetSelect := NewSelect(theme, "OFFSET")
+	offsetSelect.AddOption("A")
+	offsetSelect.SelectIndex(0)
+	offsetSelect.Rect = Rect{40, 30, w, h}
+	selectCanvas := newImage(340, 120)
+	offsetSelect.Draw(selectCanvas)
+	if selectCanvas.NRGBAAt(40+ControlChrome+w/2, 30+ControlChrome+h/2).A == 0 ||
+		selectCanvas.NRGBAAt(2, 2).A != 0 {
+		t.Fatalf("offset select must paint only at its Rect")
+	}
+
+	// Radius none squares closed-field corners.
+	rounded := NewSelect(theme, "")
+	rounded.AddOption("A")
+	rounded.Rect = Rect{0, 0, w, h}
+	ri := newImage(w, h)
+	rounded.Draw(ri)
+	none := RadiusModeNone
+	rounded.SetRadiusModeOverride(&none)
+	si := newImage(w, h)
+	rounded.Draw(si)
+	if int(si.NRGBAAt(shape.X+2, shape.Y+2).A) <= int(ri.NRGBAAt(shape.X+2, shape.Y+2).A) {
+		t.Fatalf("select radius none must square corners")
+	}
+
+	// Dropdown menu metrics and painting.
+	mw, mh := s.MenuPreferredSize()
+	expectedMenuH := s.visibleRowCount()*selectRowHeight + selectMenuPadding*2 + ControlChrome*2
+	if mh != expectedMenuH {
+		t.Fatalf("select menu height = %d, want %d", mh, expectedMenuH)
+	}
+	expectedVisualW := maxInt(selectMenuMinWidth, w-ControlChrome*2)
+	if mw != expectedVisualW+ControlChrome*2 {
+		t.Fatalf("select menu width = %d, want %d", mw, expectedVisualW+ControlChrome*2)
+	}
+	s.SetOpen(true)
+	if !s.Open || s.OpenProgress != 1 {
+		t.Fatalf("SetOpen(true) must set open state and progress")
+	}
+	s.MenuRect = Rect{0, 0, mw, mh}
+	menuImg := newImage(mw, mh)
+	s.DrawMenu(menuImg)
+	menuShape := (Rect{0, 0, mw, mh}).Inset(ControlChrome)
+	if countNearOpaque(menuImg, theme.Color(ColorSurface), 30) <= 100 {
+		t.Fatalf("select menu must paint floating surface")
+	}
+	// Selected row: primary accent bar and primary text.
+	rowY := menuShape.Y + selectMenuPadding + 2*selectRowHeight
+	barY := rowY + (selectRowHeight-selectSelectedBarHeight)/2
+	barSample := menuImg.NRGBAAt(menuShape.X+selectMenuPadding+selectSelectedBarInset+1,
+		barY+selectSelectedBarHeight/2)
+	if barSample.A < 200 || !near(barSample, theme.Color(ColorPrimary), 50) {
+		t.Fatalf("select selected row accent bar wrong: %+v", barSample)
+	}
+	if countNearOpaque(menuImg, theme.Color(ColorPrimary), 55) <= 5 {
+		t.Fatalf("select selected row must use primary text/bar")
+	}
+	// Disabled option text uses muted at reduced alpha blended over surface.
+	disabledText := Mix(theme.Color(ColorSurface), theme.Color(ColorMuted), selectDisabledOptionAlpha)
+	if countNearOpaque(menuImg, disabledText, 40) <= 0 {
+		t.Fatalf("select disabled option text colour missing")
+	}
+
+	beforeHighlight := newImage(mw, mh)
+	s.DrawMenu(beforeHighlight)
+	s.SetHighlightedIndex(0)
+	highlightImg := newImage(mw, mh)
+	s.DrawMenu(highlightImg)
+	if diffPixels(beforeHighlight, highlightImg) <= 20 {
+		t.Fatalf("select highlighted row must differ")
+	}
+
+	s.SetOpenProgress(0.5)
+	halfImg := newImage(mw, mh)
+	s.DrawMenu(halfImg)
+	if diffPixels(menuImg, halfImg) <= 20 {
+		t.Fatalf("select open progress must change menu render")
+	}
+	if maxAlpha(halfImg) >= maxAlpha(menuImg) {
+		t.Fatalf("select half open progress must reduce alpha: %d vs %d", maxAlpha(halfImg), maxAlpha(menuImg))
+	}
+	s.SetOpenProgress(1)
+	s.SetOpen(false)
+	if s.Open || s.OpenProgress != 0 {
+		t.Fatalf("SetOpen(false) must clear open state")
+	}
+	closedMenu := newImage(mw, mh)
+	s.DrawMenu(closedMenu)
+	if maxAlpha(closedMenu) != 0 {
+		t.Fatalf("closed select must not paint menu")
+	}
+
+	// Keyboard highlight movement skips disabled options and wraps.
+	kb := NewSelect(theme, "")
+	kb.AddOption("A")
+	kb.AddDisabledOption("B")
+	kb.AddOption("C")
+	kb.MoveHighlight(1)
+	if kb.HighlightedIndex != 0 {
+		t.Fatalf("first MoveHighlight = %d, want 0", kb.HighlightedIndex)
+	}
+	kb.MoveHighlight(1)
+	if kb.HighlightedIndex != 2 {
+		t.Fatalf("MoveHighlight must skip disabled, got %d", kb.HighlightedIndex)
+	}
+	kb.MoveHighlight(1)
+	if kb.HighlightedIndex != 0 {
+		t.Fatalf("MoveHighlight wrap = %d, want 0", kb.HighlightedIndex)
+	}
+	kb.MoveHighlight(-1)
+	if kb.HighlightedIndex != 2 {
+		t.Fatalf("MoveHighlight reverse wrap = %d, want 2", kb.HighlightedIndex)
+	}
+	kb.HighlightFirst()
+	if kb.HighlightedIndex != 0 {
+		t.Fatalf("HighlightFirst = %d", kb.HighlightedIndex)
+	}
+	kb.HighlightLast()
+	if kb.HighlightedIndex != 2 {
+		t.Fatalf("HighlightLast = %d", kb.HighlightedIndex)
+	}
+	kb.SetHighlightedIndex(1)
+	if kb.HighlightedIndex != -1 {
+		t.Fatalf("SetHighlightedIndex must reject disabled option")
+	}
+	kb.SetHighlightedIndex(0)
+	kb.OpenList()
+	if !kb.CommitHighlighted() || kb.SelectedIndex != 0 || kb.SelectedLabel() != "A" || kb.Open {
+		t.Fatalf("CommitHighlighted state wrong: %+v", kb)
+	}
+
+	// Local overrides apply to the menu surface as well.
+	translucent := DefaultTheme().WithBackdropBlurAvailable(true).WithSurfaceMode(SurfaceUltra)
+	ms := NewSelect(translucent, "")
+	ms.AddOption("A")
+	ms.AddOption("B")
+	ms.Rect = Rect{0, 0, w, h}
+	ms.SetOpen(true)
+	mmw, mmh := ms.MenuPreferredSize()
+	ms.MenuRect = Rect{0, 0, mmw, mmh}
+	ultraMenu := newImage(mmw, mmh)
+	ms.DrawMenu(ultraMenu)
+	msShape := (Rect{0, 0, mmw, mmh}).Inset(ControlChrome)
+	sampleX, sampleY := msShape.X+msShape.W-12, msShape.Y+msShape.H-4
+	ultraAlpha := ultraMenu.NRGBAAt(sampleX, sampleY).A
+	solid := SurfaceSolid
+	ms.SetSurfaceModeOverride(&solid)
+	solidMenu := newImage(mmw, mmh)
+	ms.DrawMenu(solidMenu)
+	solidAlpha := solidMenu.NRGBAAt(sampleX, sampleY).A
+	if solidAlpha != 255 || ultraAlpha >= solidAlpha {
+		t.Fatalf("select local surface override wrong for menu: ultra=%d solid=%d", ultraAlpha, solidAlpha)
+	}
+}
+
+func TestDialogRendering(t *testing.T) {
+	theme := DefaultTheme()
+	d := NewDialog(theme, "CONFIRM", "DELETE THE ITEM?")
+	d.AddAction("CANCEL")
+	d.AddAction("DELETE")
+	if !d.Open || d.Progress != 1 {
+		t.Fatalf("new dialog must be open immediately: %+v", d)
+	}
+	prefW, prefH := d.PreferredSize()
+	if prefW != dialogMaxWidth+dialogEdgeMargin*2 || prefH <= dialogEdgeMargin*2 {
+		t.Fatalf("dialog preferred size wrong: %dx%d", prefW, prefH)
+	}
+	d.Rect = Rect{0, 0, 640, 480}
+	img := newImage(640, 480)
+	d.Draw(img)
+
+	// Default backdrop follows transparency level (mica 42%).
+	corner := img.NRGBAAt(2, 2)
+	wantScrim := TransparencyMica.DialogBackdropOpacity()
+	if math.Abs(float64(corner.A)-math.Round(wantScrim*255)) > 2 ||
+		!near(corner, WithAlpha(ParseHex("#11152d"), wantScrim), 6) {
+		t.Fatalf("dialog default backdrop wrong: %+v", corner)
+	}
+
+	// Centered panel surface and content.
+	card := d.CardBounds()
+	pad := theme.Density.CardPadding()
+	panelSample := img.NRGBAAt(card.X+pad/2, card.Y+card.H/2)
+	if panelSample.A != 255 {
+		t.Fatalf("dialog panel must be opaque under fallback: alpha=%d", panelSample.A)
+	}
+	if countNearOpaque(img, theme.Color(ColorSurface), 30) <= 100 {
+		t.Fatalf("dialog panel must use surface fill")
+	}
+	if countNearOpaque(img, theme.Color(ColorText), 55) <= 5 {
+		t.Fatalf("dialog title/message must render text")
+	}
+	if countNearOpaque(img, theme.Color(ColorPrimary), 60) <= 20 {
+		t.Fatalf("dialog primary action must use primary fill")
+	}
+	if countNearOpaque(img, theme.Color(ColorOnPrimary), 40) <= 2 {
+		t.Fatalf("dialog primary action text must use onPrimary")
+	}
+	closeRect := d.CloseBounds()
+	if closeRect.W != dialogCloseSize || closeRect.H != dialogCloseSize {
+		t.Fatalf("dialog close bounds wrong: %+v", closeRect)
+	}
+
+	// Backdrop presets and exact override clamping.
+	for _, tc := range []struct {
+		name   string
+		preset DialogBackdrop
+		want   float64
+	}{
+		{"default", DialogBackdropDefault, TransparencyMica.DialogBackdropOpacity()},
+		{"subtle", DialogBackdropSubtle, 0.24},
+		{"strong", DialogBackdropStrong, 0.62},
+		{"none", DialogBackdropNone, 0},
+	} {
+		d.SetBackdrop(tc.preset)
+		if got := d.EffectiveBackdropOpacity(); math.Abs(got-tc.want) > 1e-9 {
+			t.Fatalf("%s backdrop opacity = %v, want %v", tc.name, got, tc.want)
+		}
+		if tc.preset == DialogBackdropSubtle || tc.preset == DialogBackdropStrong {
+			probe := newImage(640, 480)
+			d.Draw(probe)
+			wantAlpha := int(math.Round(tc.want * 255))
+			if diff := int(probe.NRGBAAt(2, 2).A) - wantAlpha; diff < -2 || diff > 2 {
+				t.Fatalf("%s rendered backdrop alpha = %d, want %d", tc.name, probe.NRGBAAt(2, 2).A, wantAlpha)
+			}
+		}
+	}
+	d.SetBackdrop(DialogBackdropStrong)
+	d.SetBackdropOpacity(0.5)
+	if got := d.EffectiveBackdropOpacity(); got != 0.5 {
+		t.Fatalf("backdrop override = %v, want 0.5", got)
+	}
+	d.SetBackdropOpacity(2)
+	if got := d.EffectiveBackdropOpacity(); got != 1 {
+		t.Fatalf("backdrop override must clamp to 1, got %v", got)
+	}
+	d.SetBackdropOpacity(-1)
+	if got := d.EffectiveBackdropOpacity(); got != 0 {
+		t.Fatalf("backdrop override must clamp to 0, got %v", got)
+	}
+	d.ClearBackdropOpacity()
+	if got := d.EffectiveBackdropOpacity(); got != 0.62 {
+		t.Fatalf("clearing override must follow preset, got %v", got)
+	}
+	d.SetBackdrop(DialogBackdropNone)
+	noneImg := newImage(640, 480)
+	d.Draw(noneImg)
+	if noneImg.NRGBAAt(2, 2).A != 0 {
+		t.Fatalf("backdrop none must leave corner transparent, alpha=%d", noneImg.NRGBAAt(2, 2).A)
+	}
+	if countNearOpaque(noneImg, theme.Color(ColorSurface), 30) <= 100 {
+		t.Fatalf("backdrop none must still paint dialog panel")
+	}
+
+	// Level-derived default for frosted and ultra.
+	frosted := NewDialog(theme.WithTransparencyLevel(TransparencyFrosted), "T", "M")
+	if math.Abs(frosted.EffectiveBackdropOpacity()-TransparencyFrosted.DialogBackdropOpacity()) > 1e-9 {
+		t.Fatalf("frosted default backdrop wrong: %v", frosted.EffectiveBackdropOpacity())
+	}
+
+	// Dark theme backdrop ink is black.
+	darkD := NewDialog(DarkTheme(), "T", "M")
+	darkD.Rect = Rect{0, 0, 640, 480}
+	darkD.SetBackdrop(DialogBackdropStrong)
+	darkImg := newImage(640, 480)
+	darkD.Draw(darkImg)
+	darkCorner := darkImg.NRGBAAt(2, 2)
+	if math.Abs(float64(darkCorner.A)-math.Round(0.62*255)) > 2 ||
+		darkCorner.R > 3 || darkCorner.G > 3 || darkCorner.B > 3 {
+		t.Fatalf("dark dialog backdrop ink wrong: %+v", darkCorner)
+	}
+
+	// Focus ring, hover and pressed states on close button.
+	d.SetBackdrop(DialogBackdropDefault)
+	baseImg := newImage(640, 480)
+	d.Draw(baseImg)
+	d.ShowFocusRing = true
+	focusImg := newImage(640, 480)
+	d.Draw(focusImg)
+	if countNear(focusImg, theme.Color(ColorAccent), 45, 64) <= 5 {
+		t.Fatalf("dialog focus ring must draw accent")
+	}
+	d.ShowFocusRing = false
+	d.Hovered = true
+	hoverImg := newImage(640, 480)
+	d.Draw(hoverImg)
+	if diffPixels(baseImg, hoverImg) <= 5 {
+		t.Fatalf("dialog close hover must change render")
+	}
+	d.Pressed = true
+	pressedImg := newImage(640, 480)
+	d.Draw(pressedImg)
+	if diffPixels(hoverImg, pressedImg) <= 2 {
+		t.Fatalf("dialog close press must change render")
+	}
+	d.Hovered = false
+	d.Pressed = false
+
+	// Open transition progress.
+	d.SetProgress(0.5)
+	halfImg := newImage(640, 480)
+	d.Draw(halfImg)
+	if diffPixels(baseImg, halfImg) <= 100 {
+		t.Fatalf("dialog progress must change render")
+	}
+	if halfImg.NRGBAAt(2, 2).A >= baseImg.NRGBAAt(2, 2).A {
+		t.Fatalf("half progress must fade backdrop")
+	}
+	d.SetProgress(0)
+	zeroImg := newImage(640, 480)
+	d.Draw(zeroImg)
+	if maxAlpha(zeroImg) != 0 {
+		t.Fatalf("zero progress dialog must paint nothing")
+	}
+	d.Show()
+	d.Open = false
+	closedImg := newImage(640, 480)
+	d.Draw(closedImg)
+	if maxAlpha(closedImg) != 0 {
+		t.Fatalf("closed dialog must paint nothing")
+	}
+	d.Show()
+
+	// Disabled dims the panel layer.
+	disabledPanel := func() int {
+		d.Disabled = true
+		di := newImage(640, 480)
+		d.Draw(di)
+		defer func() { d.Disabled = false }()
+		return int(di.NRGBAAt(card.X+pad/2, card.Y+card.H/2).A)
+	}()
+	if disabledPanel >= 255 || disabledPanel <= 100 {
+		t.Fatalf("disabled dialog panel alpha out of range: %d", disabledPanel)
+	}
+
+	// Local surface override changes panel opacity on translucent hosts.
+	ultraTheme := DefaultTheme().WithBackdropBlurAvailable(true).WithSurfaceMode(SurfaceUltra)
+	ud := NewDialog(ultraTheme, "T", "M")
+	ud.Rect = Rect{0, 0, 640, 480}
+	ud.SetBackdrop(DialogBackdropNone)
+	ucard := ud.CardBounds()
+	ultraImg := newImage(640, 480)
+	ud.Draw(ultraImg)
+	ux, uy := ucard.X+ud.theme().Density.CardPadding()/2, ucard.Y+ucard.H/2
+	ultraAlpha := ultraImg.NRGBAAt(ux, uy).A
+	solid := SurfaceSolid
+	ud.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(640, 480)
+	ud.Draw(solidImg)
+	solidAlpha := solidImg.NRGBAAt(ux, uy).A
+	if solidAlpha != 255 || ultraAlpha >= solidAlpha || ultraAlpha == 0 {
+		t.Fatalf("dialog local surface override wrong: ultra=%d solid=%d", ultraAlpha, solidAlpha)
+	}
+
+	// Radius none squares the panel corners.
+	rd := NewDialog(theme, "T", "M")
+	rd.Rect = Rect{0, 0, 640, 480}
+	rd.SetBackdrop(DialogBackdropNone)
+	rCard := rd.CardBounds()
+	roundImg := newImage(640, 480)
+	rd.Draw(roundImg)
+	roundCorner := roundImg.NRGBAAt(rCard.X+2, rCard.Y+2).A
+	none := RadiusModeNone
+	rd.SetRadiusModeOverride(&none)
+	squareImg := newImage(640, 480)
+	rd.Draw(squareImg)
+	squareCorner := squareImg.NRGBAAt(rCard.X+2, rCard.Y+2).A
+	if squareCorner <= roundCorner || squareCorner <= 200 {
+		t.Fatalf("dialog radius none corner wrong: rounded=%d square=%d", roundCorner, squareCorner)
+	}
+
+	// Floating layer keeps its surface regardless of ContainerMode.
+	renderDialog := func(th *Theme) *image.NRGBA {
+		dd := NewDialog(th, "T", "M")
+		dd.AddAction("OK")
+		dd.Rect = Rect{0, 0, 640, 480}
+		im := newImage(640, 480)
+		dd.Draw(im)
+		return im
+	}
+	if diffPixels(renderDialog(theme), renderDialog(theme.WithContainerMode(ContainerOn))) != 0 {
+		t.Fatalf("dialog must ignore container mode")
+	}
+	clean := image.NewNRGBA(image.Rect(0, 0, 640, 480))
+	rd.BackdropOverride = nil
+	rd.Backdrop = DialogBackdropNone
+	rd.SetRadiusModeOverride(nil)
+	rd.Draw(clean)
+	assertNoBorder(t, clean, rCard, theme.Color(ColorBorder))
+}
+
+func TestToastRendering(t *testing.T) {
+	theme := DefaultTheme()
+	toast := NewToast(theme, "SAVED", ToastSuccess)
+	if !toast.Active || toast.Progress != 1 || toast.DurationMs != toastDefaultDurationMs ||
+		toast.TimerProgress != 0 || toast.RemainingFraction() != 1 {
+		t.Fatalf("new toast defaults wrong: %+v", toast)
+	}
+	w, h := toast.PreferredSize()
+	shapeH := maxInt(toastMinHeight, RoleControl.LineHeight()+toastPaddingV*2)
+	if w != toastPreferredWidth+ControlChrome*2 || h != shapeH+ControlChrome*2 {
+		t.Fatalf("toast preferred size wrong: %dx%d", w, h)
+	}
+	longText := NewToast(theme, "THIS IS A MUCH LONGER TOAST MESSAGE THAT EXCEEDS THE PREFERRED WIDTH", ToastInfo)
+	lw, _ := longText.PreferredSize()
+	textW, _ := MeasureText(longText.Text, RoleControl.Size())
+	wantLongW := toastDotSize + toastContentGap + textW + toastPaddingH*2 + ControlChrome*2
+	if lw != wantLongW {
+		t.Fatalf("long toast width = %d, want %d", lw, wantLongW)
+	}
+
+	cases := []struct {
+		name     string
+		tone     ToastTone
+		text     string
+		wantFill color.NRGBA
+		wantText color.NRGBA
+		wantDot  color.NRGBA
+	}{
+		{"info", ToastInfo, "INFO", theme.Color(ColorSurface), theme.Color(ColorText), theme.Color(ColorAccent)},
+		{"success", ToastSuccess, "SAVED", theme.Color(ColorSuccessSoft), theme.Color(ColorSuccess), theme.Color(ColorSuccess)},
+		{"warning", ToastWarning, "CHECK", theme.Color(ColorWarningSoft), theme.Color(ColorWarning), theme.Color(ColorWarning)},
+		{"danger", ToastDanger, "FAILED", theme.Color(ColorDangerSoft), theme.Color(ColorDanger), theme.Color(ColorDanger)},
+	}
+	for _, tc := range cases {
+		tt := NewToast(theme, tc.text, tc.tone)
+		tw, th := tt.PreferredSize()
+		tt.Rect = Rect{0, 0, tw, th}
+		img := newImage(tw, th)
+		tt.Draw(img)
+		if countNearOpaque(img, tc.wantFill, 30) <= 100 {
+			t.Fatalf("%s toast fill wrong", tc.name)
+		}
+		if countNearOpaque(img, tc.wantText, 45) <= 2 {
+			t.Fatalf("%s toast text colour wrong", tc.name)
+		}
+		if countNearOpaque(img, tc.wantDot, 45) <= 2 {
+			t.Fatalf("%s toast dot colour wrong", tc.name)
+		}
+		assertNoBorder(t, img, (Rect{0, 0, tw, th}).Inset(ControlChrome), theme.Color(ColorBorder))
+	}
+
+	// Transition progress and active/leaving state.
+	tt := NewToast(theme, "SAVED", ToastSuccess)
+	tw, th := tt.PreferredSize()
+	tt.Rect = Rect{0, 0, tw, th}
+	fullImg := newImage(tw, th)
+	tt.Draw(fullImg)
+	tt.SetProgress(0.5)
+	halfImg := newImage(tw, th)
+	tt.Draw(halfImg)
+	if diffPixels(fullImg, halfImg) <= 100 {
+		t.Fatalf("toast progress must change render")
+	}
+	if maxAlpha(halfImg) >= maxAlpha(fullImg) {
+		t.Fatalf("toast half progress must reduce alpha: %d vs %d", maxAlpha(halfImg), maxAlpha(fullImg))
+	}
+	tt.SetProgress(2)
+	if tt.Progress != 1 {
+		t.Fatalf("toast progress clamp high = %v", tt.Progress)
+	}
+	tt.SetProgress(-1)
+	if tt.Progress != 0 {
+		t.Fatalf("toast progress clamp low = %v", tt.Progress)
+	}
+	zeroImg := newImage(tw, th)
+	tt.Draw(zeroImg)
+	if maxAlpha(zeroImg) != 0 {
+		t.Fatalf("zero progress toast must paint nothing")
+	}
+	tt.Show()
+	tt.BeginDismiss()
+	if !tt.Leaving || !tt.Active {
+		t.Fatalf("BeginDismiss must mark leaving while active")
+	}
+	leavingImg := newImage(tw, th)
+	tt.Draw(leavingImg)
+	if maxAlpha(leavingImg) == 0 {
+		t.Fatalf("leaving toast with progress must still paint")
+	}
+	tt.Dismiss()
+	if tt.Active || tt.Leaving || tt.Progress != 0 {
+		t.Fatalf("Dismiss must clear active state: %+v", tt)
+	}
+	dismissed := newImage(tw, th)
+	tt.Draw(dismissed)
+	if maxAlpha(dismissed) != 0 {
+		t.Fatalf("inactive toast must paint nothing")
+	}
+
+	// Timer progress state fields.
+	tt.Show()
+	tt.SetDuration(-5)
+	if tt.DurationMs != 0 {
+		t.Fatalf("negative duration must clamp to 0, got %d", tt.DurationMs)
+	}
+	tt.SetDuration(3000)
+	if tt.DurationMs != 3000 {
+		t.Fatalf("duration set failed: %d", tt.DurationMs)
+	}
+	tt.SetTimerProgress(0.25)
+	if tt.TimerProgress != 0.25 || math.Abs(tt.RemainingFraction()-0.75) > 1e-9 {
+		t.Fatalf("timer progress wrong: %v remaining=%v", tt.TimerProgress, tt.RemainingFraction())
+	}
+	tt.SetTimerProgress(2)
+	if tt.TimerProgress != 1 || tt.RemainingFraction() != 0 {
+		t.Fatalf("timer progress clamp high wrong")
+	}
+	tt.SetTimerProgress(-1)
+	if tt.TimerProgress != 0 || tt.RemainingFraction() != 1 {
+		t.Fatalf("timer progress clamp low wrong")
+	}
+
+	// Local surface override on translucent hosts.
+	ultraTheme := DefaultTheme().WithBackdropBlurAvailable(true).WithSurfaceMode(SurfaceUltra)
+	ut := NewToast(ultraTheme, "SAVED", ToastSuccess)
+	uw, uh := ut.PreferredSize()
+	ut.Rect = Rect{0, 0, uw, uh}
+	uShape := (Rect{0, 0, uw, uh}).Inset(ControlChrome)
+	ultraImg := newImage(uw, uh)
+	ut.Draw(ultraImg)
+	sx, sy := uShape.X+uShape.W/2, uShape.Y+5
+	ultraAlpha := ultraImg.NRGBAAt(sx, sy).A
+	solid := SurfaceSolid
+	ut.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(uw, uh)
+	ut.Draw(solidImg)
+	solidAlpha := solidImg.NRGBAAt(sx, sy).A
+	if solidAlpha != 255 || ultraAlpha >= solidAlpha || ultraAlpha == 0 {
+		t.Fatalf("toast local surface override wrong: ultra=%d solid=%d", ultraAlpha, solidAlpha)
+	}
+
+	// Floating layer keeps its surface regardless of ContainerMode.
+	renderToast := func(th *Theme) *image.NRGBA {
+		tt2 := NewToast(th, "SAVED", ToastSuccess)
+		tw2, th2 := tt2.PreferredSize()
+		tt2.Rect = Rect{0, 0, tw2, th2}
+		im := newImage(tw2, th2)
+		tt2.Draw(im)
+		return im
+	}
+	if diffPixels(renderToast(theme), renderToast(theme.WithContainerMode(ContainerOn))) != 0 {
+		t.Fatalf("toast must ignore container mode")
+	}
 }
 
 // ---------- rendering helpers ----------

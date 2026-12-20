@@ -360,6 +360,29 @@ func TransparencyLevelFromKey(key string) TransparencyLevel {
 	return TransparencyMica
 }
 
+// ContainerMode mirrors the Web data-ae-container switch: container shells render only
+// when enabled. The default is ContainerOff; component-level overrides win over the theme.
+type ContainerMode int
+
+const (
+	ContainerOff ContainerMode = iota
+	ContainerOn
+)
+
+func (m ContainerMode) Key() string {
+	if m == ContainerOn {
+		return "on"
+	}
+	return "off"
+}
+
+func ContainerModeFromKey(key string) ContainerMode {
+	if equalFoldASCII(key, "on") {
+		return ContainerOn
+	}
+	return ContainerOff
+}
+
 // RadiusMode is the global/local radius grade (tokens.radiusModes).
 type RadiusMode int
 

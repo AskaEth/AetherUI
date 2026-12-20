@@ -7,6 +7,7 @@ Aether UI 的第三个语言/平台包：Go 1.27 + 仅标准库，**零外部依
 - 共享语义来自 `foundations/tokens.json` 与 `docs/design-language.md`；本包独立实现，不导入 Web/JVM 运行时。
 - 所有数值在 Go 常量中标注 token 来源路径；`tokens_test.go` 直接读取 `../../foundations/tokens.json` 逐项校验对齐（260 个色卡色值、双主题、阴影、表面、透明档、圆角、密度、排版、动效等）。
 - 视觉铁律：柔彩磨砂、无实线边框、无内阴影、单向柔影（右下偏移）、左上受光；表面四档 `solid/mica/frosted/ultra`，透明档 `mica/frosted/ultra` 及无障碍实色回退，圆角三档 `default/subtle/none`，密度三档，五套色卡双主题，状态过渡缓动。
+- 容器表面开关 `ContainerMode` 对齐 Web `data-ae-container`：默认 `ContainerOff`，只控制容器外壳（背景/洗色/模糊/阴影）是否绘制，不影响表面/透明/圆角取值与回退；浮层与控件保持自身表面。
 
 ## 文件结构
 
@@ -15,19 +16,23 @@ platforms/go/
 ├── go.mod                 零依赖单模块（go 1.27）
 ├── .gitignore             忽略 build/、*.png 等构建产物
 ├── README.md
-├── tokens.go              共享设计值常量与枚举（主题/色卡/色角色/表面/透明/圆角/密度/排版/动效/阴影）
+├── tokens.go              共享设计值常量与枚举（主题/色卡/色角色/表面/透明/圆角/容器开关/密度/排版/动效/阴影）
 ├── palette_data.go        五套色卡 × 双主题 × 26 色角色色值表（由 tokens.json 生成）
 ├── palette.go             色卡语义解析 PaletteColor / Palette
-├── theme.go               Theme 不可变配置与独立外观轴、局部覆盖
+├── theme.go               Theme 不可变配置与独立外观轴（含 ContainerMode）、局部覆盖与回退
 ├── color.go               ParseHex / WithAlpha / Mix / CompositeOver / 相对亮度 / 对比度
 ├── surface.go             SurfaceStyle + ResolveSurface（表面模式 × 透明档 × 无障碍回退）
 ├── easing.go              三次贝塞尔求值（motion.ease / press.releaseEase）
 ├── painter.go             基于 image/draw 的玻璃绘制核心：圆角蒙版、单向柔影、115° 洗色、左上高光、焦点环、环境背景
 ├── font.go                内置 5×7 位图字体（ASCII；非 ASCII 回退占位方框）
-├── components.go          Component 基类（局部 surface/transparency/radius 覆盖）与控件
+├── components.go          Component 基类（局部 surface/transparency/radius/container 覆盖）与控件
 │                          GlassCard / AetherButton / AetherBadge / AetherSwitch / AetherLabel
 ├── controls.go            交互控件绘制与状态：AetherCheckbox / AetherCheck、AetherRadio
 │                          (+AetherRadioGroup)、AetherSlider、AetherProgress、AetherAlert、AetherTabs
+├── inputs.go              输入控件绘制与状态：AetherTextField、AetherTextArea、AetherSelect
+│                          (+SelectOption，闭合框与 DrawMenu 浮层列表、键盘高亮辅助)
+├── overlays.go            浮层控件绘制与状态：AetherDialog（遮罩/面板/操作区）、
+│                          AetherToast（四档语义、过渡与定时进度状态）
 ├── tokens_test.go         tokens.json 对齐校验 + SurfaceResolver / 缓动 / 控件尺寸 token 校验
 ├── render_test.go         颜色工具、渲染像素断言、控件状态、局部覆盖与半透明回退测试
 └── cmd/showcase/main.go   示例展示图导出（PNG 写到参数路径或 stdout，含交互控件展示）
@@ -44,11 +49,17 @@ theme := aetherui.DefaultTheme().
     WithDensity(aetherui.DensityComfortable).
     WithSurfaceMode(aetherui.SurfaceFrosted).
     WithTransparencyLevel(aetherui.TransparencyMica).
-    WithBackdropBlurAvailable(true) // 可选：宿主提供静态背景透出近似
+    WithBackdropBlurAvailable(true). // 可选：宿主提供静态背景透出近似
+    WithContainerMode(aetherui.ContainerOn) // 容器表面默认 ContainerOff
 
 card := aetherui.NewGlassCard(theme)
 card.Rect = aetherui.Rect{X: 0, Y: 0, W: 420, H: 280}
 card.Draw(img)
+
+on := aetherui.ContainerOn
+offCard := aetherui.NewGlassCard(theme)
+offCard.SetContainerModeOverride(&on) // 局部 on/off 覆盖优先于主题
+
 
 btn := aetherui.NewButton(theme, "Start", aetherui.ButtonPrimary)
 mode := aetherui.SurfaceMica
@@ -73,6 +84,41 @@ tabs.AddTab("Settings")
 tw, th := tabs.PreferredSize()
 tabs.Rect = aetherui.Rect{X: 0, Y: 0, W: tw, H: th}
 tabs.Draw(img)
+```
+
+高级控件示例（浮层与控件保持自身表面，不受 `ContainerMode` 影响）：
+
+```go
+field := aetherui.NewTextField(theme, "Email")
+field.Rect = aetherui.Rect{X: 0, Y: 0, W: 240, H: 56}
+field.Draw(img)
+
+area := aetherui.NewTextArea(theme, "Notes")
+area.Text = "Line one\nLine two"
+area.Rect = aetherui.Rect{X: 260, Y: 0, W: 300, H: 116}
+area.Draw(img)
+
+sel := aetherui.NewSelect(theme, "Choose")
+sel.AddOption("Alpha")
+sel.AddOption("Beta")
+sel.SelectIndex(1)
+sel.Rect = aetherui.Rect{X: 0, Y: 72, W: 240, H: 56}
+sel.Draw(img)            // 闭合框 + 箭头
+sel.SetOpen(true)
+mw, mh := sel.MenuPreferredSize()
+sel.MenuRect = aetherui.Rect{X: 0, Y: 128, W: mw, H: mh}
+sel.DrawMenu(img)        // 由宿主定位的浮层列表
+
+dialog := aetherui.NewDialog(theme, "Confirm", "Apply changes?")
+dialog.AddAction("Cancel")
+dialog.AddAction("Apply")
+dialog.Rect = aetherui.Rect{X: 0, Y: 0, W: 640, H: 480}
+dialog.Draw(img)
+
+toast := aetherui.NewToast(theme, "Saved", aetherui.ToastSuccess)
+w, h = toast.PreferredSize()
+toast.Rect = aetherui.Rect{X: 0, Y: 0, W: w, H: h}
+toast.Draw(img)
 ```
 
 ### 运行测试与静态检查
@@ -117,6 +163,7 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 | `themes.*.shadow`、`shadowFloat`、`shadowDirectional` | `ShadowSpec`、`Shadows`、`ShadowsFloat`、`ShadowDirectional` | 卡片双层次投影、浮起投影、按钮/控件单向柔影（`x/y` 右下偏移） |
 | `controlGlass` | `ControlGlass*`、`ActionInk`、`DangerInk`、`TrackInk` | 开关轨道/操作墨色与不透明度；复选框、单选、滑块、进度条复用 `trackInk` / `actionInk` 与透明度档 `track` / `action` 不透明度 |
 | `paletteApi` | `PaletteNameFromKey` | 未知值回退 `default`，主题与色卡独立 |
+| Web `data-ae-container`（共享容器语义） | `ContainerMode`、`Theme.ContainerMode`、`Component.SetContainerModeOverride`、`ResolveContainerMode` | `ContainerOff`（默认）/ `ContainerOn`（`off`/`on`）；局部覆盖优先于主题，`nil` 恢复跟随；容器开关不改变表面/透明/圆角解析与回退 |
 
 ## 表面解析规则（`ResolveSurface`）
 
@@ -124,10 +171,19 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 - 不满足时回退为实色（fill 1、blur 0、action/status/soft/track 均为 1），保留面内 wash 染色与状态反馈；`reduced` 档使用 `mica` 洗色参数，与 JVM 实现一致。
 - 语义操作/状态面使用 `max(mode.controlOpacity, level.stateOpacity)` 保证可读性，上限 1。
 - 局部 `SurfaceOverride` / `TransparencyOverride` / `RadiusOverride` 优先于主题，置 `nil` 恢复跟随主题。
+- `ContainerMode` 只控制容器外壳是否绘制，不参与 `ResolveSurface`；开启或关闭容器不会改变半透明/实色回退、表面模式、透明档或圆角分辨率。
+
+## 容器表面语义（`ContainerMode`）
+
+- 全局默认 `ContainerOff`（对齐 Web `data-ae-container="off"`）；`Theme.WithContainerMode(ContainerOn)` 全局开启，`Theme.WithContainerOverride(&mode)` 可返回覆盖副本，`ResolveContainerMode(theme, override)` 解析“局部 override > 主题 > 默认 OFF”。
+- 容器控件 `GlassCard` 与 `AetherTabs` 标签栏（tab list 外壳）遵循容器开关；组件局部 `SetContainerModeOverride(&mode)` 优先于主题，置 `nil` 恢复跟随。
+- `ContainerOff`：不绘制容器背景、115° 洗色/高光、模糊与阴影，保留 `Rect`/`PreferredSize` 布局与全部内部状态；`AetherTabs` 仍绘制选中标签自身表面、主色下划线、标签文字、hover/pressed/focus 反馈；`GlassCard` 不绘制外壳，内容由宿主独立绘制。
+- `ContainerOn`：恢复完整玻璃容器外壳（阴影 + 玻璃面 + 洗色 + 高光）。开关只决定外壳是否绘制，不改变内部状态字段与尺寸。
+- `AetherAlert`、`AetherButton`、`AetherCheckbox`、`AetherRadio`、`AetherSlider`、`AetherProgress`、`AetherBadge`、`AetherSwitch` 等控件，以及 `AetherSelect` 浮层菜单、`AetherDialog`、`AetherToast` 浮层保持自身表面，不受容器开关影响。
 
 ## 控件与状态
 
-- `GlassCard`：玻璃卡片/面板，支持 `Tint`/`Pair` 染色、`Elevated` 浮起阴影、`NestingDepth` 嵌套分层（0..3）。
+- `GlassCard`：玻璃卡片/面板，支持 `Tint`/`Pair` 染色、`Elevated` 浮起阴影、`NestingDepth` 嵌套分层（0..3）；容器外壳遵循 `ContainerMode`，OFF 时不绘制背景/渐变/阴影但保留布局与状态。
 - `AetherButton`：`ButtonPrimary` / `ButtonSecondary` / `ButtonDanger`，支持 `Hovered`、`Pressed`、`Disabled`、`ShowFocusRing`、`PressScale`（0.98）与 `Press()`/`Release()`。
 - `AetherBadge`：`BadgeNeutral` / `BadgeSuccess` / `BadgeWarning` / `BadgeDanger`，微圆角与柔和状态底色。
 - `AetherSwitch`：`Checked`、`KnobProgress`（0..1）、`Hovered`、`Disabled`、`ShowFocusRing`，轨道与滑块颜色随进度混合。
@@ -137,8 +193,13 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 - `AetherSlider`：透明容器（不放填充/阴影）+ 6px 轨道 + 14×18 拇指；`Min`/`Max`/`Step`/`Value` 支持裁剪与步进取整，`DisplayedFraction` 驱动渲染进度；轨道未播放段用 `trackInk`，已播放段与拇指用主色及 `trackOpacity`/`actionOpacity`；`Press()` 将拇指放大 1.1（减少动效保持 1），`Release()` 复位；提供 `SetValue`/`SetRange`/`SetStep`/`Adjust`/`Increment`/`Decrement`/`PageUp`/`PageDown`/`Home`/`End`，支持 `Hovered`、`Disabled`、`ShowFocusRing`。
 - `AetherProgress`：8px 进度条，轨道 `trackInk`、已播放主色；`Value`/`DisplayedValue` 裁剪到 0..1，圆角取 MICRO 桶并封顶半高，支持 `Disabled` 与局部覆盖。
 - `AetherAlert`：`AlertInfo` / `AlertSuccess` / `AlertWarning` / `AlertDanger` 四档提示条，使用 `surface` 或 `successSoft`/`warningSoft`/`dangerSoft` 柔色底、对应语义文字色与前置状态圆点；支持可选 `Title`、`Text` 内 `\n` 多行、最小 48px 高、12/16px 内边距、控制圆角与单向柔影；无边框、无内阴影。
-- `AetherTabs`：柔彩磨砂标签栏（`density.controlHeight` 高、CONTROL 圆角、4px 内边距与间距、12px 标签内边距、最小 48px 宽）；选中标签抬高柔影面并绘制主色 18×3 短下划线，`SelectionProgress` 驱动缩放 0.94→1 与下划线 0.35→1；支持 `HoverIndex`、`PressedIndex`、`Disabled`、`ShowFocusRing`、`MoveSelection`（循环）、`SelectFirst`/`SelectLast`、`TabIndexAt`；标签内容面板由宿主根据 `SelectedIndex` 自行绘制。
-- 以上新控件均内嵌 `Component`，`SetSurfaceModeOverride` / `SetTransparencyOverride` / `SetRadiusModeOverride` 局部覆盖优先于主题，置 `nil` 恢复跟随；重复使用现有 painter/font/Palette/Density/Motion 值，不绘制实线边框与内阴影。
+- `AetherTabs`：柔彩磨砂标签栏（`density.controlHeight` 高、CONTROL 圆角、4px 内边距与间距、12px 标签内边距、最小 48px 宽）；标签栏外壳遵循 `ContainerMode`（OFF 时只去掉 tab list 背景/渐变/模糊/阴影），选中标签自身抬高柔影面并绘制主色 18×3 短下划线，`SelectionProgress` 驱动缩放 0.94→1 与下划线 0.35→1；支持 `HoverIndex`、`PressedIndex`、`Disabled`、`ShowFocusRing`、`MoveSelection`（循环）、`SelectFirst`/`SelectLast`、`TabIndexAt`；标签内容面板由宿主根据 `SelectedIndex` 自行绘制。
+- `AetherTextField`：单行输入视觉控件（默认宽 240 = `spacing[6] × 5`、高 `density.controlHeight`、CONTROL 圆角、12px 内边距、左右留 8px chrome）；`Placeholder` / `Text` / `Hovered` / `Pressed` / `ShowFocusRing` / `Invalid` / `Disabled`；空值绘制 muted 占位，焦点绘制 accent 焦点环与阴影，`Invalid` 使用 `dangerSoft` 底与 `danger` 焦点环，禁用整体 55% 透明；支持局部 surface/transparency/radius 覆盖；无边框、无内阴影。
+- `AetherTextArea`：多行文本域视觉控件（默认宽 240，最小内容高 `controlHeight × 2.5` 与 `Rows × lines` + 12px 上下内边距取最大，`Rows` 默认 3）；`Placeholder` / `Text`（`\n` 分行绘制、超宽裁切）/ `Rows` / `Hovered` / `Pressed` / `ShowFocusRing` / `Invalid` / `Disabled`；与 `AetherTextField` 共享输入表面、非法色、焦点环与禁用规则；支持局部覆盖。
+- `AetherSelect`：选项选择器；`Options []SelectOption`（含 `Disabled`）/ `AddOption` / `AddDisabledOption` / `OptionCount` / `OptionLabel`；`SelectedIndex`、`HighlightedIndex`、`Open`、`OpenProgress`、`Hovered`、`Pressed`、`Disabled`、`ShowFocusRing`；`Draw` 绘制闭合框、选中值/占位、随 `OpenProgress` 旋转的箭头与焦点环；`DrawMenu` 在 `MenuRect`（默认闭合框下方、`MenuPreferredSize`）绘制独立浮层列表：float 阴影 + 玻璃面、36px 行高、6px 菜单内边距、最小宽 192（`spacing[6] × 4`）、最大高 320、选中行主色 10% 底色 + 3×24 主色竖条 + 主色文字、键盘高亮行 mist 悬停叠层、禁用项 60% muted 文本；提供 `SelectIndex`/`ClearSelection`/`SetOpen`/`ToggleOpen`/`OpenList`/`CloseList`/`SetOpenProgress`/`MoveHighlight`（跳过禁用并循环）/`HighlightFirst`/`HighlightLast`/`SetHighlightedIndex`/`CommitHighlighted`；支持局部 surface/transparency/radius 覆盖。
+- `AetherDialog`：浮层对话框（`Rect` 为视口区域，默认打开 `Open=true`、`Progress=1`）；遮罩 `Backdrop` 预设 `DialogBackdropDefault`（按透明档取 `dialogBackdropOpacity`，mica .42 / frosted .34 / ultra .26）、`Subtle` .24、`Strong` .62、`None` 0，`SetBackdropOpacity(0..1)` 可精确覆盖并裁剪，`ClearBackdropOpacity` 恢复预设，`EffectiveBackdropOpacity` 返回生效值；面板宽 `min(视口-32, 520)`、可视口居中、PANEL 圆角、float 阴影与玻璃面，含 `Title`（sectionTitle 加粗）、`Message`（`\n` 多行）、右上 24px 关闭按钮（`Hovered`/`Pressed` 悬停按压反馈与焦点环）、右下操作区（`Actions []string`，最后一项为 primary 主操作，其余为 secondary 表面）；`Open` / `Progress` 驱动遮罩透明度、8px 上移与 0.98 缩放过渡，`Disabled` 使面板层 55% 透明；支持局部 surface/transparency/radius 覆盖，浮层保持自身表面；提供 `Show`/`Hide`/`SetOpen`/`SetProgress`/`CardBounds`/`CloseBounds`。
+- `AetherToast`：浮层轻提示，`ToastInfo` / `ToastSuccess` / `ToastWarning` / `ToastDanger` 四档语义（info 用 surface/mist/peach + accent 圆点，其余用 `successSoft`/`warningSoft`/`dangerSoft` + 对应语义文字色与 8px 状态圆点）；默认宽 384（`spacing[6] × 8`，长文本按内容扩展）、最小高 48（`spacing[6]`）、12/16px 内边距、CONTROL 圆角、float 阴影、多行文本 `\n`；`Active`、`Leaving`、`Progress` 驱动慢速过渡（淡入淡出、8px 上移、0.98→1 缩放），`DurationMs` 默认 4000、`TimerProgress`（0..1）与 `RemainingFraction()` 暴露宿主驱动的定时进度状态；`Show`/`BeginDismiss`/`Dismiss`/`SetProgress`/`SetDuration`/`SetTimerProgress`；支持局部 surface/transparency/radius 覆盖，浮层保持自身表面。
+- 所有控件均内嵌 `Component`，`SetSurfaceModeOverride` / `SetTransparencyOverride` / `SetRadiusModeOverride` / `SetContainerModeOverride` 局部覆盖优先于主题，置 `nil` 恢复跟随；重复使用现有 painter/font/Palette/Density/Motion 值，不绘制实线边框与内阴影。
 
 ## 绘制核心说明
 
@@ -149,8 +210,12 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 
 ## 已知限制
 
-- **无事件循环与动画计时器**：Go 包是即时绘制库，不包含鼠标/键盘事件分发、焦点遍历或计时器。`AetherButton` 的 0.98 按压缩放，以及新控件的 `CheckProgress`、`SelectionProgress`、`DisplayedFraction`、`DisplayedValue`、`ThumbScale` 均为可写状态；宿主可结合 `Ease` / `ReleaseEase` / `Motion*Ms` 与 `ReducedMotion` 自行驱动过渡。`Toggle` / `Select` / `Press` / `Release` / `MoveSelection` 等辅助方法只做确定性的状态切换。
-- **标签页不内嵌内容面板**：`AetherTabs` 绘制标签栏，不持有子组件树；宿主读取 `SelectedIndex` / `SelectedLabel()` 后自行绘制对应内容面板与布局。
+- **无事件循环与动画计时器**：Go 包是即时绘制库，不包含鼠标/键盘事件分发、焦点遍历或计时器。`AetherButton` 的 0.98 按压缩放，以及各控件的 `CheckProgress`、`SelectionProgress`、`DisplayedFraction`、`DisplayedValue`、`ThumbScale`、`OpenProgress`、`Progress`、`TimerProgress` 等均为可写状态；宿主可结合 `Ease` / `ReleaseEase` / `Motion*Ms` 与 `ReducedMotion` 自行驱动过渡。`Toggle` / `Select` / `Press` / `Release` / `MoveSelection` / `MoveHighlight` / `CommitHighlighted` / `Show` / `BeginDismiss` / `Dismiss` 等辅助方法只做确定性的状态切换。
+- **输入控件为绘制层**：`AetherTextField` 与 `AetherTextArea` 负责表面、占位/值文本、焦点、非法与禁用视觉；不含原生输入框、光标闪烁、选区、IME 或滚动逻辑，宿主自行维护 `Text` 与光标/滚动，文本超宽/超行时被裁切。
+- **下拉列表独立绘制**：`AetherSelect` 的 `Draw` 只绘制闭合框，展开列表必须由宿主在合适的浮层层级调用 `DrawMenu` 并使用 `MenuRect` 定位；列表最多显示 8 行（320px 上限），自动保证当前高亮/选中行可见，但不提供自由滚动偏移或滚轮事件。
+- **对话框为即时绘制浮层**：`AetherDialog` 在自身 `Rect` 视口内绘制遮罩与居中面板，不提供模态焦点陷阱、原生窗口或事件拦截；操作区使用 `Actions []string` 绘制标签按钮，自定义内容需宿主在面板区域外自行布局/绘制。
+- **Toast 定时由宿主驱动**：`AetherToast` 不启动真实定时器，`DurationMs`、`TimerProgress` 与 `RemainingFraction()` 仅保存与计算定时进度状态；自动消失与离开过渡由宿主推进 `Progress` / `BeginDismiss` / `Dismiss`。
+- **标签页不内嵌内容面板**：`AetherTabs` 绘制标签栏，不持有子组件树；宿主读取 `SelectedIndex` / `SelectedLabel()` 后自行绘制对应内容面板与布局。容器关闭时标签栏外壳不绘制，宿主内容布局由宿主自行负责。
 - **提示条为静态状态横幅**：`AetherAlert` 不定义 `Disabled` / 焦点交互状态，仅提供四档语义色调、标题与多行文本。
 - **位图字体**：内置 5×7 字体仅覆盖 ASCII（小写映射为大写），非 ASCII 渲染为占位方框；文本宽度以 `MeasureText` 为准，未实现自动换行（`AetherAlert` 需显式使用 `\n`）。
 - **无真实模糊与背景采样**：半透明档仅在宿主开启 `WithBackdropBlurAvailable(true)` 时近似静态透出；不是真实高斯模糊，也不保证与 Web/JVM 逐像素一致。
