@@ -80,14 +80,16 @@
     follow.type = 'button';
     card.setAttribute('aria-label', '歌词');
     const mode = element('span', 'ae-lyrics-mode', '纯文本');
+    const viewport = element('div', 'ae-lyrics-window ae-radius-control');
     const view = element('div', 'ae-lyrics-view ae-radius-control');
     view.setAttribute('role', 'group');
+    viewport.append(view);
     const announcements = element('span', 'ae-lyrics-announcements');
     announcements.setAttribute('role', 'status');
     announcements.setAttribute('aria-live', 'polite');
     announcements.setAttribute('aria-atomic', 'true');
     header.append(element('h2', 'ae-lyrics-title', '歌词'), mode, follow);
-    card.append(header, view, announcements);
+    card.append(header, viewport, announcements);
     root.append(card);
 
     let track;
@@ -95,29 +97,64 @@
     let current = -1;
     let cursor = 0;
     let following = true;
+    let followScroll = false;
     let scrollPosition = 0;
     let nextAnnouncement = 0;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 
     function setFollowing(value) {
       following = value;
+      if (!value) followScroll = false;
+      view.classList.toggle('is-browsing', !value);
       follow.textContent = value ? '暂停跟随' : '回到当前行';
+      follow.setAttribute('aria-pressed', String(value));
       follow.classList.toggle('ae-btn-ghost', value);
     }
 
     function setCursor(index) {
       if (cursor === index) return;
-      view.children[cursor].tabIndex = -1;
+      view.children[cursor]?.setAttribute('tabindex', '-1');
       cursor = index;
-      view.children[cursor].tabIndex = 0;
+      view.children[cursor]?.setAttribute('tabindex', '0');
     }
 
     function center() {
       if (!following || !cues.length) return;
       setCursor(Math.max(0, current));
       const line = view.children[cursor];
-      // 只滚动歌词区，长段落从头阅读，避免牵动宿主页面。
-      view.scrollTop = line.offsetTop - Math.max(6, (view.clientHeight - line.offsetHeight) / 2);
-      scrollPosition = view.scrollTop;
+      if (!line) return;
+      // 保留上方阅读空间，让活动行靠近阅读锚点而非占据视窗中心。
+      const anchor = Math.max(24, view.clientHeight * .32);
+      const max = Math.max(0, view.scrollHeight - view.clientHeight);
+      scrollPosition = Math.max(0, Math.min(max, line.offsetTop - anchor));
+      followScroll = !reducedMotion?.matches && Math.abs(view.scrollTop - scrollPosition) > 1;
+      if (typeof view.scrollTo === 'function') {
+        view.scrollTo({ top: scrollPosition, behavior: reducedMotion?.matches ? 'auto' : 'smooth' });
+      } else {
+        view.scrollTop = scrollPosition;
+        followScroll = false;
+      }
+      if (!followScroll) scrollPosition = view.scrollTop;
+    }
+
+    function updateHierarchy() {
+      const active = current;
+      for (let index = 0; index < cues.length; index++) {
+        const line = view.children[index];
+        if (!line) continue;
+        const distance = active < 0 ? 0 : Math.min(4, Math.abs(index - active));
+        line.dataset.lyricDistance = String(distance);
+      }
+    }
+
+    function updateCurrent(index) {
+      const next = index >= 0 && index < cues.length ? index : -1;
+      if (current === next) return;
+      if (current >= 0) view.children[current]?.removeAttribute('aria-current');
+      current = next;
+      if (current >= 0) view.children[current]?.setAttribute('aria-current', 'time');
+      updateHierarchy();
+      center();
     }
 
     function sync() {
@@ -129,12 +166,7 @@
         if (cues[mid].ms <= ms) lo = mid + 1;
         else hi = mid;
       }
-      if (current !== lo - 1) {
-        if (current >= 0) view.children[current].removeAttribute('aria-current');
-        current = lo - 1;
-        if (current >= 0) view.children[current].setAttribute('aria-current', 'time');
-        center();
-      }
+      updateCurrent(lo - 1);
       // 快速拖动或密集换行时只读最新一句，手动浏览时由焦点朗读。
       if (!following || current < 0 || audio.paused || audio.seeking || audio.ended || audio.error) return;
       const text = cues[current].text;
@@ -155,6 +187,7 @@
       cursor = 0;
       current = -1;
       setFollowing(true);
+      viewport.classList.toggle('is-plain', !cues.length && !!parsed.text);
       follow.hidden = !cues.length;
       mode.hidden = !!cues.length || !parsed.text;
       view.replaceChildren();
@@ -176,8 +209,24 @@
 
     const listeners = new AbortController();
     const options = { signal: listeners.signal };
+    function userScroll() {
+      if (!cues.length) return;
+      followScroll = false;
+      if (following) setFollowing(false);
+      scrollPosition = view.scrollTop;
+    }
+    view.addEventListener('wheel', userScroll, { signal: options.signal, passive: true });
+    view.addEventListener('pointerdown', userScroll, options);
+    view.addEventListener('touchstart', userScroll, { signal: options.signal, passive: true });
     view.addEventListener('scroll', () => {
-      if (following && cues.length && view.scrollTop !== scrollPosition) setFollowing(false);
+      if (followScroll) {
+        if (Math.abs(view.scrollTop - scrollPosition) <= 1) {
+          followScroll = false;
+          scrollPosition = view.scrollTop;
+        }
+        return;
+      }
+      if (following && cues.length && Math.abs(view.scrollTop - scrollPosition) > 1) setFollowing(false);
     }, options);
     view.addEventListener('focusin', event => {
       if (event.target === view) return;
@@ -201,9 +250,11 @@
     view.addEventListener('click', event => {
       const line = event.target.closest('.ae-lyrics-line');
       if (!line) return;
-      player.seek(Math.max(0, cues[line.dataset.index].ms) / 1000);
+      const index = Number(line.dataset.index);
+      player.seek(Math.max(0, cues[index].ms) / 1000);
       follow.focus({ preventScroll: true });
       setFollowing(true);
+      updateCurrent(index);
       sync();
       center();
     }, options);
