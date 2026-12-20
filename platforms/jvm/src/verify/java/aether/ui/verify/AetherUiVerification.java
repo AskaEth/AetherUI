@@ -11,11 +11,13 @@ import aether.ui.component.AetherAlert;
 import aether.ui.component.AetherBadge;
 import aether.ui.component.AetherBottombar;
 import aether.ui.component.AetherButton;
+import aether.ui.component.AetherChart;
 import aether.ui.component.AetherCheckbox;
 import aether.ui.component.AetherCodeCard;
 import aether.ui.component.AetherDialog;
 import aether.ui.component.AetherLabel;
 import aether.ui.component.AetherMenu;
+import aether.ui.component.AetherPathListEditor;
 import aether.ui.component.AetherProgress;
 import aether.ui.component.AetherRadio;
 import aether.ui.component.AetherRadioGroup;
@@ -119,6 +121,8 @@ public final class AetherUiVerification {
             verifyMenu();
             verifyTable();
             verifyCodeCard();
+            verifyChart();
+            verifyPathListEditor();
             if (outDir != null) {
                 saveSamples(outDir);
             }
@@ -3721,6 +3725,946 @@ public final class AetherUiVerification {
         disabledCard.performCopy();
         check(!disabledCard.isCopied() && disabledCopies == 0,
                 "disabled code card ignores copy action");
+    }
+
+    // ------------------------------------------------------------------ rendering: chart
+
+    private static void verifyChart() {
+        AetherTheme theme = AetherTheme.defaults();
+        int chrome = AetherPainter.CARD_CHROME;
+        int inset = chrome + theme.density().cardPadding();
+        AetherChart chart = new AetherChart(theme);
+        check(chart.type() == AetherChart.Type.LINE && chart.title().equals("趋势")
+                        && chart.unit().isEmpty() && chart.labels().isEmpty()
+                        && chart.seriesCount() == 0 && chart.selectedIndex() == -1
+                        && chart.visibleSeriesCount() == 0 && !chart.isDataExpanded()
+                        && !chart.isAnimate() && !chart.isContainerSurfaceVisible()
+                        && chart.effectiveRadius(RadiusShape.PANEL) == 24,
+                "chart defaults match Web options and container OFF");
+        check(AetherChart.Type.fromKey("line") == AetherChart.Type.LINE
+                        && AetherChart.Type.fromKey("area") == AetherChart.Type.AREA
+                        && AetherChart.Type.fromKey("bar") == AetherChart.Type.BAR
+                        && AetherChart.Type.fromKey("sparkline") == AetherChart.Type.SPARKLINE
+                        && AetherChart.Type.LINE.key().equals("line")
+                        && AetherChart.Type.SPARKLINE.key().equals("sparkline"),
+                "chart types parse Web keys");
+        boolean badTypeKey = false;
+        try {
+            AetherChart.Type.fromKey("pie");
+        } catch (IllegalArgumentException expected) {
+            badTypeKey = true;
+        }
+        check(badTypeKey, "chart rejects unsupported type key");
+        check(AetherChart.seriesColorRole(0) == ColorRole.DATA_BLUE
+                        && AetherChart.seriesColorRole(1) == ColorRole.DATA_ROSE
+                        && AetherChart.seriesColorRole(2) == ColorRole.DATA_TEAL
+                        && AetherChart.seriesColorRole(3) == ColorRole.DATA_SLATE,
+                "chart series use palette data colours in order");
+        check(chart.isFocusable()
+                        && chart.getAccessibleContext().getAccessibleName().equals("趋势"),
+                "chart is focusable with a default accessible name");
+
+        Dimension emptyPref = chart.getPreferredSize();
+        check(emptyPref.width == AetherChart.MIN_CONTENT_WIDTH + inset * 2,
+                "empty chart preferred width honours minimum content width");
+        BufferedImage emptyImg = render(chart, emptyPref.width, emptyPref.height);
+        check(nonEmpty(emptyImg), "empty chart renders title and readout");
+        check(countNear(emptyImg, theme.color(ColorRole.MUTED), 45, 80) > 5,
+                "empty chart readout uses muted colour");
+        check(!chart.isDataToggleVisible() && chart.dataTableRows().isEmpty()
+                        && chart.dataToggleBounds() == null && chart.plotBounds() == null
+                        && chart.dataSummary().contains(AetherChart.EMPTY_TEXT),
+                "empty chart hides plot, data toggle and table projection");
+
+        List<String> labels = List.of("09:00", "09:05", "09:10");
+        List<AetherChart.Series> series = List.of(
+                new AetherChart.Series("搜索", 120.0, 132.0, null),
+                new AetherChart.Series("认证", 88.0, Double.NaN, 95.0));
+        chart.setData(labels, series);
+        check(chart.labels().equals(labels) && chart.seriesCount() == 2
+                        && chart.seriesName(0).equals("搜索") && chart.seriesName(1).equals("认证"),
+                "chart setData stores labels and series");
+        check(chart.valueAt(0, 0) == 120.0 && chart.valueAt(0, 2) == null
+                        && chart.valueAt(1, 1) == null && chart.seriesValues(0).get(2) == null
+                        && new AetherChart.Series("s", 1.0, 2.0).valueCount() == 2
+                        && new AetherChart.Series("s", List.of(1.0, 2.0)).valueAt(1) == 2.0,
+                "chart normalises missing samples and Series supports varargs/list");
+        check(chart.selectedIndex() == 2, "chart selects last sample after data update");
+
+        boolean tooMany = false;
+        try {
+            chart.setData(labels, List.of(
+                    new AetherChart.Series("a", 1.0, 2.0, 3.0),
+                    new AetherChart.Series("b", 1.0, 2.0, 3.0),
+                    new AetherChart.Series("c", 1.0, 2.0, 3.0),
+                    new AetherChart.Series("d", 1.0, 2.0, 3.0),
+                    new AetherChart.Series("e", 1.0, 2.0, 3.0)));
+        } catch (IllegalArgumentException expected) {
+            tooMany = true;
+        }
+        check(tooMany && chart.labels().equals(labels) && chart.seriesCount() == 2,
+                "chart rejects more than four series and keeps previous data");
+        boolean duplicate = false;
+        try {
+            chart.setData(labels, List.of(
+                    new AetherChart.Series("搜索", 1.0, 2.0, 3.0),
+                    new AetherChart.Series("搜索", 4.0, 5.0, 6.0)));
+        } catch (IllegalArgumentException expected) {
+            duplicate = true;
+        }
+        check(duplicate && chart.seriesCount() == 2 && chart.seriesName(0).equals("搜索"),
+                "chart rejects duplicate series names and keeps previous data");
+        boolean blankName = false;
+        try {
+            chart.setData(labels, List.of(new AetherChart.Series("  ", 1.0, 2.0, 3.0)));
+        } catch (IllegalArgumentException expected) {
+            blankName = true;
+        }
+        check(blankName && chart.seriesCount() == 2,
+                "chart rejects blank series names and keeps previous data");
+        boolean mismatch = false;
+        try {
+            chart.setData(labels, List.of(new AetherChart.Series("搜索", 1.0, 2.0)));
+        } catch (IllegalArgumentException expected) {
+            mismatch = true;
+        }
+        check(mismatch && chart.seriesCount() == 2,
+                "chart rejects series length mismatch and keeps previous data");
+        boolean nullTypeData = false;
+        try {
+            chart.setData(null, labels, series);
+        } catch (IllegalArgumentException expected) {
+            nullTypeData = true;
+        }
+        boolean nullTypeSetter = false;
+        try {
+            chart.setType(null);
+        } catch (IllegalArgumentException expected) {
+            nullTypeSetter = true;
+        }
+        check(nullTypeData && nullTypeSetter && chart.type() == AetherChart.Type.LINE
+                        && chart.seriesCount() == 2,
+                "chart rejects null type updates and keeps previous state");
+        chart.setData(List.of("x"), List.of(
+                new AetherChart.Series("inf", Double.POSITIVE_INFINITY)));
+        check(chart.valueAt(0, 0) == null
+                        && chart.dataTableRows().get(0)[1].equals(AetherChart.MISSING_TEXT),
+                "chart treats infinity as missing");
+        chart.setData(labels, series);
+
+        check(chart.dataTableHeader().equals(List.of("时间", "搜索", "认证")),
+                "chart data table header includes time and series names");
+        List<String[]> tableRows = chart.dataTableRows();
+        check(tableRows.size() == 3 && tableRows.get(0)[0].equals("09:00")
+                        && tableRows.get(0)[1].equals("120")
+                        && tableRows.get(2)[1].equals(AetherChart.MISSING_TEXT)
+                        && tableRows.get(1)[2].equals(AetherChart.MISSING_TEXT),
+                "chart data table rows format values and missing markers");
+        chart.setUnit(" ms");
+        check(chart.dataTableRows().get(0)[1].equals("120 ms")
+                        && chart.displayTitle().equals("趋势 · ms")
+                        && chart.getAccessibleContext().getAccessibleName().equals("趋势 · ms")
+                        && chart.dataSummary().contains("搜索: 120 ms")
+                        && chart.dataSummary().contains(AetherChart.MISSING_TEXT),
+                "chart unit updates formatting, heading and accessible summary");
+        chart.setTitle("接口 P95");
+        check(chart.title().equals("接口 P95") && chart.displayTitle().equals("接口 P95 · ms"),
+                "chart title setter updates heading");
+
+        chart.getActionMap().get("aether-chart-first").actionPerformed(null);
+        check(chart.selectedIndex() == 0, "chart Home action selects first sample");
+        check(chart.accessibleValueText().contains("09:00")
+                        && chart.accessibleValueText().contains("搜索: 120 ms")
+                        && chart.accessibleValueText().contains("认证: 88 ms")
+                        && chart.readoutValues().equals(List.of("09:00", "搜索: 120 ms", "认证: 88 ms")),
+                "chart accessible value text and readout follow selected sample");
+        chart.getActionMap().get("aether-chart-next").actionPerformed(null);
+        check(chart.selectedIndex() == 1, "chart next action moves selection");
+        chart.getActionMap().get("aether-chart-prev").actionPerformed(null);
+        chart.getActionMap().get("aether-chart-prev").actionPerformed(null);
+        check(chart.selectedIndex() == 0, "chart previous action clamps at first sample");
+        chart.getActionMap().get("aether-chart-last").actionPerformed(null);
+        check(chart.selectedIndex() == 2, "chart End action selects last sample");
+        chart.selectIndex(0);
+
+        Dimension pref = chart.getPreferredSize();
+        BufferedImage offImg = render(chart, pref.width, pref.height);
+        check(nonEmpty(offImg), "chart renders title, axes, traces and readout");
+        check(countNear(offImg, theme.color(ColorRole.DATA_BLUE), 70, 120) > 5,
+                "chart first series renders with data blue");
+        check(countNear(offImg, theme.color(ColorRole.DATA_ROSE), 70, 120) > 5,
+                "chart second series renders with data rose");
+        check(countNear(offImg, theme.color(ColorRole.TEXT), 50, 120) > 10,
+                "chart draws title and readout in text colour");
+        check(countNear(offImg, theme.color(ColorRole.MUTED), 45, 80) > 5,
+                "chart draws axis labels in muted colour");
+        int surfaceX = pref.width / 2;
+        int surfaceY = chrome + 4;
+        check(alpha(offImg.getRGB(surfaceX, surfaceY)) == 0,
+                "OFF chart paints no root surface or shadow");
+        check(!containsOpaqueColor(offImg, theme.color(ColorRole.BORDER)),
+                "chart draws no solid border");
+
+        AetherTheme onTheme = theme.withContainerMode(ContainerMode.ON);
+        AetherChart onChart = new AetherChart(onTheme);
+        onChart.setData(labels, series);
+        onChart.setTitle("接口 P95");
+        onChart.setUnit(" ms");
+        check(onChart.isContainerSurfaceVisible() && onChart.getPreferredSize().equals(pref),
+                "container ON keeps chart layout and preferred size");
+        BufferedImage onImg = render(onChart, pref.width, pref.height);
+        check(alpha(onImg.getRGB(surfaceX, surfaceY)) == 255,
+                "ON chart paints opaque surface in solid fallback");
+        check(alpha(onImg.getRGB(pref.width - chrome - 4, pref.height - chrome + 5)) > 0,
+                "ON chart paints outward shadow");
+
+        AetherChart localOn = new AetherChart(theme);
+        localOn.setData(labels, series);
+        localOn.setTitle("接口 P95");
+        localOn.setUnit(" ms");
+        localOn.setContainerModeOverride(ContainerMode.ON);
+        check(localOn.isContainerSurfaceVisible()
+                        && alpha(render(localOn, pref.width, pref.height)
+                        .getRGB(surfaceX, surfaceY)) == 255,
+                "chart local ON overrides global OFF");
+        AetherChart localOff = new AetherChart(onTheme);
+        localOff.setData(labels, series);
+        localOff.setTitle("接口 P95");
+        localOff.setUnit(" ms");
+        localOff.setContainerModeOverride(ContainerMode.OFF);
+        check(!localOff.isContainerSurfaceVisible()
+                        && alpha(render(localOff, pref.width, pref.height)
+                        .getRGB(surfaceX, surfaceY)) == 0,
+                "chart local OFF clears surface under global ON");
+        localOff.setContainerModeOverride(null);
+        check(localOff.effectiveContainerMode() == ContainerMode.ON
+                        && alpha(render(localOff, pref.width, pref.height)
+                        .getRGB(surfaceX, surfaceY)) == 255,
+                "clearing chart container override restores global ON");
+
+        AetherChart typeChart = new AetherChart(theme);
+        typeChart.setData(labels, series);
+        BufferedImage lineImg = render(typeChart);
+        typeChart.setType(AetherChart.Type.AREA);
+        check(typeChart.type() == AetherChart.Type.AREA, "chart setType switches to area");
+        BufferedImage areaImg = render(typeChart);
+        check(diffPixels(lineImg, areaImg) > 20, "chart type switch changes line/area render");
+        typeChart.setType(AetherChart.Type.BAR);
+        BufferedImage barImg = render(typeChart);
+        check(diffPixels(areaImg, barImg) > 20, "chart type switch changes area/bar render");
+        typeChart.setType(AetherChart.Type.SPARKLINE);
+        check(typeChart.type() == AetherChart.Type.SPARKLINE
+                        && typeChart.getPreferredSize().height < pref.height,
+                "sparkline switches type and shortens preferred height");
+        BufferedImage sparkImg = render(typeChart);
+        check(diffPixels(barImg, sparkImg) > 20 && nonEmpty(sparkImg),
+                "chart type switch changes sparkline render");
+        check(typeChart.plotBounds() != null
+                        && typeChart.plotBounds().height == AetherChart.SPARKLINE_PLOT_HEIGHT,
+                "sparkline uses 4rem plot height");
+
+        AetherChart broken = new AetherChart(theme);
+        broken.setData(labels, List.of(new AetherChart.Series("s", 10.0, null, 30.0)));
+        AetherChart connected = new AetherChart(theme);
+        connected.setData(labels, List.of(new AetherChart.Series("s", 10.0, 20.0, 30.0)));
+        check(diffPixels(render(broken), render(connected)) > 10,
+                "missing sample breaks line trace");
+        AetherChart single = new AetherChart(theme);
+        single.setData(labels, List.of(new AetherChart.Series("s", null, 20.0, null)));
+        check(nonEmpty(render(single)), "single-sample segment renders point");
+
+        AetherChart legend = new AetherChart(theme);
+        legend.setData(List.of("a", "b", "c"), List.of(
+                new AetherChart.Series("一", 10.0, 20.0, 30.0),
+                new AetherChart.Series("二", 5.0, 15.0, 25.0),
+                new AetherChart.Series("三", 12.0, 8.0, 18.0),
+                new AetherChart.Series("四", 3.0, 9.0, 14.0)));
+        BufferedImage legendImg = render(legend);
+        check(countNear(legendImg, theme.color(ColorRole.DATA_BLUE), 70, 120) > 3
+                        && countNear(legendImg, theme.color(ColorRole.DATA_ROSE), 70, 120) > 3
+                        && countNear(legendImg, theme.color(ColorRole.DATA_TEAL), 70, 120) > 3
+                        && countNear(legendImg, theme.color(ColorRole.DATA_SLATE), 70, 120) > 3,
+                "four legend series render with data palette colours");
+        Rectangle legendBounds = legend.legendBounds(1);
+        check(legendBounds != null && legendBounds.width >= 44 && legendBounds.height == 44,
+                "chart legend item honours minimum 44px height");
+        check(legend.isSeriesVisible(1), "chart series visible by default");
+        BufferedImage beforeToggle = render(legend);
+        dispatchClick(legend, legendBounds.x + 5, legendBounds.y + 5);
+        check(!legend.isSeriesVisible(1) && legend.visibleSeriesCount() == 3,
+                "chart legend click hides series via bounds");
+        BufferedImage hiddenImg = render(legend);
+        check(diffPixels(beforeToggle, hiddenImg) > 10
+                        && countNear(hiddenImg, theme.color(ColorRole.DATA_ROSE), 70, 120)
+                        < countNear(beforeToggle, theme.color(ColorRole.DATA_ROSE), 70, 120),
+                "hidden legend series removes rose trace");
+        check(legend.toggleSeries(1) && legend.isSeriesVisible(1),
+                "chart toggleSeries restores visibility");
+        legend.setSeriesVisible(0, false);
+        legend.setSeriesVisible(1, false);
+        legend.setSeriesVisible(2, false);
+        check(legend.visibleSeriesCount() == 1 && legend.isSeriesVisible(3)
+                        && legend.setSeriesVisible(3, false) && legend.isSeriesVisible(3),
+                "chart keeps at least one visible series");
+        check(legend.setSeriesVisible(0, true) && legend.visibleSeriesCount() == 2,
+                "chart can show a hidden series again");
+        boolean badToggle = false;
+        try {
+            legend.toggleSeries(9);
+        } catch (IllegalArgumentException expected) {
+            badToggle = true;
+        }
+        check(badToggle, "chart rejects out-of-range legend toggle");
+        legend.setData(List.of("a", "b", "c"), List.of(
+                new AetherChart.Series("四", 3.0, 9.0, 14.0),
+                new AetherChart.Series("二", 5.0, 15.0, 25.0),
+                new AetherChart.Series("一", 10.0, 20.0, 30.0)));
+        check(!legend.isSeriesVisible(1) && legend.isSeriesVisible(0),
+                "hidden legend state follows stable series name on reorder");
+        legend.setData(List.of("a", "b", "c"), List.of(
+                new AetherChart.Series("二", 5.0, 15.0, 25.0),
+                new AetherChart.Series("一", 10.0, 20.0, 30.0)));
+        check(!legend.isSeriesVisible(0),
+                "hidden legend state persists when series still present");
+        legend.setData(List.of("a", "b", "c"), List.of(
+                new AetherChart.Series("一", 10.0, 20.0, 30.0)));
+        legend.setData(List.of("a", "b", "c"), List.of(
+                new AetherChart.Series("一", 10.0, 20.0, 30.0),
+                new AetherChart.Series("二", 5.0, 15.0, 25.0)));
+        check(legend.isSeriesVisible(1), "re-added series defaults to visible");
+
+        AetherChart tableChart = new AetherChart(theme);
+        tableChart.setData(labels, series);
+        tableChart.setTitle("接口 P95");
+        tableChart.setUnit(" ms");
+        Dimension collapsed = tableChart.getPreferredSize();
+        BufferedImage collapsedImg = render(tableChart, collapsed.width, collapsed.height);
+        Rectangle toggleBounds = tableChart.dataToggleBounds();
+        check(toggleBounds != null && tableChart.isDataToggleVisible()
+                        && !tableChart.isDataExpanded()
+                        && tableChart.dataToggleProgress() == 0.0,
+                "chart data toggle starts closed with bounds");
+        dispatchClick(tableChart, toggleBounds.x + 8, toggleBounds.y + toggleBounds.height / 2);
+        check(tableChart.isDataExpanded(), "chart toggle click expands data table");
+        boolean toggleDone = waitUntil(() -> !tableChart.isAnimating()
+                && tableChart.dataToggleProgress() >= 0.999, 1500);
+        check(toggleDone, "chart data toggle arrow transition completes");
+        Dimension expanded = tableChart.getPreferredSize();
+        check(expanded.height > collapsed.height,
+                "expanded data table increases preferred height");
+        BufferedImage expandedImg = render(tableChart, expanded.width, expanded.height);
+        check(diffPixels(collapsedImg, expandedImg) > 100,
+                "expanded chart renders data table projection");
+        check(tableChart.dataTableRows().size() == 3 && tableChart.dataTableHeader().size() == 3
+                        && tableChart.dataTableRows().get(2)[1].equals(AetherChart.MISSING_TEXT),
+                "data table projection includes all series and missing markers");
+        tableChart.setSeriesVisible(0, false);
+        check(tableChart.dataTableRows().get(0)[1].equals("120 ms"),
+                "data table projection keeps hidden series columns");
+        tableChart.getActionMap().get("aether-chart-toggle-data").actionPerformed(null);
+        check(!tableChart.isDataExpanded(), "chart keyboard action collapses data table");
+        boolean collapseDone = waitUntil(() -> !tableChart.isAnimating()
+                && tableChart.dataToggleProgress() <= 0.001, 1500);
+        check(collapseDone, "chart data toggle collapse transition completes");
+
+        AetherChart arrowChart = new AetherChart(theme);
+        arrowChart.setData(labels, series);
+        arrowChart.setTitle("接口 P95");
+        arrowChart.setUnit(" ms");
+        BufferedImage arrowClosed = render(arrowChart, collapsed.width, collapsed.height);
+        arrowChart.setDataToggleProgress(0.5);
+        BufferedImage arrowMid = render(arrowChart, collapsed.width, collapsed.height);
+        check(diffPixels(arrowClosed, arrowMid) > 2,
+                "mid data toggle progress rotates arrow");
+
+        AetherTheme reducedTheme = theme.withReducedMotion(true);
+        AetherChart reducedToggle = new AetherChart(reducedTheme);
+        reducedToggle.setData(labels, series);
+        render(reducedToggle);
+        reducedToggle.toggleData();
+        check(reducedToggle.isDataExpanded() && reducedToggle.dataToggleProgress() == 1.0
+                        && !reducedToggle.isAnimating(),
+                "reduced motion data toggle jumps immediately");
+
+        AetherChart pointer = new AetherChart(theme);
+        pointer.setData(List.of("a", "b", "c"),
+                List.of(new AetherChart.Series("s", 1.0, 2.0, 3.0)));
+        Dimension pointerPref = pointer.getPreferredSize();
+        render(pointer, pointerPref.width, pointerPref.height);
+        Rectangle plot = pointer.plotBounds();
+        check(plot != null && plot.width > 100 && plot.height == AetherChart.MIN_PLOT_HEIGHT,
+                "chart plot bounds follow minimum 12rem height");
+        int midX = plot.x + 12 + (plot.width - 24) / 2;
+        dispatchClick(pointer, midX, plot.y + plot.height / 2);
+        check(pointer.selectedIndex() == 1, "chart plot click selects nearest sample");
+        pointer.dispatchEvent(new MouseEvent(pointer, MouseEvent.MOUSE_MOVED,
+                System.currentTimeMillis(), 0, plot.x + plot.width - 14,
+                plot.y + plot.height / 2, 0, false));
+        check(pointer.selectedIndex() == 2, "chart plot pointer move updates selection");
+
+        AetherChart focusChart = new AetherChart(theme);
+        focusChart.setData(labels, series);
+        focusChart.setShowFocusRing(true);
+        BufferedImage focusImg = render(focusChart);
+        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 50, 64) > 5,
+                "chart focus ring uses accent colour");
+
+        AetherChart anim = new AetherChart(theme);
+        anim.setAnimate(true);
+        anim.setData(labels, series);
+        check(anim.isAnimating() && anim.refreshProgress() < 0.999,
+                "chart animate opt-in starts refresh fade");
+        boolean refreshDone = waitUntil(() -> !anim.isAnimating()
+                && anim.refreshProgress() >= 0.999, 1500);
+        check(refreshDone, "chart refresh fade completes");
+        anim.setRefreshProgress(0.0);
+        BufferedImage fadeStart = render(anim, anim.getPreferredSize().width,
+                anim.getPreferredSize().height);
+        anim.setRefreshProgress(1.0);
+        BufferedImage fadeEnd = render(anim, anim.getPreferredSize().width,
+                anim.getPreferredSize().height);
+        check(diffPixels(fadeStart, fadeEnd) > 10,
+                "chart refresh progress changes trace opacity");
+        AetherChart reducedAnim = new AetherChart(reducedTheme);
+        reducedAnim.setAnimate(true);
+        reducedAnim.setData(labels, series);
+        check(reducedAnim.refreshProgress() == 1.0 && !reducedAnim.isAnimating(),
+                "reduced motion chart refresh jumps to full opacity");
+
+        AetherTheme glassOn = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON);
+        AetherChart glass = new AetherChart(glassOn);
+        glass.setData(labels, series);
+        glass.setTitle("接口 P95");
+        glass.setUnit(" ms");
+        glass.setSurfaceModeOverride(SurfaceMode.MICA);
+        glass.setTransparencyOverride(TransparencyLevel.FROSTED);
+        glass.setRadiusModeOverride(RadiusMode.SUBTLE);
+        SurfaceStyle glassStyle = glass.resolveSurfaceStyle();
+        check(glassStyle.surfaceMode() == SurfaceMode.MICA
+                        && glass.effectiveTransparency() == TransparencyLevel.FROSTED
+                        && glass.effectiveRadius(RadiusShape.PANEL) == 10
+                        && glassStyle.translucent(),
+                "chart local surface/transparency/radius overrides win");
+        BufferedImage glassImg = render(glass, pref.width, pref.height);
+        int glassAlpha = alpha(glassImg.getRGB(surfaceX, surfaceY));
+        check(glassAlpha > 0 && glassAlpha < 255,
+                "translucent chart surface has alpha (" + glassAlpha + ")");
+
+        AetherTheme reducedOn = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON).withReducedTransparency(true);
+        AetherChart reducedChart = new AetherChart(reducedOn);
+        reducedChart.setData(labels, series);
+        reducedChart.setTitle("接口 P95");
+        reducedChart.setUnit(" ms");
+        SurfaceStyle reducedStyle = reducedChart.resolveSurfaceStyle();
+        BufferedImage reducedImg = render(reducedChart, pref.width, pref.height);
+        check(!reducedStyle.translucent() && reducedStyle.blurRadius() == 0
+                        && reducedStyle.fillOpacity() == 1.0,
+                "reduced transparency chart resolves opaque no-blur surface");
+        check(alpha(reducedImg.getRGB(surfaceX, surfaceY)) == 255,
+                "reduced transparency chart surface stays opaque");
+
+        AetherChart rounded = new AetherChart(onTheme);
+        rounded.setData(labels, series);
+        rounded.setTitle("接口 P95");
+        rounded.setUnit(" ms");
+        AetherChart square = new AetherChart(onTheme);
+        square.setData(labels, series);
+        square.setTitle("接口 P95");
+        square.setUnit(" ms");
+        square.setRadiusModeOverride(RadiusMode.NONE);
+        check(rounded.effectiveRadius(RadiusShape.PANEL) == 24
+                        && square.effectiveRadius(RadiusShape.PANEL) == 0,
+                "chart radius modes follow PANEL bucket");
+        BufferedImage roundedImg = render(rounded, pref.width, pref.height);
+        BufferedImage squareImg = render(square, pref.width, pref.height);
+        check(alpha(squareImg.getRGB(chrome + 2, chrome + 2))
+                        > alpha(roundedImg.getRGB(chrome + 2, chrome + 2)),
+                "chart radius none fills outer corner more than default radius");
+
+        AetherChart disabledChart = new AetherChart(onTheme);
+        disabledChart.setData(labels, series);
+        disabledChart.setTitle("接口 P95");
+        disabledChart.setUnit(" ms");
+        disabledChart.setEnabled(false);
+        BufferedImage disabledImg = render(disabledChart, pref.width, pref.height);
+        check(maxAlpha(disabledImg) > 40 && maxAlpha(disabledImg) <= 160,
+                "disabled chart rendered at reduced alpha (" + maxAlpha(disabledImg) + ")");
+        int beforeDisabledSelected = disabledChart.selectedIndex();
+        disabledChart.getActionMap().get("aether-chart-first").actionPerformed(null);
+        disabledChart.getActionMap().get("aether-chart-toggle-data").actionPerformed(null);
+        check(disabledChart.selectedIndex() == beforeDisabledSelected
+                        && !disabledChart.isDataExpanded(),
+                "disabled chart ignores keyboard actions");
+        Rectangle disabledLegend = disabledChart.legendBounds(1);
+        dispatchClick(disabledChart, disabledLegend.x + 5, disabledLegend.y + 5);
+        check(disabledChart.isSeriesVisible(1), "disabled chart ignores legend clicks");
+    }
+
+    // ------------------------------------------------------------------ rendering: path list editor
+
+    private static void verifyPathListEditor() {
+        AetherTheme theme = AetherTheme.defaults();
+        int chrome = AetherPainter.CARD_CHROME;
+        AetherPathListEditor editor = new AetherPathListEditor(theme);
+        check(editor.label().equals("路径") && editor.placeholder().equals("输入目录或文件路径")
+                        && editor.addLabel().equals("添加") && editor.listLabel().equals("路径列表")
+                        && editor.editLabel().equals("编辑") && editor.removeLabel().equals("移除")
+                        && editor.saveLabel().equals("保存") && editor.cancelLabel().equals("取消")
+                        && editor.emptyTitle().equals("还没有路径")
+                        && editor.emptyDescription().equals("输入目录或文件路径后点击「添加」。")
+                        && editor.emptyError().equals("请输入路径。"),
+                "path list editor defaults match Web options");
+        check(editor.itemCount() == 0 && editor.renderedRowCount() == 0
+                        && editor.isEmptyStateVisible() && !editor.hasLeavingRows()
+                        && editor.editingIndex() == -1 && !editor.isEditing()
+                        && !editor.isErrorVisible() && editor.errorProgress() == 0.0
+                        && editor.statusMessage().isEmpty() && editor.items().isEmpty(),
+                "path list editor starts empty with no editing or error");
+        check(!editor.isContainerSurfaceVisible()
+                        && editor.effectiveRadius(RadiusShape.PANEL) == 24,
+                "path list editor defaults to container OFF with PANEL radius");
+        check(editor.getAccessibleContext().getAccessibleName().equals("路径")
+                        && editor.inputField().getAccessibleContext().getAccessibleName().equals("路径")
+                        && editor.addButton().getAccessibleContext().getAccessibleName().equals("添加"),
+                "path editor exposes accessible names for root, input and add button");
+
+        Dimension emptyPref = editor.getPreferredSize();
+        BufferedImage emptyImg = render(editor, emptyPref.width, emptyPref.height);
+        check(nonEmpty(emptyImg), "empty path list editor renders header, adder and empty state");
+        check(countNear(emptyImg, theme.color(ColorRole.MUTED), 45, 80) > 5,
+                "empty path state description and count use muted colour");
+        check(!containsOpaqueColor(emptyImg, theme.color(ColorRole.BORDER)),
+                "path list editor draws no solid border");
+        int surfaceX = emptyPref.width / 2;
+        int surfaceY = chrome + 4;
+        check(alpha(emptyImg.getRGB(surfaceX, surfaceY)) == 0,
+                "OFF path list editor paints no root surface or shadow");
+
+        AtomicReference<List<String>> changedItems = new AtomicReference<>();
+        AtomicInteger changeCalls = new AtomicInteger();
+        editor.setOnChange(list -> {
+            changedItems.set(list);
+            changeCalls.incrementAndGet();
+        });
+        editor.inputField().setText("  /data/library  ");
+        editor.inputField().fireActionPerformed();
+        check(editor.itemCount() == 1 && editor.items().equals(List.of("/data/library"))
+                        && !editor.isEmptyStateVisible() && editor.renderedRowCount() == 1
+                        && editor.countText().equals("1 项")
+                        && editor.statusMessage().equals("已添加 /data/library")
+                        && editor.inputField().text().isEmpty(),
+                "path editor adds trimmed item on Enter and clears input");
+        check(changeCalls.get() == 1 && changedItems.get().equals(List.of("/data/library")),
+                "path editor onChange receives added items copy");
+        check(editor.rowStates().size() == 1 && editor.rowStates().get(0).entering()
+                        && editor.rowStates().get(0).enterProgress() < 0.999
+                        && editor.isAnimating(),
+                "new path row starts enter transition state");
+        boolean enterDone = waitUntil(() -> !editor.isAnimating()
+                && editor.rowStates().get(0).enterProgress() >= 0.999
+                && !editor.rowStates().get(0).entering(), 1500);
+        check(enterDone, "path row enter transition completes");
+
+        editor.inputField().setText("/mnt/archive");
+        editor.addButton().doClick();
+        check(editor.itemCount() == 2
+                        && editor.items().equals(List.of("/data/library", "/mnt/archive"))
+                        && changeCalls.get() == 2,
+                "path editor add button adds item");
+        check(waitUntil(() -> editor.renderedRowCount() == 2
+                && editor.rowStates().stream().allMatch(s -> s.enterProgress() >= 0.999),
+                1500), "second path row enter transition completes");
+
+        editor.inputField().setText("   ");
+        editor.inputField().fireActionPerformed();
+        check(editor.itemCount() == 2 && editor.isErrorVisible()
+                        && editor.inputField().isInvalid()
+                        && editor.errorMessage().equals("请输入路径。")
+                        && editor.statusMessage().equals("请输入路径。")
+                        && changeCalls.get() == 2,
+                "blank add shows error and keeps item list");
+        check(editor.errorProgress() < 0.999 && editor.isErrorAnimating(),
+                "path error starts transition");
+        boolean errorDone = waitUntil(() -> !editor.isErrorAnimating()
+                && editor.errorProgress() >= 0.999, 1500);
+        check(errorDone, "path error transition completes");
+        Dimension errorPref = editor.getPreferredSize();
+        BufferedImage errorImg = render(editor, errorPref.width, errorPref.height);
+        check(countNear(errorImg, theme.color(ColorRole.DANGER), 50, 100) > 3,
+                "error message uses danger colour");
+        editor.inputField().setText("/data/incoming");
+        check(!editor.inputField().isInvalid(), "typing clears input invalid state");
+        check(waitUntil(() -> !editor.isErrorVisible() && editor.errorProgress() <= 0.001
+                && editor.errorMessage().isEmpty(), 1500), "error clears after typing");
+        editor.inputField().fireActionPerformed();
+        check(editor.itemCount() == 3 && editor.items().get(2).equals("/data/incoming")
+                        && editor.statusMessage().equals("已添加 /data/incoming"),
+                "path editor adds third item after error cleared");
+        check(waitUntil(() -> editor.renderedRowCount() == 3
+                && editor.rowStates().stream().allMatch(s -> s.enterProgress() >= 0.999),
+                1500), "third path row enter transition completes");
+
+        check(editor.editButton(0).getAccessibleContext().getAccessibleRole() == AccessibleRole.PUSH_BUTTON
+                        && editor.editButton(0).getAccessibleContext().getAccessibleName()
+                        .equals("编辑 /data/library")
+                        && editor.removeButton(1).getAccessibleContext().getAccessibleName()
+                        .equals("移除 /mnt/archive"),
+                "path row action buttons expose push button role and accessible names");
+
+        Dimension rowsPref = editor.getPreferredSize();
+        BufferedImage rowsImg = render(editor, rowsPref.width, rowsPref.height);
+        check(nonEmpty(rowsImg), "path list editor renders rows");
+        AetherPathListEditor.RowState firstState = editor.rowStates().get(0);
+        check(firstState.value().equals("/data/library") && !firstState.editing()
+                        && !firstState.leaving() && !firstState.entering()
+                        && firstState.enterProgress() == 1.0
+                        && firstState.editProgress() == 0.0 && firstState.leaveProgress() == 0.0
+                        && firstState.hoverProgress() == 0.0,
+                "settled path row state fields are at rest");
+        Rectangle row0 = editor.rowBounds(0);
+        Rectangle row1 = editor.rowBounds(1);
+        check(row0 != null && row1 != null && row1.y > row0.y
+                        && row1.y == row0.y + row0.height + Tokens.SPACING[0],
+                "path row bounds stack with spacing token gap");
+        int gapY = row0.y + row0.height + 2;
+        check(alpha(rowsImg.getRGB(row0.x + row0.width / 2, gapY)) == 0,
+                "OFF path row gaps stay transparent without row blur or shadow");
+
+        BufferedImage hoverBase = render(editor, rowsPref.width, rowsPref.height);
+        editor.editButton(0).dispatchEvent(new MouseEvent(editor.editButton(0),
+                MouseEvent.MOUSE_ENTERED, System.currentTimeMillis(), 0, 2, 2, 0, false));
+        check(waitUntil(() -> !editor.isAnimating()
+                && editor.rowStates().get(0).hoverProgress() >= 0.999, 1500),
+                "path row hover transition completes");
+        BufferedImage hoverImg = render(editor, rowsPref.width, rowsPref.height);
+        check(diffPixels(hoverBase, hoverImg) > 5, "path row hover changes row render");
+        editor.editButton(0).dispatchEvent(new MouseEvent(editor.editButton(0),
+                MouseEvent.MOUSE_EXITED, System.currentTimeMillis(), 0, 2, 2, 0, false));
+        check(waitUntil(() -> !editor.isAnimating()
+                && editor.rowStates().get(0).hoverProgress() <= 0.001, 1500),
+                "path row hover returns to rest");
+
+        int changesBeforeEdit = changeCalls.get();
+        editor.editButton(0).doClick();
+        check(editor.isEditing() && editor.editingIndex() == 0
+                        && editor.rowStates().get(0).editing()
+                        && editor.editInput() != null && editor.saveButton() != null
+                        && editor.cancelButton() != null,
+                "path row edit button enters inline edit state");
+        check(editor.editInput().text().equals("/data/library")
+                        && editor.editInput().getAccessibleContext().getAccessibleName()
+                        .equals("编辑 /data/library")
+                        && editor.saveButton().getAccessibleContext().getAccessibleName()
+                        .equals("保存 /data/library")
+                        && editor.cancelButton().getAccessibleContext().getAccessibleName()
+                        .equals("取消"),
+                "inline edit exposes current value and accessible names");
+        check(editor.isAnimating() && editor.rowStates().get(0).editProgress() < 0.999,
+                "path row edit transition state field is active");
+        check(waitUntil(() -> !editor.isAnimating()
+                && editor.rowStates().get(0).editProgress() >= 0.999, 1500),
+                "path row edit transition completes");
+        BufferedImage editingImg = render(editor, rowsPref.width, rowsPref.height);
+        check(diffPixels(rowsImg, editingImg) > 20, "inline editing changes row render");
+
+        editor.editInput().setText("   ");
+        check(!editor.commitEdit() && editor.isEditing() && editor.editInput().isInvalid()
+                        && editor.items().get(0).equals("/data/library")
+                        && editor.statusMessage().equals("请输入路径。")
+                        && changeCalls.get() == changesBeforeEdit,
+                "blank edit save is rejected and keeps edit open");
+        editor.editInput().setText(" /data/media ");
+        editor.editInput().fireActionPerformed();
+        check(!editor.isEditing() && editor.items().get(0).equals("/data/media")
+                        && editor.rowStates().get(0).value().equals("/data/media")
+                        && !editor.rowStates().get(0).editing()
+                        && editor.statusMessage().equals("已更新 /data/media")
+                        && changeCalls.get() == changesBeforeEdit + 1,
+                "edit input Enter saves trimmed value and notifies change once");
+        check(waitUntil(() -> !editor.isAnimating()
+                && editor.rowStates().get(0).editProgress() <= 0.001, 1500),
+                "path row edit transition returns to rest");
+
+        check(editor.startEdit(1) && editor.isEditing() && editor.editingIndex() == 1,
+                "path editor startEdit helper enters edit on indexed row");
+        editor.editInput().setText("/changed");
+        editor.editInput().textField().getActionMap().get("aether-path-cancel")
+                .actionPerformed(null);
+        check(!editor.isEditing() && editor.items().get(1).equals("/mnt/archive")
+                        && changeCalls.get() == changesBeforeEdit + 1,
+                "edit input Escape cancels without changing items or notifying");
+        check(waitUntil(() -> !editor.isAnimating(), 1500),
+                "cancelled edit transition settles");
+        check(editor.startEdit(1) && editor.commitEdit(),
+                "path edit unchanged commit succeeds");
+        check(editor.statusMessage().equals("已更新 /data/media")
+                        && changeCalls.get() == changesBeforeEdit + 1,
+                "unchanged edit commit does not notify change or update status");
+        waitUntil(() -> !editor.isAnimating(), 1500);
+        editor.editButton(2).getActionMap().get("aether-path-activate").actionPerformed(null);
+        check(editor.isEditing() && editor.editingIndex() == 2,
+                "path row action buttons support keyboard activation");
+        editor.cancelEdit();
+        waitUntil(() -> !editor.isAnimating(), 1500);
+
+        int changesBeforeRemove = changeCalls.get();
+        String removedValue = editor.items().get(1);
+        editor.removeButton(1).doClick();
+        check(editor.itemCount() == 2
+                        && editor.items().equals(List.of("/data/media", "/data/incoming"))
+                        && editor.renderedRowCount() == 3 && editor.leavingRowCount() == 1
+                        && editor.hasLeavingRows(),
+                "row removal removes item immediately and keeps leaving row");
+        check(editor.rowStates().get(1).leaving()
+                        && editor.rowStates().get(1).value().equals(removedValue)
+                        && editor.rowStates().get(1).leaveProgress() < 0.999,
+                "removed row exposes leaving transition state fields");
+        check(editor.statusMessage().equals("已移除 " + removedValue)
+                        && changeCalls.get() == changesBeforeRemove + 1,
+                "user removal announces status and notifies change once");
+        check(waitUntil(() -> editor.leavingRowCount() == 0
+                && editor.renderedRowCount() == 2 && !editor.isAnimating(), 1500),
+                "leaving row is detached after transition");
+        check(editor.rowStates().get(0).value().equals("/data/media")
+                        && editor.rowStates().get(1).value().equals("/data/incoming")
+                        && editor.removeButton(1).getAccessibleContext().getAccessibleName()
+                        .equals("移除 /data/incoming"),
+                "remaining rows reindex after removal");
+
+        editor.removeItem(0);
+        editor.removeItem(0);
+        check(editor.itemCount() == 0 && editor.hasLeavingRows()
+                        && !editor.isEmptyStateVisible(),
+                "empty state stays hidden while removed rows are leaving");
+        check(waitUntil(() -> editor.leavingRowCount() == 0
+                && editor.renderedRowCount() == 0 && editor.isEmptyStateVisible(), 2000),
+                "empty state returns after leaving rows finish");
+
+        int changesBeforeAddHelper = changeCalls.get();
+        check(editor.add("  /x  ") && editor.items().equals(List.of("/x"))
+                        && changeCalls.get() == changesBeforeAddHelper + 1,
+                "path editor add helper trims and notifies");
+        check(!editor.add("   ") && editor.itemCount() == 1,
+                "path editor add rejects blank value");
+        check(editor.add("/x") && editor.items().equals(List.of("/x", "/x")),
+                "path editor allows duplicate items");
+        waitUntil(() -> !editor.isAnimating(), 1500);
+        check(!editor.removeItem(5) && !editor.removeItem(-1),
+                "path editor removeItem rejects out-of-range index");
+        List<String> copy = editor.items();
+        copy.add("/mutated");
+        check(editor.itemCount() == 2, "path editor items returns a defensive copy");
+        boolean badItems = false;
+        try {
+            editor.setItems(java.util.Arrays.asList("/ok", null));
+        } catch (IllegalArgumentException expected) {
+            badItems = true;
+        }
+        check(badItems && editor.items().equals(List.of("/x", "/x")),
+                "path editor rejects non-string items and keeps list");
+        int changesBeforeSetItems = changeCalls.get();
+        editor.setItems(java.util.Arrays.asList(" /a ", "", "  ", "/b"));
+        check(editor.items().equals(List.of("/a", "/b")) && editor.itemCount() == 2
+                        && changeCalls.get() == changesBeforeSetItems + 1,
+                "path editor setItems trims filters blanks and notifies once");
+        int changesBeforeRemoveItem = changeCalls.get();
+        editor.removeItem(0);
+        check(changeCalls.get() == changesBeforeRemoveItem + 1 && editor.itemCount() == 1,
+                "programmatic removeItem notifies change once");
+        waitUntil(() -> !editor.isAnimating(), 1500);
+        editor.setItems(null);
+        check(editor.itemCount() == 0 && editor.isEmptyStateVisible(),
+                "path editor setItems(null) clears items");
+
+        AetherTheme reducedTheme = theme.withReducedMotion(true);
+        AetherPathListEditor reducedEditor = new AetherPathListEditor(reducedTheme,
+                List.of("/r/a", "/r/b"));
+        check(reducedEditor.itemCount() == 2 && reducedEditor.renderedRowCount() == 2
+                        && !reducedEditor.isAnimating()
+                        && reducedEditor.rowStates().get(0).enterProgress() == 1.0,
+                "reduced motion initial rows settle immediately");
+        reducedEditor.inputField().setText("   ");
+        reducedEditor.inputField().fireActionPerformed();
+        check(reducedEditor.isErrorVisible() && reducedEditor.errorProgress() == 1.0
+                        && !reducedEditor.isAnimating(),
+                "reduced motion error appears immediately");
+        reducedEditor.inputField().setText("/r/c");
+        check(!reducedEditor.isErrorVisible() && reducedEditor.errorProgress() == 0.0
+                        && !reducedEditor.isAnimating(),
+                "reduced motion error clears immediately");
+        reducedEditor.add("/r/c");
+        check(reducedEditor.rowStates().get(2).enterProgress() == 1.0
+                        && !reducedEditor.rowStates().get(2).entering()
+                        && !reducedEditor.isAnimating(),
+                "reduced motion new row enters immediately");
+        reducedEditor.removeItem(0);
+        check(reducedEditor.leavingRowCount() == 0 && reducedEditor.renderedRowCount() == 2
+                        && reducedEditor.items().equals(List.of("/r/b", "/r/c")),
+                "reduced motion removal detaches row immediately");
+
+        AetherPathListEditor disabled = new AetherPathListEditor(theme,
+                List.of("/d/a", "/d/b"));
+        Dimension disabledPref = disabled.getPreferredSize();
+        BufferedImage enabledImg = render(disabled, disabledPref.width, disabledPref.height);
+        disabled.startEdit(0);
+        check(disabled.isEditing(), "path editor enters edit before disabling");
+        disabled.setDisabled(true);
+        check(disabled.isDisabled() && !disabled.isEnabled()
+                        && !disabled.isEditing()
+                        && !disabled.inputField().isEnabled()
+                        && !disabled.addButton().isEnabled()
+                        && !disabled.editButton(0).isEnabled()
+                        && !disabled.removeButton(0).isEnabled(),
+                "disabling path editor cancels edit and disables controls");
+        BufferedImage disabledImg = render(disabled, disabledPref.width, disabledPref.height);
+        check(diffPixels(enabledImg, disabledImg) > 20,
+                "disabled path editor dims rows and controls");
+        disabled.inputField().setText("/nope");
+        disabled.inputField().fireActionPerformed();
+        check(disabled.itemCount() == 2 && !disabled.startEdit(0),
+                "disabled path editor ignores add and edit requests");
+        disabled.setDisabled(false);
+        check(!disabled.isDisabled() && disabled.inputField().isEnabled()
+                        && disabled.editButton(0).isEnabled()
+                        && disabled.removeButton(0).isEnabled(),
+                "re-enabling path editor restores controls");
+
+        AetherTheme onTheme = theme.withContainerMode(ContainerMode.ON);
+        AetherPathListEditor offSame = new AetherPathListEditor(theme, List.of("/a", "/b"));
+        AetherPathListEditor onSame = new AetherPathListEditor(onTheme, List.of("/a", "/b"));
+        Dimension samePref = offSame.getPreferredSize();
+        check(onSame.isContainerSurfaceVisible()
+                        && onSame.getPreferredSize().equals(samePref),
+                "container ON keeps path editor layout and preferred size");
+        BufferedImage onSameImg = render(onSame, samePref.width, samePref.height);
+        int onSampleX = samePref.width / 2;
+        int onSampleY = chrome + 4;
+        check(alpha(onSameImg.getRGB(onSampleX, onSampleY)) == 255,
+                "ON path editor paints opaque surface in solid fallback");
+        check(alpha(onSameImg.getRGB(samePref.width - chrome - 4, samePref.height - chrome + 5)) > 0,
+                "ON path editor paints outward shadow");
+        BufferedImage offSameImg = render(offSame, samePref.width, samePref.height);
+        check(alpha(offSameImg.getRGB(onSampleX, onSampleY)) == 0,
+                "OFF path editor root surface stays transparent");
+
+        AetherPathListEditor localOn = new AetherPathListEditor(theme, List.of("/a"));
+        localOn.setContainerModeOverride(ContainerMode.ON);
+        Dimension localOnPref = localOn.getPreferredSize();
+        check(localOn.isContainerSurfaceVisible()
+                        && alpha(render(localOn, localOnPref.width, localOnPref.height)
+                        .getRGB(localOnPref.width / 2, chrome + 4)) == 255,
+                "path editor local ON overrides global OFF");
+        AetherPathListEditor localOff = new AetherPathListEditor(onTheme, List.of("/a"));
+        localOff.setContainerModeOverride(ContainerMode.OFF);
+        Dimension localOffPref = localOff.getPreferredSize();
+        check(!localOff.isContainerSurfaceVisible()
+                        && alpha(render(localOff, localOffPref.width, localOffPref.height)
+                        .getRGB(localOffPref.width / 2, chrome + 4)) == 0,
+                "path editor local OFF clears surface under global ON");
+        localOff.setContainerModeOverride(null);
+        check(localOff.effectiveContainerMode() == ContainerMode.ON
+                        && alpha(render(localOff, localOffPref.width, localOffPref.height)
+                        .getRGB(localOffPref.width / 2, chrome + 4)) == 255,
+                "clearing path editor container override restores global ON");
+
+        AetherTheme glassOn = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON);
+        AetherPathListEditor glassEditor = new AetherPathListEditor(glassOn, List.of("/g/a"));
+        glassEditor.setSurfaceModeOverride(SurfaceMode.MICA);
+        glassEditor.setTransparencyOverride(TransparencyLevel.FROSTED);
+        glassEditor.setRadiusModeOverride(RadiusMode.SUBTLE);
+        SurfaceStyle glassStyle = glassEditor.resolveSurfaceStyle();
+        check(glassStyle.surfaceMode() == SurfaceMode.MICA
+                        && glassEditor.effectiveTransparency() == TransparencyLevel.FROSTED
+                        && glassEditor.effectiveRadius(RadiusShape.PANEL) == 10
+                        && glassStyle.translucent(),
+                "path editor local surface/transparency/radius overrides win");
+        Dimension glassPref = glassEditor.getPreferredSize();
+        BufferedImage glassImg = render(glassEditor, glassPref.width, glassPref.height);
+        int glassAlpha = alpha(glassImg.getRGB(glassPref.width / 2, chrome + 4));
+        check(glassAlpha > 0 && glassAlpha < 255,
+                "translucent path editor surface has alpha (" + glassAlpha + ")");
+
+        AetherTheme reducedOn = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON).withReducedTransparency(true);
+        AetherPathListEditor reducedEditorOn = new AetherPathListEditor(reducedOn, List.of("/r/a"));
+        SurfaceStyle reducedStyle = reducedEditorOn.resolveSurfaceStyle();
+        Dimension reducedPref = reducedEditorOn.getPreferredSize();
+        BufferedImage reducedImg = render(reducedEditorOn, reducedPref.width, reducedPref.height);
+        check(!reducedStyle.translucent() && reducedStyle.blurRadius() == 0
+                        && reducedStyle.fillOpacity() == 1.0,
+                "reduced transparency path editor resolves opaque no-blur surface");
+        check(alpha(reducedImg.getRGB(reducedPref.width / 2, chrome + 4)) == 255,
+                "reduced transparency path editor surface stays opaque");
+
+        AetherPathListEditor rounded = new AetherPathListEditor(onTheme, List.of("/a"));
+        AetherPathListEditor square = new AetherPathListEditor(onTheme, List.of("/a"));
+        square.setRadiusModeOverride(RadiusMode.NONE);
+        check(rounded.effectiveRadius(RadiusShape.PANEL) == 24
+                        && square.effectiveRadius(RadiusShape.PANEL) == 0,
+                "path editor radius modes follow PANEL bucket");
+        Dimension cornerPref = rounded.getPreferredSize();
+        BufferedImage roundedImg = render(rounded, cornerPref.width, cornerPref.height);
+        BufferedImage squareImg = render(square, cornerPref.width, cornerPref.height);
+        check(alpha(squareImg.getRGB(chrome + 2, chrome + 2))
+                        > alpha(roundedImg.getRGB(chrome + 2, chrome + 2)),
+                "path editor radius none fills outer corner more than default radius");
+        check(!containsOpaqueColor(roundedImg, theme.color(ColorRole.BORDER)),
+                "path editor draws no solid border");
+
+        editor.setLabel("扫描路径");
+        editor.setPlaceholder("输入目录");
+        editor.setAddLabel("新增");
+        editor.setEditLabel("修改");
+        editor.setRemoveLabel("删除");
+        editor.setSaveLabel("确定");
+        editor.setCancelLabel("放弃");
+        editor.setEmptyTitle("空空如也");
+        editor.setEmptyDescription("先添加一条。");
+        editor.setEmptyError("路径不能为空。");
+        check(editor.label().equals("扫描路径") && editor.placeholder().equals("输入目录")
+                        && editor.addButton().text().equals("新增")
+                        && editor.inputField().placeholder().equals("输入目录")
+                        && editor.editLabel().equals("修改") && editor.removeLabel().equals("删除")
+                        && editor.saveLabel().equals("确定") && editor.cancelLabel().equals("放弃")
+                        && editor.emptyTitle().equals("空空如也")
+                        && editor.emptyDescription().equals("先添加一条。")
+                        && editor.emptyError().equals("路径不能为空。")
+                        && editor.getAccessibleContext().getAccessibleName().equals("扫描路径"),
+                "path editor text setters update labels, controls and accessible name");
+        editor.setItems(List.of("/scan"));
+        check(editor.editButton(0).getAccessibleContext().getAccessibleName().equals("修改 /scan")
+                        && editor.removeButton(0).getAccessibleContext().getAccessibleName()
+                        .equals("删除 /scan"),
+                "path row button accessible names follow configured labels");
+        editor.inputField().setText("");
+        editor.inputField().fireActionPerformed();
+        check(editor.errorMessage().equals("路径不能为空。")
+                        && editor.statusMessage().equals("路径不能为空。"),
+                "path editor uses configured emptyError text");
+        editor.inputField().setText("/scan");
+        waitUntil(() -> !editor.isAnimating() && !editor.isErrorVisible(), 1500);
+
+        AetherTheme dark = theme.withThemeMode(ThemeMode.DARK);
+        Dimension themePref = editor.getPreferredSize();
+        BufferedImage beforeTheme = render(editor, themePref.width, themePref.height);
+        editor.setTheme(dark);
+        check(editor.theme() == dark && editor.inputField().theme() == dark
+                        && editor.addButton().theme() == dark,
+                "path editor setTheme propagates to inputs and add button");
+        BufferedImage afterTheme = render(editor, themePref.width, themePref.height);
+        check(diffPixels(beforeTheme, afterTheme) > 20,
+                "path editor theme change re-renders rows and controls");
+    }
+
+    private static void dispatchClick(Component component, int x, int y) {
+        component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, x, y, 1,
+                false, MouseEvent.BUTTON1));
+        component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, x, y, 1, false, MouseEvent.BUTTON1));
     }
 
     // ------------------------------------------------------------------ sample output & helpers
