@@ -24,7 +24,7 @@ import (
 
 const (
 	showcaseWidth  = 980
-	showcaseHeight = 4340
+	showcaseHeight = 5010
 )
 
 func main() {
@@ -122,7 +122,71 @@ func renderShowcase(theme *aetherui.Theme) *image.NRGBA {
 	drawDataCard(img, theme)
 	drawCodeChartCard(img, theme)
 	drawContentCard(img, theme)
+	drawDetailLoadingCard(img, theme)
 	return img
+}
+
+func drawDetailLoadingCard(img *image.NRGBA, theme *aetherui.Theme) {
+	card := aetherui.NewGlassCard(theme)
+	card.Rect = aetherui.Rect{X: 32, Y: 4320, W: 916, H: 660}
+	card.Draw(img)
+
+	x, y := card.Rect.X+40, card.Rect.Y+40
+	label(img, theme, "Detail, content & loading", aetherui.RoleSectionTitle, aetherui.ColorText, x, y, false)
+	label(img, theme, "Detail header, content panel, skeleton and spinner variants.",
+		aetherui.RoleCaption, aetherui.ColorMuted, x, y+32, false)
+
+	detail := aetherui.NewDetailHeader(theme, "COASTAL LIGHT", "FOUR ORIGINAL PIECES AND SYNCED POEMS.")
+	detail.Eyebrow = "ALBUM"
+	detail.SetMeta("2026", "4 TRACKS", "32 MIN")
+	detail.AddAction("PLAY ALL", aetherui.ButtonPrimary)
+	detail.AddAction("SHARE", aetherui.ButtonSecondary)
+	detail.Rect = aetherui.Rect{X: x, Y: y + 64, W: 836, H: 280}
+	detail.Draw(img)
+
+	panel := aetherui.NewContentPanel(theme, "SLEEVES", "LINER NOTES AND CREDITS STAY CENTERED IN THE PANEL.")
+	panel.Align = aetherui.ContentAlignCenter
+	panel.AddAction("SAVE", aetherui.ButtonPrimary)
+	panel.AddAction("MORE", aetherui.ButtonSecondary)
+	panel.Rect = aetherui.Rect{X: x, Y: y + 360, W: 300, H: 200}
+	panel.Draw(img)
+
+	label(img, theme, "SKELETON", aetherui.RoleCaption, aetherui.ColorMuted, x+330, y+360, true)
+	textSkel := aetherui.NewSkeleton(theme, aetherui.SkeletonText)
+	textSkel.Width = 220
+	textSkel.Rect = aetherui.Rect{X: x + 330, Y: y + 384, W: 220, H: 12}
+	textSkel.Draw(img)
+
+	blockSkel := aetherui.NewSkeleton(theme, aetherui.SkeletonBlock)
+	blockSkel.Width = 220
+	blockSkel.Height = 80
+	blockSkel.ShimmerProgress = 0.5
+	blockSkel.Rect = aetherui.Rect{X: x + 330, Y: y + 408, W: 220, H: 80}
+	blockSkel.Draw(img)
+
+	circleSkel := aetherui.NewSkeleton(theme, aetherui.SkeletonCircle)
+	circleSkel.Rect = aetherui.Rect{X: x + 566, Y: y + 384, W: 40, H: 40}
+	circleSkel.Draw(img)
+
+	variants := []struct {
+		name    string
+		variant aetherui.SpinnerVariant
+		angle   float64
+		prog    float64
+	}{
+		{"ORBIT", aetherui.SpinnerOrbit, 35, 0.35},
+		{"PRISM", aetherui.SpinnerPrism, 20, 0.25},
+		{"FOLD", aetherui.SpinnerFold, 0, 0.35},
+		{"ECHO", aetherui.SpinnerEcho, 40, 0.25},
+	}
+	for i, item := range variants {
+		spin := aetherui.NewSpinner(theme, item.variant)
+		spin.Angle = item.angle
+		spin.Progress = item.prog
+		spin.Rect = aetherui.Rect{X: x + 660, Y: y + 384 + i*44, W: 24, H: 24}
+		spin.Draw(img)
+		label(img, theme, item.name, aetherui.RoleCaption, aetherui.ColorMuted, x+696, y+387+i*44, false)
+	}
 }
 
 func drawContentCard(img *image.NRGBA, theme *aetherui.Theme) {

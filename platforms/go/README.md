@@ -7,7 +7,7 @@ Aether UI 的第三个语言/平台包：Go 1.27 + 仅标准库，**零外部依
 - 共享语义来自 `foundations/tokens.json` 与 `docs/design-language.md`；本包独立实现，不导入 Web/JVM 运行时。
 - 所有数值在 Go 常量中标注 token 来源路径；`tokens_test.go` 直接读取 `../../foundations/tokens.json` 逐项校验对齐（260 个色卡色值、双主题、阴影、表面、透明档、圆角、密度、排版、动效等）。
 - 视觉铁律：柔彩磨砂、无实线边框、无内阴影、单向柔影（右下偏移）、左上受光；表面四档 `solid/mica/frosted/ultra`，透明档 `mica/frosted/ultra` 及无障碍实色回退，圆角三档 `default/subtle/none`，密度三档，五套色卡双主题，状态过渡缓动。
-- 容器表面开关 `ContainerMode` 对齐 Web `data-ae-container`：默认 `ContainerOff`，只控制容器外壳（背景/洗色/模糊/阴影）是否绘制，不影响表面/透明/圆角取值与回退；浮层与控件保持自身表面。容器范围包括 `GlassCard`、`AetherTabs` 标签栏、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳、`AetherTable`（表头与行填充同步透明）以及 `AetherCodeCard` / `AetherChart`（标题、徽标、复制、代码/图表内容保留）、`AetherEmptyState` / `AetherStat` / `AetherSummary` 与 `AetherPathListEditor`（控件、标题、行与空/错误状态保留，内部行不叠加模糊）。
+- 容器表面开关 `ContainerMode` 对齐 Web `data-ae-container`：默认 `ContainerOff`，只控制容器外壳（背景/洗色/模糊/阴影）是否绘制，不影响表面/透明/圆角取值与回退；浮层与控件保持自身表面。容器范围包括 `GlassCard`、`AetherTabs` 标签栏、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳、`AetherTable`（表头与行填充同步透明）以及 `AetherCodeCard` / `AetherChart`（标题、徽标、复制、代码/图表内容保留）、`AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader` / `AetherContentPanel` 与 `AetherPathListEditor`（控件、标题、行与空/错误状态保留，内部行不叠加模糊）。
 
 ## 文件结构
 
@@ -24,7 +24,7 @@ platforms/go/
 ├── surface.go             SurfaceStyle + ResolveSurface（表面模式 × 透明档 × 无障碍回退）
 ├── easing.go              三次贝塞尔求值（motion.ease / press.releaseEase）
 ├── painter.go             基于 image/draw 的玻璃绘制核心：圆角蒙版、单向柔影、115° 洗色、左上高光、焦点环、环境背景
-├── font.go                内置 5×7 位图字体（ASCII；非 ASCII 回退占位方框）
+├── font.go                内置 5×7 位图字体（ASCII；非 ASCII 回退占位方框）与按像素宽度折行
 ├── components.go          Component 基类（局部 surface/transparency/radius/container 覆盖）与控件
 │                          GlassCard / AetherButton / AetherBadge / AetherSwitch / AetherLabel
 ├── layout.go              布局外壳：AetherLayoutShell 共享底座与 LayoutChild，
@@ -36,15 +36,19 @@ platforms/go/
 ├── content.go             内容组件：AetherEmptyState（图标/标题/描述/操作按钮）、AetherStat（标签/数值/趋势/元信息/底部）、
 │                          AetherSummary（标题/说明/键值行/元信息/语义状态）与 StatusTone / EmptyStateIcon
 ├── patheditor.go          路径列表编辑器：AetherPathListEditor（新增/行内编辑/移除、错误/空状态/禁用、主机驱动过渡进度）
+├── detail.go              详情页头：AetherDetailHeader（折面棱镜/可选 image.Image 封面、Eyebrow/Title/Description、Meta 行、操作按钮形状、宽/窄叠排）
+├── contentpanel.go        内容面板：AetherContentPanel / ContentAlign（标题/正文/操作区、左中右对齐、自动折行与对齐操作行）
+├── skeleton.go            加载骨架：AetherSkeleton / SkeletonKind（text/block/circle、宿主驱动 ShimmerProgress、减少动效静态回退）
+├── spinner.go             加载指示器：AetherSpinner / SpinnerVariant（orbit/prism/fold/echo、Angle/Progress 状态、减少动效静态轮廓）
 ├── controls.go            交互控件绘制与状态：AetherCheckbox / AetherCheck、AetherRadio
 │                          (+AetherRadioGroup)、AetherSlider、AetherProgress、AetherAlert、AetherTabs
 ├── inputs.go              输入控件绘制与状态：AetherTextField、AetherTextArea、AetherSelect
 │                          (+SelectOption，闭合框与 DrawMenu 浮层列表、键盘高亮辅助)
 ├── overlays.go            浮层控件绘制与状态：AetherDialog（遮罩/面板/操作区）、
 │                          AetherToast（四档语义、过渡与定时进度状态）
-├── tokens_test.go         tokens.json 对齐校验 + SurfaceResolver / 缓动 / 控件尺寸 token 校验（含内容组件、代码卡片与图表指标）
-├── render_test.go         颜色工具、渲染像素断言、控件状态、局部覆盖、布局外壳/Menu/Table/CodeCard/Chart/内容组件/路径编辑器与半透明回退测试
-└── cmd/showcase/main.go   示例展示图导出（PNG 写到参数路径或 stdout，含交互控件、布局外壳、菜单、表格、代码卡片、图表与内容/路径编辑器展示）
+├── tokens_test.go         tokens.json 对齐校验 + SurfaceResolver / 缓动 / 控件尺寸 token 校验（含内容组件、代码卡片、图表、详情头、内容面板、骨架与加载指示器指标）
+├── render_test.go         颜色工具、渲染像素断言、控件状态、局部覆盖、布局外壳/Menu/Table/CodeCard/Chart/内容组件/路径编辑器/详情头/内容面板/骨架/加载指示器与半透明回退测试
+└── cmd/showcase/main.go   示例展示图导出（PNG 写到参数路径或 stdout，含交互控件、布局外壳、菜单、表格、代码卡片、图表、内容/路径编辑器与详情头/内容面板/骨架/加载指示器展示）
 ```
 
 ## 快速开始
@@ -213,6 +217,35 @@ editor.CommitEdit()                      // 空值保留编辑并标记 EditInva
 editor.Remove(0)                         // Removing/RemovingValue 快照宿主驱动移除过渡
 editor.Rect = aetherui.Rect{X: 0, Y: 0, W: 720, H: 260}
 editor.Draw(img)
+
+detail := aetherui.NewDetailHeader(theme, "COASTAL LIGHT", "FOUR ORIGINAL PIECES AND SYNCED POEMS.")
+detail.Eyebrow = "ALBUM"
+detail.SetMeta("2026", "4 TRACKS")       // 空字符串忽略；AddMeta / ClearMeta
+detail.AddAction("PLAY ALL", aetherui.ButtonPrimary)
+dw, dh := detail.PreferredSize()
+detail.Rect = aetherui.Rect{X: 0, Y: 0, W: dw, H: dh}
+detail.Draw(img)                         // 默认折面棱镜封面占位；宽/窄自动叠排
+detail.SetCoverImage(coverImg)           // 可选任意 image.Image，按 cover-fit 裁剪
+detail.SetCoverProgress(0.5)             // 宿主驱动 fast 140ms 淡入（ReducedMotion 直接 1）
+
+panel := aetherui.NewContentPanel(theme, "SLEEVES", "LINER NOTES AND CREDITS.")
+panel.Align = aetherui.ContentAlignCenter // Left / Center / Right
+panel.AddAction("SAVE", aetherui.ButtonPrimary)
+panel.Rect = aetherui.Rect{X: 0, Y: 0, W: 300, H: 200}
+panel.Draw(img)
+
+skeleton := aetherui.NewSkeleton(theme, aetherui.SkeletonBlock) // SkeletonText / Block / Circle
+skeleton.Rect = aetherui.Rect{X: 0, Y: 0, W: 240, H: 120}
+skeleton.SetShimmerProgress(0.5)         // 宿主驱动 0..1 扫光；ReducedMotion 静态平面回退
+skeleton.Draw(img)
+
+spinner := aetherui.NewSpinner(theme, aetherui.SpinnerEcho) // Orbit / Prism / Fold / Echo
+spinner.Angle = 40                       // 角度（度）；Progress 为变体相位 0..1
+spinner.Progress = 0.25
+spinner.SetSize(32)                      // 16/24/32 自动匹配描边 2/3/4
+sw, sh = spinner.PreferredSize()
+spinner.Rect = aetherui.Rect{X: 0, Y: 0, W: sw, H: sh}
+spinner.Draw(img)
 ```
 
 ### 运行测试与静态检查
@@ -261,6 +294,10 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 | Web `.ae-chart` 指标（4 数据色/尺寸/样式） | `ChartType`、`ChartSeries`、`chartPreferredWidth`、`chartPlotHeight`、`chartSparklinePlotHeight`、`chartMaxSeries`、`chartAreaFillAlpha`、`chartGridAlpha`、`chartSeriesStroke` | 序列色取色卡 `ColorDataBlue/Rose/Teal/Slate`；线宽 2.5、面积填充 .12、网格 .20 虚线 3-4、柱形组宽上限 90、折线水平内缩 12；最多 4 序列，192px 图表 / 64px sparkline |
 | Web `.ae-empty-state` / `.ae-stat` / `.ae-summary` 指标 | `emptyStatePreferredWidth`、`emptyStateIconSize`、`emptyStateGap`、`statPreferredWidth`、`statTrendHeight`、`summaryPreferredWidth`、`summaryItemPadding*` 等 | 空状态 384 宽 / 48px 圆图标 / 12px 段间距 / 8px 操作间距；统计卡 240 宽、24px 趋势胶囊与 8/4px 间距；摘要 336 宽、12/8px 行间距与 8×12 内边距；均对齐 `tokens.spacing`，`tokens_test.go` 逐项校验 |
 | Web `.ae-path-editor` 指标（尺寸/状态/禁用） | `pathEditorMinWidth`、`pathEditorSectionGap`、`pathEditorRowInlineGap`、`pathEditorHeaderHeight`、`pathEditorEmpty*`、`pathEditorRowTranslate` 等 | 480 最小内容宽、12px 段/行间距、4px 行/操作间距、24px 头部/索引、20×16 空状态内边距、4px 行/错误位移、13px 值/操作字号、禁用 0.55；`tokens_test.go` 对齐密度与 spacing |
+| Web `.ae-detail-header` 指标（封面/排版/折排） | `detailCoverSize`、`detailCoverSizeSmall`、`detailContentGap`、`detailMinContentWidth`、`detailPreferredInnerWidth`、`detailTitle*`、`detailDescription*`、`detailMeta*`、`detailActions*` | 封面 160 / 窄屏 112、间距 20、内容列最小 256（`spacing[6]*5+spacing[3]`）、首选内宽 480（`spacing[6]*10`）；eyebrow 12/17、title 28/34、description 15/23 最大宽 768、meta 14/20 列距 12 行距 6、块距 8、操作距 8+上距 4；内容宽 < 436 触发叠排 |
+| Web `.ae-content-panel` 指标（对齐/排版） | `contentPanelPreferredWidth`、`contentPanelGap`、`contentPanelActionsGap`、`contentPanelActionsExtraTop`、`contentPanelTitle*`、`contentPanelBody*` | 首选宽 384（`spacing[6]*8`）、块距与操作距 8（`spacing[1]`）、操作上距 4（`spacing[0]`）、标题 17/24 加粗、正文 16/25 muted、操作按钮最小宽 48 |
+| Web `.ae-skeleton` 指标（形态/扫光） | `skeletonTextWidth/Height`、`skeletonBlockWidth/Height`、`skeletonCircleSize`、`skeletonShimmerDurationMs`、`skeletonShimmerPeakAlpha` | 文本 192×12、块 240×120、圆 40×40；默认文本 MICRO 圆角 8（subtle 6 / none 0），块按 Web `radius-lg` 16（subtle 10 / none 0），圆始终 50%；扫光 1.6s 周期、峰值 `text 9%` |
+| Web `.ae-spinner` 指标（尺寸/变体周期） | `spinnerDefaultSize`、`spinnerSmallSize`、`spinnerLargeSize`、`spinnerDefaultStroke`、`spinnerSmallStroke`、`spinnerLargeStroke`、`spinnerSpinCycleMs`、`spinnerOrbit/Prism/Fold/EchoCycleMs` | 24/16/32 尺寸配 3/2/4 描边；基础旋转 900ms、orbit 1.3s、prism 1.7s、fold 1.25s、echo 1.6s；折板外角按 MICRO 半径桶缩放，减少动效保留可辨静态轮廓 |
 | Web `data-ae-container`（共享容器语义） | `ContainerMode`、`Theme.ContainerMode`、`Component.SetContainerModeOverride`、`ResolveContainerMode` | `ContainerOff`（默认）/ `ContainerOn`（`off`/`on`）；局部覆盖优先于主题，`nil` 恢复跟随；容器开关不改变表面/透明/圆角解析与回退 |
 
 ## 表面解析规则（`ResolveSurface`）
@@ -274,10 +311,10 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 ## 容器表面语义（`ContainerMode`）
 
 - 全局默认 `ContainerOff`（对齐 Web `data-ae-container="off"`）；`Theme.WithContainerMode(ContainerOn)` 全局开启，`Theme.WithContainerOverride(&mode)` 可返回覆盖副本，`ResolveContainerMode(theme, override)` 解析“局部 override > 主题 > 默认 OFF”。
-- 容器控件 `GlassCard`、`AetherTabs` 标签栏、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳、`AetherTable`、`AetherCodeCard`、`AetherChart`、`AetherEmptyState`、`AetherStat`、`AetherSummary` 与 `AetherPathListEditor` 遵循容器开关；组件局部 `SetContainerModeOverride(&mode)` 优先于主题，置 `nil` 恢复跟随。
-- `ContainerOff`：不绘制容器背景、115° 洗色/高光、模糊与阴影，保留 `Rect`/`PreferredSize` 布局与全部内部状态；`AetherTabs` 仍绘制选中标签自身表面、主色下划线、标签文字、hover/pressed/focus 反馈；布局外壳仍绘制子项标签并保留 `ChildBounds()` 布局；`AetherTable` 仍绘制表头与单元格文字，但根表面、表头底色、斑马行、悬停/选中行填充同时透明（对齐 Web `.ae-table`）；`AetherCodeCard` 仍绘制标题、语言徽标自身表面、复制按钮自身表面、代码、行号、分隔线、条纹与换行/滚动裁剪；`AetherChart` 仍绘制标题、图例、网格/轴、折线/面积/柱形/sparkline 与数据摘要；`AetherEmptyState` 仍绘制图标圆盘、标题、描述与操作按钮形状；`AetherStat` 仍绘制标签、数值、趋势胶囊、元信息与底部说明；`AetherSummary` 仍绘制标题、说明与键值条目行；`AetherPathListEditor` 仍绘制标题/计数、新增输入与按钮、行内编辑/移除按钮、空状态、错误提示与行列表；`GlassCard` 不绘制外壳，内容由宿主独立绘制。
-- `ContainerOn`：恢复完整玻璃容器外壳（阴影 + 玻璃面 + 洗色 + 高光）；布局外壳、表格、代码卡片、图表、内容组件与路径编辑器按表面/透明/圆角解析绘制（代码卡片、图表、内容组件与路径编辑器使用 PANEL 圆角 24/10/0 与外向柔影），表格表头/斑马/悬停/选中填充按透明档位 `tableHead`/`tableRow`/`tableHover` 不透明度合成，实色回退时表头与斑马行为不透明，`ReducedTransparency` 或 `TransparencyReduced` 强制实色。路径编辑器内部行仅使用平面柔色填充与编辑行单向柔影，不叠加背景模糊；开关只决定外壳/填充是否绘制，不改变内部状态字段与尺寸。
-- `AetherAlert`、`AetherButton`、`AetherCheckbox`、`AetherRadio`、`AetherSlider`、`AetherProgress`、`AetherBadge`、`AetherSwitch` 等控件，以及 `AetherSelect` 浮层菜单、`AetherMenu` 浮层菜单、`AetherDialog`、`AetherToast` 浮层保持自身表面，不受容器开关影响；代码卡片的徽标与复制胶囊、图表的图例/网格/数据线、内容组件的图标/按钮/条目填充与路径编辑器的输入/按钮/行均属内容层，在容器关闭时继续绘制。
+- 容器控件 `GlassCard`、`AetherTabs` 标签栏、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳、`AetherTable`、`AetherCodeCard`、`AetherChart`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel` 与 `AetherPathListEditor` 遵循容器开关；组件局部 `SetContainerModeOverride(&mode)` 优先于主题，置 `nil` 恢复跟随。`AetherSkeleton` 与 `AetherSpinner` 是平面加载指示元素，不绘制容器外壳，仅响应局部 surface/transparency/radius 覆盖。
+- `ContainerOff`：不绘制容器背景、115° 洗色/高光、模糊与阴影，保留 `Rect`/`PreferredSize` 布局与全部内部状态；`AetherTabs` 仍绘制选中标签自身表面、主色下划线、标签文字、hover/pressed/focus 反馈；布局外壳仍绘制子项标签并保留 `ChildBounds()` 布局；`AetherTable` 仍绘制表头与单元格文字，但根表面、表头底色、斑马行、悬停/选中行填充同时透明（对齐 Web `.ae-table`）；`AetherCodeCard` 仍绘制标题、语言徽标自身表面、复制按钮自身表面、代码、行号、分隔线、条纹与换行/滚动裁剪；`AetherChart` 仍绘制标题、图例、网格/轴、折线/面积/柱形/sparkline 与数据摘要；`AetherEmptyState` 仍绘制图标圆盘、标题、描述与操作按钮形状；`AetherStat` 仍绘制标签、数值、趋势胶囊、元信息与底部说明；`AetherSummary` 仍绘制标题、说明与键值条目行；`AetherDetailHeader` 仍绘制折面棱镜/图像封面、眉标、标题、描述、元信息与操作按钮形状；`AetherContentPanel` 仍绘制标题、正文与操作按钮形状；`AetherPathListEditor` 仍绘制标题/计数、新增输入与按钮、行内编辑/移除按钮、空状态、错误提示与行列表；`GlassCard` 不绘制外壳，内容由宿主独立绘制。
+- `ContainerOn`：恢复完整玻璃容器外壳（阴影 + 玻璃面 + 洗色 + 高光）；布局外壳、表格、代码卡片、图表、内容组件（含 `AetherDetailHeader` 与 `AetherContentPanel`）与路径编辑器按表面/透明/圆角解析绘制（代码卡片、图表、内容组件与路径编辑器使用 PANEL 圆角 24/10/0 与外向柔影），表格表头/斑马/悬停/选中填充按透明档位 `tableHead`/`tableRow`/`tableHover` 不透明度合成，实色回退时表头与斑马行为不透明，`ReducedTransparency` 或 `TransparencyReduced` 强制实色。路径编辑器内部行仅使用平面柔色填充与编辑行单向柔影，不叠加背景模糊；开关只决定外壳/填充是否绘制，不改变内部状态字段与尺寸。
+- `AetherAlert`、`AetherButton`、`AetherCheckbox`、`AetherRadio`、`AetherSlider`、`AetherProgress`、`AetherBadge`、`AetherSwitch` 等控件，以及 `AetherSelect` 浮层菜单、`AetherMenu` 浮层菜单、`AetherDialog`、`AetherToast` 浮层保持自身表面，不受容器开关影响；代码卡片的徽标与复制胶囊、图表的图例/网格/数据线、内容组件的图标/按钮/条目填充、详情头的折面/图像封面与操作按钮、内容面板的标题/正文/操作形状、骨架与加载指示器的平面图形以及路径编辑器的输入/按钮/行均属内容层，在容器关闭时继续绘制。
 
 ## 控件与状态
 
@@ -305,6 +342,10 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 - `AetherStat`：统计卡，`Label`（`RoleControl` 加粗 muted）、`Value`（`RolePageTitle` 加粗 text）、可选 `Trend` 语义胶囊（`TrendTone`：`StatusNeutral` / `Success` / `Warning` / `Danger`，中性用 `soft` 底 + text，语义档用 `*Soft` 底 + 语义文字色，24px 高、8px 横向内边距、MICRO 圆角）、可选 `Meta` 与 `Footer`（`RoleCaption` muted）；按密度与内容计算 `PreferredSize`，根表面遵循 `ContainerMode`（默认 OFF），支持局部覆盖与 reduced 实色回退；无边框、无内阴影。
 - `AetherSummary`：键值摘要卡，`Title`（`RoleBody` 加粗）、可选 `Note`（`RoleCaption` muted，与标题同排右对齐、宽度不足折行）、`Items []SummaryItem`（`Key`、`Value`、可选 `Meta`、`Tone`，`AddItem` / `AddItemWithMeta`）；每个条目为 `CONTROL` 圆角平面 `soft` 填充行（`RoleCaption` 键/元信息左对齐、`RoleBody` 加粗值右对齐并应用语义色）；`ItemBounds(index)` 暴露条目布局，根表面遵循 `ContainerMode`（默认 OFF，条目填充保留），支持局部覆盖与 reduced 实色回退；无边框、无内阴影。
 - `AetherPathListEditor`：通用路径/集合列表编辑器（默认 ASCII 文案适配位图字体：`PATHS` / `ENTER PATH` / `ADD` / `EDIT` / `REMOVE` / `SAVE` / `CANCEL` / `NO PATHS YET` / `ENTER A PATH AND CLICK ADD.` / `ENTER A PATH.`）；字段 `Items`、`Disabled`、`Input`（新增输入缓冲）、`Adding` / `EnterProgress`、`Editing` / `EditingIndex` / `EditBuffer` / `EditInvalid` / `EditProgress`、`Removing` / `RemovingIndex` / `RemovingValue` / `RemoveProgress`、`ErrorVisible` / `ErrorMessage` / `ErrorProgress`、`HoverIndex`；方法 `SetItems` / `ItemCount` / `CountText` / `Add` / `SubmitAdd`（去首尾空白，空值触发错误）/ `StartEdit` / `CommitEdit`（空值标记 `EditInvalid` 并保留编辑）/ `CancelEdit` / `Remove`（移出 `Items` 并保留 `RemovingValue` 快照）/ `ShowError` / `ClearError` / `SetErrorProgress` / `SetEnterProgress` / `SetEditProgress` / `SetRemoveProgress` / `FinishTransitions` / `EmptyVisible` / `IsEditing` / `PreferredSize`；布局辅助 `RowBounds` / `AddButtonBounds` / `EditButtonBounds` / `RemoveButtonBounds` / `EditInputBounds` / `SaveButtonBounds` / `CancelButtonBounds` / `EmptyBounds`；行含索引徽标（`24px`）、值文本、编辑/移除按钮形状，编辑行显示输入框与保存/取消按钮，空状态显示居中标题/描述，错误提示使用 danger 色并随 `ErrorProgress` 位移淡入；`Adding` / `EditProgress` / `RemoveProgress` 控制行进入淡入位移、编辑行底色/柔影过渡与离开行淡出位移（`ReducedMotion` 下方法直接落到完成态）；根表面遵循 `ContainerMode`（默认 OFF，内部行与控件保留），支持局部 surface/transparency/radius/container 覆盖；内部行仅平面填充不叠加模糊，禁用整体 55% 透明并忽略写操作；无边框、无内阴影。
+- `AetherDetailHeader`：详情页头，容器型组件遵循 `ContainerMode`（默认 OFF 时仍绘制封面、眉标、标题、描述、元信息与操作按钮形状）；ON 时使用 PANEL 圆角（24/10/0）玻璃表面与外向柔影，支持局部 surface/transparency/radius/container 覆盖、无实线边框/内阴影。字段 `Eyebrow`、`Title`、`Description`、`Meta []string`、`Actions []DetailHeaderAction`、`CoverImage image.Image`、`CoverProgress`；方法 `SetMeta(...string)`（忽略空字符串）/ `AddMeta` / `ClearMeta` / `MetaCount`、`AddAction(label, variant)` / `ClearActions` / `ActionCount`、`SetCoverImage(image.Image)` / `SetCoverProgress(0..1)`。封面默认 160px 正方形（PANEL 圆角、soft 柔色底 + 浅色洗色/高光 + 单向柔影），无图时绘制原创折面棱镜占位（muted 多面三角 + 中心菱形）；`CoverImage` 按 cover-fit 居中裁切并支持双线性采样，`CoverProgress` 驱动图像覆盖占位的淡入（`SetCoverImage` 在正常动效从 0 开始、`ReducedMotion` 直接落到 1，`nil` 立即恢复占位）；内容列含 eyebrow（12px 加粗 muted、绘制时转大写）、title（28px 加粗折行）、description（15px/23px 行高 muted 折行，最大宽 768px）、meta（14px/20px muted 流式换行，列距 12px、行距 6px）与操作按钮形状（gap 8、额外上距 4、换行）；块间 8px。宽布局封面与内容列底部对齐（间距 20px），内容宽小于 436px 自动叠排（封面缩至 112px 位于内容上方，间距 20px）；`IsStackedLayout()` / `CoverBounds()` / `ContentBounds()` 暴露布局。
+- `AetherContentPanel`：通用内容/文本面板，容器型组件遵循 `ContainerMode`（默认 OFF 时仍绘制标题、正文与操作按钮形状）；ON 时使用 PANEL 圆角（24/10/0）玻璃表面与外向柔影，支持局部 surface/transparency/radius/container 覆盖、无实线边框/内阴影。字段 `Title`、`Body`、`Align`（`ContentAlignLeft` / `Center` / `Right`，`Key()` / `ContentAlignFromKey` 未知回退 `left`）、`Actions []ContentPanelAction`；方法 `AddAction(label, variant)` / `ClearActions` / `ActionCount`、`ContentBounds()` / `TitleBounds()` / `BodyBounds()` / `ActionBounds(index)`。默认首选内容宽 384（`spacing[6] × 8`），标题 17px 加粗（行高 24）、正文 16px muted（行高 25），均按内容宽自动折行（保留显式 `\n`）；块距与操作间距 8px、操作上距 4px，操作行沿用最小 48px 宽与 16px 横向内边距的按钮形状并按对齐左/中/右排列与换行。
+- `AetherSkeleton`：加载骨架，`SkeletonKind` 支持 `SkeletonText`（默认 192×12，文本/默认 8px 圆角，subtle 6 / none 0）、`SkeletonBlock`（默认 240×120，块按 Web `radius-lg` 16px，subtle 10 / none 0）与 `SkeletonCircle`（40×40，始终圆形）；`Key()` / `SkeletonKindFromKey` 支持 `text`/`block`/`circle` 并回退 `text`。`Width` / `Height` 可覆盖首选尺寸（圆形单边覆盖时保持正方形）；`ShimmerProgress`（0..1，可用 `SetShimmerProgress` 写入）驱动 100° 斜向柔光扫过（峰值取 text 9%，1.6s 周期参考），`ReducedMotion` 省略扫光并保留平面 soft 填充；填充强度取透明度档 `soft` 不透明度，支持局部 surface/transparency/radius 覆盖；平面元素不绘制容器外壳，无实线边框。
+- `AetherSpinner`：加载指示器，`SpinnerVariant` 支持 `SpinnerOrbit`（默认）/ `Prism` / `Fold` / `Echo`（`Key()` / `SpinnerVariantFromKey` 未知回退 `orbit`），共用主色墨色与尺寸/描边字段（默认 24px、3px；`SetSize` 传 16/24/32 自动匹配描边 2/3/4，其他尺寸按约 1/8 推导）。`Angle`（度，顺时针，0 朝上）与 `Progress`（0..1）由宿主驱动：Orbit 旋转高亮弧与轨道点、弧长随 Progress 从 40° 扩至 140°；Prism 旋转六面折面棱镜、Progress 在 0.5 处缩到 0.84；Fold 旋转折板、Progress 在 0.5 处折叠投影收窄且面板透明度降至 0.5，外角圆角按 MICRO 半径桶缩放（default 8→尺寸×0.12、subtle 3、none 0）；Echo 旋转核心弧缺口并按 Progress 驱动同心回声相位（0.32→1 缩放、0.9→0 淡出）。`ReducedMotion` 忽略 Angle/Progress 并保留可辨静态轮廓；墨色透明度取 `ActionOpacity`，支持局部 surface/transparency/radius 覆盖；平面元素不绘制容器外壳，无实线边框。
 - `AetherToast`：浮层轻提示，`ToastInfo` / `ToastSuccess` / `ToastWarning` / `ToastDanger` 四档语义（info 用 surface/mist/peach + accent 圆点，其余用 `successSoft`/`warningSoft`/`dangerSoft` + 对应语义文字色与 8px 状态圆点）；默认宽 384（`spacing[6] × 8`，长文本按内容扩展）、最小高 48（`spacing[6]`）、12/16px 内边距、CONTROL 圆角、float 阴影、多行文本 `\n`；`Active`、`Leaving`、`Progress` 驱动慢速过渡（淡入淡出、8px 上移、0.98→1 缩放），`DurationMs` 默认 4000、`TimerProgress`（0..1）与 `RemainingFraction()` 暴露宿主驱动的定时进度状态；`Show`/`BeginDismiss`/`Dismiss`/`SetProgress`/`SetDuration`/`SetTimerProgress`；支持局部 surface/transparency/radius 覆盖，浮层保持自身表面。
 - 所有控件均内嵌 `Component`，`SetSurfaceModeOverride` / `SetTransparencyOverride` / `SetRadiusModeOverride` / `SetContainerModeOverride` 局部覆盖优先于主题，置 `nil` 恢复跟随；重复使用现有 painter/font/Palette/Density/Motion 值，不绘制实线边框与内阴影。
 
@@ -317,7 +358,7 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 
 ## 已知限制
 
-- **无事件循环与动画计时器**：Go 包是即时绘制库，不包含鼠标/键盘事件分发、焦点遍历或计时器。`AetherButton` 的 0.98 按压缩放，以及各控件的 `CheckProgress`、`SelectionProgress`、`DisplayedFraction`、`DisplayedValue`、`ThumbScale`、`OpenProgress`、`Progress`、`TimerProgress` 等均为可写状态；宿主可结合 `Ease` / `ReleaseEase` / `Motion*Ms` 与 `ReducedMotion` 自行驱动过渡。`Toggle` / `Select` / `Press` / `Release` / `MoveSelection` / `MoveHighlight` / `CommitHighlighted` / `Show` / `BeginDismiss` / `Dismiss` 等辅助方法只做确定性的状态切换；代码卡片的 `ScrollX`/`Copied`/`CopyHovered`/`CopyFocus` 与图表的 `Hidden`/`SelectedIndex` 同样由宿主推进或响应。
+- **无事件循环与动画计时器**：Go 包是即时绘制库，不包含鼠标/键盘事件分发、焦点遍历或计时器。`AetherButton` 的 0.98 按压缩放，以及各控件的 `CheckProgress`、`SelectionProgress`、`DisplayedFraction`、`DisplayedValue`、`ThumbScale`、`OpenProgress`、`Progress`、`TimerProgress`、详情头的 `CoverProgress`、骨架的 `ShimmerProgress`、加载指示器的 `Angle`/`Progress` 等均为可写状态；宿主可结合 `Ease` / `ReleaseEase` / `Motion*Ms` 与 `ReducedMotion` 自行驱动过渡。`Toggle` / `Select` / `Press` / `Release` / `MoveSelection` / `MoveHighlight` / `CommitHighlighted` / `Show` / `BeginDismiss` / `Dismiss` 等辅助方法只做确定性的状态切换；代码卡片的 `ScrollX`/`Copied`/`CopyHovered`/`CopyFocus` 与图表的 `Hidden`/`SelectedIndex` 同样由宿主推进或响应。
 - **输入控件为绘制层**：`AetherTextField` 与 `AetherTextArea` 负责表面、占位/值文本、焦点、非法与禁用视觉；不含原生输入框、光标闪烁、选区、IME 或滚动逻辑，宿主自行维护 `Text` 与光标/滚动，文本超宽/超行时被裁切。
 - **下拉列表独立绘制**：`AetherSelect` 的 `Draw` 只绘制闭合框，展开列表必须由宿主在合适的浮层层级调用 `DrawMenu` 并使用 `MenuRect` 定位；列表最多显示 8 行（320px 上限），自动保证当前高亮/选中行可见，但不提供自由滚动偏移或滚轮事件。
 - **对话框为即时绘制浮层**：`AetherDialog` 在自身 `Rect` 视口内绘制遮罩与居中面板，不提供模态焦点陷阱、原生窗口或事件拦截；操作区使用 `Actions []string` 绘制标签按钮，自定义内容需宿主在面板区域外自行布局/绘制。
@@ -332,4 +373,6 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 - **表格为即时绘制数据表**：`AetherTable` 单元格为单行文本（超出列宽按位图字体截断），不支持多行换行、自定义单元格控件、排序、分页、列宽拖拽、表头固定或点击事件；`RowAt`/`CellBounds` 仅提供命中矩形辅助；行数超过 `Rect` 高度时内容按表格表面裁切，滚动由宿主承载。`Disabled` 仅改变该行文字色，选中/悬停行为由 `SelectedRow` / `HoverRow` 状态字段决定。
 - **内容组件为静态即时绘制**：`AetherEmptyState` 的图标为内置几何装饰（Inbox/Search/Alert/Check），不使用 SVG 或外部图标；描述按 `\n` 换行、未做自动折词，超宽文本按位图字体截断。`AetherStat` / `AetherSummary` 不内嵌子控件、图表或可展开内容；摘要条目为单行键/值与可选元信息，超宽截断由宿主选择合适宽度。三者均只绘制视觉层，不提供点击事件；操作按钮由宿主根据需求自行响应。
 - **路径列表编辑器为即时绘制状态机**：`AetherPathListEditor` 不含原生输入框、光标、选区、IME、滚动或键盘事件分发；宿主维护 `Input` / `EditBuffer` 并调用 `Add` / `SubmitAdd` / `StartEdit` / `CommitEdit` / `CancelEdit` / `Remove` 等方法。过渡进度字段 `EnterProgress` / `EditProgress` / `RemoveProgress` / `ErrorProgress` 由宿主结合 `Ease` / `Motion*Ms` / `ReducedMotion` 自行推进（方法默认落在完成态，`ReducedMotion` 直接跳过过渡）；行数超过 `Rect` 高度时由图像边界裁切，滚动由宿主负责。默认文案为 ASCII 以适配位图字体；允许重复条目，`SetItems` 会过滤空白并保留原顺序。
+- **详情头与内容面板为即时绘制**：`AetherDetailHeader` 的封面占位使用内置折面三角几何而非 SVG，`CoverImage` 接受任意 `image.Image` 并以库内最近/双线性采样完成 cover-fit 裁切（不包含图片解码、缩放缓存或裁剪交互）；标题/描述/meta 按位图字体测量折行，非 ASCII 仍为占位方框；操作区只绘制按钮形状，不含点击事件或子控件树。`CoverImage` 的淡入由宿主推进 `CoverProgress`（或调用 `SetCoverProgress`），`ReducedMotion` 下 `SetCoverImage` 直接落到 1。`AetherContentPanel` 同样只绘制标题/正文/对齐操作形状，不内嵌子组件树；窄屏折行与对齐完全由 `Rect` 宽度决定。
+- **骨架与加载指示器为静态即时绘制**：`AetherSkeleton` 与 `AetherSpinner` 不启动动画或计时器，`ShimmerProgress` / `Angle` / `Progress` 仅保存宿主写入的状态并在每次 `Draw` 按当前值渲染快照；`ReducedMotion` 忽略进度/角度并保留静态轮廓（骨架为平面 soft 填充，指示器为可辨几何形状）。Spinner 的 prism 色带、fold 折板投影与 echo 同心环用 2D 栅格近似 Web CSS conic-gradient/3D rotateY/perspective 效果，不保证与 Web 或 JVM 逐像素一致；不绘制外圈文字、无障碍角色或高对比专用描边，宿主可自行配合标签与背景。
 - **无真实模糊与背景采样**：半透明档仅在宿主开启 `WithBackdropBlurAvailable(true)` 时近似静态透出；不是真实高斯模糊，也不保证与 Web/JVM 逐像素一致。

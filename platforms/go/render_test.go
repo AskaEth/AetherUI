@@ -5105,3 +5105,685 @@ func TestPathListEditorRendering(t *testing.T) {
 		t.Fatalf("path editor Draw must allocate PreferredSize when Rect is empty")
 	}
 }
+
+func TestDetailHeaderRendering(t *testing.T) {
+	theme := DefaultTheme()
+	d := NewDetailHeader(theme, "COASTAL LIGHT", "FOUR ORIGINAL PIECES AND SYNCED POEMS.")
+	d.Eyebrow = "ALBUM"
+	d.SetMeta("2026", "4 TRACKS")
+	d.AddAction("PLAY ALL", ButtonPrimary)
+	d.AddAction("SHARE", ButtonSecondary)
+	if d.EffectiveContainerMode() != ContainerOff || d.ActionCount() != 2 || d.MetaCount() != 2 {
+		t.Fatalf("detail header setup wrong: %+v", d)
+	}
+	inset := CardChrome + theme.Density.CardPadding()
+	w, h := d.PreferredSize()
+	if w != detailPreferredInnerWidth+inset*2 {
+		t.Fatalf("detail header preferred width = %d, want %d", w, detailPreferredInnerWidth+inset*2)
+	}
+	if h < detailCoverSize+inset*2 {
+		t.Fatalf("detail header preferred height too small: %d", h)
+	}
+	if d.IsStackedLayout() {
+		t.Fatalf("preferred width should use the wide layout")
+	}
+	d.Rect = Rect{0, 0, w, h}
+	img := newImage(w, h)
+	d.Draw(img)
+	cover := d.CoverBounds()
+	content := d.ContentBounds()
+	if cover.W != detailCoverSize || cover.H != detailCoverSize {
+		t.Fatalf("wide cover bounds wrong: %+v", cover)
+	}
+	if content.W <= 0 || content.X <= cover.X+cover.W {
+		t.Fatalf("wide content bounds wrong: %+v", content)
+	}
+	if countNearOpaque(img, theme.Color(ColorText), 30) <= 20 {
+		t.Fatalf("detail header title must render text colour")
+	}
+	if countNearOpaque(img, theme.Color(ColorMuted), 20) <= 10 {
+		t.Fatalf("detail header eyebrow/description/meta must render muted colour")
+	}
+	if countNearOpaque(img, theme.Color(ColorPrimary), 45) <= 40 {
+		t.Fatalf("detail header primary action must draw button shape")
+	}
+	if countNearOpaque(img, theme.Color(ColorOnPrimary), 35) <= 2 {
+		t.Fatalf("detail header primary action must draw label")
+	}
+	// Cover placeholder prism uses muted facets over the soft glass fill.
+	coverCenter := img.NRGBAAt(cover.X+cover.W/2, cover.Y+cover.H/2)
+	if near(coverCenter, theme.Color(ColorSoft), 2) {
+		t.Fatalf("cover placeholder must paint folded prism decoration")
+	}
+	shape := (Rect{0, 0, w, h}).Inset(CardChrome)
+
+	// Narrow widths stack the cover above the content column and shrink the cover.
+	d.Rect = Rect{0, 0, 400, h}
+	if !d.IsStackedLayout() {
+		t.Fatalf("narrow detail header must use stacked layout")
+	}
+	stackedCover := d.CoverBounds()
+	stackedContent := d.ContentBounds()
+	if stackedCover.W != detailCoverSizeSmall || stackedCover.H != detailCoverSizeSmall {
+		t.Fatalf("stacked cover bounds wrong: %+v", stackedCover)
+	}
+	if stackedContent.Y < stackedCover.Y+stackedCover.H+detailContentGap {
+		t.Fatalf("stacked content must sit below cover: cover=%+v content=%+v",
+			stackedCover, stackedContent)
+	}
+	stackedImg := newImage(400, h)
+	d.Draw(stackedImg)
+	if !nonEmpty(stackedImg) {
+		t.Fatalf("stacked detail header must render")
+	}
+
+	// Cover image replaces the placeholder with cover-fit and host-driven fade progress.
+	imgHeader := NewDetailHeader(theme, "TITLE", "")
+	_, imgH := imgHeader.PreferredSize()
+	imgHeader.Rect = Rect{0, 0, w, imgH}
+	placeholderImg := newImage(imgHeader.Rect.W, imgHeader.Rect.H)
+	imgHeader.Draw(placeholderImg)
+	red := image.NewNRGBA(image.Rect(0, 0, 4, 4))
+	for y := 0; y < 4; y++ {
+		for x := 0; x < 4; x++ {
+			red.SetNRGBA(x, y, color.NRGBA{R: 255, A: 255})
+		}
+	}
+	imgHeader.SetCoverImage(red)
+	if imgHeader.CoverProgress != 0 {
+		t.Fatalf("normal motion cover image must start at progress 0")
+	}
+	imgHeader.SetCoverProgress(1)
+	fullImg := newImage(imgHeader.Rect.W, imgHeader.Rect.H)
+	imgHeader.Draw(fullImg)
+	ic := imgHeader.CoverBounds()
+	center := fullImg.NRGBAAt(ic.X+ic.W/2, ic.Y+ic.H/2)
+	if !near(center, color.NRGBA{R: 255, A: 255}, 6) || center.A != 255 {
+		t.Fatalf("full cover image must draw source pixels, got %+v", center)
+	}
+	imgHeader.SetCoverProgress(0.5)
+	halfImg := newImage(imgHeader.Rect.W, imgHeader.Rect.H)
+	imgHeader.Draw(halfImg)
+	halfCenter := halfImg.NRGBAAt(ic.X+ic.W/2, ic.Y+ic.H/2)
+	if near(halfCenter, color.NRGBA{R: 255, A: 255}, 6) ||
+		diffPixels(fullImg, halfImg) <= 20 {
+		t.Fatalf("half cover progress must fade over placeholder: %+v", halfCenter)
+	}
+	if diffPixels(placeholderImg, fullImg) <= 20 {
+		t.Fatalf("cover image must replace placeholder render")
+	}
+	reducedImgHeader := NewDetailHeader(DefaultTheme().WithReducedMotion(true), "TITLE", "")
+	reducedImgHeader.SetCoverImage(red)
+	if reducedImgHeader.CoverProgress != 1 {
+		t.Fatalf("reduced motion cover image must settle at progress 1")
+	}
+
+	// Wrapping: long title, description, meta and actions grow the preferred height.
+	short := NewDetailHeader(theme, "TITLE", "SHORT")
+	short.AddAction("PLAY", ButtonPrimary)
+	short.SetMeta("2026")
+	_, shortH := short.PreferredSize()
+	long := NewDetailHeader(theme, "A MUCH LONGER TITLE THAT NEEDS MULTIPLE LINES TO FIT",
+		"THIS DESCRIPTION IS LONG ENOUGH TO WRAP ACROSS SEVERAL LINES IN THE CONTENT COLUMN.")
+	long.SetMeta("2026", "FOUR TRACKS", "ORIGINAL SCORE", "SYNCED POEMS", "HIGH FIDELITY")
+	for i := 0; i < 5; i++ {
+		long.AddAction("ACTION BUTTON", ButtonSecondary)
+	}
+	_, longH := long.PreferredSize()
+	if longH <= shortH+60 {
+		t.Fatalf("wrapped detail content must grow preferred height: short=%d long=%d", shortH, longH)
+	}
+
+	// ContainerMode: default OFF, shell ON with local override, radius and translucency.
+	base := NewDetailHeader(theme, "TITLE", "SHORT")
+	base.Eyebrow = "EYEBROW"
+	base.SetMeta("2026")
+	base.AddAction("PLAY", ButtonPrimary)
+	bw, bh := base.PreferredSize()
+	base.Rect = Rect{0, 0, bw, bh}
+	offImg := newImage(bw, bh)
+	base.Draw(offImg)
+	shape = (Rect{0, 0, bw, bh}).Inset(CardChrome)
+	bgX := shape.X + shape.W - 16
+	bgY := shape.Y + 20
+	if a := alphaOf(offImg, bgX, bgY); a != 0 {
+		t.Fatalf("container off detail header must not paint shell, alpha=%d", a)
+	}
+	if countNearOpaque(offImg, theme.Color(ColorOnPrimary), 35) <= 2 {
+		t.Fatalf("container off detail header must keep actions")
+	}
+	onTheme := theme.WithContainerMode(ContainerOn)
+	onHeader := NewDetailHeader(onTheme, "TITLE", "SHORT")
+	onHeader.Eyebrow = "EYEBROW"
+	onHeader.SetMeta("2026")
+	onHeader.AddAction("PLAY", ButtonPrimary)
+	onHeader.Rect = Rect{0, 0, bw, bh}
+	onImg := newImage(bw, bh)
+	onHeader.Draw(onImg)
+	if a := alphaOf(onImg, bgX, bgY); a < 250 {
+		t.Fatalf("container on detail header must paint shell, alpha=%d", a)
+	}
+	if countNearOpaque(onImg, theme.Color(ColorText), 30) <= 20 {
+		t.Fatalf("container on detail header must keep content")
+	}
+	assertNoBorder(t, onImg, shape, theme.Color(ColorBorder))
+	offOverride := ContainerOff
+	onHeader.SetContainerModeOverride(&offOverride)
+	overrideImg := newImage(bw, bh)
+	onHeader.Draw(overrideImg)
+	if a := alphaOf(overrideImg, bgX, bgY); a != 0 {
+		t.Fatalf("local container off override must omit detail shell, alpha=%d", a)
+	}
+	onHeader.SetContainerModeOverride(nil)
+	noneRadius := RadiusModeNone
+	onHeader.SetRadiusModeOverride(&noneRadius)
+	squareImg := newImage(bw, bh)
+	onHeader.Draw(squareImg)
+	defaultCorner := alphaOf(onImg, shape.X+2, shape.Y+2)
+	noneCorner := alphaOf(squareImg, shape.X+2, shape.Y+2)
+	if noneCorner <= defaultCorner || noneCorner <= 200 {
+		t.Fatalf("radius none must square detail header corners: default=%d none=%d",
+			defaultCorner, noneCorner)
+	}
+	onHeader.SetRadiusModeOverride(nil)
+
+	blurTheme := theme.WithBackdropBlurAvailable(true).WithContainerMode(ContainerOn)
+	thin := NewDetailHeader(blurTheme, "TITLE", "SHORT")
+	thin.Eyebrow = "EYEBROW"
+	thin.SetMeta("2026")
+	thin.AddAction("PLAY", ButtonPrimary)
+	thin.Rect = Rect{0, 0, bw, bh}
+	thinImg := newImage(bw, bh)
+	thin.Draw(thinImg)
+	thinAlpha := alphaOf(thinImg, bgX, bgY)
+	if thinAlpha <= 0 || thinAlpha >= 255 {
+		t.Fatalf("translucent detail header shell alpha = %d", thinAlpha)
+	}
+	solid := SurfaceSolid
+	thin.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(bw, bh)
+	thin.Draw(solidImg)
+	if alphaOf(solidImg, bgX, bgY) != 255 {
+		t.Fatalf("local solid override must make detail shell opaque")
+	}
+	thin.SetSurfaceModeOverride(nil)
+	reducedLevel := TransparencyReduced
+	thin.SetTransparencyOverride(&reducedLevel)
+	reducedImg := newImage(bw, bh)
+	thin.Draw(reducedImg)
+	if alphaOf(reducedImg, bgX, bgY) != 255 {
+		t.Fatalf("local reduced transparency must make detail shell opaque")
+	}
+	thin.SetTransparencyOverride(nil)
+	reducedThemeHeader := NewDetailHeader(blurTheme.WithReducedTransparency(true), "TITLE", "SHORT")
+	reducedThemeHeader.Eyebrow = "EYEBROW"
+	reducedThemeHeader.SetMeta("2026")
+	reducedThemeHeader.AddAction("PLAY", ButtonPrimary)
+	reducedThemeHeader.Rect = Rect{0, 0, bw, bh}
+	rtImg := newImage(bw, bh)
+	reducedThemeHeader.Draw(rtImg)
+	if alphaOf(rtImg, bgX, bgY) != 255 {
+		t.Fatalf("WithReducedTransparency must make detail shell opaque")
+	}
+}
+
+func TestContentPanelRendering(t *testing.T) {
+	theme := DefaultTheme()
+	p := NewContentPanel(theme, "TITLE", "BODY TEXT")
+	if p.Align != ContentAlignLeft || p.ActionCount() != 0 || p.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("content panel defaults wrong: %+v", p)
+	}
+	if idx := p.AddAction("PRIMARY", ButtonPrimary); idx != 0 {
+		t.Fatalf("first content action index = %d", idx)
+	}
+	p.AddAction("SECOND", ButtonSecondary)
+	inset := CardChrome + theme.Density.CardPadding()
+	w, h := p.PreferredSize()
+	if w != contentPanelPreferredWidth+inset*2 {
+		t.Fatalf("content panel preferred width = %d, want %d",
+			w, contentPanelPreferredWidth+inset*2)
+	}
+	if h <= inset*2+contentPanelTitleLineHeight {
+		t.Fatalf("content panel preferred height too small: %d", h)
+	}
+	p.Rect = Rect{0, 0, w, h}
+	img := newImage(w, h)
+	p.Draw(img)
+	if countNearOpaque(img, theme.Color(ColorText), 30) <= 10 {
+		t.Fatalf("content panel title must render text colour")
+	}
+	if countNearOpaque(img, theme.Color(ColorMuted), 20) <= 5 {
+		t.Fatalf("content panel body must render muted colour")
+	}
+	if countNearOpaque(img, theme.Color(ColorPrimary), 45) <= 40 {
+		t.Fatalf("content panel primary action must draw button shape")
+	}
+	if countNearOpaque(img, theme.Color(ColorOnPrimary), 35) <= 2 {
+		t.Fatalf("content panel primary action must draw label")
+	}
+	content := p.ContentBounds()
+	if content.W <= 0 || content.H <= 0 {
+		t.Fatalf("content panel content bounds missing: %+v", content)
+	}
+	if tb := p.TitleBounds(); tb.H != contentPanelTitleLineHeight {
+		t.Fatalf("content panel title bounds wrong: %+v", tb)
+	}
+	if bb := p.BodyBounds(); bb.H != contentPanelBodyLineHeight {
+		t.Fatalf("content panel body bounds wrong: %+v", bb)
+	}
+	leftBounds := p.ActionBounds(0)
+	if leftBounds.W <= 0 || leftBounds.X != content.X {
+		t.Fatalf("left-aligned action bounds wrong: %+v content=%+v", leftBounds, content)
+	}
+	if p.ActionBounds(99).W != 0 {
+		t.Fatalf("out-of-range action bounds must be empty")
+	}
+	shape := (Rect{0, 0, w, h}).Inset(CardChrome)
+	assertNoBorder(t, img, shape, theme.Color(ColorBorder))
+
+	// Alignment moves the action row and changes title/body/action pixels.
+	p.Align = ContentAlignCenter
+	centerImg := newImage(w, h)
+	p.Draw(centerImg)
+	centerBounds := p.ActionBounds(0)
+	if centerBounds.X <= leftBounds.X {
+		t.Fatalf("center alignment must shift actions: left=%+v center=%+v", leftBounds, centerBounds)
+	}
+	p.Align = ContentAlignRight
+	rightImg := newImage(w, h)
+	p.Draw(rightImg)
+	rightBounds := p.ActionBounds(0)
+	rightLast := p.ActionBounds(1)
+	if rightBounds.X <= centerBounds.X ||
+		rightLast.X+rightLast.W != content.X+content.W {
+		t.Fatalf("right alignment must end at content edge: center=%+v right=%+v last=%+v content=%+v",
+			centerBounds, rightBounds, rightLast, content)
+	}
+	if diffPixels(img, centerImg) <= 20 || diffPixels(centerImg, rightImg) <= 20 {
+		t.Fatalf("content alignment must change rendered pixels")
+	}
+	p.Align = ContentAlignLeft
+
+	// Wrapping grows the body bounds when the panel is narrower.
+	narrow := NewContentPanel(theme, "TITLE",
+		"WRAPPED BODY TEXT THAT IS LONGER THAN THE NARROW CONTENT WIDTH AND MUST BREAK LINES")
+	narrow.Rect = Rect{0, 0, 280, 400}
+	narrowImg := newImage(280, 400)
+	narrow.Draw(narrowImg)
+	if !nonEmpty(narrowImg) {
+		t.Fatalf("narrow content panel must render")
+	}
+	if nb := narrow.BodyBounds(); nb.H <= contentPanelBodyLineHeight {
+		t.Fatalf("narrow content panel body must wrap: %+v", nb)
+	}
+
+	// ContainerMode: default OFF shell, ON shell, local overrides, radius, translucency.
+	p.Align = ContentAlignLeft
+	offImg := newImage(w, h)
+	p.Draw(offImg)
+	shape = (Rect{0, 0, w, h}).Inset(CardChrome)
+	bgX := shape.X + shape.W - 20
+	bgY := shape.Y + shape.H - 20
+	if a := alphaOf(offImg, bgX, bgY); a != 0 {
+		t.Fatalf("container off content panel must not paint shell, alpha=%d", a)
+	}
+	if countNearOpaque(offImg, theme.Color(ColorText), 30) <= 10 {
+		t.Fatalf("container off content panel must keep title")
+	}
+	onTheme := theme.WithContainerMode(ContainerOn)
+	onPanel := NewContentPanel(onTheme, "TITLE", "BODY TEXT")
+	onPanel.AddAction("PRIMARY", ButtonPrimary)
+	onPanel.AddAction("SECOND", ButtonSecondary)
+	onPanel.Rect = Rect{0, 0, w, h}
+	onImg := newImage(w, h)
+	onPanel.Draw(onImg)
+	if a := alphaOf(onImg, bgX, bgY); a < 250 {
+		t.Fatalf("container on content panel must paint shell, alpha=%d", a)
+	}
+	if countNearOpaque(onImg, theme.Color(ColorOnPrimary), 35) <= 2 {
+		t.Fatalf("container on content panel must keep actions")
+	}
+	assertNoBorder(t, onImg, shape, theme.Color(ColorBorder))
+	offOverride := ContainerOff
+	onPanel.SetContainerModeOverride(&offOverride)
+	overrideImg := newImage(w, h)
+	onPanel.Draw(overrideImg)
+	if a := alphaOf(overrideImg, bgX, bgY); a != 0 {
+		t.Fatalf("local container off override must omit content panel shell, alpha=%d", a)
+	}
+	onPanel.SetContainerModeOverride(nil)
+	noneRadius := RadiusModeNone
+	onPanel.SetRadiusModeOverride(&noneRadius)
+	squareImg := newImage(w, h)
+	onPanel.Draw(squareImg)
+	defaultCorner := alphaOf(onImg, shape.X+2, shape.Y+2)
+	noneCorner := alphaOf(squareImg, shape.X+2, shape.Y+2)
+	if noneCorner <= defaultCorner || noneCorner <= 200 {
+		t.Fatalf("radius none must square content panel corners: default=%d none=%d",
+			defaultCorner, noneCorner)
+	}
+	onPanel.SetRadiusModeOverride(nil)
+
+	blurTheme := theme.WithBackdropBlurAvailable(true).WithContainerMode(ContainerOn)
+	thin := NewContentPanel(blurTheme, "TITLE", "BODY TEXT")
+	thin.AddAction("PRIMARY", ButtonPrimary)
+	thin.AddAction("SECOND", ButtonSecondary)
+	thin.Rect = Rect{0, 0, w, h}
+	thinImg := newImage(w, h)
+	thin.Draw(thinImg)
+	thinAlpha := alphaOf(thinImg, bgX, bgY)
+	if thinAlpha <= 0 || thinAlpha >= 255 {
+		t.Fatalf("translucent content panel shell alpha = %d", thinAlpha)
+	}
+	solid := SurfaceSolid
+	thin.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(w, h)
+	thin.Draw(solidImg)
+	if alphaOf(solidImg, bgX, bgY) != 255 {
+		t.Fatalf("local solid override must make content panel shell opaque")
+	}
+	thin.SetSurfaceModeOverride(nil)
+	reducedLevel := TransparencyReduced
+	thin.SetTransparencyOverride(&reducedLevel)
+	reducedImg := newImage(w, h)
+	thin.Draw(reducedImg)
+	if alphaOf(reducedImg, bgX, bgY) != 255 {
+		t.Fatalf("local reduced transparency must make content panel shell opaque")
+	}
+	thin.SetTransparencyOverride(nil)
+	reducedThemePanel := NewContentPanel(blurTheme.WithReducedTransparency(true), "TITLE", "BODY TEXT")
+	reducedThemePanel.AddAction("PRIMARY", ButtonPrimary)
+	reducedThemePanel.AddAction("SECOND", ButtonSecondary)
+	reducedThemePanel.Rect = Rect{0, 0, w, h}
+	rtImg := newImage(w, h)
+	reducedThemePanel.Draw(rtImg)
+	if alphaOf(rtImg, bgX, bgY) != 255 {
+		t.Fatalf("WithReducedTransparency must make content panel shell opaque")
+	}
+}
+
+func TestSkeletonRendering(t *testing.T) {
+	theme := DefaultTheme()
+	text := NewSkeleton(theme, SkeletonText)
+	block := NewSkeleton(theme, SkeletonBlock)
+	circle := NewSkeleton(theme, SkeletonCircle)
+	for _, tc := range []struct {
+		name   string
+		sk     *AetherSkeleton
+		center bool
+	}{
+		{"text", text, true},
+		{"block", block, true},
+		{"circle", circle, true},
+	} {
+		w, h := tc.sk.PreferredSize()
+		tc.sk.Rect = Rect{0, 0, w, h}
+		img := newImage(w, h)
+		tc.sk.Draw(img)
+		if !nonEmpty(img) {
+			t.Fatalf("%s skeleton must render", tc.name)
+		}
+		centerPixel := img.NRGBAAt(w/2, h/2)
+		if !near(centerPixel, theme.Color(ColorSoft), 2) || centerPixel.A != 255 {
+			t.Fatalf("%s skeleton fallback must fill with soft colour opaque: %+v", tc.name, centerPixel)
+		}
+		if corner := alphaOf(img, 0, 0); corner > 80 {
+			t.Fatalf("%s skeleton corner must be rounded, alpha=%d", tc.name, corner)
+		}
+	}
+	// Circle remains round under the none radius grade.
+	noneRadius := RadiusModeNone
+	circle.SetRadiusModeOverride(&noneRadius)
+	centerImg := newImage(40, 40)
+	circle.Rect = Rect{0, 0, 40, 40}
+	circle.Draw(centerImg)
+	if alphaOf(centerImg, 0, 0) > 80 {
+		t.Fatalf("circle skeleton must stay circular under radius none")
+	}
+	if !near(centerImg.NRGBAAt(20, 20), theme.Color(ColorSoft), 2) {
+		t.Fatalf("circle skeleton centre fill wrong")
+	}
+
+	// Radius overrides change text/block corners following Web radius buckets.
+	block.Rect = Rect{0, 0, 240, 120}
+	defaultBlock := newImage(240, 120)
+	block.Draw(defaultBlock)
+	subtle := RadiusModeSubtle
+	block.SetRadiusModeOverride(&subtle)
+	subtleBlock := newImage(240, 120)
+	block.Draw(subtleBlock)
+	block.SetRadiusModeOverride(&noneRadius)
+	squareBlock := newImage(240, 120)
+	block.Draw(squareBlock)
+	if alphaOf(subtleBlock, 4, 4) <= alphaOf(defaultBlock, 4, 4) {
+		t.Fatalf("subtle block radius must fill more corner: default=%d subtle=%d",
+			alphaOf(defaultBlock, 4, 4), alphaOf(subtleBlock, 4, 4))
+	}
+	if alphaOf(squareBlock, 1, 1) <= alphaOf(subtleBlock, 1, 1)+80 {
+		t.Fatalf("none block radius must square corners: subtle=%d none=%d",
+			alphaOf(subtleBlock, 1, 1), alphaOf(squareBlock, 1, 1))
+	}
+	block.SetRadiusModeOverride(nil)
+	text.Rect = Rect{0, 0, 192, 12}
+	defaultText := newImage(192, 12)
+	text.Draw(defaultText)
+	text.SetRadiusModeOverride(&noneRadius)
+	squareText := newImage(192, 12)
+	text.Draw(squareText)
+	if alphaOf(squareText, 0, 0) <= alphaOf(defaultText, 0, 0)+80 {
+		t.Fatalf("radius none must square text skeleton corners: default=%d none=%d",
+			alphaOf(defaultText, 0, 0), alphaOf(squareText, 0, 0))
+	}
+	text.SetRadiusModeOverride(nil)
+
+	// Shimmer progress sweeps a host-driven highlight across the placeholder.
+	shimmer := NewSkeleton(theme, SkeletonBlock)
+	shimmer.Rect = Rect{0, 0, 240, 120}
+	p0 := newImage(240, 120)
+	shimmer.ShimmerProgress = 0
+	shimmer.Draw(p0)
+	shimmer.ShimmerProgress = 0.5
+	pMid := newImage(240, 120)
+	shimmer.Draw(pMid)
+	if diffPixels(p0, pMid) <= 20 {
+		t.Fatalf("shimmer progress must change skeleton render")
+	}
+	shimmer.ShimmerProgress = 0.25
+	p25 := newImage(240, 120)
+	shimmer.Draw(p25)
+	shimmer.ShimmerProgress = 0.75
+	p75 := newImage(240, 120)
+	shimmer.Draw(p75)
+	if diffPixels(p25, p75) <= 20 {
+		t.Fatalf("shimmer band must move with progress")
+	}
+
+	// ReducedMotion renders a static flat fallback independent of shimmer progress.
+	reduced := NewSkeleton(theme.WithReducedMotion(true), SkeletonBlock)
+	reduced.Rect = Rect{0, 0, 240, 120}
+	reduced.ShimmerProgress = 0.5
+	rMid := newImage(240, 120)
+	reduced.Draw(rMid)
+	reduced.ShimmerProgress = 0
+	rZero := newImage(240, 120)
+	reduced.Draw(rZero)
+	if diffPixels(rMid, rZero) != 0 {
+		t.Fatalf("reduced motion skeleton must ignore shimmer progress")
+	}
+	if countNearOpaque(rMid, theme.Color(ColorSoft), 2) <= 1000 {
+		t.Fatalf("reduced motion skeleton must keep static flat fill")
+	}
+	if diffPixels(rMid, pMid) <= 20 {
+		t.Fatalf("reduced motion skeleton must differ from animated shimmer")
+	}
+
+	// Local surface/transparency overrides and reduced transparency fallback.
+	blurTheme := DefaultTheme().WithBackdropBlurAvailable(true)
+	thin := NewSkeleton(blurTheme, SkeletonBlock)
+	thin.Rect = Rect{0, 0, 240, 120}
+	thinImg := newImage(240, 120)
+	thin.Draw(thinImg)
+	thinAlpha := alphaOf(thinImg, 120, 60)
+	if thinAlpha <= 0 || thinAlpha >= 255 {
+		t.Fatalf("translucent skeleton alpha = %d", thinAlpha)
+	}
+	solid := SurfaceSolid
+	thin.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(240, 120)
+	thin.Draw(solidImg)
+	if alphaOf(solidImg, 120, 60) != 255 {
+		t.Fatalf("local solid override must make skeleton opaque")
+	}
+	thin.SetSurfaceModeOverride(nil)
+	reducedLevel := TransparencyReduced
+	thin.SetTransparencyOverride(&reducedLevel)
+	reducedImg := newImage(240, 120)
+	thin.Draw(reducedImg)
+	if alphaOf(reducedImg, 120, 60) != 255 {
+		t.Fatalf("local reduced transparency must make skeleton opaque")
+	}
+	thin.SetTransparencyOverride(nil)
+	reducedTheme := NewSkeleton(blurTheme.WithReducedTransparency(true), SkeletonBlock)
+	reducedTheme.Rect = Rect{0, 0, 240, 120}
+	rtImg := newImage(240, 120)
+	reducedTheme.Draw(rtImg)
+	if alphaOf(rtImg, 120, 60) != 255 {
+		t.Fatalf("WithReducedTransparency must make skeleton opaque")
+	}
+}
+
+func TestSpinnerRendering(t *testing.T) {
+	theme := DefaultTheme()
+	variants := []SpinnerVariant{SpinnerOrbit, SpinnerPrism, SpinnerFold, SpinnerEcho}
+	for _, variant := range variants {
+		name := variant.Key()
+		s := NewSpinner(theme, variant)
+		w, h := s.PreferredSize()
+		if w != spinnerDefaultSize || h != spinnerDefaultSize {
+			t.Fatalf("%s spinner preferred size = %dx%d", name, w, h)
+		}
+		s.Rect = Rect{0, 0, w, h}
+		base := newImage(w, h)
+		s.Draw(base)
+		if !nonEmpty(base) {
+			t.Fatalf("%s spinner must render", name)
+		}
+		if countNear(base, theme.Color(ColorPrimary), 45, 30) <= 4 {
+			t.Fatalf("%s spinner must use primary ink", name)
+		}
+
+		// Angle rotates geometry and Progress drives the variant animation phase.
+		s.Angle = 0
+		s.Progress = 0.25
+		a0 := newImage(w, h)
+		s.Draw(a0)
+		s.Angle = 120
+		a120 := newImage(w, h)
+		s.Draw(a120)
+		if diffPixels(a0, a120) <= 2 {
+			t.Fatalf("%s spinner Angle state must rotate render", name)
+		}
+		s.Angle = 0
+		s.Progress = 0
+		pr0 := newImage(w, h)
+		s.Draw(pr0)
+		s.Progress = 0.5
+		prMid := newImage(w, h)
+		s.Draw(prMid)
+		if diffPixels(pr0, prMid) <= 4 {
+			t.Fatalf("%s spinner Progress state must change render", name)
+		}
+
+		// ReducedMotion keeps a static silhouette regardless of Angle/Progress.
+		reduced := NewSpinner(theme.WithReducedMotion(true), variant)
+		reduced.Rect = Rect{0, 0, w, h}
+		reduced.Angle = 130
+		reduced.Progress = 0.7
+		r1 := newImage(w, h)
+		reduced.Draw(r1)
+		reduced.Angle = 0
+		reduced.Progress = 0
+		r0 := newImage(w, h)
+		reduced.Draw(r0)
+		if diffPixels(r1, r0) != 0 {
+			t.Fatalf("%s reduced spinner must stay static across Angle/Progress", name)
+		}
+		if countNear(r1, theme.Color(ColorPrimary), 45, 30) <= 2 {
+			t.Fatalf("%s reduced spinner must keep a visible static silhouette", name)
+		}
+
+		// Local surface/transparency overrides scale ink opacity; reduced forces full.
+		blurTheme := DefaultTheme().WithBackdropBlurAvailable(true)
+		thin := NewSpinner(blurTheme, variant)
+		thin.Rect = Rect{0, 0, w, h}
+		thin.Progress = 0
+		thinImg := newImage(w, h)
+		thin.Draw(thinImg)
+		thinMax := maxAlpha(thinImg)
+		if thinMax <= 0 || thinMax >= 255 {
+			t.Fatalf("%s translucent spinner max alpha = %d", name, thinMax)
+		}
+		solid := SurfaceSolid
+		thin.SetSurfaceModeOverride(&solid)
+		solidImg := newImage(w, h)
+		thin.Draw(solidImg)
+		if maxAlpha(solidImg) <= thinMax {
+			t.Fatalf("%s local solid override must strengthen ink: thin=%d solid=%d",
+				name, thinMax, maxAlpha(solidImg))
+		}
+		thin.SetSurfaceModeOverride(nil)
+		reducedLevel := TransparencyReduced
+		thin.SetTransparencyOverride(&reducedLevel)
+		levelImg := newImage(w, h)
+		thin.Draw(levelImg)
+		if maxAlpha(levelImg) <= thinMax {
+			t.Fatalf("%s local reduced transparency must strengthen ink", name)
+		}
+		thin.SetTransparencyOverride(nil)
+		reducedTheme := NewSpinner(blurTheme.WithReducedTransparency(true), variant)
+		reducedTheme.Rect = Rect{0, 0, w, h}
+		rtImg := newImage(w, h)
+		reducedTheme.Draw(rtImg)
+		if maxAlpha(rtImg) <= thinMax {
+			t.Fatalf("%s WithReducedTransparency must strengthen ink", name)
+		}
+	}
+
+	// Fold panels use the MICRO radius bucket so local radius overrides square corners.
+	fold := NewSpinner(theme, SpinnerFold)
+	fold.Rect = Rect{0, 0, 24, 24}
+	defaultFold := newImage(24, 24)
+	fold.Draw(defaultFold)
+	noneRadius := RadiusModeNone
+	fold.SetRadiusModeOverride(&noneRadius)
+	squareFold := newImage(24, 24)
+	fold.Draw(squareFold)
+	if alphaOf(squareFold, 0, 0) <= alphaOf(defaultFold, 0, 0)+20 {
+		t.Fatalf("radius none must square fold panels: default=%d none=%d",
+			alphaOf(defaultFold, 0, 0), alphaOf(squareFold, 0, 0))
+	}
+	subtle := RadiusModeSubtle
+	fold.SetRadiusModeOverride(&subtle)
+	subtleFold := newImage(24, 24)
+	fold.Draw(subtleFold)
+	if diffPixels(defaultFold, subtleFold) <= 2 {
+		t.Fatalf("subtle radius must change fold panel corners")
+	}
+
+	// Sizes and empty Rect allocation.
+	small := NewSpinner(theme, SpinnerOrbit)
+	small.SetSize(16)
+	if sw, sh := small.PreferredSize(); sw != 16 || sh != 16 || small.StrokeWidth != 2 {
+		t.Fatalf("small spinner size wrong: %+v", small)
+	}
+	large := NewSpinner(theme, SpinnerEcho)
+	large.SetSize(32)
+	if lw, lh := large.PreferredSize(); lw != 32 || lh != 32 || large.StrokeWidth != 4 {
+		t.Fatalf("large spinner size wrong: %+v", large)
+	}
+	empty := NewSpinner(theme, SpinnerPrism)
+	empty.Draw(newImage(10, 10))
+	if empty.Rect.W != spinnerDefaultSize || empty.Rect.H != spinnerDefaultSize {
+		t.Fatalf("spinner Draw must allocate PreferredSize when Rect is empty")
+	}
+}

@@ -317,3 +317,69 @@ func minInt(a, b int) int {
 	}
 	return b
 }
+
+// polygonPoint is a vertex in logical pixel coordinates for polygon filling and spinners.
+type polygonPoint struct {
+	X, Y float64
+}
+
+// pointInPolygon reports whether (px, py) is inside the polygon using the even-odd rule.
+func pointInPolygon(px, py float64, pts []polygonPoint) bool {
+	if len(pts) < 3 {
+		return false
+	}
+	inside := false
+	j := len(pts) - 1
+	for i := 0; i < len(pts); i++ {
+		xi, yi := pts[i].X, pts[i].Y
+		xj, yj := pts[j].X, pts[j].Y
+		if (yi > py) != (yj > py) {
+			xCross := (xj-xi)*(py-yi)/(yj-yi) + xi
+			if px < xCross {
+				inside = !inside
+			}
+		}
+		j = i
+	}
+	return inside
+}
+
+// paintPolygon fills a polygon with anti-aliased coverage using 4x4 supersampling and
+// source-over blending. Used for decorative prism placeholders and spinner geometry.
+func paintPolygon(dst *image.NRGBA, pts []polygonPoint, c color.NRGBA, alpha float64) {
+	if dst == nil || len(pts) < 3 || alpha <= 0 || c.A == 0 {
+		return
+	}
+	minX, maxX := pts[0].X, pts[0].X
+	minY, maxY := pts[0].Y, pts[0].Y
+	for _, p := range pts[1:] {
+		minX = math.Min(minX, p.X)
+		maxX = math.Max(maxX, p.X)
+		minY = math.Min(minY, p.Y)
+		maxY = math.Max(maxY, p.Y)
+	}
+	b := dst.Bounds()
+	x0 := maxInt(b.Min.X, int(math.Floor(minX)))
+	x1 := minInt(b.Max.X, int(math.Ceil(maxX)))
+	y0 := maxInt(b.Min.Y, int(math.Floor(minY)))
+	y1 := minInt(b.Max.Y, int(math.Ceil(maxY)))
+	const samples = 4
+	const total = float64(samples * samples)
+	for y := y0; y < y1; y++ {
+		for x := x0; x < x1; x++ {
+			hits := 0
+			for sy := 0; sy < samples; sy++ {
+				py := float64(y) + (float64(sy)+0.5)/samples
+				for sx := 0; sx < samples; sx++ {
+					px := float64(x) + (float64(sx)+0.5)/samples
+					if pointInPolygon(px, py, pts) {
+						hits++
+					}
+				}
+			}
+			if hits > 0 {
+				blendPixelOver(dst, x, y, c, float64(hits)/total*alpha)
+			}
+		}
+	}
+}

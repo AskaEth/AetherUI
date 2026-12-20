@@ -6,6 +6,7 @@ package aetherui
 
 import (
 	"encoding/json"
+	"image"
 	"image/color"
 	"math"
 	"os"
@@ -1451,5 +1452,406 @@ func TestContentAndPathEditorTokens(t *testing.T) {
 	onPath := NewPathListEditor(blurTheme.WithContainerMode(ContainerOn)).ResolveSurfaceStyle()
 	if offPath != onPath {
 		t.Fatalf("container mode must not change path editor surface resolution: %+v vs %+v", offPath, onPath)
+	}
+}
+
+func TestDetailContentLoadingTokens(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "foundations", "tokens.json"))
+	if err != nil {
+		t.Fatalf("read ../../foundations/tokens.json: %v", err)
+	}
+	var tokens map[string]any
+	if err := json.Unmarshal(raw, &tokens); err != nil {
+		t.Fatalf("parse tokens.json: %v", err)
+	}
+	spacing := arr(t, tokens["spacing"])
+	sp := func(i int) int {
+		t.Helper()
+		if i < 0 || i >= len(spacing) {
+			t.Fatalf("spacing index %d out of range", i)
+		}
+		return int(num(t, spacing[i]))
+	}
+
+	metricChecks := []struct {
+		name      string
+		got, want int
+	}{
+		{"detailCoverSize", detailCoverSize, 160},
+		{"detailCoverSizeSmall", detailCoverSizeSmall, 112},
+		{"detailContentGap", detailContentGap, 20},
+		{"detailMinContentWidth=spacing[6]*5+spacing[3]", detailMinContentWidth, sp(6)*5 + sp(3)},
+		{"detailPreferredInnerWidth=spacing[6]*10", detailPreferredInnerWidth, sp(6) * 10},
+		{"detailEyebrowFontSize", detailEyebrowFontSize, 12},
+		{"detailEyebrowLineHeight", detailEyebrowLineHeight, 17},
+		{"detailTitleFontSize", detailTitleFontSize, 28},
+		{"detailTitleLineHeight", detailTitleLineHeight, 34},
+		{"detailDescriptionFontSize", detailDescriptionFontSize, 15},
+		{"detailDescriptionLineHeight", detailDescriptionLineHeight, 23},
+		{"detailDescriptionMaxWidth=spacing[6]*16", detailDescriptionMaxWidth, sp(6) * 16},
+		{"detailMetaFontSize", detailMetaFontSize, 14},
+		{"detailMetaLineHeight", detailMetaLineHeight, 20},
+		{"detailMetaColumnGap=spacing[2]", detailMetaColumnGap, sp(2)},
+		{"detailMetaRowGap", detailMetaRowGap, 6},
+		{"detailContentBlockGap=spacing[1]", detailContentBlockGap, sp(1)},
+		{"detailActionsGap=spacing[1]", detailActionsGap, sp(1)},
+		{"detailActionsExtraTop=spacing[0]", detailActionsExtraTop, sp(0)},
+		{"detailActionPaddingH=spacing[3]", detailActionPaddingH, sp(3)},
+		{"detailMinActionWidth=spacing[6]", detailMinActionWidth, sp(6)},
+		{"contentPanelPreferredWidth=spacing[6]*8", contentPanelPreferredWidth, sp(6) * 8},
+		{"contentPanelGap=spacing[1]", contentPanelGap, sp(1)},
+		{"contentPanelActionsGap=spacing[1]", contentPanelActionsGap, sp(1)},
+		{"contentPanelActionsExtraTop=spacing[0]", contentPanelActionsExtraTop, sp(0)},
+		{"contentPanelTitleFontSize", contentPanelTitleFontSize, 17},
+		{"contentPanelTitleLineHeight", contentPanelTitleLineHeight, 24},
+		{"contentPanelBodyFontSize=RoleBody.Size", contentPanelBodyFontSize, RoleBody.Size()},
+		{"contentPanelBodyLineHeight", contentPanelBodyLineHeight, 25},
+		{"contentPanelActionPaddingH=spacing[3]", contentPanelActionPaddingH, sp(3)},
+		{"contentPanelMinActionWidth=spacing[6]", contentPanelMinActionWidth, sp(6)},
+		{"skeletonTextWidth=spacing[6]*4", skeletonTextWidth, sp(6) * 4},
+		{"skeletonTextHeight", skeletonTextHeight, 12},
+		{"skeletonBlockWidth=spacing[6]*5", skeletonBlockWidth, sp(6) * 5},
+		{"skeletonBlockHeight", skeletonBlockHeight, 120},
+		{"skeletonCircleSize", skeletonCircleSize, 40},
+		{"skeletonShimmerDurationMs", skeletonShimmerDurationMs, 1600},
+		{"spinnerDefaultSize", spinnerDefaultSize, 24},
+		{"spinnerSmallSize", spinnerSmallSize, 16},
+		{"spinnerLargeSize", spinnerLargeSize, 32},
+		{"spinnerDefaultStroke", spinnerDefaultStroke, 3},
+		{"spinnerSmallStroke", spinnerSmallStroke, 2},
+		{"spinnerLargeStroke", spinnerLargeStroke, 4},
+		{"spinnerSpinCycleMs", spinnerSpinCycleMs, 900},
+		{"spinnerOrbitCycleMs", spinnerOrbitCycleMs, 1300},
+		{"spinnerPrismCycleMs", spinnerPrismCycleMs, 1700},
+		{"spinnerFoldCycleMs", spinnerFoldCycleMs, 1250},
+		{"spinnerEchoCycleMs", spinnerEchoCycleMs, 1600},
+	}
+	for _, mc := range metricChecks {
+		if mc.got != mc.want {
+			t.Fatalf("%s metric drift: got %d, want %d", mc.name, mc.got, mc.want)
+		}
+	}
+	checkClose(t, "skeletonShimmerPeakAlpha", skeletonShimmerPeakAlpha, 0.09)
+
+	// Alignment, skeleton kind and spinner variant keys round-trip with fallbacks.
+	for _, tc := range []struct {
+		align ContentAlign
+		key   string
+	}{
+		{ContentAlignLeft, "left"},
+		{ContentAlignCenter, "center"},
+		{ContentAlignRight, "right"},
+	} {
+		if tc.align.Key() != tc.key || ContentAlignFromKey(tc.key) != tc.align ||
+			ContentAlignFromKey(" "+strings.ToUpper(tc.key)+" ") != tc.align {
+			t.Fatalf("content align mapping wrong for %q", tc.key)
+		}
+	}
+	if ContentAlignFromKey("bogus") != ContentAlignLeft {
+		t.Fatalf("unknown content align must fall back to left")
+	}
+	for _, tc := range []struct {
+		kind SkeletonKind
+		key  string
+	}{
+		{SkeletonText, "text"},
+		{SkeletonBlock, "block"},
+		{SkeletonCircle, "circle"},
+	} {
+		if tc.kind.Key() != tc.key || SkeletonKindFromKey(tc.key) != tc.kind ||
+			SkeletonKindFromKey(" "+strings.ToUpper(tc.key)+" ") != tc.kind {
+			t.Fatalf("skeleton kind mapping wrong for %q", tc.key)
+		}
+	}
+	if SkeletonKindFromKey("bogus") != SkeletonText {
+		t.Fatalf("unknown skeleton kind must fall back to text")
+	}
+	for _, tc := range []struct {
+		variant SpinnerVariant
+		key     string
+	}{
+		{SpinnerOrbit, "orbit"},
+		{SpinnerPrism, "prism"},
+		{SpinnerFold, "fold"},
+		{SpinnerEcho, "echo"},
+	} {
+		if tc.variant.Key() != tc.key || SpinnerVariantFromKey(tc.key) != tc.variant ||
+			SpinnerVariantFromKey(" "+strings.ToUpper(tc.key)+" ") != tc.variant {
+			t.Fatalf("spinner variant mapping wrong for %q", tc.key)
+		}
+	}
+	if SpinnerVariantFromKey("bogus") != SpinnerOrbit {
+		t.Fatalf("unknown spinner variant must fall back to orbit")
+	}
+
+	// Component defaults.
+	theme := DefaultTheme()
+	detail := NewDetailHeader(theme, "TITLE", "DESC")
+	if detail.Title != "TITLE" || detail.Description != "DESC" || detail.Eyebrow != "" ||
+		detail.CoverImage != nil || detail.CoverProgress != 0 ||
+		detail.MetaCount() != 0 || detail.ActionCount() != 0 ||
+		detail.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("detail header defaults wrong: %+v", detail)
+	}
+	detail.SetMeta("2026", "", "4 TRACKS")
+	if detail.MetaCount() != 2 || detail.Meta[0] != "2026" || detail.Meta[1] != "4 TRACKS" {
+		t.Fatalf("SetMeta must skip empty entries: %+v", detail.Meta)
+	}
+	detail.AddMeta("")
+	if detail.MetaCount() != 2 {
+		t.Fatalf("AddMeta must ignore empty items")
+	}
+	detail.AddMeta("EXTRA")
+	if detail.MetaCount() != 3 {
+		t.Fatalf("AddMeta failed: %+v", detail.Meta)
+	}
+	detail.ClearMeta()
+	if detail.MetaCount() != 0 {
+		t.Fatalf("ClearMeta failed")
+	}
+	if idx := detail.AddAction("PLAY", ButtonPrimary); idx != 0 {
+		t.Fatalf("first AddAction index = %d", idx)
+	}
+	if idx := detail.AddAction("SHARE", ButtonSecondary); idx != 1 || detail.ActionCount() != 2 {
+		t.Fatalf("second AddAction wrong: %+v", detail.Actions)
+	}
+	detail.ClearActions()
+	if detail.ActionCount() != 0 {
+		t.Fatalf("ClearActions failed")
+	}
+	coverImg := image.NewNRGBA(image.Rect(0, 0, 2, 2))
+	detail.SetCoverImage(coverImg)
+	if detail.CoverImage != coverImg || detail.CoverProgress != 0 {
+		t.Fatalf("SetCoverImage default progress must wait for host: %+v", detail)
+	}
+	detail.SetCoverProgress(2)
+	if detail.CoverProgress != 1 {
+		t.Fatalf("cover progress must clamp to 1")
+	}
+	detail.SetCoverProgress(-1)
+	if detail.CoverProgress != 0 {
+		t.Fatalf("cover progress must clamp to 0")
+	}
+	reducedDetail := NewDetailHeader(DefaultTheme().WithReducedMotion(true), "T", "D")
+	reducedDetail.SetCoverImage(coverImg)
+	if reducedDetail.CoverProgress != 1 {
+		t.Fatalf("reduced motion must settle cover progress to 1")
+	}
+	reducedDetail.SetCoverImage(nil)
+	if reducedDetail.CoverImage != nil || reducedDetail.CoverProgress != 0 {
+		t.Fatalf("clearing cover image must restore placeholder state")
+	}
+
+	panel := NewContentPanel(theme, "TITLE", "BODY")
+	if panel.Title != "TITLE" || panel.Body != "BODY" || panel.Align != ContentAlignLeft ||
+		panel.ActionCount() != 0 || panel.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("content panel defaults wrong: %+v", panel)
+	}
+	if idx := panel.AddAction("PRIMARY", ButtonPrimary); idx != 0 || panel.ActionCount() != 1 {
+		t.Fatalf("content panel AddAction wrong")
+	}
+	panel.ClearActions()
+	if panel.ActionCount() != 0 {
+		t.Fatalf("content panel ClearActions failed")
+	}
+
+	text := NewSkeleton(theme, SkeletonText)
+	block := NewSkeleton(theme, SkeletonBlock)
+	circle := NewSkeleton(theme, SkeletonCircle)
+	if text.Kind != SkeletonText || text.ShimmerProgress != 0 || text.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("skeleton defaults wrong: %+v", text)
+	}
+	if tw, th := text.PreferredSize(); tw != skeletonTextWidth || th != skeletonTextHeight {
+		t.Fatalf("text skeleton preferred size = %dx%d", tw, th)
+	}
+	if bw, bh := block.PreferredSize(); bw != skeletonBlockWidth || bh != skeletonBlockHeight {
+		t.Fatalf("block skeleton preferred size = %dx%d", bw, bh)
+	}
+	if cw, ch := circle.PreferredSize(); cw != skeletonCircleSize || ch != skeletonCircleSize {
+		t.Fatalf("circle skeleton preferred size = %dx%d", cw, ch)
+	}
+	text.Width = 120
+	text.Height = 20
+	if tw, th := text.PreferredSize(); tw != 120 || th != 20 {
+		t.Fatalf("skeleton explicit size override wrong: %dx%d", tw, th)
+	}
+	circle.Width = 64
+	if cw, ch := circle.PreferredSize(); cw != 64 || ch != 64 {
+		t.Fatalf("circle width-only override must stay square: %dx%d", cw, ch)
+	}
+	if r := skeletonRadius(SkeletonText, RadiusModeDefault, 100, 12); r != float64(RadiusSM) {
+		t.Fatalf("text skeleton default radius = %v", r)
+	}
+	if r := skeletonRadius(SkeletonText, RadiusModeSubtle, 100, 12); r != float64(RadiusSubtleControl) {
+		t.Fatalf("text skeleton subtle radius = %v", r)
+	}
+	if r := skeletonRadius(SkeletonText, RadiusModeNone, 100, 12); r != 0 {
+		t.Fatalf("text skeleton none radius = %v", r)
+	}
+	if r := skeletonRadius(SkeletonBlock, RadiusModeDefault, 200, 100); r != float64(RadiusLG) {
+		t.Fatalf("block skeleton default radius = %v", r)
+	}
+	if r := skeletonRadius(SkeletonBlock, RadiusModeSubtle, 200, 100); r != float64(RadiusSubtlePanel) {
+		t.Fatalf("block skeleton subtle radius = %v", r)
+	}
+	if r := skeletonRadius(SkeletonCircle, RadiusModeNone, 40, 40); r != 20 {
+		t.Fatalf("circle skeleton must stay circular, got %v", r)
+	}
+	text.SetShimmerProgress(2)
+	if text.ShimmerProgress != 1 {
+		t.Fatalf("shimmer progress must clamp to 1")
+	}
+	text.SetShimmerProgress(-1)
+	if text.ShimmerProgress != 0 {
+		t.Fatalf("shimmer progress must clamp to 0")
+	}
+
+	spinner := NewSpinner(theme, SpinnerPrism)
+	if spinner.Variant != SpinnerPrism || spinner.Size != spinnerDefaultSize ||
+		spinner.StrokeWidth != spinnerDefaultStroke || spinner.Angle != 0 ||
+		spinner.Progress != 0 || spinner.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("spinner defaults wrong: %+v", spinner)
+	}
+	if sw, sh := spinner.PreferredSize(); sw != 24 || sh != 24 {
+		t.Fatalf("spinner preferred size = %dx%d", sw, sh)
+	}
+	spinner.SetSize(16)
+	if sw, sh := spinner.PreferredSize(); spinner.Size != 16 ||
+		spinner.StrokeWidth != spinnerSmallStroke || sw != 16 || sh != 16 {
+		t.Fatalf("spinner small size wrong: %+v", spinner)
+	}
+	spinner.SetSize(32)
+	if spinner.Size != spinnerLargeSize || spinner.StrokeWidth != spinnerLargeStroke {
+		t.Fatalf("spinner large size wrong: %+v", spinner)
+	}
+	if spinnerStrokeForSize(20) != 3 || spinnerStrokeForSize(0) != 1 {
+		t.Fatalf("spinner derived stroke wrong")
+	}
+
+	// ContainerMode inheritance and local overrides for detail header and content panel.
+	onTheme := theme.WithContainerMode(ContainerOn)
+	off := ContainerOff
+	holders := []struct {
+		name string
+		c    *Component
+	}{
+		{"detailHeader", &NewDetailHeader(onTheme, "T", "D").Component},
+		{"contentPanel", &NewContentPanel(onTheme, "T", "B").Component},
+	}
+	for _, tc := range holders {
+		if tc.c.EffectiveContainerMode() != ContainerOn {
+			t.Fatalf("%s must inherit theme container on", tc.name)
+		}
+		tc.c.SetContainerModeOverride(&off)
+		if tc.c.EffectiveContainerMode() != ContainerOff {
+			t.Fatalf("%s local container off override wrong", tc.name)
+		}
+		tc.c.SetContainerModeOverride(nil)
+		if tc.c.EffectiveContainerMode() != ContainerOn {
+			t.Fatalf("%s clearing container override must follow theme", tc.name)
+		}
+	}
+
+	// Local surface/transparency/radius overrides and reduced fallback for all four.
+	blurTheme := DefaultTheme().WithBackdropBlurAvailable(true)
+	components := []struct {
+		name string
+		c    *Component
+	}{
+		{"detailHeader", &NewDetailHeader(blurTheme, "T", "D").Component},
+		{"contentPanel", &NewContentPanel(blurTheme, "T", "B").Component},
+		{"skeleton", &NewSkeleton(blurTheme, SkeletonBlock).Component},
+		{"spinner", &NewSpinner(blurTheme, SpinnerPrism).Component},
+	}
+	for _, tc := range components {
+		if style := tc.c.ResolveSurfaceStyle(); !style.Translucent {
+			t.Fatalf("%s should resolve translucent with backdrop available", tc.name)
+		}
+		mica := SurfaceMica
+		tc.c.SetSurfaceModeOverride(&mica)
+		if tc.c.EffectiveSurfaceMode() != SurfaceMica {
+			t.Fatalf("%s local surface override wrong", tc.name)
+		}
+		tc.c.SetSurfaceModeOverride(nil)
+		if tc.c.EffectiveSurfaceMode() != SurfaceFrosted {
+			t.Fatalf("%s clearing surface override must follow theme", tc.name)
+		}
+		tr := TransparencyReduced
+		tc.c.SetTransparencyOverride(&tr)
+		if tc.c.EffectiveTransparency() != TransparencyReduced {
+			t.Fatalf("%s local transparency override wrong", tc.name)
+		}
+		if style := tc.c.ResolveSurfaceStyle(); style.Translucent || style.FillOpacity != 1 || style.BlurRadius != 0 {
+			t.Fatalf("%s reduced transparency must force opaque fallback: %+v", tc.name, style)
+		}
+		tc.c.SetTransparencyOverride(nil)
+		subtle := RadiusModeSubtle
+		tc.c.SetRadiusModeOverride(&subtle)
+		if tc.c.EffectiveRadius(ShapePanel) != RadiusSubtlePanel ||
+			tc.c.EffectiveRadius(ShapeControl) != RadiusSubtleControl ||
+			tc.c.EffectiveRadius(ShapeMicro) != RadiusSubtleMicro {
+			t.Fatalf("%s subtle radius override wrong", tc.name)
+		}
+		none := RadiusModeNone
+		tc.c.SetRadiusModeOverride(&none)
+		if tc.c.EffectiveRadius(ShapePanel) != RadiusNone {
+			t.Fatalf("%s none radius override wrong", tc.name)
+		}
+		tc.c.SetRadiusModeOverride(nil)
+		if tc.c.EffectiveRadius(ShapePanel) != RadiusXL {
+			t.Fatalf("%s clearing radius override must follow theme", tc.name)
+		}
+	}
+	reducedTheme := blurTheme.WithReducedTransparency(true)
+	reducedComps := []struct {
+		name string
+		c    *Component
+	}{
+		{"detailHeader", &NewDetailHeader(reducedTheme, "T", "D").Component},
+		{"contentPanel", &NewContentPanel(reducedTheme, "T", "B").Component},
+		{"skeleton", &NewSkeleton(reducedTheme, SkeletonBlock).Component},
+		{"spinner", &NewSpinner(reducedTheme, SpinnerPrism).Component},
+	}
+	for _, tc := range reducedComps {
+		style := tc.c.ResolveSurfaceStyle()
+		if style.Translucent || style.FillOpacity != 1 || style.BlurRadius != 0 {
+			t.Fatalf("%s ReducedTransparency theme fallback wrong: %+v", tc.name, style)
+		}
+	}
+	if NewDetailHeader(blurTheme, "T", "D").ResolveSurfaceStyle() !=
+		NewDetailHeader(blurTheme.WithContainerMode(ContainerOn), "T", "D").ResolveSurfaceStyle() {
+		t.Fatalf("container switch must not change detail header surface resolution")
+	}
+	if NewContentPanel(blurTheme, "T", "B").ResolveSurfaceStyle() !=
+		NewContentPanel(blurTheme.WithContainerMode(ContainerOn), "T", "B").ResolveSurfaceStyle() {
+		t.Fatalf("container switch must not change content panel surface resolution")
+	}
+
+	// Density pairing: container padding affects preferred sizes, cover size stays fixed.
+	density := obj(t, tokens["density"])
+	for _, tc := range []struct {
+		key     string
+		density Density
+	}{
+		{"compact", DensityCompact},
+		{"comfortable", DensityComfortable},
+		{"spacious", DensitySpacious},
+	} {
+		info := obj(t, density[tc.key])
+		cardPadding := int(num(t, info["cardPadding"]))
+		th := DefaultTheme().WithDensity(tc.density)
+		inset := CardChrome + cardPadding
+		dh := NewDetailHeader(th, "TITLE", "SHORT")
+		dhw, dhh := dh.PreferredSize()
+		checkInt(t, "detailPreferredWidth."+tc.key, dhw, detailPreferredInnerWidth+inset*2)
+		if dhh < detailCoverSize+inset*2 {
+			t.Fatalf("detail preferred height too small for %s: %d", tc.key, dhh)
+		}
+		cp := NewContentPanel(th, "TITLE", "BODY")
+		cpw, cph := cp.PreferredSize()
+		checkInt(t, "contentPanelPreferredWidth."+tc.key, cpw, contentPanelPreferredWidth+inset*2)
+		if cph <= inset*2 {
+			t.Fatalf("content panel preferred height too small for %s: %d", tc.key, cph)
+		}
 	}
 }
