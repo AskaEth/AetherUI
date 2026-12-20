@@ -74,6 +74,7 @@
 
   function mountTimedText(root, player, options = {}) {
     const {
+      align: requestedAlign = 'left',
       textKey = 'timedText',
       heading = '同步文本',
       ariaLabel = heading,
@@ -84,6 +85,7 @@
     } = options;
     const audio = player.audio;
     const card = element('section', 'ae-timed-text ae-card');
+    card.setAttribute('data-ae-align', ['left', 'center', 'right'].includes(requestedAlign) ? requestedAlign : 'left');
     const header = element('div', 'ae-timed-text-header');
     const follow = element('button', 'ae-btn ae-btn-sm ae-btn-ghost');
     follow.type = 'button';

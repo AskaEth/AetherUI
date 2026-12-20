@@ -124,16 +124,17 @@
   touch-action: pan-y;
   --played: 0%;
   --buffered: none;
-  --ae-track-fill: linear-gradient(to right, var(--ae-primary) var(--played), transparent var(--played)),
-                   var(--buffered), var(--ae-border);
+  --ae-transport-track: linear-gradient(to right, var(--ae-primary) var(--played), transparent var(--played)),
+                         var(--buffered), transparent;
 }
-@media not (forced-colors: active) {
-  .ae-transport .ae-range::-webkit-slider-runnable-track { background: var(--ae-track-fill); }
-  .ae-transport .ae-range::-moz-range-track { background: var(--ae-track-fill); }
-  .ae-transport .ae-range::-moz-range-progress { background: transparent; }
-}
+.ae-transport .ae-range::-webkit-slider-runnable-track { background: var(--ae-transport-track); }
+.ae-transport .ae-range::-moz-range-track { background: var(--ae-transport-track); }
+.ae-transport .ae-range::-moz-range-progress { background: transparent; }
 @supports (color: color-mix(in srgb, blue, white)) {
   .ae-transport .ae-range { --ae-buffer-ink: color-mix(in srgb, var(--ae-line) 58%, var(--ae-border)); }
+}
+@media (prefers-contrast: more) {
+  .ae-transport .ae-range { --ae-buffer-ink: var(--ae-text); }
 }
 .ae-transport-sound.is-muted .ae-range { opacity: .6; }
 
@@ -179,4 +180,19 @@
 }
 @media (forced-colors: active) {
   .ae-transport-controls .ae-btn::after { forced-color-adjust: none; background: ButtonText; }
+  .ae-transport .ae-range {
+    --ae-buffer-ink: GrayText;
+    --ae-transport-track: linear-gradient(to right, Highlight var(--played), transparent var(--played)),
+                          var(--buffered), transparent;
+  }
+  .ae-transport .ae-range::-webkit-slider-runnable-track,
+  .ae-transport .ae-range::-moz-range-track {
+    background: var(--ae-transport-track);
+    forced-color-adjust: none;
+  }
+  .ae-transport .ae-range::-webkit-slider-thumb,
+  .ae-transport .ae-range::-moz-range-thumb {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
 }
