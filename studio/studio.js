@@ -111,7 +111,8 @@
       ['Web / HTML、CSS、JS', '<code>web/v0.1.2_b</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/web/dist/</code> 静态运行时（离线 file://）与 npm 包 <code>@askaeth/aether-ui@0.1.2_b</code>'],
       ['JVM / Java 17、Swing', '<code>v0.1.0</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/jvm/</code> 零外部依赖源码包（包名 <code>aether.ui</code>），含 <code>AetherChart</code> / <code>AetherPathListEditor</code>、<code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code>、<code>AetherContentPanel</code> / <code>AetherDrawer</code> 与 <code>AetherSkeleton</code> / <code>AetherSpinner</code> 等组件，headless 验证 2229 项通过'],
       ['Go / Go 1.27 标准库', '<code>v0.1.0</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/go/</code> 零外部依赖源码包（包名 <code>aetherui</code>），含 <code>AetherDrawer</code> 等组件，<code>go vet</code> / <code>go test</code> 通过'],
-      ['tools / token-check', '<code>v0.1.0</code>', '<span class="ae-badge ae-tint-mist">工具 · 已实现</span>', 'Python 3 标准库只读令牌对齐校验；Web 474 + JVM 323 + Go 471 = 1268 项全部通过'],
+      ['Python / Python 3 标准库', '<code>v0.1.0</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/python/aether_ui/</code> 零外部依赖源码包（包名 <code>aether_ui</code>，标准库即时绘制），含 <code>GlassCard</code> / <code>AetherButton</code> / <code>AetherBadge</code> / <code>AetherSwitch</code> / <code>AetherLabel</code> / <code>AetherCheckbox</code> / <code>AetherRadio</code> / <code>AetherRadioGroup</code> / <code>AetherSlider</code> / <code>AetherProgress</code> / <code>AetherAlert</code> / <code>AetherTabs</code>，42 tests 通过'],
+      ['tools / token-check', '<code>v0.1.0</code>', '<span class="ae-badge ae-tint-mist">工具 · 已实现</span>', 'Python 3 标准库只读令牌对齐校验；Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过'],
       ['Apple / Swift、SwiftUI', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
       ['Android / Kotlin、Compose', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
       ['Windows / C#、WinUI', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
@@ -129,7 +130,7 @@
       ['减少透明度 reduced', `<code>${T.reducedTransparency.attributeValue}</code> 无障碍回退：blur ${T.reducedTransparency.blur}、fillOpacity ${T.reducedTransparency.fillOpacity}，优先于普通表面与透明度选择。`],
       ['折射强度', '可选屏幕空间/三维效果，不属于 surface 或 transparency；Web 侧仅 H5 玻璃方砖探索方向，不能宣称跨端通用实现。'],
       ['密度 / 圆角 / 空间姿态', `密度 ${Object.keys(T.density).join(' / ')}；圆角 ${Object.keys(T.radiusModes).join(' / ')}；空间姿态 Spatial 2D 默认关闭（spatial.enabled = ${String(T.spatial.enabled)}）。`],
-      ['容器表面 container', 'Web data-ae-container="on|off"（默认 off）；JVM ContainerMode OFF/ON（容器含 AetherContentPanel / AetherDrawer）；Go ContainerOff/ContainerOn（容器含 AetherDetailHeader / AetherContentPanel / AetherDrawer）；JVM / Go 的骨架与加载指示器为平面元素不绘制容器外壳；只控制容器型组件外壳，局部覆盖优先且不向普通子组件继承；控件与浮层保持自身表面；不改变 surface / transparency / radius 与色卡。']
+      ['容器表面 container', 'Web data-ae-container="on|off"（默认 off）；JVM ContainerMode OFF/ON（容器含 AetherContentPanel / AetherDrawer）；Go ContainerOff/ContainerOn（容器含 AetherDetailHeader / AetherContentPanel / AetherDrawer）；Python ContainerMode OFF/ON（默认 OFF，GlassCard / AetherTabs 标签栏遵循容器开关）；JVM / Go 的骨架与加载指示器、Python 的普通控件为平面或自身表面元素不绘制容器外壳；只控制容器型组件外壳，局部覆盖优先且不向普通子组件继承；控件与浮层保持自身表面；不改变 surface / transparency / radius 与色卡。']
     ].map((axis, index) => `<div class="axis-card"><h4><span class="axis-num" aria-hidden="true">${index + 1}</span>${esc(axis[0])}</h4><p>${esc(axis[1])}</p></div>`).join('');
 
     return `<div class="view-stack">
@@ -140,13 +141,13 @@
       <div class="stat-grid">
         <div class="tile">
           <p class="stat-label">版本对应</p>
-          <p class="stat-value">language/v${esc(T.version)} → web/v0.1.2_b · JVM/Go 0.1.0</p>
-          <p class="stat-note">设计语言与平台库独立采用语义版本；Web 是首个参考实现，JVM 与 Go 以 0.1.0 独立实现同一基线。</p>
+          <p class="stat-value">language/v${esc(T.version)} → web/v0.1.2_b · JVM/Go/Python 0.1.0</p>
+          <p class="stat-note">设计语言与平台库独立采用语义版本；Web 是首个参考实现，JVM、Go 与 Python 以 0.1.0 独立实现同一基线。</p>
         </div>
         <div class="tile">
           <p class="stat-label">已实现平台</p>
-          <p class="stat-value">3 / 7</p>
-          <p class="stat-note">Web v0.1.2_b、JVM v0.1.0、Go v0.1.0；Apple、Android、Windows、Flutter 四个平台规划中、未开发。另有 tools/token-check 工具（Web 474 + JVM 323 + Go 471 = 1268 项全部通过）。</p>
+          <p class="stat-value">4 / 8</p>
+          <p class="stat-note">Web v0.1.2_b、JVM v0.1.0、Go v0.1.0、Python v0.1.0；Apple、Android、Windows、Flutter 四个平台规划中、未开发。另有 tools/token-check 工具（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过）。</p>
         </div>
         <div class="tile">
           <p class="stat-label">嵌入快照内容</p>
@@ -162,7 +163,7 @@
 
       <section class="ae-card ae-tint-mist studio-section">
         <div class="section-heading"><h3>版本对应</h3><span class="ae-badge">language/v${esc(T.version)}</span></div>
-        <p class="section-intro">共享的设计语言版本与平台库版本分别声明，例如 <code>language/v${esc(T.version)}</code> 对应 <code>web/v0.1.2_b</code> 与 JVM / Go 的 <code>0.1.0</code>；各端可按需采纳，不要求同时发布。仓库已打标签为 <code>language/v0.1.0</code>、<code>web/v0.1.2_b</code>；JVM、Go 与 tools 当前版本 <code>0.1.0</code> 以源码包交付。</p>
+        <p class="section-intro">共享的设计语言版本与平台库版本分别声明，例如 <code>language/v${esc(T.version)}</code> 对应 <code>web/v0.1.2_b</code> 与 JVM / Go / Python 的 <code>0.1.0</code>；各端可按需采纳，不要求同时发布。仓库已打标签为 <code>language/v0.1.0</code>、<code>web/v0.1.2_b</code>；JVM、Go、Python 与 tools 当前版本 <code>0.1.0</code> 以源码包交付。</p>
         <div class="platform-status-list" aria-label="版本对应与平台状态">${versionRows}</div>
       </section>
 
@@ -183,7 +184,7 @@
 
       <section class="ae-card ae-tint-peach studio-section">
         <div class="section-heading"><h3>独立外观控制轴与容器表面开关</h3><span class="ae-badge">不得互为别名</span></div>
-        <p class="section-intro">这些控制轴相互独立，一个轴的值变化不应意外改变其他轴；显式局部设置优先于对应全局视觉设置，系统/应用级无障碍回退优先于两者。容器表面开关 Web / JVM / Go 三端一致默认关闭；Studio 本页为保持结构卡片、表格与表面预览可见，在根级设置 <code>data-ae-container="on"</code>，不属于共享默认值。</p>
+        <p class="section-intro">这些控制轴相互独立，一个轴的值变化不应意外改变其他轴；显式局部设置优先于对应全局视觉设置，系统/应用级无障碍回退优先于两者。容器表面开关 Web / JVM / Go / Python 四端一致默认关闭；Studio 本页为保持结构卡片、表格与表面预览可见，在根级设置 <code>data-ae-container="on"</code>，不属于共享默认值。</p>
         <div class="axis-grid">${axes}</div>
       </section>
 
@@ -192,8 +193,8 @@
         ${alertBox('只读阶段不提供编辑、导出或 token 转换。顶部的主题、色卡、表面、透明度、圆角与密度只切换本页查看状态（写入根级 <code>data-ae-*</code> 属性），不会修改嵌入快照、共享 token 或任何平台实现。')}
         <ul class="plain-list" style="margin-top:.8rem">
           <li><span>令牌</span><span>浏览颜色、五套色卡、材质与光照、表面模式、透明度档位、圆角、密度、字体排版与动效；点击色卡可立即预览。</span></li>
-          <li><span>平台映射</span><span>查看 Web v0.1.2_b、JVM v0.1.0 与 Go v0.1.0 的已实现映射、组件覆盖、验证方式与已知限制，tools/token-check 对齐工具，以及 Apple / Android / Windows / Flutter 的规划方向示例与原生 API 对应，明确未开发状态。</span></li>
-          <li><span>差异与边界</span><span>查看共享语义契约与平台适配层边界、容器表面开关三端语义、Web 属性与 CSS 变量映射、无障碍与降级差异、Spatial 与透明折砖实验轴，以及只读阶段范围。</span></li>
+          <li><span>平台映射</span><span>查看 Web v0.1.2_b、JVM v0.1.0、Go v0.1.0 与 Python v0.1.0 的已实现映射、组件覆盖、验证方式与已知限制，tools/token-check 对齐工具，以及 Apple / Android / Windows / Flutter 的规划方向示例与原生 API 对应，明确未开发状态。</span></li>
+          <li><span>差异与边界</span><span>查看共享语义契约与平台适配层边界、容器表面开关四端语义、Web 属性与 CSS 变量映射、无障碍与降级差异、Spatial 与透明折砖实验轴，以及只读阶段范围。</span></li>
         </ul>
       </section>
     </div>`;
@@ -519,11 +520,12 @@
     { name: 'Web / HTML、CSS、JavaScript', version: 'web/v0.1.2_b', status: 'implemented', note: 'platforms/web/dist/ 静态分发与 npm 包 @askaeth/aether-ui@0.1.2_b，可直接 file:// 打开' },
     { name: 'JVM / Java 17、Swing', version: 'v0.1.0', status: 'implemented', note: 'platforms/jvm/ 零外部依赖源码包（aether.ui）；ContainerMode、布局外壳、Menu / Table / CodeCard / Chart / PathListEditor、EmptyState / Stat / Summary / DetailHeader、ContentPanel / Drawer、Skeleton / Spinner 与高级控件；headless 验证 2229 项通过' },
     { name: 'Go / Go 1.27 标准库', version: 'v0.1.0', status: 'implemented', note: 'platforms/go/ 零外部依赖源码包（aetherui）；ContainerMode、布局外壳、Menu、Table、CodeCard / Chart、EmptyState / Stat / Summary / DetailHeader / ContentPanel / Drawer / PathListEditor、Skeleton / Spinner 与基础/高级绘制控件；go vet / go test 通过' },
+    { name: 'Python / Python 3 标准库', version: 'v0.1.0', status: 'implemented', note: 'platforms/python/aether_ui/ 零外部依赖源码包（aether_ui）；ContainerMode、tokens / theme / palette / surface / render / font、GlassCard / Button / Badge / Switch / Label / Checkbox / Radio / RadioGroup / Slider / Progress / Alert / Tabs、showcase PNG 导出；42 tests 通过' },
     { name: 'Apple / Swift、SwiftUI', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
     { name: 'Android / Kotlin、Compose', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
     { name: 'Windows / C#、WinUI', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
     { name: 'Flutter / Dart', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
-    { name: 'tools/token-check / Python 3', version: 'v0.1.0', status: 'tool', note: '只读令牌对齐校验工具；Web 474 + JVM 323 + Go 471 = 1268 项全部通过' }
+    { name: 'tools/token-check / Python 3', version: 'v0.1.0', status: 'tool', note: '只读令牌对齐校验工具；Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过' }
   ];
 
   const IMPLEMENTED_PLATFORM_COUNT = PLATFORM_SUMMARY.filter(item => item.status === 'implemented').length;
@@ -589,6 +591,30 @@
     note: '详细 API、绘制核心与用法见 <code>platforms/go/README.md</code>。'
   };
 
+  const PYTHON_PLATFORM = {
+    id: 'python',
+    name: 'Python',
+    stack: 'Python 3 · 标准库',
+    version: 'v0.1.0',
+    tint: 'ae-tint-mist',
+    meta: `对应设计语言 <code>language/v${esc(T.version)}</code>，本包版本 <code>0.1.0</code>；<code>platforms/python/aether_ui/</code> 源码包，包名 <code>aether_ui</code>，Python 3 + 仅标准库，零第三方依赖。独立实现，不导入 Web / JVM / Go 运行时；所有数值在 <code>tokens.py</code> / <code>palette.py</code> 中标注 token 来源，测试用 <code>unittest</code> 直接读取 <code>../../foundations/tokens.json</code> 逐项校验。`,
+    rows: [
+      ['语言与工具链', 'Python 3 + 仅标准库，零第三方依赖；包名 <code>aether_ui</code>；<code>platforms/python/aether_ui/</code> 源码包', '模块：<code>tokens</code> / <code>theme</code> / <code>palette</code> / <code>color</code> / <code>surface</code> / <code>render</code> / <code>font</code> / <code>easing</code> / <code>components</code> / <code>controls</code> / <code>showcase</code>；无需安装，直接 <code>from aether_ui import ...</code>；测试要求工作树内存在 <code>../../foundations/tokens.json</code>，并含 SPDX 头与零第三方依赖检查'],
+      ['默认值与外观轴', '<code>default_theme()</code> / <code>DarkTheme()</code> / <code>Theme</code> 不可变配置；<code>ThemeMode</code> light / dark；含主题、色卡、密度、表面、透明、圆角、容器开关与无障碍标志', '默认 light / default / comfortable / frosted / mica / default；<code>container_mode</code> 默认 <code>ContainerMode.OFF</code>；<code>with_*</code> 返回副本'],
+      ['颜色与色卡', '<code>PaletteName</code>（5 套）、<code>Palette</code> / <code>PaletteColor</code> / <code>palette_color</code>、<code>ColorRole</code>（26 个角色）；<code>PALETTE_HEX</code> 为 5×2×26 色值表', '5 色卡 × 2 主题 × 26 角色 = 260 色值；含 <code>actionTint</code> 与 4 个数据色；未知色卡回退 <code>default</code>；主题与色卡独立；<code>color.py</code> 提供 <code>Color</code>、<code>parse_hex</code>、<code>with_alpha</code>、<code>mix</code>、<code>composite_over</code> 与 WCAG 对比度'],
+      ['表面解析与嵌套', '<code>SurfaceMode</code> solid / mica / frosted / ultra；<code>resolve_surface</code>（别名 <code>ResolveSurface</code>）组合表面模式 × 透明档 × 无障碍回退；<code>NESTED_MAX_DEPTH</code> 3 层（12%/18%/22%）', '半透明需同时满足 <code>backdrop_blur_available</code>、未开启 <code>reduced_transparency</code>、透明档非 <code>reduced</code>、表面模式非 <code>solid</code>；否则实色回退（fill 1、blur 0）；<code>GlassCard.nesting_depth</code> 最多 3 层，局部 surface 覆盖时跳过自动分层'],
+      ['透明度与回退', '<code>TransparencyLevel</code> mica / frosted / ultra / <code>REDUCED</code>；<code>Theme.with_reduced_transparency(True)</code>、<code>with_backdrop_blur_available(...)</code>', '<code>reduced</code> 使用 mica 洗色参数；语义操作/状态面取 <code>max(mode.controlOpacity, level.stateOpacity)</code>；局部覆盖置 <code>None</code> 恢复跟随；默认 <code>backdrop_blur_available=False</code> → 实色填充'],
+      ['容器表面开关', '<code>ContainerMode</code>：<code>OFF</code>（默认）/ <code>ON</code>（键 <code>off</code> / <code>on</code>，<code>IntEnum</code>）；<code>Theme.with_container_mode(ContainerMode.ON)</code>、<code>Theme.with_container_override(mode)</code>、<code>resolve_container_mode(theme, override)</code>（别名 <code>ResolveContainerMode</code>）；<code>Component.set_container_mode_override(mode)</code> 局部覆盖，<code>None</code> 恢复跟随', '仅 <code>GlassCard</code> 与 <code>AetherTabs</code> 标签栏遵循容器开关；OFF 时不绘制背景 / 115° 洗色 / 高光 / 模糊与阴影，保留 <code>Rect</code> / <code>preferred_size()</code> 与内部状态；<code>AetherTabs</code> 仍绘制选中标签自身表面与主色下划线；不参与 <code>resolve_surface</code>，不改变 surface / transparency / radius 与色卡；不向嵌套容器或普通子组件继承；<code>AetherButton</code> / <code>AetherBadge</code> / <code>AetherSwitch</code> / <code>AetherLabel</code> 等控件保持自身表面'],
+      ['圆角与密度', '<code>RadiusMode</code> default / subtle / none；<code>RadiusShape</code> panel/control/micro：24/12/8、10/6/3、0；<code>Density</code> compact 36/16、comfortable 40/24、spacious 44/32；<code>SPACING</code> 4/8/12/16/24/32/48', '局部 <code>set_radius_mode_override</code> 等优先于主题，<code>None</code> 恢复跟随；控件尺寸从 token 派生（如 <code>CHECKBOX_*</code> / <code>RADIO_*</code> / <code>SLIDER_*</code> / <code>PROGRESS_*</code> / <code>ALERT_*</code> / <code>TABS_*</code>）'],
+      ['排版与动效', '<code>TypographyRole</code> 6 角色、<code>FONT_CANDIDATES</code>；内置 5×7 位图字体（ASCII，小写映射大写；非 ASCII 占位方框）；<code>MOTION_*</code>、<code>ease</code> / <code>release_ease</code> 三次贝塞尔：fast 140ms、slow 220ms、reduced 0、按压缩放 .98 · 80ms', '标准库不含字体光栅器；无自动换行；<code>press()</code> / <code>release()</code> / <code>toggle()</code> / <code>move_selection()</code> 等只做确定性状态切换，过渡进度由宿主驱动'],
+      ['绘制核心与材质', '基于纯标准库：<code>Canvas</code> RGBA <code>bytearray</code>、抗锯齿圆角 SDF 蒙版、单向柔影、115° 三停靠 wash、左上高光、焦点环、环境背景，<code>zlib</code> / <code>struct</code> 手写 PNG 编码器；<code>HIGHLIGHT_*</code>、<code>AMBIENT_*</code>、<code>tint_pair</code>、<code>CONTROL_GLASS_*</code>、<code>action_ink</code> / <code>danger_ink</code> / <code>track_ink</code>', '无实线边框与内阴影；<code>blur_radius</code> 作为逻辑参考值保留；<code>Canvas.save_png</code> / <code>encode_png</code> 输出标准 PNG'],
+      ['组件覆盖', '<code>GlassCard</code>、<code>AetherButton</code>（PRIMARY / SECONDARY / DANGER）、<code>AetherBadge</code>（NEUTRAL / SUCCESS / WARNING / DANGER）、<code>AetherSwitch</code>、<code>AetherLabel</code>；交互控件：<code>AetherCheckbox</code>（别名 <code>AetherCheck</code>）、<code>AetherRadio</code> + <code>AetherRadioGroup</code>、<code>AetherSlider</code>、<code>AetherProgress</code>、<code>AetherAlert</code>（INFO / SUCCESS / WARNING / DANGER）、<code>AetherTabs</code>', '所有组件内嵌 <code>Component</code>，支持局部 surface / transparency / radius / container 覆盖；另提供 showcase 导出：<code>python3 -m aether_ui.showcase --out build/showcase.png</code>（支持 <code>--out/-o &lt;path|-&gt;</code>、<code>--dark</code>、<code>--fallback</code>、<code>--palette &lt;default|ice|blush|twilight|midnight&gt;</code>，等价入口 <code>python3 -m aether_ui</code>，默认开启静态半透明近似）'],
+      ['验证方式', '<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code>，42 tests 通过', '<code>test_tokens.py</code> / <code>test_render.py</code> / <code>test_controls.py</code> 直接读取 <code>../../foundations/tokens.json</code> 校验 5×2×26 = 260 色值与 token 参数（含表面、透明、嵌套、<code>ContainerMode</code>、SPDX 头与零第三方依赖检查），并做组件像素、状态字段、局部覆盖、reduced 回退、showcase 参数与 PNG 编码断言'],
+      ['已知限制', '即时绘制库，无事件循环与动画计时器；无鼠标 / 键盘事件分发、焦点遍历或拖拽；位图字体仅 ASCII（小写映射大写，非 ASCII 占位方框，普通控件无自动换行）；无真实背景模糊与背景采样（<code>with_backdrop_blur_available(True)</code> 仅静态近似，默认实色回退）', '组件子集：<code>AetherTextField</code> / <code>AetherTextArea</code> / <code>AetherSelect</code> / <code>AetherMenu</code> / <code>AetherTable</code> / <code>AetherCodeCard</code> / <code>AetherChart</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDialog</code> / <code>AetherToast</code> / <code>AetherDrawer</code> / <code>AetherPathListEditor</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code> 等高阶组件未实现；<code>Canvas</code> 无撤销、图层树、文本选择、滚动或通用命中测试（仅 <code>AetherTabs.tab_index_at</code> 局部坐标命中）；<code>AetherAlert</code> 为静态提示条；<code>AetherTabs</code> 不内嵌内容面板；不保证与 Web / JVM / Go 逐像素一致；Spatial 2D 尚未实现']
+    ],
+    note: '验证记录：<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> → <code>Ran 42 tests ... OK</code>；<code>build/</code> 与 <code>__pycache__</code> 产物已忽略并清理，不提交。详细映射与用法见 <code>platforms/python/README.md</code>。'
+  };
+
   const TOOL_CHECK = {
     id: 'token-check',
     name: 'tools/token-check',
@@ -599,7 +625,8 @@
       ['Web', '<code>platforms/web/dist/aether-tokens.css</code>、<code>aether-palettes.css</code>', '474 项', '主题色角色与 <code>--ae-*</code> 变量、圆角、spatial、动效、密度、高光/光照/环境染色、控制玻璃、减少透明度、透明度三档、表面四档与嵌套层、五套色卡 260 色值、定向阴影'],
       ['JVM', '<code>Tokens.java</code>、<code>PaletteValues.java</code>', '323 项', '名称/版本/默认常量、圆角、间距、高光、光照、环境染色、控制玻璃、减少透明度、嵌套层、明暗/浮起/定向阴影、角色顺序与 260 色值'],
       ['Go', '<code>tokens.go</code>、<code>palette_data.go</code>', '471 项', '版本、默认回退值、枚举顺序、圆角/间距/高光/光照/环境染色/控制玻璃/减少透明度/嵌套层、表面四档、密度、排版、动效、阴影、透明度三档与 <code>reduced</code>、260 色值'],
-      ['汇总', '<code>python3 tools/token-check/check.py</code>', '1268 项', 'Web 474 + JVM 323 + Go 471 = 1268 项，全部通过（通过 1268、失败 0，退出码 0）；动态发现 <code>platforms/</code> 子目录，缺少校验器的平台跳过并报告，不阻断退出码']
+      ['Python', '<code>platforms/python/aether_ui/tokens.py</code>、<code>theme.py</code>', '546 项', '基于标准库 <code>ast</code> 静态解析（不导入执行）；版本与 <code>tokens.json</code> 对齐、枚举顺序、回退值、圆角/间距/高光/光照/环境染色/控制玻璃/减少透明度/嵌套层、表面四档、密度、排版、动效、阴影、透明度三档与 <code>reduced</code>、<code>ContainerMode</code>（<code>off</code> / <code>on</code>）与 <code>Theme</code> 默认字段、260 色值'],
+      ['汇总', '<code>python3 tools/token-check/check.py</code>', '1814 项', 'Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项，全部通过（通过 1814、失败 0，退出码 0）；动态发现 <code>platforms/</code> 子目录，缺少校验器的平台跳过并报告，不阻断退出码']
     ],
     note: '支持 <code>--json</code> 输出完整 JSON 报告、<code>--root PATH</code> 指定仓库根；发现不一致或目标文件缺失时退出码为 1。Studio 只读展示该工具的检查项与结果，不执行脚本、不写文件。'
   };
@@ -753,12 +780,12 @@
     return `<div class="view-stack">
       <header class="view-head">
         <h2>平台映射</h2>
-        <p>各平台用自己的语言、工具链和系统原语实现共享语义。当前已交付并实测 Web v0.1.2_b、JVM v0.1.0 与 Go v0.1.0 三个平台实现，并由 tools/token-check 统一核对三端令牌（Web 474 + JVM 323 + Go 471 = 1268 项全部通过）；Apple、Android、Windows、Flutter 仅列出设计方向示例与原生 API 对应，尚未开发。</p>
+        <p>各平台用自己的语言、工具链和系统原语实现共享语义。当前已交付并实测 Web v0.1.2_b、JVM v0.1.0、Go v0.1.0 与 Python v0.1.0 四个平台实现，并由 tools/token-check 统一核对四端令牌（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过）；Apple、Android、Windows、Flutter 仅列出设计方向示例与原生 API 对应，尚未开发。</p>
       </header>
       <section class="ae-card ae-tint-mist studio-section">
         <div class="section-heading"><h3>平台状态总览</h3><span class="ae-badge ae-success">已实现 ${IMPLEMENTED_PLATFORM_COUNT} / ${PLATFORM_TOTAL_COUNT} 平台 · 工具 1</span></div>
         <div class="platform-status-list" aria-label="平台实现状态">${summaryRows}</div>
-        ${alertBox('已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.1.2_b</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2229 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）与 Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 = 1268 项全部通过。Apple、Android、Windows、Flutter 的条目是设计方向示例，不代表已开发、已发布或已选定交付顺序。')}
+        ${alertBox('已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.1.2_b</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2229 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）与 Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））以及 Python 3 标准库 <code>v0.1.0</code>（零第三方依赖 <code>aether_ui</code>，<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> 42 tests 通过，含 260 色值、组件像素 / 状态字段 / 局部覆盖 / reduced 回退 / showcase 参数断言）；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过。Apple、Android、Windows、Flutter 的条目是设计方向示例，不代表已开发、已发布或已选定交付顺序。')}
       </section>
       <section class="ae-card studio-section platform-section">
         <div class="platform-top">
@@ -776,6 +803,7 @@
       </section>
       ${renderImplementedPlatform(JVM_PLATFORM, 'JVM 验证与已知限制')}
       ${renderImplementedPlatform(GO_PLATFORM, 'Go 验证与已知限制')}
+      ${renderImplementedPlatform(PYTHON_PLATFORM, 'Python 验证与已知限制')}
       ${renderToolCheckCard()}
       ${PLANNED_PLATFORMS.map(renderPlannedPlatform).join('')}
     </div>`;
@@ -798,7 +826,7 @@
       [`减少透明度 <code>${esc(rt.attributeValue)}</code>`, `blur ${rt.blur}、fillOpacity ${rt.fillOpacity}、priority ${esc(rt.priority)}；优先于普通表面与透明度选择，局部玻璃选择不能覆盖。`],
       ['折射强度', `${esc(sm.refraction)}；可选的屏幕空间 / 三维效果，不属于 surface 或 transparency，Web 侧仅 H5 玻璃方砖探索方向。`],
       ['密度、圆角、空间姿态', `密度 ${Object.keys(T.density).join(' / ')}；圆角 ${Object.keys(T.radiusModes).join(' / ')}；空间姿态 spatial.enabled = ${String(sp.enabled)}（可选实验轴，默认关闭）。`],
-      [`容器表面 <code>data-ae-container</code> / ContainerMode`, `Web <code>data-ae-container="on|off"</code>（默认 <code>off</code>）；JVM <code>ContainerMode</code> OFF / ON；Go <code>ContainerOff</code> / <code>ContainerOn</code>。只控制容器型组件外壳，默认关闭；局部覆盖优先且不向普通子组件继承；控件与浮层保持自身表面；不影响 surface / transparency / radius 与色卡。`]
+      [`容器表面 <code>data-ae-container</code> / ContainerMode`, `Web <code>data-ae-container="on|off"</code>（默认 <code>off</code>）；JVM <code>ContainerMode</code> OFF / ON；Go <code>ContainerOff</code> / <code>ContainerOn</code>；Python <code>ContainerMode</code> <code>OFF</code> / <code>ON</code>（默认 OFF）。只控制容器型组件外壳，默认关闭；局部覆盖优先且不向普通子组件继承；控件与浮层保持自身表面；不影响 surface / transparency / radius 与色卡。`]
     ].map((axis, index) =>
       `<div class="axis-card"><h4><span class="axis-num" aria-hidden="true">${index + 1}</span>${axis[0]}</h4><p>${axis[1]}</p></div>`
     ).join('');
@@ -833,6 +861,7 @@
       ['Web / HTML、CSS、JS', '键盘焦点、读屏、<code>prefers-reduced-motion</code>、<code>prefers-reduced-transparency: reduce</code>、<code>prefers-contrast: more</code>、<code>forced-colors: active</code>、浏览器缩放与触屏', '无 <code>backdrop-filter</code> / <code>color-mix</code> → 实色；减少透明 / 高对比 / 强制颜色 → 关闭模糊使用实色；减少动效 → 0ms 与静态终态；容器表面开关默认 off，关闭时只移除容器外壳并保留布局 / 焦点 / 状态；<code>file://</code> 离线可用。'],
       ['JVM / Java 17、Swing', '宿主设置 <code>reducedTransparency</code> / <code>reducedMotion</code> / <code>highContrast</code>；组件提供键盘焦点、可访问名称与触发支持；headless 断言语义文字 / 底色对比 ≥ 4.5:1', 'Swing 无背景模糊：默认实色填充、模糊 0，保留面内洗色 / 高光 / 状态；<code>reducedTransparency</code> 与高对比强制实色、模糊 0（高对比关闭洗色、高光与柔影）；均不能绕过容器 OFF 的透明语义；未做完整读屏遍历验证。'],
       ['Go / Go 1.27 标准库', '无事件循环、读屏或系统偏好自动探测；焦点、键盘与读屏由宿主应用负责；渲染断言覆盖对比度、禁用、焦点与非法状态', '默认 <code>BackdropBlurAvailable=false</code> → 实色填充、模糊 0，保留 wash / 高光 / 状态；<code>WithBackdropBlurAvailable(true)</code> 仅静态近似；<code>reduced</code> 强制实色且模糊 0；容器 OFF 不改变表面回退。'],
+      ['Python / Python 3 标准库', '无事件循环、读屏或系统偏好自动探测；焦点、键盘与读屏由宿主应用负责；测试覆盖 260 色值、组件像素 / 状态字段 / 局部覆盖 / reduced 回退与 PNG 编码', '默认 <code>backdrop_blur_available=False</code> → 实色填充、模糊 0，保留面内 wash / 高光 / 状态；<code>with_backdrop_blur_available(True)</code> 仅静态近似；<code>reduced</code> 强制实色且模糊 0；容器 OFF 不改变表面回退。'],
       ['Apple / SwiftUI', 'VoiceOver、动态字体（Dynamic Type）、Reduce Motion、Reduce Transparency、安全区与键盘焦点', 'Reduce Transparency → 实色系统颜色；Reduce Motion → 取消非必要位移 / 弹跳 / 循环；空间能力不足 → 平面版。'],
       ['Android / Compose', 'TalkBack、系统返回、触控热区（方向示例 48 dp）、系统字号缩放、低端设备降级', '模糊 / 透明不受支持 → 实色回退；减少透明 → 不透明；减少动效 → 直接呈现终态。'],
       ['Windows / WinUI', 'Narrator（讲述人）、高 DPI / 缩放、高对比、系统透明效果设置、键盘导航', '透明效果关闭或高对比 → 实色 / 系统画刷；减少动态效果 → 静态终态。'],
@@ -855,7 +884,7 @@
     return `<div class="view-stack">
       <header class="view-head">
         <h2>差异与边界</h2>
-        <p>说明共享语义契约与平台适配层的分工、容器表面开关三端语义、Web 属性与 CSS 变量映射、未实现平台边界、无障碍与降级差异，以及 Spatial 与透明折砖等实验轴。只读阶段不提供编辑 / 导出。</p>
+        <p>说明共享语义契约与平台适配层的分工、容器表面开关四端语义、Web 属性与 CSS 变量映射、未实现平台边界、无障碍与降级差异，以及 Spatial 与透明折砖等实验轴。只读阶段不提供编辑 / 导出。</p>
       </header>
 
       <section class="ae-card ae-tint-mist studio-section">
@@ -912,9 +941,9 @@
       </section>
 
       <section class="ae-card ae-tint-peach studio-section">
-        <div class="section-heading"><h3>容器表面开关跨端语义</h3><span class="ae-badge">默认关闭 · 三端共享</span></div>
-        <p class="section-intro">容器表面开关在 Web、JVM 与 Go 共享同一语义：默认关闭；开启后只让容器型组件绘制外壳（背景、渐变、模糊与阴影）；局部设置优先于全局且不向普通子组件继承；控件与浮层保持自身表面；开关不改变 surface / transparency / radius 与色卡，也不改变无障碍回退。</p>
-        <div class="table-wrap table-wrap--wide" role="region" aria-label="容器表面开关三端映射" tabindex="0">
+        <div class="section-heading"><h3>容器表面开关跨端语义</h3><span class="ae-badge">默认关闭 · 四端共享</span></div>
+        <p class="section-intro">容器表面开关在 Web、JVM、Go 与 Python 共享同一语义：默认关闭；开启后只让容器型组件绘制外壳（背景、渐变、模糊与阴影）；局部设置优先于全局且不向普通子组件继承；控件与浮层保持自身表面；开关不改变 surface / transparency / radius 与色卡，也不改变无障碍回退。</p>
+        <div class="table-wrap table-wrap--wide" role="region" aria-label="容器表面开关四端映射" tabindex="0">
           <table class="ae-table">
             <thead><tr><th scope="col">平台</th><th scope="col">全局开关与默认</th><th scope="col">局部覆盖与继承</th><th scope="col">容器范围</th><th scope="col">控件与浮层例外 / 差异</th></tr></thead>
             <tbody>
@@ -939,16 +968,23 @@
                 <td><code>GlassCard</code>、<code>AetherTabs</code> 标签栏（tab list 外壳）、布局外壳 <code>AetherTopbar</code> / <code>AetherBottombar</code> / <code>AetherSidebar</code>、<code>AetherTable</code>、<code>AetherCodeCard</code>、<code>AetherChart</code>、<code>AetherEmptyState</code>、<code>AetherStat</code>、<code>AetherSummary</code>、<code>AetherDetailHeader</code>、<code>AetherContentPanel</code>、<code>AetherDrawer</code> 与 <code>AetherPathListEditor</code>；OFF 时不绘制背景、115° 洗色 / 高光、模糊与阴影，保留 <code>Rect</code> / <code>PreferredSize</code>、内部状态、布局子项、选中标签自身表面与主色下划线；表格表头 / 斑马 / 悬停 / 选中行填充同步透明，代码卡片保留标题、徽标、复制按钮、代码、行号与分隔线，图表保留标题、图例、网格/轴、数据线与摘要，内容组件保留图标圆盘 / 标题 / 描述 / 操作按钮 / 键值条目，详情头保留封面 / 眉标 / 标题 / 描述 / 元信息与操作按钮形状，内容面板保留标题 / 正文与操作按钮形状，抽屉保留标题、折行正文、关闭按钮形状与页脚操作按钮形状，路径列表编辑器保留标题 / 计数、输入与按钮、行列表及空 / 错误状态</td>
                 <td>按钮、复选框、单选、滑块、进度条、徽标、开关、提示条、输入框 / 文本域等控件，以及 <code>AetherSelect</code> / <code>AetherMenu</code> 浮层菜单、<code>AetherDialog</code>、<code>AetherToast</code> 保持自身表面；代码卡片徽标与复制胶囊、内容组件图标 / 按钮 / 条目填充、详情头封面与操作按钮形状、内容面板内容、抽屉关闭按钮与页脚操作形状与路径编辑器输入 / 按钮 / 行均属内容层，容器关闭时继续绘制；<code>AetherSkeleton</code> 与 <code>AetherSpinner</code> 为平面加载元素不绘制容器外壳（仅响应局部 surface / transparency / radius 覆盖）；Container 不参与 <code>ResolveSurface</code></td>
               </tr>
+              <tr>
+                <td>Python <span class="muted small">v0.1.0</span></td>
+                <td><code>default_theme()</code> 默认 <code>ContainerMode.OFF</code>（键 <code>off</code>）；<code>Theme.with_container_mode(ContainerMode.ON)</code> 全局开启，<code>Theme.with_container_override(mode)</code> 返回覆盖副本</td>
+                <td><code>Component.set_container_mode_override(mode)</code> 局部覆盖，置 <code>None</code> 恢复跟随；<code>resolve_container_mode(theme, override)</code>（别名 <code>ResolveContainerMode</code>）按“局部 override &gt; 主题 &gt; 默认 OFF”解析；不向嵌套容器或普通子组件继承</td>
+                <td><code>GlassCard</code> 与 <code>AetherTabs</code> 标签栏（tab list 外壳）；OFF 时不绘制背景、115° 洗色 / 高光、模糊与阴影，保留 <code>Rect</code> / <code>preferred_size()</code>、内部状态与选中标签自身表面 / 主色下划线；不参与 <code>resolve_surface</code>，不改变其他轴与回退</td>
+                <td><code>AetherButton</code> / <code>AetherBadge</code> / <code>AetherSwitch</code> / <code>AetherLabel</code> / <code>AetherCheckbox</code> / <code>AetherRadio</code> / <code>AetherSlider</code> / <code>AetherProgress</code> / <code>AetherAlert</code> 等控件保持自身表面；Python 包暂无 TextField / TextArea / Select / Dialog / Toast / Drawer / Menu 等浮层与高阶组件；<code>AetherTabs</code> 选中标签自身表面与下划线始终绘制</td>
+              </tr>
             </tbody>
           </table>
         </div>
-        ${alertBox('共同语义：默认关闭；全局启用后可局部覆盖且局部优先；不向普通子组件继承；只决定容器外壳是否绘制，不改变 surface / transparency / radius 与色卡取值和回退；控件与菜单 / 对话框 / Toast 浮层保持自身表面；reducedTransparency 与高对比回退不能绕过容器 OFF。三端差异：Web 由 CSS 属性与选择器实现，覆盖容器角色最广并含表格与脚本生成 Transport 开关；JVM 通过不可变主题与组件覆盖，容器集合纳入顶栏 / 底栏 / 侧栏布局外壳、表格、代码卡片、图表、路径列表编辑器、空状态 / 统计卡 / 摘要 / 详情头、内容面板与抽屉，骨架 / 加载指示器为平面元素不绘制容器外壳；Go 为即时绘制库，容器集合纳入 <code>GlassCard</code>、<code>AetherTabs</code> 标签栏、顶栏 / 底栏 / 侧栏布局外壳、<code>AetherTable</code>、<code>AetherCodeCard</code>、<code>AetherChart</code>、<code>AetherEmptyState</code>、<code>AetherStat</code>、<code>AetherSummary</code>、<code>AetherDetailHeader</code>、<code>AetherContentPanel</code>、<code>AetherDrawer</code> 与 <code>AetherPathListEditor</code>，骨架 / 加载指示器为平面加载元素不绘制容器外壳。')}
+        ${alertBox('共同语义：默认关闭；全局启用后可局部覆盖且局部优先；不向普通子组件继承；只决定容器外壳是否绘制，不改变 surface / transparency / radius 与色卡取值和回退；控件与菜单 / 对话框 / Toast 浮层保持自身表面；reducedTransparency 与高对比回退不能绕过容器 OFF。四端差异：Web 由 CSS 属性与选择器实现，覆盖容器角色最广并含表格与脚本生成 Transport 开关；JVM 通过不可变主题与组件覆盖，容器集合纳入顶栏 / 底栏 / 侧栏布局外壳、表格、代码卡片、图表、路径列表编辑器、空状态 / 统计卡 / 摘要 / 详情头、内容面板与抽屉，骨架 / 加载指示器为平面元素不绘制容器外壳；Go 为即时绘制库，容器集合纳入 <code>GlassCard</code>、<code>AetherTabs</code> 标签栏、顶栏 / 底栏 / 侧栏布局外壳、<code>AetherTable</code>、<code>AetherCodeCard</code>、<code>AetherChart</code>、<code>AetherEmptyState</code>、<code>AetherStat</code>、<code>AetherSummary</code>、<code>AetherDetailHeader</code>、<code>AetherContentPanel</code>、<code>AetherDrawer</code> 与 <code>AetherPathListEditor</code>，骨架 / 加载指示器为平面加载元素不绘制容器外壳；Python 为纯标准库即时绘制库，容器集合为 <code>GlassCard</code> 与 <code>AetherTabs</code> 标签栏，其余控件保持自身表面。')}
         <p class="section-intro small" style="margin:.75rem 0 0">本 Studio 页面自身在 <code>&lt;html&gt;</code> 上设置 <code>data-ae-container="on"</code>，用于保持结构卡片、表格与表面模式实时预览可见；Web 共享默认仍为 <code>off</code>，与 <code>showcase/</code> 展示页一致。</p>
       </section>
 
       <section class="ae-card studio-section">
         <div class="section-heading"><h3>未实现平台边界</h3><span class="ae-badge ae-warning">4 个规划中平台</span></div>
-        <p class="section-intro">当前已落地并实测的实现为 Web、JVM 与 Go 三个平台包，以及只读令牌对齐工具 <code>tools/token-check</code>；以下四个平台没有任何可导入的实现，设计方向示例不代表已开发或已选定交付顺序。</p>
+        <p class="section-intro">当前已落地并实测的实现为 Web、JVM、Go 与 Python 四个平台包，以及只读令牌对齐工具 <code>tools/token-check</code>；以下四个平台没有任何可导入的实现，设计方向示例不代表已开发或已选定交付顺序。</p>
         <div class="table-wrap table-wrap--wide" role="region" aria-label="未实现平台清单" tabindex="0">
           <table class="ae-table">
             <thead><tr><th scope="col">平台 / 语言</th><th scope="col">状态</th><th scope="col">仓库与交付</th><th scope="col">现有资料</th></tr></thead>
@@ -1008,7 +1044,7 @@
 
       <section class="ae-card studio-section">
         <div class="section-heading"><h3>只读阶段范围与后续规划</h3><span class="ae-badge ae-success">只读</span></div>
-        ${alertBox('当前阶段只读：不提供编辑、导出、对比度编辑或 token 转换。Studio 与 Web 静态运行时、JVM / Go 源码包和 token-check 保持独立，不成为任何平台运行时依赖，也不替代各平台的发布与验证。')}
+        ${alertBox('当前阶段只读：不提供编辑、导出、对比度编辑或 token 转换。Studio 与 Web 静态运行时、JVM / Go / Python 源码包和 token-check 保持独立，不成为任何平台运行时依赖，也不替代各平台的发布与验证。')}
         <div class="stat-grid" style="margin-top:.85rem">
           <div class="tile">
             <h4 class="subheading" style="margin-top:0">当前可做</h4>

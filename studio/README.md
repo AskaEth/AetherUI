@@ -50,10 +50,10 @@ fs.writeFileSync("studio/studio-tokens.js", header + "window.AETHER_STUDIO_TOKEN
 
 ## 视图
 
-1. **概览**：版本对应（`language/v0.1.0` → `web/v0.1.2_b` 与 JVM / Go `0.1.0`）、平台状态（已实现 Web v0.1.2_b、JVM v0.1.0、Go v0.1.0 与 tools/token-check；Apple、Android、Windows、Flutter 四个平台规划中）、默认值与单位、独立外观控制轴与容器表面开关、阅读方式与只读边界。
+1. **概览**：版本对应（`language/v0.1.0` → `web/v0.1.2_b` 与 JVM / Go / Python `0.1.0`）、平台状态（已实现 4 / 8：Web v0.1.2_b、JVM v0.1.0、Go v0.1.0、Python v0.1.0 与 tools/token-check；Apple、Android、Windows、Flutter 四个平台规划中）、默认值与单位、独立外观控制轴与容器表面开关、阅读方式与只读边界。
 2. **令牌**：颜色语义与主题扩展值、五套色卡、材质与光照、表面模式（含局部覆盖实时预览与嵌套层次 / 回退）、透明度档位（含局部覆盖实时预览与 `reduced` 回退）、圆角、密度、字体排版与间距、动效。
-3. **平台映射**：平台状态总览与各实现详情。Web / HTML、CSS、JavaScript `web/v0.1.2_b`；JVM / Java 17 Swing `v0.1.0`（零外部依赖，`ContainerMode`、顶栏 / 底栏 / 侧栏布局外壳与 `AetherMenu` / `AetherTable` / `AetherCodeCard` / `AetherChart` / `AetherPathListEditor` / `AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader` / `AetherContentPanel` / `AetherDrawer`，以及平面加载元素 `AetherSkeleton` / `AetherSpinner`，headless 验证 2229 项通过）；Go 1.27 标准库 `v0.1.0`（零外部依赖，`ContainerMode`、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳、`AetherMenu`、`AetherTable`、`AetherCodeCard` / `AetherChart`、`AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader` / `AetherContentPanel` / `AetherDrawer` / `AetherPathListEditor`，以及 `AetherSkeleton` / `AetherSpinner` 与基础 / 高级绘制控件，`go vet` / `go test` 通过）；tools/token-check `v0.1.0`（Web 474 + JVM 323 + Go 471 = 1268 项对齐校验，全部通过）。Web / JVM / Go 三张实现卡片均列出语言与工具链、token / 表面 / 圆角 / 色卡映射、容器表面开关、组件覆盖、验证方式与已知限制，token-check 卡片列出各平台检查文件、项目数与检查范围；Apple SwiftUI、Android Compose、Windows WinUI、Flutter Dart 标注为「规划中 · 未开发」，仅列出代表 token / 组件映射示例与原生 API 对应。
-4. **差异与边界**：共享语义契约与平台适配层、独立控制轴与优先级、容器表面开关三端语义（Web `data-ae-container`、JVM `ContainerMode`、Go `ContainerOff` / `ContainerOn`）、Web `data-ae-*` 属性与 CSS 变量映射、未实现平台边界、无障碍与降级差异、Spatial 与透明折砖折射实验轴、只读阶段范围与后续规划。
+3. **平台映射**：平台状态总览与各实现详情。Web / HTML、CSS、JavaScript `web/v0.1.2_b`；JVM / Java 17 Swing `v0.1.0`（零外部依赖，`ContainerMode`、顶栏 / 底栏 / 侧栏布局外壳与 `AetherMenu` / `AetherTable` / `AetherCodeCard` / `AetherChart` / `AetherPathListEditor` / `AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader` / `AetherContentPanel` / `AetherDrawer`，以及平面加载元素 `AetherSkeleton` / `AetherSpinner`，headless 验证 2229 项通过）；Go 1.27 标准库 `v0.1.0`（零外部依赖，`ContainerMode`、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳、`AetherMenu`、`AetherTable`、`AetherCodeCard` / `AetherChart`、`AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader` / `AetherContentPanel` / `AetherDrawer` / `AetherPathListEditor`，以及 `AetherSkeleton` / `AetherSpinner` 与基础 / 高级绘制控件，`go vet` / `go test` 通过）；Python 3 标准库 `v0.1.0`（零第三方依赖 `aether_ui`，`tokens` / `theme` / `palette` / `surface` / `render` / `font` 模块、`ContainerMode` 默认 OFF（`GlassCard` / `AetherTabs` 标签栏遵循容器开关，支持局部覆盖）、`GlassCard` / `AetherButton` / `AetherBadge` / `AetherSwitch` / `AetherLabel` / `AetherCheckbox` / `AetherRadio` / `AetherRadioGroup` / `AetherSlider` / `AetherProgress` / `AetherAlert` / `AetherTabs`、`python3 -m aether_ui.showcase` PNG 导出，42 tests 通过）；tools/token-check `v0.1.0`（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项对齐校验，全部通过）。Web / JVM / Go / Python 四张实现卡片均列出语言与工具链、token / 表面 / 圆角 / 色卡映射、容器表面开关、组件覆盖、验证方式与已知限制，token-check 卡片列出各平台检查文件、项目数与检查范围；Apple SwiftUI、Android Compose、Windows WinUI、Flutter Dart 标注为「规划中 · 未开发」，仅列出代表 token / 组件映射示例与原生 API 对应。
+4. **差异与边界**：共享语义契约与平台适配层、独立控制轴与优先级、容器表面开关四端语义（Web `data-ae-container`、JVM `ContainerMode`、Go `ContainerOff` / `ContainerOn`、Python `ContainerMode` `OFF` / `ON`）、Web `data-ae-*` 属性与 CSS 变量映射、未实现平台边界、无障碍与降级差异、Spatial 与透明折砖折射实验轴、只读阶段范围与后续规划。
 
 ## 查看状态控制
 
@@ -70,20 +70,20 @@ fs.writeFileSync("studio/studio-tokens.js", header + "window.AETHER_STUDIO_TOKEN
 
 「恢复默认」会回到快照中的 `defaults`（浅色、`default` 色卡、`frosted` 表面、`mica` 透明度、`default` 圆角、`comfortable` 密度）。色卡卡片上的「预览此色卡」按钮与顶部色卡选择保持同步。
 
-页面根级另设置 `data-ae-container="on"`，用于保持 Studio 自身的结构卡片、表格与表面模式实时预览可见（与 `showcase/` 展示页一致）；Web 共享的容器表面开关默认仍为 `off`，语义与三端映射见概览与差异视图。该属性只影响本页呈现，不写入快照或共享 token。
+页面根级另设置 `data-ae-container="on"`，用于保持 Studio 自身的结构卡片、表格与表面模式实时预览可见（与 `showcase/` 展示页一致）；Web 共享的容器表面开关默认仍为 `off`，语义与四端映射见概览与差异视图。该属性只影响本页呈现，不写入快照或共享 token。
 
 ## 只读边界
 
 - 只读阶段不提供编辑、导出、对比度编辑或 token 转换。
-- 平台映射中 Web、JVM 与 Go 为已交付实现，版本、组件覆盖、验证方式与已知限制以各平台 README 为准；Apple、Android、Windows、Flutter 为设计方向示例，尚未开发、未发布，也没有可导入的包、版本或测试。
-- `tools/token-check` 是只读令牌对齐校验工具（Web 474 + JVM 323 + Go 471 = 1268 项，全部通过）；Studio 只展示其检查范围与结果，不执行脚本、不写文件。
+- 平台映射中 Web、JVM、Go 与 Python 为已交付实现，版本、组件覆盖、验证方式与已知限制以各平台 README 为准；Apple、Android、Windows、Flutter 为设计方向示例，尚未开发、未发布，也没有可导入的包、版本或测试。
+- `tools/token-check` 是只读令牌对齐校验工具（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项，全部通过）；Studio 只展示其检查范围与结果，不执行脚本、不写文件。
 - Spatial 2D 与 H5 透明折砖折射属于可选展示 / 实验方向；Spatial 快照默认关闭，折射轴独立于表面材质，不能宣称已是跨端通用实现。
-- Studio 不成为运行时依赖，不替代 Web / JVM / Go 平台库或 token-check 的发布与验证；共享语义变更需经规范评审进入共享层。
+- Studio 不成为运行时依赖，不替代 Web / JVM / Go / Python 平台库或 token-check 的发布与验证；共享语义变更需经规范评审进入共享层。
 
 ## 验证要点
 
 - 在真实 Chrome 通过 `file://` 打开 `studio/index.html`，确认无脚本 / 资源错误、无网络请求。
 - 逐个切换四个视图页签，确认键盘 `Tab` / 方向键 / `Home` / `End` 可用。
-- 确认平台映射显示 3 / 7 平台已实现（Web v0.1.2_b、JVM v0.1.0、Go v0.1.0，JVM headless 验证 2229 项）与 tools/token-check（Web 474 + JVM 323 + Go 471 = 1268 项全部通过），以及 JVM / Go 映射卡片（含 JVM `AetherChart` / `AetherPathListEditor` / `AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader` / `AetherContentPanel` / `AetherDrawer` / `AetherSkeleton` / `AetherSpinner` 与 Go `AetherCodeCard` / `AetherChart` / `AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader` / `AetherContentPanel` / `AetherDrawer` / `AetherSkeleton` / `AetherSpinner` / `AetherPathListEditor` 覆盖及限制）、容器表面开关轴与三端对照表（JVM 容器含 `AetherContentPanel` / `AetherDrawer`，Go 容器含 `AetherDetailHeader` / `AetherContentPanel` / `AetherDrawer`，骨架与加载指示器为平面元素不绘制容器外壳）；Apple / Android / Windows / Flutter 仍为规划中。
+- 确认平台映射显示 4 / 8 平台已实现（Web v0.1.2_b、JVM v0.1.0、Go v0.1.0、Python v0.1.0，JVM headless 验证 2229 项、Python 42 tests 通过）与 tools/token-check（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过），以及 JVM / Go / Python 映射卡片（含 JVM `AetherChart` / `AetherPathListEditor` / `AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader` / `AetherContentPanel` / `AetherDrawer` / `AetherSkeleton` / `AetherSpinner`、Go `AetherCodeCard` / `AetherChart` / `AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader` / `AetherContentPanel` / `AetherDrawer` / `AetherSkeleton` / `AetherSpinner` / `AetherPathListEditor` 与 Python `GlassCard` / `AetherButton` / `AetherBadge` / `AetherSwitch` / `AetherLabel` / `AetherCheckbox` / `AetherRadio` / `AetherRadioGroup` / `AetherSlider` / `AetherProgress` / `AetherAlert` / `AetherTabs` 及 showcase 覆盖与限制）、容器表面开关轴与四端对照表（JVM 容器含 `AetherContentPanel` / `AetherDrawer`，Go 容器含 `AetherDetailHeader` / `AetherContentPanel` / `AetherDrawer`，Python 容器为 `GlassCard` 与 `AetherTabs` 标签栏，骨架与加载指示器为平面元素不绘制容器外壳）；Apple / Android / Windows / Flutter 仍为规划中。
 - 切换明暗主题、五套色卡、表面模式、透明度档位（含 `reduced`）、圆角与密度，确认状态栏与页面反馈同步。
 - 在手机宽度（如 360px / 320px）确认页面无横向溢出；宽映射表在自身容器内滚动。
