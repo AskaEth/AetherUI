@@ -649,7 +649,7 @@ html[data-ae-radius="none"] {
   position: relative;
   display: flex;
   min-height: 48px;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   padding: 12px 16px;
   color: var(--ae-text);
