@@ -24,7 +24,7 @@ import (
 
 const (
 	showcaseWidth  = 980
-	showcaseHeight = 3440
+	showcaseHeight = 4340
 )
 
 func main() {
@@ -121,7 +121,56 @@ func renderShowcase(theme *aetherui.Theme) *image.NRGBA {
 	drawLayoutCard(img, theme)
 	drawDataCard(img, theme)
 	drawCodeChartCard(img, theme)
+	drawContentCard(img, theme)
 	return img
+}
+
+func drawContentCard(img *image.NRGBA, theme *aetherui.Theme) {
+	card := aetherui.NewGlassCard(theme)
+	card.Rect = aetherui.Rect{X: 32, Y: 3426, W: 916, H: 870}
+	card.Draw(img)
+
+	x, y := card.Rect.X+40, card.Rect.Y+40
+	label(img, theme, "Content & path editor", aetherui.RoleSectionTitle, aetherui.ColorText, x, y, false)
+	label(img, theme, "Empty state, stat cards, summary and path list editor.",
+		aetherui.RoleCaption, aetherui.ColorMuted, x, y+32, false)
+
+	empty := aetherui.NewEmptyState(theme, "NO FILES", "ADD A PATH TO START")
+	empty.AddAction("BROWSE", aetherui.ButtonPrimary)
+	empty.Rect = aetherui.Rect{X: x, Y: y + 64, W: 248, H: 252}
+	empty.Draw(img)
+
+	summary := aetherui.NewSummary(theme, "SCAN SUMMARY")
+	summary.Note = "JUST NOW"
+	summary.AddItem("IMPORTED", "128")
+	summary.AddItemWithMeta("SKIPPED", "3", "UNREADABLE", aetherui.StatusWarning)
+	summary.AddItemWithMeta("FAILED", "1", "PERMISSION", aetherui.StatusDanger)
+	summary.AddItemWithMeta("DONE", "99", "", aetherui.StatusSuccess)
+	summary.Rect = aetherui.Rect{X: x + 264, Y: y + 64, W: 288, H: 338}
+	summary.Draw(img)
+
+	stat1 := aetherui.NewStat(theme, "TRACKS", "1280")
+	stat1.Trend = "+12"
+	stat1.TrendTone = aetherui.StatusSuccess
+	stat1.Meta = "THIS SCAN"
+	stat1.Rect = aetherui.Rect{X: x + 568, Y: y + 64, W: 268, H: 172}
+	stat1.Draw(img)
+
+	stat2 := aetherui.NewStat(theme, "SKIPPED", "3")
+	stat2.Trend = "-1"
+	stat2.TrendTone = aetherui.StatusWarning
+	stat2.Rect = aetherui.Rect{X: x + 568, Y: y + 64 + 172 + 12, W: 268, H: 150}
+	stat2.Draw(img)
+
+	editor := aetherui.NewPathListEditorWithItems(theme, []string{
+		"/data/library", "/mnt/archive", "/media/incoming", "/srv/backup",
+	})
+	editor.HoverIndex = 2
+	editor.StartEdit(1)
+	editor.EditBuffer = "/mnt/archive-2026"
+	editor.ShowError(editor.EmptyError)
+	editor.Rect = aetherui.Rect{X: x, Y: y + 418, W: 836, H: 370}
+	editor.Draw(img)
 }
 
 func drawFocusCard(img *image.NRGBA, theme *aetherui.Theme) {

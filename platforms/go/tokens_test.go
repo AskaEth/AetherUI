@@ -10,6 +10,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -1146,5 +1147,309 @@ func TestCodeCardChartTokens(t *testing.T) {
 	}
 	if items, lh := NewChart(theme, ChartLine).legendItems(chartPreferredWidth); len(items) != 0 || lh != 0 {
 		t.Fatalf("single/zero-series chart must not reserve legend")
+	}
+}
+
+func TestContentAndPathEditorTokens(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "foundations", "tokens.json"))
+	if err != nil {
+		t.Fatalf("read ../../foundations/tokens.json: %v", err)
+	}
+	var tokens map[string]any
+	if err := json.Unmarshal(raw, &tokens); err != nil {
+		t.Fatalf("parse tokens.json: %v", err)
+	}
+	spacing := arr(t, tokens["spacing"])
+	sp := func(i int) int {
+		t.Helper()
+		if i < 0 || i >= len(spacing) {
+			t.Fatalf("spacing index %d out of range", i)
+		}
+		return int(num(t, spacing[i]))
+	}
+
+	// Content component metrics derive from tokens.spacing and shared Web/JVM values.
+	metricChecks := []struct {
+		name      string
+		got, want int
+	}{
+		{"emptyStatePreferredWidth=spacing[6]*8", emptyStatePreferredWidth, sp(6) * 8},
+		{"emptyStateIconSize=spacing[6]", emptyStateIconSize, sp(6)},
+		{"emptyStateGap=spacing[2]", emptyStateGap, sp(2)},
+		{"emptyStateActionGap=spacing[1]", emptyStateActionGap, sp(1)},
+		{"emptyStateMinActionWidth=spacing[6]", emptyStateMinActionWidth, sp(6)},
+		{"emptyStateActionPaddingH=spacing[3]", emptyStateActionPaddingH, sp(3)},
+		{"statPreferredWidth=spacing[6]*5", statPreferredWidth, sp(6) * 5},
+		{"statTrendHeight=spacing[4]", statTrendHeight, sp(4)},
+		{"statTrendPaddingH=spacing[1]", statTrendPaddingH, sp(1)},
+		{"statHeaderGap=spacing[1]", statHeaderGap, sp(1)},
+		{"statGap=spacing[0]", statGap, sp(0)},
+		{"summaryPreferredWidth=spacing[6]*7", summaryPreferredWidth, sp(6) * 7},
+		{"summaryHeaderGap=spacing[2]", summaryHeaderGap, sp(2)},
+		{"summaryKeyGap=spacing[2]", summaryKeyGap, sp(2)},
+		{"summaryItemGap=spacing[1]", summaryItemGap, sp(1)},
+		{"summaryItemPaddingV=spacing[1]", summaryItemPaddingV, sp(1)},
+		{"summaryItemPaddingH=spacing[2]", summaryItemPaddingH, sp(2)},
+		{"summaryMetaGap=spacing[0]", summaryMetaGap, sp(0)},
+		{"summaryHeaderWrapGap=spacing[0]", summaryHeaderWrapGap, sp(0)},
+		{"pathEditorMinWidth=spacing[6]*10", pathEditorMinWidth, sp(6) * 10},
+		{"pathEditorSectionGap=spacing[2]", pathEditorSectionGap, sp(2)},
+		{"pathEditorAdderGap=spacing[1]", pathEditorAdderGap, sp(1)},
+		{"pathEditorRowGap=spacing[0]", pathEditorRowGap, sp(0)},
+		{"pathEditorActionGap=spacing[0]", pathEditorActionGap, sp(0)},
+		{"pathEditorRowInlineGap=spacing[2]", pathEditorRowInlineGap, sp(2)},
+		{"pathEditorRowPaddingLeft=spacing[2]", pathEditorRowPaddingLeft, sp(2)},
+		{"pathEditorRowPaddingRight=spacing[1]", pathEditorRowPaddingRight, sp(1)},
+		{"pathEditorHeaderHeight=spacing[4]", pathEditorHeaderHeight, sp(4)},
+		{"pathEditorIndexHeight=spacing[4]", pathEditorIndexHeight, sp(4)},
+		{"pathEditorIndexMinWidth=spacing[4]", pathEditorIndexMinWidth, sp(4)},
+		{"pathEditorInputPaddingH=spacing[2]", pathEditorInputPaddingH, sp(2)},
+		{"pathEditorEmptyPaddingH=spacing[3]", pathEditorEmptyPaddingH, sp(3)},
+		{"pathEditorEmptyGap=spacing[0]", pathEditorEmptyGap, sp(0)},
+		{"pathEditorRowButtonMinH=spacing[4]", pathEditorRowButtonMinH, sp(4)},
+		{"pathEditorRowButtonPadH=spacing[2]", pathEditorRowButtonPadH, sp(2)},
+		{"pathEditorMinButtonWidth=spacing[6]", pathEditorMinButtonWidth, sp(6)},
+		{"pathEditorRowTranslate=spacing[0]", pathEditorRowTranslate, sp(0)},
+		{"pathEditorErrorTranslate=spacing[0]", pathEditorErrorTranslate, sp(0)},
+		{"pathEditorEmptyPaddingV", pathEditorEmptyPaddingV, 20},
+		{"pathEditorCountPaddingH", pathEditorCountPaddingH, 9},
+		{"pathEditorIndexPaddingH", pathEditorIndexPaddingH, 5},
+		{"pathEditorValueFontSize", pathEditorValueFontSize, 13},
+		{"pathEditorButtonFontSize", pathEditorButtonFontSize, 13},
+		{"emptyStateIconSizeWeb", emptyStateIconSize, 48},
+	}
+	for _, mc := range metricChecks {
+		if mc.got != mc.want {
+			t.Fatalf("%s metric drift: got %d, want %d", mc.name, mc.got, mc.want)
+		}
+	}
+	if math.Abs(pathEditorDisabledOpacity-disabledAlpha) > 1e-9 {
+		t.Fatalf("path editor disabled opacity drifted from disabledAlpha")
+	}
+
+	// Tone and icon enumerations round-trip with case-insensitive keys and fallbacks.
+	for _, tc := range []struct {
+		tone StatusTone
+		key  string
+	}{
+		{StatusNeutral, "neutral"},
+		{StatusSuccess, "success"},
+		{StatusWarning, "warning"},
+		{StatusDanger, "danger"},
+	} {
+		if tc.tone.Key() != tc.key {
+			t.Fatalf("tone key = %q, want %q", tc.tone.Key(), tc.key)
+		}
+		if StatusToneFromKey(tc.key) != tc.tone || StatusToneFromKey(" "+strings.ToUpper(tc.key)+" ") != tc.tone {
+			t.Fatalf("tone lookup failed for %q", tc.key)
+		}
+	}
+	if StatusToneFromKey("bogus") != StatusNeutral {
+		t.Fatalf("unknown tone must fall back to neutral")
+	}
+	for _, tc := range []struct {
+		icon EmptyStateIcon
+		key  string
+	}{
+		{EmptyStateIconInbox, "inbox"},
+		{EmptyStateIconSearch, "search"},
+		{EmptyStateIconAlert, "alert"},
+		{EmptyStateIconCheck, "check"},
+	} {
+		if tc.icon.Key() != tc.key || EmptyStateIconFromKey(tc.key) != tc.icon {
+			t.Fatalf("empty state icon key mapping wrong for %q", tc.key)
+		}
+	}
+	if EmptyStateIconFromKey("success") != EmptyStateIconCheck ||
+		EmptyStateIconFromKey("warning") != EmptyStateIconAlert ||
+		EmptyStateIconFromKey("bogus") != EmptyStateIconInbox {
+		t.Fatalf("empty state icon alias/fallback mapping wrong")
+	}
+
+	// Defaults for the content and path editor components.
+	theme := DefaultTheme()
+	es := NewEmptyState(theme, "TITLE", "DESC")
+	if es.Title != "TITLE" || es.Description != "DESC" || es.Icon != EmptyStateIconInbox ||
+		es.Tone != StatusNeutral || len(es.Actions) != 0 {
+		t.Fatalf("empty state defaults wrong: %+v", es)
+	}
+	st := NewStat(theme, "LABEL", "VALUE")
+	if st.Label != "LABEL" || st.Value != "VALUE" || st.Trend != "" || st.Meta != "" ||
+		st.Footer != "" || st.TrendTone != StatusNeutral {
+		t.Fatalf("stat defaults wrong: %+v", st)
+	}
+	sm := NewSummary(theme, "SUMMARY")
+	if sm.Title != "SUMMARY" || sm.Note != "" || sm.ItemCount() != 0 {
+		t.Fatalf("summary defaults wrong: %+v", sm)
+	}
+	pe := NewPathListEditor(theme)
+	if pe.Label != pathEditorDefaultLabel || pe.Placeholder != pathEditorDefaultPlaceholder ||
+		pe.AddLabel != pathEditorDefaultAddLabel || pe.EmptyTitle != pathEditorDefaultEmptyTitle ||
+		pe.EmptyDescription != pathEditorDefaultEmptyDescription || pe.EmptyError != pathEditorDefaultEmptyError ||
+		pe.EditLabel != pathEditorDefaultEditLabel || pe.RemoveLabel != pathEditorDefaultRemoveLabel ||
+		pe.SaveLabel != pathEditorDefaultSaveLabel || pe.CancelLabel != pathEditorDefaultCancelLabel {
+		t.Fatalf("path editor default labels wrong: %+v", pe)
+	}
+	if pe.ItemCount() != 0 || !pe.EmptyVisible() || pe.Disabled || pe.Adding || pe.Editing || pe.Removing ||
+		pe.EditingIndex != -1 || pe.RemovingIndex != -1 || pe.HoverIndex != -1 ||
+		pe.EnterProgress != 1 || pe.EditProgress != 1 || pe.RemoveProgress != 1 ||
+		pe.ErrorProgress != 0 || pe.ErrorVisible || pe.ErrorMessage != "" ||
+		pe.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("path editor default state wrong: %+v", pe)
+	}
+
+	// Density pairing: path editor rows and empty padding follow card/control metrics.
+	density := obj(t, tokens["density"])
+	for _, tc := range []struct {
+		key     string
+		density Density
+	}{
+		{"compact", DensityCompact},
+		{"comfortable", DensityComfortable},
+		{"spacious", DensitySpacious},
+	} {
+		info := obj(t, density[tc.key])
+		controlHeight := int(num(t, info["controlHeight"]))
+		cardPadding := int(num(t, info["cardPadding"]))
+		th := DefaultTheme().WithDensity(tc.density)
+		editor := NewPathListEditorWithItems(th, []string{"/a"})
+		w, h := editor.PreferredSize()
+		editor.Rect = Rect{0, 0, w, h}
+		row := editor.RowBounds(0)
+		checkInt(t, "pathEditorRowHeight."+tc.key, row.H, controlHeight)
+		checkInt(t, "pathEditorMinWidth."+tc.key, w, pathEditorMinWidth+2*(CardChrome+cardPadding))
+		editor.SetItems(nil)
+		ew, eh := editor.PreferredSize()
+		checkInt(t, "pathEditorEmptyWidth."+tc.key, ew, pathEditorMinWidth+2*(CardChrome+cardPadding))
+		expectedEmptyH := 2*(CardChrome+cardPadding) + pathEditorHeaderHeight + pathEditorSectionGap +
+			controlHeight + pathEditorSectionGap +
+			pathEditorEmptyPaddingV*2 + RoleControl.LineHeight() + pathEditorEmptyGap + RoleCaption.LineHeight()
+		checkInt(t, "pathEditorEmptyHeight."+tc.key, eh, expectedEmptyH)
+		esTheme := NewEmptyState(th, "TITLE", "DESC")
+		ew, eh = esTheme.PreferredSize()
+		checkInt(t, "emptyStatePreferredHeight."+tc.key, eh,
+			emptyStateIconSize+emptyStateGap+RoleSectionTitle.LineHeight()+
+				emptyStateGap+RoleControl.LineHeight()+2*(CardChrome+cardPadding))
+		if ew <= 0 {
+			t.Fatalf("empty state preferred width wrong for density %s", tc.key)
+		}
+		stat := NewStat(th, "LABEL", "42")
+		_, sh := stat.PreferredSize()
+		checkInt(t, "statPreferredHeight."+tc.key, sh,
+			RoleControl.LineHeight()+statHeaderGap+RolePageTitle.LineHeight()+2*(CardChrome+cardPadding))
+		summary := NewSummary(th, "TITLE")
+		summary.Note = "NOTE"
+		_, sumH := summary.PreferredSize()
+		checkInt(t, "summaryPreferredHeight."+tc.key, sumH,
+			RoleBody.LineHeight()+2*(CardChrome+cardPadding))
+		if sumH <= 2*(CardChrome+cardPadding) {
+			t.Fatalf("summary height wrong for density %s", tc.key)
+		}
+	}
+
+	// ContainerMode inheritance and local override for all four components.
+	onTheme := theme.WithContainerMode(ContainerOn)
+	off := ContainerOff
+	holders := []struct {
+		name string
+		c    *Component
+	}{
+		{"emptyState", &NewEmptyState(onTheme, "T", "D").Component},
+		{"stat", &NewStat(onTheme, "L", "V").Component},
+		{"summary", &NewSummary(onTheme, "T").Component},
+		{"pathEditor", &NewPathListEditor(onTheme).Component},
+	}
+	for _, tc := range holders {
+		if tc.c.EffectiveContainerMode() != ContainerOn {
+			t.Fatalf("%s must inherit theme container on", tc.name)
+		}
+		tc.c.SetContainerModeOverride(&off)
+		if tc.c.EffectiveContainerMode() != ContainerOff {
+			t.Fatalf("%s local container off override wrong", tc.name)
+		}
+		tc.c.SetContainerModeOverride(nil)
+		if tc.c.EffectiveContainerMode() != ContainerOn {
+			t.Fatalf("%s clearing container override must follow theme", tc.name)
+		}
+		if tc.c.EffectiveContainerMode() == ContainerOff {
+			t.Fatalf("%s container resolution broken", tc.name)
+		}
+	}
+
+	// Local surface/transparency/radius overrides and reduced fallback.
+	blurTheme := DefaultTheme().WithBackdropBlurAvailable(true)
+	components := []struct {
+		name string
+		c    *Component
+	}{
+		{"emptyState", &NewEmptyState(blurTheme, "T", "D").Component},
+		{"stat", &NewStat(blurTheme, "L", "V").Component},
+		{"summary", &NewSummary(blurTheme, "T").Component},
+		{"pathEditor", &NewPathListEditor(blurTheme).Component},
+	}
+	for _, tc := range components {
+		if style := tc.c.ResolveSurfaceStyle(); !style.Translucent {
+			t.Fatalf("%s should resolve translucent with backdrop available", tc.name)
+		}
+		mica := SurfaceMica
+		tc.c.SetSurfaceModeOverride(&mica)
+		if tc.c.EffectiveSurfaceMode() != SurfaceMica {
+			t.Fatalf("%s local surface override wrong", tc.name)
+		}
+		tc.c.SetSurfaceModeOverride(nil)
+		if tc.c.EffectiveSurfaceMode() != SurfaceFrosted {
+			t.Fatalf("%s clearing surface override must follow theme", tc.name)
+		}
+		tr := TransparencyReduced
+		tc.c.SetTransparencyOverride(&tr)
+		if tc.c.EffectiveTransparency() != TransparencyReduced {
+			t.Fatalf("%s local transparency override wrong", tc.name)
+		}
+		if style := tc.c.ResolveSurfaceStyle(); style.Translucent || style.FillOpacity != 1 || style.BlurRadius != 0 {
+			t.Fatalf("%s reduced transparency must force opaque fallback: %+v", tc.name, style)
+		}
+		tc.c.SetTransparencyOverride(nil)
+		subtle := RadiusModeSubtle
+		tc.c.SetRadiusModeOverride(&subtle)
+		if tc.c.EffectiveRadius(ShapePanel) != RadiusSubtlePanel {
+			t.Fatalf("%s subtle radius override wrong: %d", tc.name, tc.c.EffectiveRadius(ShapePanel))
+		}
+		none := RadiusModeNone
+		tc.c.SetRadiusModeOverride(&none)
+		if tc.c.EffectiveRadius(ShapePanel) != RadiusNone {
+			t.Fatalf("%s none radius override wrong: %d", tc.name, tc.c.EffectiveRadius(ShapePanel))
+		}
+		tc.c.SetRadiusModeOverride(nil)
+		if tc.c.EffectiveRadius(ShapePanel) != RadiusXL {
+			t.Fatalf("%s clearing radius override must follow theme", tc.name)
+		}
+	}
+	reducedTheme := blurTheme.WithReducedTransparency(true)
+	reducedComps := []struct {
+		name string
+		c    *Component
+	}{
+		{"emptyState", &NewEmptyState(reducedTheme, "T", "D").Component},
+		{"stat", &NewStat(reducedTheme, "L", "V").Component},
+		{"summary", &NewSummary(reducedTheme, "T").Component},
+		{"pathEditor", &NewPathListEditor(reducedTheme).Component},
+	}
+	for _, tc := range reducedComps {
+		style := tc.c.ResolveSurfaceStyle()
+		if style.Translucent || style.FillOpacity != 1 || style.BlurRadius != 0 {
+			t.Fatalf("%s ReducedTransparency theme fallback wrong: %+v", tc.name, style)
+		}
+	}
+
+	// Container switch must not alter resolved surface or fallback.
+	offStyle := NewEmptyState(blurTheme, "T", "D").ResolveSurfaceStyle()
+	onStyle := NewEmptyState(blurTheme.WithContainerMode(ContainerOn), "T", "D").ResolveSurfaceStyle()
+	if offStyle != onStyle {
+		t.Fatalf("container mode must not change content surface resolution: %+v vs %+v", offStyle, onStyle)
+	}
+	offPath := NewPathListEditor(blurTheme).ResolveSurfaceStyle()
+	onPath := NewPathListEditor(blurTheme.WithContainerMode(ContainerOn)).ResolveSurfaceStyle()
+	if offPath != onPath {
+		t.Fatalf("container mode must not change path editor surface resolution: %+v vs %+v", offPath, onPath)
 	}
 }
