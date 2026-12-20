@@ -50,9 +50,9 @@ fs.writeFileSync("studio/studio-tokens.js", header + "window.AETHER_STUDIO_TOKEN
 
 ## 视图
 
-1. **概览**：版本对应（`language/v0.1.0` → `web/v0.1.1`）、平台状态、默认值与单位、七个独立外观控制轴、阅读方式与只读边界。
+1. **概览**：版本对应（`language/v0.1.0` → `web/v0.1.2`）、平台状态、默认值与单位、七个独立外观控制轴、阅读方式与只读边界。
 2. **令牌**：颜色语义与主题扩展值、五套色卡、材质与光照、表面模式（含局部覆盖实时预览与嵌套层次 / 回退）、透明度档位（含局部覆盖实时预览与 `reduced` 回退）、圆角、密度、字体排版与间距、动效。
-3. **平台映射**：Web / HTML、CSS、JavaScript 已实现 `web/v0.1.1` 的映射与验证；Apple SwiftUI、Android Compose、Windows WinUI、Flutter Dart 标注为「规划中 · 未开发」，仅列出代表 token / 组件映射示例与原生 API 对应。
+3. **平台映射**：Web / HTML、CSS、JavaScript 已实现 `web/v0.1.2` 的映射与验证；Apple SwiftUI、Android Compose、Windows WinUI、Flutter Dart 标注为「规划中 · 未开发」，仅列出代表 token / 组件映射示例与原生 API 对应。
 4. **差异与边界**：共享语义契约与平台适配层、独立控制轴与优先级、Web `data-ae-*` 属性与 CSS 变量映射、未实现平台边界、无障碍与降级差异、Spatial 与透明折砖折射实验轴、只读阶段范围与后续规划。
 
 ## 查看状态控制
