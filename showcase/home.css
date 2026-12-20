@@ -454,7 +454,7 @@ header nav a:hover { color: var(--ae-accent); background: var(--ae-fill-soft); b
 .component-note { margin-top: 4px; color: var(--ae-muted); font-size: 12px; line-height: 1.65; }
 
 /* Footer */
-.site-footer { margin: 8px 0 28px; }
+.site-footer { margin: 8px auto 28px; }
 .footer-inner {
   display: flex;
   flex-wrap: wrap;
