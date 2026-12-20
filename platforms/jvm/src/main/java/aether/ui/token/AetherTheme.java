@@ -11,7 +11,8 @@ import java.util.Objects;
 
 /**
  * Immutable appearance configuration: independent axes for theme, palette, surface mode,
- * transparency profile, radius grade, density and accessibility fallbacks.
+ * transparency profile, radius grade, density, container surface switch and accessibility
+ * fallbacks.
  */
 public final class AetherTheme {
     private final ThemeMode themeMode;
@@ -20,8 +21,10 @@ public final class AetherTheme {
     private final SurfaceMode surfaceMode;
     private final TransparencyLevel transparencyLevel;
     private final RadiusMode radiusMode;
+    private final ContainerMode containerMode;
     private final boolean reducedTransparency;
     private final boolean reducedMotion;
+    private final boolean highContrast;
     private final boolean backdropBlurAvailable;
 
     private AetherTheme(Builder b) {
@@ -31,8 +34,10 @@ public final class AetherTheme {
         this.surfaceMode = b.surfaceMode;
         this.transparencyLevel = b.transparencyLevel;
         this.radiusMode = b.radiusMode;
+        this.containerMode = b.containerMode;
         this.reducedTransparency = b.reducedTransparency;
         this.reducedMotion = b.reducedMotion;
+        this.highContrast = b.highContrast;
         this.backdropBlurAvailable = b.backdropBlurAvailable;
     }
 
@@ -77,12 +82,28 @@ public final class AetherTheme {
         return radiusMode;
     }
 
+    /**
+     * Global container surface switch aligned with Web {@code data-ae-container}.
+     * Defaults to OFF; individual container components may override it locally.
+     */
+    public ContainerMode containerMode() {
+        return containerMode;
+    }
+
     public boolean reducedTransparency() {
         return reducedTransparency;
     }
 
     public boolean reducedMotion() {
         return reducedMotion;
+    }
+
+    /**
+     * Host-set high-contrast preference (Web {@code prefers-contrast: more} / forced colors).
+     * Falls back to opaque no-wash surfaces, no blur, no highlight and no soft shadows.
+     */
+    public boolean highContrast() {
+        return highContrast;
     }
 
     /**
@@ -127,12 +148,20 @@ public final class AetherTheme {
         return toBuilder().radiusMode(value).build();
     }
 
+    public AetherTheme withContainerMode(ContainerMode value) {
+        return toBuilder().containerMode(value).build();
+    }
+
     public AetherTheme withReducedTransparency(boolean value) {
         return toBuilder().reducedTransparency(value).build();
     }
 
     public AetherTheme withReducedMotion(boolean value) {
         return toBuilder().reducedMotion(value).build();
+    }
+
+    public AetherTheme withHighContrast(boolean value) {
+        return toBuilder().highContrast(value).build();
     }
 
     public AetherTheme withBackdropBlurAvailable(boolean value) {
@@ -147,8 +176,10 @@ public final class AetherTheme {
         b.surfaceMode = surfaceMode;
         b.transparencyLevel = transparencyLevel;
         b.radiusMode = radiusMode;
+        b.containerMode = containerMode;
         b.reducedTransparency = reducedTransparency;
         b.reducedMotion = reducedMotion;
+        b.highContrast = highContrast;
         b.backdropBlurAvailable = backdropBlurAvailable;
         return b;
     }
@@ -159,19 +190,22 @@ public final class AetherTheme {
         if (!(o instanceof AetherTheme that)) return false;
         return reducedTransparency == that.reducedTransparency
                 && reducedMotion == that.reducedMotion
+                && highContrast == that.highContrast
                 && backdropBlurAvailable == that.backdropBlurAvailable
                 && themeMode == that.themeMode
                 && paletteName == that.paletteName
                 && density == that.density
                 && surfaceMode == that.surfaceMode
                 && transparencyLevel == that.transparencyLevel
-                && radiusMode == that.radiusMode;
+                && radiusMode == that.radiusMode
+                && containerMode == that.containerMode;
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(themeMode, paletteName, density, surfaceMode, transparencyLevel,
-                radiusMode, reducedTransparency, reducedMotion, backdropBlurAvailable);
+                radiusMode, containerMode, reducedTransparency, reducedMotion, highContrast,
+                backdropBlurAvailable);
     }
 
     @Override
@@ -179,8 +213,10 @@ public final class AetherTheme {
         return "AetherTheme{" + themeMode.key() + ", palette=" + paletteName.key()
                 + ", density=" + density.key() + ", surface=" + surfaceMode.key()
                 + ", transparency=" + transparencyLevel.key() + ", radius=" + radiusMode.key()
+                + ", container=" + containerMode.key()
                 + ", reducedTransparency=" + reducedTransparency
                 + ", reducedMotion=" + reducedMotion
+                + ", highContrast=" + highContrast
                 + ", backdropBlurAvailable=" + backdropBlurAvailable + '}';
     }
 
@@ -191,8 +227,10 @@ public final class AetherTheme {
         private SurfaceMode surfaceMode = Tokens.DEFAULT_SURFACE;
         private TransparencyLevel transparencyLevel = Tokens.DEFAULT_TRANSPARENCY;
         private RadiusMode radiusMode = Tokens.DEFAULT_RADIUS;
+        private ContainerMode containerMode = Tokens.DEFAULT_CONTAINER;
         private boolean reducedTransparency;
         private boolean reducedMotion;
+        private boolean highContrast;
         private boolean backdropBlurAvailable;
 
         private Builder() {}
@@ -227,6 +265,11 @@ public final class AetherTheme {
             return this;
         }
 
+        public Builder containerMode(ContainerMode value) {
+            this.containerMode = Objects.requireNonNull(value, "containerMode");
+            return this;
+        }
+
         public Builder reducedTransparency(boolean value) {
             this.reducedTransparency = value;
             return this;
@@ -234,6 +277,11 @@ public final class AetherTheme {
 
         public Builder reducedMotion(boolean value) {
             this.reducedMotion = value;
+            return this;
+        }
+
+        public Builder highContrast(boolean value) {
+            this.highContrast = value;
             return this;
         }
 

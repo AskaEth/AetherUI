@@ -28,6 +28,8 @@ public final class Tokens {
     public static final SurfaceMode DEFAULT_SURFACE = SurfaceMode.FROSTED;
     public static final TransparencyLevel DEFAULT_TRANSPARENCY = TransparencyLevel.MICA;
     public static final RadiusMode DEFAULT_RADIUS = RadiusMode.DEFAULT;
+    /** Shared Web data-ae-container default (docs/design-language.md: container surfaces default off). */
+    public static final ContainerMode DEFAULT_CONTAINER = ContainerMode.OFF;
 
     /** tokens.radius */
     public static final int RADIUS_SM = 8;

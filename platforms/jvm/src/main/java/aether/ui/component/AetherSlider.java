@@ -568,7 +568,7 @@ public class AetherSlider extends AetherComponent {
                     directional.blur() + 2, directional.spread(), directional.rgb(),
                     Math.min(1.0, directional.opacity() * 1.15));
         }
-        AetherPainter.paintSoftShadow(g2, thumb, thumbRadius, directional);
+        AetherPainter.paintSoftShadow(g2, thumb, thumbRadius, directional, theme());
 
         Graphics2D thumbGraphics = (Graphics2D) g2.create();
         AetherPainter.enableQuality(thumbGraphics);

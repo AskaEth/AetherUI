@@ -374,7 +374,8 @@ public class AetherToast extends AetherComponent {
         RoundRectangle2D.Double shape = AetherPainter.insetRounded(
                 new Rectangle2D.Double(0, 0, width, height), AetherPainter.CONTROL_CHROME, radius);
 
-        AetherPainter.paintShadows(g2, shape, radius, Tokens.shadowsFloat(theme().themeMode()));
+        AetherPainter.paintShadows(g2, shape, radius,
+                Tokens.shadowsFloat(theme().themeMode()), theme());
 
         Color base;
         Color textColor;

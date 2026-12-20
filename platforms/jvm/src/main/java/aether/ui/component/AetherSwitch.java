@@ -353,7 +353,7 @@ public class AetherSwitch extends AetherComponent {
             shadow = new ShadowSpec(shadow.x(), shadow.y() + 1, shadow.blur() + 2, shadow.spread(),
                     shadow.rgb(), Math.min(1.0, shadow.opacity() * 1.4));
         }
-        AetherPainter.paintSoftShadow(g2, track, radius, shadow);
+        AetherPainter.paintSoftShadow(g2, track, radius, shadow, theme());
 
         Color offColor = Tokens.trackInk(mode);
         Color onColor = style.translucent() ? Tokens.actionInk(mode) : palette.color(ColorRole.PRIMARY);
@@ -381,7 +381,7 @@ public class AetherSwitch extends AetherComponent {
         ShadowSpec knobShadow = shadows.get(0);
         AetherPainter.paintSoftShadow(g2, knob, knobRadius(effectiveRadiusMode()),
                 new ShadowSpec(knobShadow.x(), knobShadow.y(), knobShadow.blur(), knobShadow.spread(),
-                        knobShadow.rgb(), Math.min(1.0, knobShadow.opacity() * 2.2)));
+                        knobShadow.rgb(), Math.min(1.0, knobShadow.opacity() * 2.2)), theme());
 
         Color offKnob = palette.color(ColorRole.SURFACE);
         Color onKnob = palette.color(ColorRole.ON_PRIMARY);

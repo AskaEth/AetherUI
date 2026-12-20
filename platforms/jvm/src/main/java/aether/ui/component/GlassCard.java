@@ -30,7 +30,9 @@ import java.util.List;
 /**
  * Frosted glass card/panel: ambient wash, top-left highlight, outward soft shadow,
  * no solid border and no inner shadow. Supports tint roles, elevated shadow and
- * automatic nested-layer differentiation up to depth 3.
+ * automatic nested-layer differentiation up to depth 3. Container surfaces follow
+ * ContainerMode (OFF by default): when off the card keeps padding, radius and children
+ * but paints no background, gradient, blur or shadow.
  */
 public class GlassCard extends AetherComponent {
     private static final long serialVersionUID = 1L;
@@ -126,7 +128,7 @@ public class GlassCard extends AetherComponent {
         double radius = effectiveRadius(RadiusShape.PANEL);
         RoundRectangle2D.Double shape = AetherPainter.insetRounded(
                 new Rectangle2D.Double(0, 0, width, height), AetherPainter.CARD_CHROME, radius);
-        if (shape.getWidth() <= 0 || shape.getHeight() <= 0) {
+        if (shape.getWidth() <= 0 || shape.getHeight() <= 0 || !isContainerSurfaceVisible()) {
             g2.dispose();
             return;
         }
@@ -134,7 +136,7 @@ public class GlassCard extends AetherComponent {
         List<ShadowSpec> shadows = elevated
                 ? Tokens.shadowsFloat(theme().themeMode())
                 : Tokens.shadows(theme().themeMode());
-        AetherPainter.paintShadows(g2, shape, radius, shadows);
+        AetherPainter.paintShadows(g2, shape, radius, shadows, theme());
 
         Color base = palette.color(ColorRole.SURFACE);
         double fill = style.fillOpacity();

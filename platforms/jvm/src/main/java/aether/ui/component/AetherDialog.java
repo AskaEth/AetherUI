@@ -700,7 +700,8 @@ public class AetherDialog extends AetherComponent {
         double radius = effectiveRadius(RadiusShape.PANEL);
         RoundRectangle2D.Double shape = AetherPainter.rounded(
                 card.x, card.y, card.width, card.height, radius);
-        AetherPainter.paintShadows(g2, shape, radius, Tokens.shadowsFloat(theme().themeMode()));
+        AetherPainter.paintShadows(g2, shape, radius,
+                Tokens.shadowsFloat(theme().themeMode()), theme());
         AetherPainter.paintGlassSurface(g2, shape, theme(), style,
                 palette.color(ColorRole.SURFACE), palette.color(ColorRole.MIST),
                 palette.color(ColorRole.PEACH), style.fillOpacity(), true);

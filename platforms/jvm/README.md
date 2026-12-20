@@ -6,6 +6,7 @@ Aether UI 的第二个语言/平台包：Java 17 + Swing，**零外部依赖**�
 - 共享语义来自 `foundations/tokens.json` 与 `docs/design-language.md`；本包独立实现，不导入 Web 运行时。
 - 所有数值在 Java 常量中标注 token 来源路径；`src/verify` 会解析 `foundations/tokens.json` 逐项校验对齐。
 - 无内阴影、无实线边框；柔彩磨砂通过面内雾蓝/浅粉洗色、左上受光和单向柔影表达。
+- 容器表面开关 `ContainerMode` 对齐 Web `data-ae-container`：**默认 OFF**，只有容器型组件（`GlassCard`、`AetherTabs` 标签栏、`AetherTopbar` / `AetherBottombar` / `AetherSidebar`）在 ON 时绘制容器背景/渐变/模糊/阴影；控件与对话框/Toast 浮层保持自身表面。配套 `AetherTopbar`、`AetherBottombar`、`AetherSidebar` 布局外壳。
 
 ## 文件结构
 
@@ -28,6 +29,7 @@ platforms/jvm/
     │   │   ├── TransparencyLevel.java      mica / frosted / ultra / reduced
     │   │   ├── RadiusMode.java             default / subtle / none
     │   │   ├── RadiusShape.java            panel / control / micro 圆角桶
+    │   │   ├── ContainerMode.java          容器表面开关（off 默认 / on，对齐 data-ae-container）
     │   │   ├── Density.java                compact / comfortable / spacious
     │   │   ├── Typography.java             展示/页标题/区块标题/正文/控件/注释
     │   │   ├── Motion.java                 时长、缓动、按压缩放
@@ -39,8 +41,12 @@ platforms/jvm/
     │   │   ├── SurfaceResolver.java        表面模式 × 透明档 × 无障碍回退
     │   │   └── AetherPainter.java          玻璃面、柔影、高光、焦点环、环境背景绘制
     │   ├── component/
-    │   │   ├── AetherComponent.java        主题 + 局部 surface/transparency/radius 覆盖
-    │   │   ├── GlassCard.java              玻璃卡片/面板（含染色、浮起、嵌套层）
+    │   │   ├── AetherComponent.java        主题 + 局部 surface/transparency/radius/container 覆盖
+    │   │   ├── GlassCard.java              玻璃卡片/面板（含染色、浮起、嵌套层；ContainerMode）
+    │   │   ├── AetherLayoutShell.java      布局外壳共享基类（容器表面、内边距/间距、子项布局）
+    │   │   ├── AetherTopbar.java           顶栏布局外壳（横向换行、12/16 内边距、12 间距）
+    │   │   ├── AetherBottombar.java        底栏布局外壳（横向换行、12/16 内边距、12 间距）
+    │   │   ├── AetherSidebar.java          纵向侧栏外壳（拉伸堆叠、16 内边距、12 间距、264 宽）
     │   │   ├── AetherButton.java           主/次/危险按钮与状态
     │   │   ├── AetherBadge.java            中性/成功/警告/危险徽标
     │   │   ├── AetherSwitch.java           原生绘制开关与状态过渡
@@ -54,7 +60,7 @@ platforms/jvm/
     │   │   ├── AetherSlider.java           滑块（轨道/已播放主色/拇指、键盘与拖动）
     │   │   ├── AetherProgress.java         进度条（主色填充与 slow 过渡）
     │   │   ├── AetherAlert.java            提示条（信息/成功/警告/危险 + 标题/多行）
-    │   │   ├── AetherTabs.java             标签页（柔彩标签栏、强调色下划线、可选内容面板）
+    │   │   ├── AetherTabs.java             标签页（ContainerMode 标签栏、强调色下划线、可选内容面板）
     │   │   ├── AetherDialog.java           模态对话框叠层（可配遮罩暗度/标题/正文/内容区/操作区）
     │   │   └── AetherToast.java            轻提示（信息/成功/警告/危险、自动消失与 3 条队列）
     │   └── demo/AetherDemo.java            可运行示例（窗口 + 无头导出）
@@ -103,6 +109,8 @@ Windows 下 classpath 分隔符用 `;`；示例参数：`--dark` 以深色启动
 | `surfaceModes.nestedLayers` | `Tokens.NESTED_*`、`GlassCard.setNestingDepth` | 最多 3 层：Mist/Iris/Peach 混合 12%/18%/22%，每层按模式步长提升不透明度；显式局部 surface 覆盖时跳过自动分层 |
 | `transparencyLevels` | `TransparencyLevel` | `mica/frosted/ultra` 的 soft/frosted/glass 填充、action/status/track 状态面、wash 洗色与遮罩不透明度 |
 | `reducedTransparency` | `TransparencyLevel.REDUCED`、`AetherTheme.withReducedTransparency(true)` | 强制实色、模糊 0，保留面内染色与状态反馈，优先于局部覆盖 |
+| 容器表面（`docs/design-language.md`、Web `data-ae-container`） | `ContainerMode`、`Tokens.DEFAULT_CONTAINER`、`AetherTheme.withContainerMode`、`AetherComponent.setContainerModeOverride` | 默认 OFF 对齐 Web；只控制容器型组件外壳，不改变 surface/transparency/radius 轴与色卡；局部覆盖优先且不向普通子组件继承；控件与对话框/Toast 浮层保持自身表面 |
+| 高对比宿主偏好（Web `prefers-contrast: more` / forced colors） | `AetherTheme.withHighContrast(true)` | 宿主显式设置：强制实色、模糊 0、洗色 0、关闭高光与柔影，保留语义色/文字/焦点与布局 |
 | `radius`、`radiusModes` | `Tokens.RADIUS_*`、`RadiusMode`、`RadiusShape` | panel/control/micro：default 24/12/8，subtle 10/6/3，none 0 |
 | `density` | `Density` | compact 36/16，comfortable 40/24，spacious 44/32（控件高/卡片内边距） |
 | `spacing` | `Tokens.SPACING` | 4/8/12/16/24/32/48 |
@@ -129,12 +137,31 @@ AetherTheme theme = AetherTheme.defaults()
         .withDensity(Density.COMFORTABLE)
         .withRadiusMode(RadiusMode.DEFAULT)
         .withSurfaceMode(SurfaceMode.FROSTED)
-        .withTransparencyLevel(TransparencyLevel.MICA);
+        .withTransparencyLevel(TransparencyLevel.MICA)
+        .withContainerMode(ContainerMode.OFF); // 默认 OFF；ON 全局启用容器表面
 
 GlassCard card = new GlassCard(theme);
 card.setTint(ColorRole.MIST);            // 局部染色；pair 自动跟随 tintPairs
 card.setNestingDepth(1);                 // 0..3 嵌套层
 card.setElevated(false);                 // true 使用 shadowFloat
+card.setContainerModeOverride(ContainerMode.ON); // 局部开启（null 恢复跟随全局）
+
+AetherTopbar topbar = new AetherTopbar(theme);
+topbar.add(new AetherLabel(theme, "Aether"));
+topbar.add(new AetherButton(theme, "设置", AetherButton.Variant.SECONDARY));
+topbar.setContainerModeOverride(ContainerMode.ON); // 默认 OFF；需要可见外壳时局部开启
+topbar.setPadding(12, 16);               // 块/行内内边距，默认 spacing[2] / spacing[3]
+topbar.setGap(12);                       // 子项间距，默认 spacing[2]
+
+AetherBottombar bottombar = new AetherBottombar(theme);
+bottombar.add(new AetherButton(theme, "首页", AetherButton.Variant.SECONDARY));
+
+AetherSidebar sidebar = new AetherSidebar(theme);
+sidebar.add(new AetherLabel(theme, "导航"));
+sidebar.add(new AetherButton(theme, "专注", AetherButton.Variant.PRIMARY));
+sidebar.setSidebarWidth(264);            // 默认 264px
+sidebar.setPadding(16);                  // 默认 spacing[3]
+sidebar.setContainerModeOverride(ContainerMode.ON);
 
 AetherButton primary = new AetherButton(theme, "开始专注", AetherButton.Variant.PRIMARY);
 AetherButton secondary = new AetherButton(theme, "修改目标", AetherButton.Variant.SECONDARY);
@@ -194,6 +221,7 @@ toastQueue.enqueue(toast);
 primary.setSurfaceModeOverride(SurfaceMode.MICA);
 primary.setTransparencyOverride(TransparencyLevel.FROSTED);
 primary.setRadiusModeOverride(RadiusMode.SUBTLE);
+card.setContainerModeOverride(ContainerMode.OFF); // 容器开关局部覆盖（控件/浮层不读取该轴）
 
 // 切换主题/色卡后应用到组件树
 Aether.applyTheme(card, theme.withThemeMode(ThemeMode.DARK).withPaletteName(PaletteName.ICE));
@@ -201,7 +229,9 @@ Aether.applyTheme(card, theme.withThemeMode(ThemeMode.DARK).withPaletteName(Pale
 
 ### 组件状态
 
-- **GlassCard**：`solid/mica/frosted/ultra` 表面、mica/peach 染色、左上高光、外向柔影；圆角走 PANEL 桶（24/10/0）；无边框、无内阴影。
+- **GlassCard**：容器型组件，遵循 `ContainerMode`（默认 OFF）：OFF 时不绘制背景/渐变/模糊/阴影，但保留内边距、布局、PANEL 圆角变量、染色状态与子组件；ON 时绘制 `solid/mica/frosted/ultra` 表面、mica/peach 染色、左上高光、外向柔影；圆角走 PANEL 桶（24/10/0）；无边框、无内阴影。
+- **AetherTopbar / AetherBottombar**：横向换行布局外壳（行内居中、默认内边距 12/16、间距 12、最小表面高 56px、PANEL 圆角、可调 `setPadding` / `setGap`）；支持 `ContainerMode` 与局部 surface/transparency/radius 覆盖，默认 OFF 不绘制表面但保留布局与子项；ON 时绘制磨砂容器与单向柔影；无实线边框、无内阴影。宿主负责放置位置（如 `BorderLayout.NORTH/SOUTH`），不内置粘性/固定定位。
+- **AetherSidebar**：纵向侧栏布局外壳（子项纵向堆叠并横向拉伸、默认内边距 16、间距 12、默认宽 264px、PANEL 圆角、可调 `setPadding` / `setGap` / `setSidebarWidth`）；支持 `ContainerMode` 与局部 surface/transparency/radius 覆盖，默认 OFF 不绘制表面；ON 时绘制磨砂容器与单向柔影；无实线边框、无内阴影。窄屏堆叠由宿主布局决定。
 - **AetherButton**：主/次/危险；默认、悬停、按压（scale .98，松开按 releaseEase 回弹）、键盘焦点（2px 虚线强调色轮廓 + 短方向投影）、禁用（整层 55% 不透明度，不响应事件）；主/危险保留语义色。鼠标/键盘 Space、Enter 激活，支持 `ActionListener`。
 - **AetherBadge**：中性/成功/警告/危险；状态色文字配 `successSoft/warningSoft/dangerSoft` 柔色底，微型圆角（8/3/0），无边框。
 - **AetherSwitch**：原生绘制 44×24 轨道 + 18px 滑块，状态变化时轨道颜色与位置按 fast 140ms + `Motion.EASE` 平滑过渡，快速反向从当前位置继续；`setCheckedImmediate` / `setKnobProgress` 供确定性渲染；减少动效直接到终态；鼠标点击、Space 切换，支持 `ChangeListener`。
@@ -209,23 +239,25 @@ Aether.applyTheme(card, theme.withThemeMode(ThemeMode.DARK).withPaletteName(Pale
 - **AetherTextField**：单行输入框，内部包装透明 `JTextField` 以保留原生编辑与中文输入法；支持占位、`setInvalid`（`dangerSoft` 底 + 危险色焦点轮廓）、可编辑切换、禁用（55% 不透明度）；悬停/聚焦强调按 fast 140ms + `Motion.EASE` 过渡，焦点显示强调色虚线轮廓与短方向投影；暴露 `textField()` 供宿主绑定文档监听。
 - **AetherTextArea**：多行文本域，内部包装透明 `JTextArea` 与透明滚动面板（垂直滚动条按需出现且自绘无箭头），保留原生编辑、换行与中文输入法；最小高度为控制高度 × 2.5（与 Web `.ae-textarea` 一致），`setRows` 可增加可见行数；支持占位、`setInvalid`（`dangerSoft` 底 + 危险色焦点轮廓）、`setEditable` 与禁用（55% 不透明度）；悬停/聚焦强调按 fast 140ms + `Motion.EASE` 过渡，焦点显示强调色虚线轮廓与短方向投影；默认圆角走 CONTROL 桶（圆角矩形而非胶囊），支持局部 surface/transparency/radius 覆盖，暴露 `textArea()`/`scrollPane()`。
 - **AetherSelect**：选项选择器，闭合态自绘磨砂表面、占位或当前值文本与旋转箭头（打开过渡按 slow 220ms + `Motion.EASE`，减少动效直接到位）；下拉列表沿用同一组表面/透明/圆角解析，使用浮起柔影、最小宽 192px、最大高 320px、行高 36px 与 3px 主色选中条，超出可滚轮滚动；支持鼠标点击开关与选项、方向键/Home/End 循环浏览（跳过禁用项）、Enter/Space 提交、Escape 关闭、`ChangeListener` 与禁用态（55% 不透明度）；`dropdownComponent()` 可在 headless 或宿主叠层中直接渲染，在真实窗口中通过无边框 `JPopupMenu` 轻量弹层展开。
-- **AetherDialog**：模态对话框叠层容器（宿主可放入 `JLayeredPane` 等覆盖层），绘制居中 PANEL 圆角（24/10/0）浮起卡片与可配置背景遮罩：`Backdrop.SUBTLE` / `DEFAULT` / `STRONG` / `NONE` 分别对应 24% / 当前透明档（云母 42%、磨砂 34%、超高 26%）/ 62% / 0%，也可用 `setBackdropOpacity(0..1)` 逐实例覆盖（0 为不启用遮罩）；包含标题、始终可见的关闭按钮、多行正文/自定义内容区（`setContent`）与右对齐操作区（`addAction`）；点击关闭按钮、Escape 或遮罩关闭（`setDismissOnEscape` / `setDismissOnBackdrop` 可分别关闭），打开/关闭按 slow 220ms 过渡遮罩透明度、8px 位移与 0.98→1 缩放，减少动效直接到达终态；无实线边框/内阴影，遵守四档表面与局部覆盖。
-- **AetherToast**：轻提示，支持 `INFO/SUCCESS/WARNING/DANGER` 四档语义（柔色状态底 + 状态圆点 + 对应状态文字，配色沿用提示条）；CONTROL 圆角与浮起柔影；显示/退场按 slow 220ms 对透明度、8px 位移与 0.98 缩放过渡（减少动效直接终态）；默认 4 秒自动消失（`setDuration` / `setAutoDismiss`），提供 `showToast()` / `dismiss()` / `showImmediate()` 与 `transitionProgress()` / `setTransitionProgress()` 供 headless 验证；`AetherToast.Queue` 默认最多同时显示 3 条，溢出按 FIFO 排队，并在活动提示退场后自动补位。
+- **AetherDialog**：浮层组件，保持自身表面，不受 `ContainerMode` 全局开关或局部覆盖影响；模态对话框叠层容器（宿主可放入 `JLayeredPane` 等覆盖层），绘制居中 PANEL 圆角（24/10/0）浮起卡片与可配置背景遮罩：`Backdrop.SUBTLE` / `DEFAULT` / `STRONG` / `NONE` 分别对应 24% / 当前透明档（云母 42%、磨砂 34%、超高 26%）/ 62% / 0%，也可用 `setBackdropOpacity(0..1)` 逐实例覆盖（0 为不启用遮罩）；包含标题、始终可见的关闭按钮、多行正文/自定义内容区（`setContent`）与右对齐操作区（`addAction`）；点击关闭按钮、Escape 或遮罩关闭（`setDismissOnEscape` / `setDismissOnBackdrop` 可分别关闭），打开/关闭按 slow 220ms 过渡遮罩透明度、8px 位移与 0.98→1 缩放，减少动效直接到达终态；无实线边框/内阴影，遵守四档表面与局部覆盖。
+- **AetherToast**：浮层组件，保持自身表面，不受 `ContainerMode` 全局开关或局部覆盖影响；轻提示，支持 `INFO/SUCCESS/WARNING/DANGER` 四档语义（柔色状态底 + 状态圆点 + 对应状态文字，配色沿用提示条）；CONTROL 圆角与浮起柔影；显示/退场按 slow 220ms 对透明度、8px 位移与 0.98 缩放过渡（减少动效直接终态）；默认 4 秒自动消失（`setDuration` / `setAutoDismiss`），提供 `showToast()` / `dismiss()` / `showImmediate()` 与 `transitionProgress()` / `setTransitionProgress()` 供 headless 验证；`AetherToast.Queue` 默认最多同时显示 3 条，溢出按 FIFO 排队，并在活动提示退场后自动补位。
 - **AetherCheckbox**：20px 复选框 + 可选标签；未选中 `trackInk`、选中主色（半透明档使用 `controlGlass.actionInk`），`onPrimary` 勾线按 fast 过渡缩放；支持半选横线、焦点环、禁用与键盘 Space、点击切换；圆角走 MICRO 桶（default 8 / subtle 3 / none 0）。
 - **AetherRadio / AetherRadioGroup**：20px 单选控件 + 可选标签，默认/Subtle 为圆形、`none` 为直角；`onPrimary` 内点 8px 按 fast 过渡缩放；`AetherRadioGroup` 保证互斥选中，支持点击、Space、焦点环与禁用。
 - **AetherSlider**：透明容器 + 6px 轨道 + 14×18 拇指；已播放轨道与拇指使用主色与 `controlGlass` / 透明度档不透明度，轨道未播放段使用 `trackInk`；值变化按 fast 过渡，按压拇指缩放 1.1、松开按 `releaseEase` 回弹（减少动效直接终态）；支持点击/拖动、方向键、PageUp/PageDown、Home/End 与步进取整。
 - **AetherProgress**：8px 进度条，轨道 `trackInk`、已播放主色；`setValue` 按 slow 220ms + `Motion.EASE` 过渡，减少动效直接到达；支持 0..1 裁剪与可访问百分比描述。
 - **AetherAlert**：信息/成功/警告/危险四档提示条，使用 `surface` 或 `successSoft/warningSoft/dangerSoft` 柔色底与对应状态文字色，带前置状态圆点、控制圆角、单向柔影与可选标题/多行文本；无边框、无内阴影。
-- **AetherTabs**：柔彩磨砂标签栏（`density.controlHeight` 高、CONTROL 圆角、内部 4px 间距），选中标签抬高柔影面并绘制主色短下划线，选中过渡按 slow 220ms + `Motion.EASE`（缩放 0.94→1、下划线 0.35→1）；支持左右方向键/Home/End（循环）、鼠标点击、焦点环、禁用；可选内容面板随选中项切换并与 `Aether.applyTheme` 递归联动。
+- **AetherTabs**：容器标签栏遵循 `ContainerMode`（默认 OFF）：OFF 时标签栏不绘制容器背景/渐变/模糊/阴影，但保留高度、CONTROL 圆角、内部 4px 间距、选中标签柔影面/主色下划线、悬停/焦点/禁用状态与内容面板布局；ON 时恢复柔彩磨砂标签栏（`density.controlHeight` 高、CONTROL 圆角、内部 4px 间距）。选中过渡按 slow 220ms + `Motion.EASE`（缩放 0.94→1、下划线 0.35→1）；支持左右方向键/Home/End（循环）、鼠标点击、焦点环、禁用；可选内容面板随选中项切换并与 `Aether.applyTheme` 递归联动。
 
 ## 表面合成、圆角与回退
 
-- **独立轴**：主题、色卡、表面模式、透明度档、圆角、密度互不覆盖；局部 `setSurfaceModeOverride` / `setTransparencyOverride` / `setRadiusModeOverride` 优先于全局，传 `null` 恢复跟随。
+- **独立轴**：主题、色卡、表面模式、透明度档、圆角、密度、容器表面开关互不覆盖；局部 `setSurfaceModeOverride` / `setTransparencyOverride` / `setRadiusModeOverride` / `setContainerModeOverride` 优先于全局，传 `null` 恢复跟随。
+- **容器表面开关**：`AetherTheme.withContainerMode(ContainerMode.ON)` 全局开启，`AetherComponent.setContainerModeOverride(OFF/ON)` 局部覆盖；默认 `OFF` 与 Web `data-ae-container` 默认关闭一致。该开关只决定容器型组件（`GlassCard`、`AetherTabs` 标签栏、三个布局外壳）是否绘制容器外壳，不改变 surface/transparency/radius 轴与色卡的取值和回退，也不向普通子组件继承；按钮、输入、选择、开关、滑块、徽标、提示条等控件与对话框/Toast 浮层保持自身表面。
 - **表面与透明合成**：
   - 可半透明条件：`backdropBlurAvailable && !reducedTransparency && transparencyLevel != REDUCED && surfaceMode != SOLID`。
   - 面填充使用 `surfaceModes.modes[mode].opacity[theme]`；语义操作/状态面使用 `max(surfaceMode.controlOpacity, transparencyLevel.stateOpacity[action/status])`（“可读性最低填充”原则），并保持当前色卡语义色；开关轨道使用透明度档的 track/action 不透明度与 `controlGlass` 墨色。
   - 透明档同时决定洗色 `washOpacity` 与 soft/track 等面填充。
 - **Swing 回退**：Swing 没有背景采样/模糊能力，`AetherTheme.defaults()` 中 `backdropBlurAvailable=false`，表面按 `reducedTransparency` 规则回退为**实色填充、模糊 0**，仍保留面内雾蓝/浅粉洗色、左上高光、语义色和状态反馈。`withBackdropBlurAvailable(true)` 仅作为宿主提供可控环境背景时的静态透出近似（alpha 填充叠在宿主背景上，无真实模糊）。`reducedTransparency(true)`、`TransparencyLevel.REDUCED` 与 `SurfaceMode.SOLID` 始终强制实色回退，局部覆盖不能绕过。
+- **高对比回退**：`AetherTheme.withHighContrast(true)` 由宿主设置（对应 Web `prefers-contrast: more` / 强制颜色）：表面/容器强制实色填充（fill 1）、模糊 0、洗色 0，并关闭左上高光与所有柔影；语义色、文字、焦点轮廓、布局、内边距与圆角保持不变。`reducedTransparency` 同样强制实色与模糊 0（保留洗色）；两者都不能绕过容器 `OFF` 的透明语义。
 - **无边框/无内阴影**：`border` 只作为低对比轨道色角色保留；所有组件不画实线描边或内阴影。
 
 ## 最小验证记录
@@ -239,7 +271,7 @@ mkdir -p build/classes build/verify-classes
 javac -encoding UTF-8 -Xlint:all -d build/classes $(find src/main/java -name '*.java')
 javac -encoding UTF-8 -Xlint:all -cp build/classes -d build/verify-classes $(find src/verify/java -name '*.java')
 java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.verify.AetherUiVerification
-# 结果：Aether UI JVM verification PASSED (1471 checks)
+# 结果：Aether UI JVM verification PASSED (1562 checks)
 ```
 
 验证内容：
@@ -259,6 +291,7 @@ java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.v
    - 选择器：选项增删与禁用元数据、占位与当前值、焦点环、悬停强调过渡、打开/关闭过渡与减少动效、方向键跳过禁用项与循环、Home/End、Enter/Space 提交、Escape 关闭、`ChangeListener` 去重、鼠标点击开关与选项/禁用项、禁用控件忽略键鼠、下拉列表最小宽/渲染与选中/禁用视觉、圆角 none、局部表面/透明覆盖、`Aether.applyTheme`。
    - 对话框：遮罩 `SUBTLE/DEFAULT/STRONG/NONE` 与透明档/局部覆盖/实例 0..1 覆盖及裁剪、居中 520px 卡片与 PANEL 圆角、默认/自定义内容区与操作区布局、始终可见关闭按钮点击、Escape/遮罩点击与禁用项、关闭后隐藏子组件、打开/关闭与中间帧过渡、减少动效、无遮罩时卡片仍投柔影、圆角 none、半透明表面。
    - 轻提示：最小宽/高与默认 4 秒时长、四档语义底色/文字/圆点与差异、无边框、显示/退场过渡与中间帧、减少动效立即到达、监听只触发一次、自动消失计时、`autoDismiss` 关闭、多行增高、圆角 none、半透明表面、队列上限 3/自定义上限/溢出排队/退场补位/重复入队忽略/`dismissOldest`/`clear`。
+   - 容器模式与布局外壳：`ContainerMode` 默认 OFF/键值回退/不可变主题轴、GlassCard 与标签栏默认 OFF 无背景/渐变/模糊/阴影且保留布局/内边距/圆角/子项/选中下划线、全局 ON 恢复表面与柔影（含半透明 alpha 与模糊参考）、局部 ON/OFF 覆盖与清除回退、不向嵌套容器继承、布局外壳（顶栏/底栏/侧栏）默认 OFF 透明、ON 表面与单向柔影、圆角/染色/局部 surface/transparency/radius 覆盖、内边距与间距、横向换行与纵向拉伸子项布局位置、对话框/Toast 浮层与按钮/输入控件例外、减少透明与高对比回退（实色、模糊 0、洗色 0、无柔影）。
    - 主题/色卡：5×2 组合主按钮渲染、色卡不改变表面参数、全部语义文字/底色对比 ≥ 4.5:1、`Aether.applyTheme` 递归生效。
 3. 另在 `--out` 下导出浅色、深色/ice 展示 PNG 供人工查看（`build/` 已忽略并清理，不提交）。
 
@@ -268,8 +301,9 @@ java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.v
 
 - **无真实背景模糊/采样**：Java Swing 无 backdrop blur API；半透明档仅在显式 `withBackdropBlurAvailable(true)` 时做静态 alpha 透出近似，柔影用多层圆角矩形近似高斯投影，不追求与 Web 逐像素一致。
 - **字体**：`typography.font` 候选链映射到 JVM 逻辑字体 `SansSerif`，中文由宿主字体回退；Java 逻辑字体只有常规/粗体，字重 ≥600 取 BOLD、其余取 PLAIN。未实现系统字号缩放与动态字体。
-- **无障碍/系统偏好**：`reducedTransparency`、`reducedMotion` 需由宿主设置；未接入操作系统高对比/强制颜色、减少动态/透明度的自动探测。组件已提供可访问名称、键盘焦点和触发支持，但未做完整读屏遍历验证。
-- **组件范围**：已实现卡片/面板、按钮、徽标、开关、单行输入框、多行文本域、下拉选择器、复选框、单选（含互斥组）、滑块、进度条、提示条、标签页、模态对话框叠层、轻提示（含队列）与标签；独立菜单、表格、图表、代码卡片与 Spatial 2D 尚未实现，`spatial` token 暂未映射。输入框/文本域未实现输入校验规则与表单辅助描述绑定；选择器为单值列表，未实现多选、分组与输入搜索过滤。
+- **无障碍/系统偏好**：`reducedTransparency`、`reducedMotion`、`highContrast` 需由宿主设置；未接入操作系统高对比/强制颜色、减少动态/透明度的自动探测。组件已提供可访问名称、键盘焦点和触发支持，但未做完整读屏遍历验证。
+- **布局外壳定位与响应式**：`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 是流式 Swing 容器（顶栏/底栏横向换行、侧栏纵向拉伸），不内置 Web 的 `sticky/fixed` 定位、安全区或 720px 断点自动堆叠，需由宿主布局与窗口尺寸策略处理；内边距默认对齐 Web（顶/底栏 12/16、侧栏 16），半径统一走 PANEL 桶（24/10/0）而非独立外壳圆角变量。
+- **组件范围**：已实现卡片/面板、顶栏/底栏/侧栏布局外壳、按钮、徽标、开关、单行输入框、多行文本域、下拉选择器、复选框、单选（含互斥组）、滑块、进度条、提示条、标签页、模态对话框叠层、轻提示（含队列）与标签；独立菜单、表格、图表、代码卡片与 Spatial 2D 尚未实现，`spatial` token 暂未映射。输入框/文本域未实现输入校验规则与表单辅助描述绑定；选择器为单值列表，未实现多选、分组与输入搜索过滤。
 - **对话框与 Toast 承载方式**：`AetherDialog` 是覆盖全区域的 Swing 叠层组件（宿主放入 `JLayeredPane` 等），不是原生 `JDialog/JWindow`，不会接管系统窗口层级或跨窗口模态；其模态行为限于组件边界内的指针拦截与 Escape 处理。`AetherSelect` 在真实窗口中使用 Swing 轻量 `JPopupMenu` 展开下拉列表，headless 下只维护状态、不创建弹窗，需要单独渲染 `dropdownComponent()` 或由宿主自行挂载。`AetherToast` 仅提供单条提示与 FIFO 队列状态管理，未内置屏幕角落的定位容器或全局静态入口，宿主需按右下 16px 间距（tokens.spacing[3]）自行摆放。
 - **构建/打包**：仅提供 `javac` 直接编译与验证命令，未提供 Maven/Gradle 构建或 JAR 发布元数据；无外部依赖。
 - **色值参考**：严格以 `foundations/tokens.json` 为准；若与 Web 分发 CSS 中个别历史值不同，本包保持 token 同步并由验证程序校验。

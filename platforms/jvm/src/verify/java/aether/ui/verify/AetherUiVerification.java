@@ -9,6 +9,7 @@ package aether.ui.verify;
 import aether.ui.Aether;
 import aether.ui.component.AetherAlert;
 import aether.ui.component.AetherBadge;
+import aether.ui.component.AetherBottombar;
 import aether.ui.component.AetherButton;
 import aether.ui.component.AetherCheckbox;
 import aether.ui.component.AetherDialog;
@@ -17,13 +18,14 @@ import aether.ui.component.AetherProgress;
 import aether.ui.component.AetherRadio;
 import aether.ui.component.AetherRadioGroup;
 import aether.ui.component.AetherSelect;
+import aether.ui.component.AetherSidebar;
 import aether.ui.component.AetherSlider;
 import aether.ui.component.AetherSwitch;
 import aether.ui.component.AetherTabs;
 import aether.ui.component.AetherTextArea;
 import aether.ui.component.AetherTextField;
 import aether.ui.component.AetherToast;
-import aether.ui.component.AetherTextField;
+import aether.ui.component.AetherTopbar;
 import aether.ui.component.GlassCard;
 import aether.ui.demo.AetherDemo;
 import aether.ui.render.AetherColors;
@@ -33,6 +35,7 @@ import aether.ui.render.SurfaceResolver;
 import aether.ui.render.SurfaceStyle;
 import aether.ui.token.AetherTheme;
 import aether.ui.token.ColorRole;
+import aether.ui.token.ContainerMode;
 import aether.ui.token.Density;
 import aether.ui.token.Motion;
 import aether.ui.token.Palette;
@@ -90,6 +93,7 @@ public final class AetherUiVerification {
         try {
             verifyTokenAlignment();
             verifySurfaceAndRadius();
+            verifyContainerModeAndShells();
             verifyButtons();
             verifyBadges();
             verifySwitch();
@@ -404,7 +408,7 @@ public final class AetherUiVerification {
     // ------------------------------------------------------------------ rendering: surfaces and radius
 
     private static void verifySurfaceAndRadius() {
-        AetherTheme light = AetherTheme.defaults();
+        AetherTheme light = AetherTheme.defaults().withContainerMode(ContainerMode.ON);
         AetherTheme translucent = light.withBackdropBlurAvailable(true);
 
         GlassCard card = new GlassCard(light);
@@ -514,6 +518,410 @@ public final class AetherUiVerification {
         GlassCard card = new GlassCard(base);
         card.setSurfaceModeOverride(mode);
         return render(card, 320, 220);
+    }
+
+    // ------------------------------------------------------------------ container mode & layout shells
+
+    private static void verifyContainerModeAndShells() {
+        AetherTheme base = AetherTheme.defaults();
+        check(base.containerMode() == ContainerMode.OFF && Tokens.DEFAULT_CONTAINER == ContainerMode.OFF,
+                "default container mode is OFF");
+        check(ContainerMode.fromKey("on") == ContainerMode.ON
+                        && ContainerMode.fromKey("off") == ContainerMode.OFF
+                        && ContainerMode.fromKey("unknown") == ContainerMode.OFF
+                        && ContainerMode.fromKey(null) == ContainerMode.OFF,
+                "container mode keys and unknown fallback");
+        check(ContainerMode.ON.isOn() && !ContainerMode.OFF.isOn(), "container mode on helper");
+
+        AetherTheme onTheme = base.withContainerMode(ContainerMode.ON);
+        check(onTheme.containerMode() == ContainerMode.ON && base.containerMode() == ContainerMode.OFF,
+                "container mode axis is immutable");
+        check(onTheme.toBuilder().build().equals(onTheme)
+                        && !base.highContrast() && base.withHighContrast(true).highContrast(),
+                "theme container and high-contrast axes round trip");
+
+        // GlassCard default OFF: no surface/gradient/blur/shadow; layout, padding, radius and children stay.
+        GlassCard offCard = new GlassCard(base);
+        offCard.add(new AetherLabel(base, "内容"));
+        check(!offCard.isContainerSurfaceVisible() && offCard.effectiveContainerMode() == ContainerMode.OFF,
+                "card defaults to container OFF");
+        int offPadTop = offCard.getInsets().top;
+        int offRadius = offCard.effectiveRadius(RadiusShape.PANEL);
+        Dimension offCardPref = offCard.getPreferredSize();
+        BufferedImage offCardImg = render(offCard, 320, 220);
+        check(nonEmpty(offCardImg), "OFF card keeps child rendering");
+        check(alpha(offCardImg.getRGB(AetherPainter.CARD_CHROME + 4, AetherPainter.CARD_CHROME + 4)) == 0,
+                "OFF card paints no surface or shadow");
+        check(alpha(offCardImg.getRGB(0, 0)) == 0, "OFF card chrome stays transparent");
+        GlassCard emptyOffCard = new GlassCard(base);
+        check(maxAlpha(render(emptyOffCard, 320, 220)) == 0,
+                "empty OFF card renders fully transparent (no background, blur or shadow)");
+        GlassCard glassOffCard = new GlassCard(base.withBackdropBlurAvailable(true));
+        check(maxAlpha(render(glassOffCard, 320, 220)) == 0,
+                "OFF card stays transparent even with backdrop capability");
+
+        // Global ON restores the full glass container and does not change surface axes or layout.
+        GlassCard onCard = new GlassCard(onTheme);
+        check(onCard.isContainerSurfaceVisible(), "global ON enables card container surface");
+        check(onCard.getPreferredSize().equals(offCardPref), "container mode keeps card preferred size");
+        check(onCard.getInsets().top == offPadTop, "container mode keeps card padding");
+        check(onCard.effectiveRadius(RadiusShape.PANEL) == offRadius && offRadius == 24,
+                "container mode keeps card radius variable");
+        check(onCard.resolveSurfaceStyle().equals(emptyOffCard.resolveSurfaceStyle()),
+                "container mode leaves surface/transparency axes unchanged");
+        BufferedImage onCardImg = render(onCard, 320, 220);
+        int cardCx = 160;
+        int cardCy = 110;
+        int cardSx = AetherPainter.CARD_CHROME;
+        int cardSh = 220 - AetherPainter.CARD_CHROME * 2;
+        check(alpha(onCardImg.getRGB(cardCx, cardCy)) == 255,
+                "ON card centre is opaque in solid fallback");
+        check(nearColor(onCardImg.getRGB(cardCx, cardCy), base.color(ColorRole.SURFACE), 22),
+                "ON card paints the surface colour");
+        check(alpha(onCardImg.getRGB(cardSx + 320 - cardSx * 2 - 4, cardSx + cardSh + 5)) > 0,
+                "ON card paints its outward shadow");
+        AetherTheme glassOn = base.withBackdropBlurAvailable(true).withContainerMode(ContainerMode.ON);
+        GlassCard translucentCard = new GlassCard(glassOn);
+        BufferedImage translucentCardImg = render(translucentCard, 320, 220);
+        check(alpha(translucentCardImg.getRGB(cardCx, cardCy)) < 255
+                        && alpha(translucentCardImg.getRGB(cardCx, cardCy)) > 0,
+                "ON translucent card paints alpha surface");
+        check(translucentCard.resolveSurfaceStyle().translucent()
+                        && translucentCard.resolveSurfaceStyle().blurRadius() == 20,
+                "ON glass card keeps blur reference resolution");
+
+        // Local container overrides win over the global theme and do not inherit to nested containers.
+        GlassCard localOn = new GlassCard(base);
+        localOn.setContainerModeOverride(ContainerMode.ON);
+        check(localOn.isContainerSurfaceVisible(), "local ON overrides global OFF");
+        check(alpha(render(localOn, 320, 220).getRGB(cardCx, cardCy)) == 255,
+                "local ON paints card surface while global is OFF");
+        GlassCard localOff = new GlassCard(onTheme);
+        localOff.setContainerModeOverride(ContainerMode.OFF);
+        check(!localOff.isContainerSurfaceVisible(), "local OFF overrides global ON");
+        check(maxAlpha(render(localOff, 320, 220)) == 0,
+                "local OFF clears card surface while global is ON");
+        localOff.setContainerModeOverride(null);
+        check(localOff.effectiveContainerMode() == ContainerMode.ON,
+                "clearing local container override follows global theme");
+        check(alpha(render(localOff, 320, 220).getRGB(cardCx, cardCy)) == 255,
+                "clearing local container override restores global ON");
+        GlassCard parentOn = new GlassCard(onTheme);
+        parentOn.setContainerModeOverride(ContainerMode.ON);
+        GlassCard nestedOff = new GlassCard(base);
+        parentOn.add(nestedOff);
+        check(!nestedOff.isContainerSurfaceVisible() && nestedOff.effectiveContainerMode() == ContainerMode.OFF,
+                "local container override does not inherit to nested containers");
+        GlassCard offRadiusCard = new GlassCard(base);
+        offRadiusCard.setRadiusModeOverride(RadiusMode.SUBTLE);
+        check(!offRadiusCard.isContainerSurfaceVisible()
+                        && offRadiusCard.effectiveRadius(RadiusShape.PANEL) == 10,
+                "OFF container keeps local radius override variable");
+
+        // AetherTabs tab list follows ContainerMode; selected tab and states stay.
+        int tabHeight = base.density().controlHeight() + AetherPainter.CONTROL_CHROME * 2;
+        int tabPadX = AetherPainter.CONTROL_CHROME + 2;
+        int tabPadY = tabHeight / 2;
+        AetherTabs offTabs = new AetherTabs(base);
+        offTabs.addTab("一");
+        offTabs.addTab("二");
+        offTabs.addTab("三");
+        offTabs.setSelectedIndexImmediate(2);
+        Dimension offTabsPref = offTabs.getPreferredSize();
+        check(!offTabs.isContainerSurfaceVisible() && offTabs.effectiveRadius(RadiusShape.CONTROL) == 12,
+                "tabs default container OFF with control radius");
+        BufferedImage offTabsImg = render(offTabs, offTabsPref.width, tabHeight);
+        check(alpha(offTabsImg.getRGB(tabPadX, tabPadY)) == 0,
+                "OFF tab list paints no container background, blur or shadow");
+        check(countNear(offTabsImg, base.color(ColorRole.PRIMARY), 55, 120) > 8,
+                "OFF tab list keeps selected underline state");
+        AetherTabs onTabs = new AetherTabs(onTheme);
+        onTabs.addTab("一");
+        onTabs.addTab("二");
+        onTabs.addTab("三");
+        onTabs.setSelectedIndexImmediate(2);
+        check(onTabs.getPreferredSize().equals(offTabsPref)
+                        && onTabs.effectiveRadius(RadiusShape.CONTROL) == 12,
+                "tabs container mode keeps layout and radius");
+        BufferedImage onTabsImg = render(onTabs, offTabsPref.width, tabHeight);
+        check(alpha(onTabsImg.getRGB(tabPadX, tabPadY)) == 255,
+                "ON tab list paints opaque surface in solid fallback");
+        check(nearColor(onTabsImg.getRGB(tabPadX, tabPadY), base.color(ColorRole.SURFACE), 30),
+                "ON tab list uses surface colour");
+        AetherTabs localOffTabs = new AetherTabs(onTheme);
+        localOffTabs.addTab("一");
+        localOffTabs.addTab("二");
+        localOffTabs.setSelectedIndexImmediate(1);
+        localOffTabs.setContainerModeOverride(ContainerMode.OFF);
+        BufferedImage localOffTabsImg = render(localOffTabs, localOffTabs.getPreferredSize().width, tabHeight);
+        check(alpha(localOffTabsImg.getRGB(tabPadX, tabPadY)) == 0,
+                "local OFF tab list clears container surface under global ON");
+        AetherTabs localOnTabs = new AetherTabs(base);
+        localOnTabs.addTab("一");
+        localOnTabs.addTab("二");
+        localOnTabs.setSelectedIndexImmediate(1);
+        localOnTabs.setContainerModeOverride(ContainerMode.ON);
+        BufferedImage localOnTabsImg = render(localOnTabs, localOnTabs.getPreferredSize().width, tabHeight);
+        check(alpha(localOnTabsImg.getRGB(tabPadX, tabPadY)) == 255,
+                "local ON tab list paints surface under global OFF");
+
+        // Layout shells: topbar / bottombar / sidebar.
+        AetherTopbar topOff = new AetherTopbar(base);
+        AetherLabel topTitle = new AetherLabel(base, "标题");
+        AetherButton topAction = new AetherButton(base, "操作", AetherButton.Variant.SECONDARY);
+        topOff.add(topTitle);
+        topOff.add(topAction);
+        check(!topOff.isContainerSurfaceVisible() && "Top bar".equals(
+                topOff.getAccessibleContext().getAccessibleName()),
+                "topbar defaults OFF with accessible name");
+        Dimension topPref = topOff.getPreferredSize();
+        BufferedImage topOffImg = render(topOff, topPref.width, topPref.height);
+        Rectangle topTitleBounds = topTitle.getBounds();
+        Rectangle topActionBounds = topAction.getBounds();
+        check(nonEmpty(topOffImg), "OFF topbar keeps children visible");
+        check(topTitleBounds.x == topOff.getInsets().left
+                        && topTitleBounds.x == AetherPainter.CARD_CHROME + topOff.paddingInline(),
+                "topbar lays out child after padding and chrome");
+        check(topActionBounds.x == topTitleBounds.x + topTitleBounds.width + topOff.gap(),
+                "topbar places children with gap");
+        check(topTitleBounds.y == topOff.getInsets().top
+                        + (topActionBounds.height - topTitleBounds.height) / 2,
+                "topbar centers children within the row");
+        AetherTopbar topOn = new AetherTopbar(onTheme);
+        AetherLabel topTitleOn = new AetherLabel(onTheme, "标题");
+        AetherButton topActionOn = new AetherButton(onTheme, "操作", AetherButton.Variant.SECONDARY);
+        topOn.add(topTitleOn);
+        topOn.add(topActionOn);
+        check(topOn.isContainerSurfaceVisible() && topOn.getPreferredSize().equals(topPref),
+                "global ON enables topbar without changing preferred size");
+        BufferedImage topOnImg = render(topOn, topPref.width, topPref.height);
+        check(topTitleOn.getBounds().equals(topTitleBounds) && topActionOn.getBounds().equals(topActionBounds),
+                "topbar child bounds identical OFF and ON");
+        check(alpha(topOnImg.getRGB(topPref.width - AetherPainter.CARD_CHROME - 4, topPref.height / 2)) == 255,
+                "ON topbar paints surface under children");
+        check(alpha(topOnImg.getRGB(0, 0)) == 0, "ON topbar chrome stays transparent");
+        check(!containsOpaqueColor(topOnImg, base.color(ColorRole.BORDER)),
+                "ON topbar draws no solid border");
+        AetherTopbar topEmptyOff = new AetherTopbar(base);
+        check(maxAlpha(render(topEmptyOff, 300, 100)) == 0,
+                "empty OFF topbar renders fully transparent");
+        AetherTopbar topEmptyOn = new AetherTopbar(onTheme);
+        BufferedImage topEmptyOnImg = render(topEmptyOn, 300, 100);
+        check(alpha(topEmptyOnImg.getRGB(150, 50)) == 255,
+                "ON topbar paints opaque surface");
+        check(alpha(topEmptyOnImg.getRGB(300 - AetherPainter.CARD_CHROME - 4,
+                AetherPainter.CARD_CHROME + 68 + 5)) > 0,
+                "ON topbar paints outward directional shadow");
+        check(topEmptyOn.effectiveRadius(RadiusShape.PANEL) == 24,
+                "topbar default PANEL radius 24");
+        topEmptyOn.setRadiusModeOverride(RadiusMode.NONE);
+        BufferedImage topSquareImg = render(topEmptyOn, 300, 100);
+        check(topEmptyOn.effectiveRadius(RadiusShape.PANEL) == 0
+                        && alpha(topSquareImg.getRGB(AetherPainter.CARD_CHROME + 2,
+                        AetherPainter.CARD_CHROME + 2)) > 200,
+                "topbar radius none override squares the shell");
+        AetherTopbar topMist = new AetherTopbar(onTheme);
+        AetherTopbar topIris = new AetherTopbar(onTheme);
+        topIris.setTint(ColorRole.IRIS);
+        check(diffPixels(render(topMist, 300, 100), render(topIris, 300, 100)) > 50,
+                "topbar tint changes container wash");
+        AetherTopbar topLocal = new AetherTopbar(base);
+        topLocal.setContainerModeOverride(ContainerMode.ON);
+        check(alpha(render(topLocal, 300, 100).getRGB(150, 50)) == 255,
+                "topbar local ON overrides global OFF");
+        AetherTopbar topNarrow = new AetherTopbar(onTheme);
+        AetherButton narrowA = new AetherButton(onTheme, "一号", AetherButton.Variant.PRIMARY);
+        AetherButton narrowB = new AetherButton(onTheme, "二号", AetherButton.Variant.PRIMARY);
+        topNarrow.add(narrowA);
+        topNarrow.add(narrowB);
+        render(topNarrow, 120, 220);
+        check(narrowB.getY() > narrowA.getY(), "topbar wraps children when width is narrow");
+        AetherTopbar topPadded = new AetherTopbar(onTheme);
+        AetherButton paddedA = new AetherButton(onTheme, "一", AetherButton.Variant.SECONDARY);
+        AetherButton paddedB = new AetherButton(onTheme, "二", AetherButton.Variant.SECONDARY);
+        topPadded.add(paddedA);
+        topPadded.add(paddedB);
+        topPadded.setPadding(20, 30);
+        topPadded.setGap(24);
+        render(topPadded, 400, 160);
+        check(topPadded.paddingBlock() == 20 && topPadded.paddingInline() == 30 && topPadded.gap() == 24,
+                "topbar padding and gap setters update");
+        check(paddedA.getX() == AetherPainter.CARD_CHROME + 30
+                        && paddedB.getX() == paddedA.getX() + paddedA.getWidth() + 24,
+                "topbar respects custom padding and gap");
+
+        AetherBottombar bottomOff = new AetherBottombar(base);
+        check(!bottomOff.isContainerSurfaceVisible() && "Bottom bar".equals(
+                bottomOff.getAccessibleContext().getAccessibleName()),
+                "bottombar defaults OFF with accessible name");
+        check(maxAlpha(render(bottomOff, 300, 100)) == 0,
+                "empty OFF bottombar renders fully transparent");
+        AetherBottombar bottomOn = new AetherBottombar(onTheme);
+        AetherButton bottomA = new AetherButton(onTheme, "一", AetherButton.Variant.SECONDARY);
+        AetherButton bottomB = new AetherButton(onTheme, "二", AetherButton.Variant.SECONDARY);
+        bottomOn.add(bottomA);
+        bottomOn.add(bottomB);
+        Dimension bottomPref = bottomOn.getPreferredSize();
+        BufferedImage bottomImg = render(bottomOn, bottomPref.width, bottomPref.height);
+        check(alpha(bottomImg.getRGB(bottomPref.width - AetherPainter.CARD_CHROME - 4,
+                bottomPref.height / 2)) == 255,
+                "ON bottombar paints surface");
+        check(bottomA.getX() == bottomOn.getInsets().left
+                        && bottomB.getX() == bottomA.getX() + bottomA.getWidth() + bottomOn.gap(),
+                "bottombar lays out children horizontally with gap");
+        check(bottomOn.paddingBlock() == Tokens.SPACING[2]
+                        && bottomOn.paddingInline() == Tokens.SPACING[3]
+                        && bottomOn.gap() == Tokens.SPACING[2]
+                        && bottomOn.effectiveRadius(RadiusShape.PANEL) == 24,
+                "bottombar defaults match Web shell tokens");
+        AetherBottombar bottomLocal = new AetherBottombar(base);
+        bottomLocal.setContainerModeOverride(ContainerMode.ON);
+        check(alpha(render(bottomLocal, 300, 100).getRGB(150, 50)) == 255,
+                "bottombar local ON overrides global OFF");
+
+        AetherSidebar sideOff = new AetherSidebar(base);
+        check(!sideOff.isContainerSurfaceVisible() && "Sidebar".equals(
+                sideOff.getAccessibleContext().getAccessibleName())
+                        && sideOff.sidebarWidth() == Tokens.SPACING[6] * 5 + Tokens.SPACING[4],
+                "sidebar defaults OFF with 264px width and accessible name");
+        check(maxAlpha(render(sideOff, 300, 200)) == 0,
+                "empty OFF sidebar renders fully transparent");
+        AetherSidebar sideOn = new AetherSidebar(onTheme);
+        AetherLabel sideOne = new AetherLabel(onTheme, "导航一");
+        AetherButton sideTwo = new AetherButton(onTheme, "导航二", AetherButton.Variant.SECONDARY);
+        sideOn.add(sideOne);
+        sideOn.add(sideTwo);
+        Dimension sidePref = sideOn.getPreferredSize();
+        check(sidePref.width >= sideOn.sidebarWidth() + AetherPainter.CARD_CHROME * 2,
+                "sidebar preferred width follows default width + chrome");
+        BufferedImage sideImg = render(sideOn, sidePref.width, sidePref.height);
+        check(sideOne.getX() == sideOn.getInsets().left
+                        && sideTwo.getX() == sideOn.getInsets().left,
+                "sidebar children start after padding");
+        check(sideTwo.getY() == sideOne.getY() + sideOne.getHeight() + sideOn.gap(),
+                "sidebar stacks children vertically with gap");
+        check(sideOne.getWidth() == sidePref.width - sideOn.getInsets().left - sideOn.getInsets().right,
+                "sidebar stretches children horizontally");
+        check(alpha(sideImg.getRGB(sidePref.width / 2,
+                sidePref.height - AetherPainter.CARD_CHROME - sideOn.paddingBlock() / 2)) == 255,
+                "ON sidebar paints surface");
+        sideOn.setPadding(8, 12);
+        sideOn.setGap(20);
+        render(sideOn, sidePref.width, sidePref.height);
+        check(sideOne.getX() == AetherPainter.CARD_CHROME + 12
+                        && sideTwo.getY() == sideOne.getY() + sideOne.getHeight() + 20,
+                "sidebar respects custom padding and gap");
+        AetherSidebar sideLocal = new AetherSidebar(base);
+        sideLocal.setContainerModeOverride(ContainerMode.ON);
+        check(alpha(render(sideLocal, 300, 200).getRGB(150, 100)) == 255,
+                "sidebar local ON overrides global OFF");
+        AetherSidebar sideLocalOff = new AetherSidebar(onTheme);
+        sideLocalOff.setContainerModeOverride(ContainerMode.OFF);
+        check(maxAlpha(render(sideLocalOff, 300, 200)) == 0,
+                "sidebar local OFF clears surface under global ON");
+        AetherSidebar glassSide = new AetherSidebar(glassOn);
+        glassSide.setSurfaceModeOverride(SurfaceMode.MICA);
+        glassSide.setTransparencyOverride(TransparencyLevel.FROSTED);
+        glassSide.setRadiusModeOverride(RadiusMode.SUBTLE);
+        BufferedImage glassSideImg = render(glassSide, 300, 200);
+        check(alpha(glassSideImg.getRGB(150, 100)) < 255 && alpha(glassSideImg.getRGB(150, 100)) > 0,
+                "layout shell supports local surface/transparency translucent overrides");
+        check(glassSide.resolveSurfaceStyle().surfaceMode() == SurfaceMode.MICA
+                        && glassSide.effectiveTransparency() == TransparencyLevel.FROSTED
+                        && glassSide.effectiveRadius(RadiusShape.PANEL) == 10,
+                "layout shell local overrides win over theme");
+
+        // Controls and overlays keep their own surfaces regardless of ContainerMode.
+        AetherButton buttonOff = new AetherButton(base, "主操作", AetherButton.Variant.PRIMARY);
+        AetherButton buttonOn = new AetherButton(onTheme, "主操作", AetherButton.Variant.PRIMARY);
+        buttonOn.setContainerModeOverride(ContainerMode.OFF);
+        BufferedImage buttonOffImg = render(buttonOff);
+        BufferedImage buttonOnImg = render(buttonOn);
+        check(diffPixels(buttonOffImg, buttonOnImg) == 0 && maxAlpha(buttonOffImg) == 255,
+                "button surface ignores container switch and local override");
+        AetherTextField fieldOff = new AetherTextField(base, "输入");
+        AetherTextField fieldOn = new AetherTextField(onTheme, "输入");
+        fieldOn.setContainerModeOverride(ContainerMode.OFF);
+        check(diffPixels(render(fieldOff), render(fieldOn)) == 0,
+                "text field surface ignores container switch");
+        AetherDialog dialogOff = new AetherDialog(base, "标题", "正文");
+        dialogOff.setBackdrop(AetherDialog.Backdrop.NONE);
+        dialogOff.setOpenImmediate(true);
+        BufferedImage dialogOffImg = render(dialogOff, 560, 360);
+        Rectangle dialogCard = dialogOff.cardBounds();
+        check(alpha(dialogOffImg.getRGB(dialogCard.x + dialogCard.width / 2,
+                dialogCard.y + dialogCard.height / 2)) == 255,
+                "dialog overlay keeps its surface with container OFF");
+        AetherDialog dialogOn = new AetherDialog(onTheme, "标题", "正文");
+        dialogOn.setBackdrop(AetherDialog.Backdrop.NONE);
+        dialogOn.setOpenImmediate(true);
+        dialogOn.setContainerModeOverride(ContainerMode.OFF);
+        BufferedImage dialogOnImg = render(dialogOn, 560, 360);
+        Rectangle dialogCardOn = dialogOn.cardBounds();
+        check(alpha(dialogOnImg.getRGB(dialogCardOn.x + dialogCardOn.width / 2,
+                dialogCardOn.y + dialogCardOn.height / 2)) == 255,
+                "dialog overlay ignores container OFF override");
+        AetherToast toastOff = new AetherToast(base, "提示", AetherToast.Tone.SUCCESS);
+        toastOff.setAutoDismiss(false);
+        toastOff.showImmediate();
+        check(maxAlpha(render(toastOff)) == 255, "toast overlay keeps its surface with container OFF");
+        AetherToast toastOn = new AetherToast(onTheme, "提示", AetherToast.Tone.SUCCESS);
+        toastOn.setAutoDismiss(false);
+        toastOn.showImmediate();
+        toastOn.setContainerModeOverride(ContainerMode.OFF);
+        check(maxAlpha(render(toastOn)) == 255, "toast overlay ignores container OFF override");
+
+        // Reduced transparency and high-contrast fallbacks.
+        AetherTheme reducedOn = base.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON).withReducedTransparency(true);
+        GlassCard reducedCard = new GlassCard(reducedOn);
+        BufferedImage reducedCardImg = render(reducedCard, 320, 220);
+        SurfaceStyle reducedStyle = reducedCard.resolveSurfaceStyle();
+        check(alpha(reducedCardImg.getRGB(cardCx, cardCy)) == 255,
+                "reduced transparency keeps ON card opaque");
+        check(!reducedStyle.translucent() && reducedStyle.blurRadius() == 0
+                        && reducedStyle.fillOpacity() == 1.0,
+                "reduced transparency resolves opaque no-blur surface");
+        AetherSidebar reducedSide = new AetherSidebar(reducedOn);
+        check(alpha(render(reducedSide, 300, 200).getRGB(150, 100)) == 255,
+                "reduced transparency keeps ON sidebar opaque");
+        AetherTheme reducedOff = base.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.OFF).withReducedTransparency(true);
+        check(maxAlpha(render(new GlassCard(reducedOff), 320, 220)) == 0,
+                "container OFF stays transparent under reduced transparency");
+
+        AetherTheme highContrastOn = base.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON).withHighContrast(true);
+        GlassCard hcCard = new GlassCard(highContrastOn);
+        SurfaceStyle hcStyle = hcCard.resolveSurfaceStyle();
+        check(!hcStyle.translucent() && hcStyle.fillOpacity() == 1.0 && hcStyle.blurRadius() == 0
+                        && hcStyle.washStartOpacity() == 0.0 && hcStyle.washMiddleOpacity() == 0.0
+                        && hcStyle.washEndOpacity() == 0.0,
+                "high contrast resolves opaque no-blur no-wash surface");
+        BufferedImage hcCardImg = render(hcCard, 320, 220);
+        check(alpha(hcCardImg.getRGB(cardCx, cardCy)) == 255
+                        && nearColor(hcCardImg.getRGB(cardCx, cardCy),
+                        highContrastOn.color(ColorRole.SURFACE), 4),
+                "high contrast container paints solid surface without wash");
+        check(alpha(hcCardImg.getRGB(cardSx + 320 - cardSx * 2 - 4, cardSx + cardSh + 5)) == 0,
+                "high contrast disables container soft shadows");
+        AetherTabs hcTabs = new AetherTabs(highContrastOn);
+        hcTabs.addTab("一");
+        hcTabs.addTab("二");
+        hcTabs.setSelectedIndexImmediate(1);
+        BufferedImage hcTabsImg = render(hcTabs, hcTabs.getPreferredSize().width, tabHeight);
+        check(alpha(hcTabsImg.getRGB(tabPadX, tabPadY)) == 255
+                        && nearColor(hcTabsImg.getRGB(tabPadX, tabPadY),
+                        highContrastOn.color(ColorRole.SURFACE), 4),
+                "high contrast tab list paints solid container");
+        AetherSidebar hcSidebar = new AetherSidebar(highContrastOn);
+        BufferedImage hcSidebarImg = render(hcSidebar, 300, 200);
+        check(alpha(hcSidebarImg.getRGB(150, 100)) == 255
+                        && nearColor(hcSidebarImg.getRGB(150, 100),
+                        highContrastOn.color(ColorRole.SURFACE), 4),
+                "high contrast layout shell paints solid surface");
+        check(nonEmpty(render(new AetherButton(highContrastOn, "主操作", AetherButton.Variant.PRIMARY))),
+                "high contrast controls still render");
     }
 
     // ------------------------------------------------------------------ rendering: buttons
@@ -1591,6 +1999,7 @@ public final class AetherUiVerification {
         // Radius none squares tab list; translucent surface exposes alpha.
         AetherTabs squareTabs = new AetherTabs(theme);
         squareTabs.addTab("圆角");
+        squareTabs.setContainerModeOverride(ContainerMode.ON);
         squareTabs.setRadiusModeOverride(RadiusMode.NONE);
         check(squareTabs.effectiveRadius(RadiusShape.CONTROL) == 0, "tabs radius none override");
         BufferedImage squareTabsImg = render(squareTabs);
@@ -1598,6 +2007,7 @@ public final class AetherUiVerification {
                 "square tabs render surface");
         AetherTabs glassTabs = new AetherTabs(theme.withBackdropBlurAvailable(true));
         glassTabs.addTab("玻璃");
+        glassTabs.setContainerModeOverride(ContainerMode.ON);
         glassTabs.setSurfaceModeOverride(SurfaceMode.MICA);
         BufferedImage glassTabsImg = render(glassTabs);
         check(glassTabs.resolveSurfaceStyle().translucent(), "tabs resolve translucent surface");

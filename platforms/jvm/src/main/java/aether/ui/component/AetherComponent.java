@@ -10,6 +10,7 @@ import aether.ui.render.SurfaceResolver;
 import aether.ui.render.SurfaceStyle;
 import aether.ui.token.AetherTheme;
 import aether.ui.token.ColorRole;
+import aether.ui.token.ContainerMode;
 import aether.ui.token.Palette;
 import aether.ui.token.RadiusMode;
 import aether.ui.token.RadiusShape;
@@ -22,8 +23,9 @@ import java.util.Objects;
 
 /**
  * Base for Aether-rendered Swing components.
- * Holds the theme plus optional local overrides for surface mode, transparency and radius.
- * Local overrides always win over the theme value; {@code null} restores following the theme.
+ * Holds the theme plus optional local overrides for surface mode, transparency, radius and
+ * container surface mode. Local overrides always win over the theme value; {@code null}
+ * restores following the theme.
  */
 public abstract class AetherComponent extends JPanel {
     private static final long serialVersionUID = 1L;
@@ -31,6 +33,7 @@ public abstract class AetherComponent extends JPanel {
     private SurfaceMode surfaceModeOverride;
     private TransparencyLevel transparencyOverride;
     private RadiusMode radiusModeOverride;
+    private ContainerMode containerModeOverride;
 
     protected AetherComponent(AetherTheme theme) {
         this.theme = Objects.requireNonNull(theme, "theme");
@@ -85,6 +88,24 @@ public abstract class AetherComponent extends JPanel {
 
     public RadiusMode effectiveRadiusMode() {
         return radiusModeOverride != null ? radiusModeOverride : theme.radiusMode();
+    }
+
+    public ContainerMode containerModeOverride() {
+        return containerModeOverride;
+    }
+
+    public void setContainerModeOverride(ContainerMode mode) {
+        this.containerModeOverride = mode;
+        repaint();
+    }
+
+    public ContainerMode effectiveContainerMode() {
+        return containerModeOverride != null ? containerModeOverride : theme.containerMode();
+    }
+
+    /** Whether a container-type component should paint its container shell. */
+    public boolean isContainerSurfaceVisible() {
+        return effectiveContainerMode() == ContainerMode.ON;
     }
 
     public SurfaceStyle resolveSurfaceStyle() {

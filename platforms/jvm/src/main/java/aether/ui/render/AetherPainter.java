@@ -97,6 +97,24 @@ public final class AetherPainter {
         }
     }
 
+    /** Theme-aware shadow painter: high-contrast fallback disables soft shadows. */
+    public static void paintSoftShadow(Graphics2D g, RoundRectangle2D.Double shape, double radius,
+                                       ShadowSpec spec, AetherTheme theme) {
+        if (theme != null && theme.highContrast()) {
+            return;
+        }
+        paintSoftShadow(g, shape, radius, spec);
+    }
+
+    /** Theme-aware layered shadow painter: high-contrast fallback disables soft shadows. */
+    public static void paintShadows(Graphics2D g, RoundRectangle2D.Double shape, double radius,
+                                    List<ShadowSpec> specs, AetherTheme theme) {
+        if (theme != null && theme.highContrast()) {
+            return;
+        }
+        paintShadows(g, shape, radius, specs);
+    }
+
     /**
      * Paints a glass surface: base fill, 115deg mist/peach wash, optional top-left highlight.
      * No border and no inner shadow are drawn.
@@ -114,6 +132,11 @@ public final class AetherPainter {
 
         gg.setColor(AetherColors.withAlpha(baseColor, fillOpacity));
         gg.fill(shape);
+
+        if (theme.highContrast()) {
+            gg.dispose();
+            return;
+        }
 
         Color stop0 = AetherColors.withAlpha(pairColor, style.washStartOpacity());
         Color stop1 = AetherColors.withAlpha(tintColor, style.washMiddleOpacity());
@@ -144,6 +167,9 @@ public final class AetherPainter {
 
     /** Paints the top-left light highlight clipped to {@code shape} (lighting.source = topLeft). */
     public static void paintHighlight(Graphics2D g, Shape shape, AetherTheme theme) {
+        if (theme.highContrast()) {
+            return;
+        }
         Rectangle2D b = shape.getBounds2D();
         if (b.getWidth() <= 0 || b.getHeight() <= 0) {
             return;
