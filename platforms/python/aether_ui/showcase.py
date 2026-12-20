@@ -17,11 +17,20 @@ import sys
 from typing import Optional
 
 from .components import AetherBadge, AetherButton, AetherLabel, AetherSwitch, GlassCard
+from .controls import (
+    AetherAlert,
+    AetherCheckbox,
+    AetherProgress,
+    AetherRadio,
+    AetherSlider,
+    AetherTabs,
+)
 from .palette import PaletteName
 from .render import Canvas, Rect, paint_ambient_background
 from .theme import Theme, default_theme
 from .tokens import (
     LIBRARY_VERSION,
+    AlertTone,
     BadgeTone,
     ButtonVariant,
     ColorRole,
@@ -34,7 +43,7 @@ from .tokens import (
 )
 
 SHOWCASE_WIDTH = 980
-SHOWCASE_HEIGHT = 1420
+SHOWCASE_HEIGHT = 1810
 
 USAGE = (
     "Usage: showcase [--out <path|->] [--dark] [--fallback] "
@@ -449,9 +458,76 @@ def _draw_container_card(canvas: Canvas, theme: Theme) -> None:
     )
 
 
+def _draw_controls_card(canvas: Canvas, theme: Theme) -> None:
+    card = GlassCard(theme)
+    card.rect = Rect(32, 1072, 916, 392)
+    card.draw(canvas)
+
+    x, y = card.rect.x + 40, card.rect.y + 40
+    _label(canvas, theme, "Interactive controls", TypographyRole.SECTION_TITLE, ColorRole.TEXT, x, y)
+    _label(
+        canvas,
+        theme,
+        "Checkbox, radio, slider, progress, alert and tabs.",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 32,
+    )
+
+    checks = [
+        AetherCheckbox(theme, "Remember", True),
+        AetherCheckbox(theme, "Notify", False),
+        AetherCheckbox(theme, "Mixed", False),
+    ]
+    checks[2].set_indeterminate(True)
+    bx = x
+    for checkbox in checks:
+        cw, ch = checkbox.preferred_size()
+        checkbox.rect = Rect(bx, y + 64, cw, ch)
+        checkbox.draw(canvas)
+        bx += cw + 8
+
+    rx = x + 430
+    for radio in (
+        AetherRadio(theme, "5 MIN", True),
+        AetherRadio(theme, "10 MIN", False),
+    ):
+        rw, rh = radio.preferred_size()
+        radio.rect = Rect(rx, y + 64, rw, rh)
+        radio.draw(canvas)
+        rx += rw + 8
+
+    slider = AetherSlider(theme, 0, 100, 70)
+    sw, sh = slider.preferred_size()
+    slider.rect = Rect(x, y + 108, sw, sh)
+    slider.draw(canvas)
+
+    _label(canvas, theme, "Progress 60%", TypographyRole.CAPTION, ColorRole.MUTED, x + 300, y + 100)
+    progress = AetherProgress(theme, 0.6)
+    pw, ph = progress.preferred_size()
+    progress.rect = Rect(x + 300, y + 122, pw, ph)
+    progress.draw(canvas)
+
+    alert = AetherAlert(theme, "Sync failed.\nPlease retry.", AlertTone.DANGER)
+    alert.title = "Sync notice"
+    aw, ah = alert.preferred_size()
+    alert.rect = Rect(x, y + 176, aw, ah)
+    alert.draw(canvas)
+
+    tabs = AetherTabs(theme)
+    tabs.add_tab("Overview")
+    tabs.add_tab("Records")
+    tabs.add_tab("Settings")
+    tabs.set_selected_index(1)
+    tw, th = tabs.preferred_size()
+    tabs.rect = Rect(x + 400, y + 176, tw, th)
+    tabs.draw(canvas)
+
+
 def _draw_typography_card(canvas: Canvas, theme: Theme) -> None:
     card = GlassCard(theme)
-    card.rect = Rect(32, 1072, 916, 300)
+    card.rect = Rect(32, 1480, 916, 300)
     card.draw(canvas)
 
     x, y = card.rect.x + 40, card.rect.y + 40
@@ -574,6 +650,7 @@ def render_showcase(theme: Optional[Theme] = None) -> Canvas:
     _draw_surface_card(canvas, theme)
     _draw_state_card(canvas, theme)
     _draw_container_card(canvas, theme)
+    _draw_controls_card(canvas, theme)
     _draw_typography_card(canvas, theme)
     return canvas
 

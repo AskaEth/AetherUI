@@ -684,6 +684,84 @@ def paint_highlight(
             di += 4
 
 
+def paint_circle(
+    dst: Optional[Canvas],
+    cx: float,
+    cy: float,
+    radius: float,
+    color: Color,
+    alpha: float = 1.0,
+) -> None:
+    """Paint an anti-aliased filled circle with source-over blending."""
+    if dst is None or radius <= 0.0 or alpha <= 0.0 or color.a == 0:
+        return
+    factor = clamp01(alpha) * (color.a / 255.0)
+    if factor <= 0.0:
+        return
+    min_x = max(0, int(math.floor(cx - radius - 1.0)))
+    max_x = min(dst.width, int(math.ceil(cx + radius + 1.0)))
+    min_y = max(0, int(math.floor(cy - radius - 1.0)))
+    max_y = min(dst.height, int(math.ceil(cy + radius + 1.0)))
+    data = dst.data
+    width = dst.width
+    sr, sg, sb = color.r, color.g, color.b
+    for y in range(min_y, max_y):
+        py = y + 0.5
+        di = (y * width + min_x) * 4
+        for x in range(min_x, max_x):
+            px = x + 0.5
+            cov = radius + 0.5 - math.hypot(px - cx, py - cy)
+            if cov > 0.0:
+                _blend(data, di, sr, sg, sb, factor * clamp01(cov))
+            di += 4
+
+
+def _segment_distance(px: float, py: float, x1: float, y1: float, x2: float, y2: float) -> float:
+    dx = x2 - x1
+    dy = y2 - y1
+    length_sq = dx * dx + dy * dy
+    if length_sq <= 1e-12:
+        return math.hypot(px - x1, py - y1)
+    t = clamp01(((px - x1) * dx + (py - y1) * dy) / length_sq)
+    return math.hypot(px - (x1 + dx * t), py - (y1 + dy * t))
+
+
+def paint_capsule_line(
+    dst: Optional[Canvas],
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    width: float,
+    color: Color,
+    alpha: float = 1.0,
+) -> None:
+    """Paint a round-capped anti-aliased line segment with source-over blending."""
+    if dst is None or width <= 0.0 or alpha <= 0.0 or color.a == 0:
+        return
+    factor = clamp01(alpha) * (color.a / 255.0)
+    if factor <= 0.0:
+        return
+    r = width / 2.0
+    min_x = max(0, int(math.floor(min(x1, x2) - r - 1.0)))
+    max_x = min(dst.width, int(math.ceil(max(x1, x2) + r + 1.0)))
+    min_y = max(0, int(math.floor(min(y1, y2) - r - 1.0)))
+    max_y = min(dst.height, int(math.ceil(max(y1, y2) + r + 1.0)))
+    data = dst.data
+    canvas_width = dst.width
+    sr, sg, sb = color.r, color.g, color.b
+    for y in range(min_y, max_y):
+        py = y + 0.5
+        di = (y * canvas_width + min_x) * 4
+        for x in range(min_x, max_x):
+            px = x + 0.5
+            d = _segment_distance(px, py, x1, y1, x2, y2)
+            cov = r + 0.5 - d
+            if cov > 0.0:
+                _blend(data, di, sr, sg, sb, factor * clamp01(cov))
+            di += 4
+
+
 def paint_focus_shadow(dst: Optional[Canvas], rect: Rect, radius: float, accent: Color) -> None:
     """Paint the short directional accent underlay used with the focus ring."""
     shifted = Rect(rect.x + 2, rect.y + 3, rect.w, rect.h)
@@ -831,4 +909,6 @@ PaintHighlight = paint_highlight
 PaintFocusShadow = paint_focus_shadow
 PaintFocusRing = paint_focus_ring
 PaintAmbientBackground = paint_ambient_background
+PaintCircle = paint_circle
+PaintCapsuleLine = paint_capsule_line
 RoundedMask = rounded_mask_coverage

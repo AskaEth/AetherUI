@@ -706,6 +706,15 @@ class BadgeTone(IntEnum):
     DANGER = 3
 
 
+class AlertTone(IntEnum):
+    """Alert banner tone (mirrors Go AlertTone)."""
+
+    INFO = 0
+    SUCCESS = 1
+    WARNING = 2
+    DANGER = 3
+
+
 # tokens.motion (durations in milliseconds)
 MOTION_FAST_MS = 140
 MOTION_SLOW_MS = 220
