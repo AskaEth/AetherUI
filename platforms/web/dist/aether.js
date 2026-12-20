@@ -395,6 +395,7 @@
   }
   window.Aether = window.Aether || {};
   window.Aether.toast = toast;
+  window.Aether.confirm = confirmDialog;
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -418,6 +419,101 @@
   function localText(host) {
     const chinese = /^zh\b/i.test(host.closest('[lang]')?.lang);
     return (zh, en) => chinese ? zh : en;
+  }
+
+  let confirmSequence = 0;
+  function confirmDialog(options) {
+    const config = options && typeof options === 'object' ? options : {};
+    const t = localText(document.body || document.documentElement);
+    const titleText = config.title == null ? t('确认操作', 'Confirm action') : String(config.title);
+    const messageText = config.message == null
+      ? t('确定要继续吗？', 'Are you sure you want to continue?')
+      : String(config.message);
+    const confirmText = config.confirmText == null || config.confirmText === ''
+      ? t('确认', 'Confirm')
+      : String(config.confirmText);
+    const cancelText = config.cancelText == null || config.cancelText === ''
+      ? t('取消', 'Cancel')
+      : String(config.cancelText);
+    const danger = Boolean(config.danger);
+    const restore = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = element('dialog', 'ae-dialog');
+    dialog.setAttribute('role', 'alertdialog');
+    let baseId;
+    do { baseId = 'ae-confirm-' + (++confirmSequence); } while (document.getElementById(baseId));
+    const title = element('h2', '', titleText);
+    title.id = baseId + '-title';
+    dialog.setAttribute('aria-labelledby', title.id);
+    dialog.append(title);
+    if (messageText) {
+      const message = element('p', '', messageText);
+      message.id = baseId + '-message';
+      dialog.setAttribute('aria-describedby', message.id);
+      dialog.append(message);
+    }
+    const actions = element('div', 'ae-confirm-actions');
+    const cancel = button(cancelText);
+    const confirm = button(confirmText);
+    confirm.classList.add(danger ? 'ae-btn-danger' : 'ae-btn-primary');
+    cancel.setAttribute('autofocus', '');
+    actions.append(cancel, confirm);
+    dialog.append(actions);
+    const host = document.body || document.documentElement;
+    host.append(dialog);
+
+    let value = false;
+    let closing = false;
+    let done = false;
+    return new Promise(resolve => {
+      function finish() {
+        if (done) return;
+        done = true;
+        if (dialog.open) dialog.close();
+        dialog.remove();
+        if (restore && restore.isConnected && typeof restore.focus === 'function') {
+          restore.focus({ preventScroll: true });
+        }
+        resolve(value);
+      }
+      function settle(result) {
+        if (closing) return;
+        closing = true;
+        value = result;
+        const duration = cssMilliseconds(dialog, '--ae-slow', 220);
+        if (dialog.open && duration > 0) {
+          dialog.dataset.aeClosing = 'true';
+          dialog.classList.add('ae-dialog-closing');
+          window.setTimeout(finish, duration);
+        } else {
+          finish();
+        }
+      }
+      cancel.addEventListener('click', () => settle(false));
+      confirm.addEventListener('click', () => settle(true));
+      dialog.addEventListener('cancel', event => {
+        event.preventDefault();
+        settle(false);
+      });
+      dialog.addEventListener('close', finish);
+      dialog.addEventListener('click', event => {
+        if (event.target !== dialog || !event.detail) return;
+        const box = dialog.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right ||
+            event.clientY < box.top || event.clientY > box.bottom) settle(false);
+      });
+      const supportsModal = typeof dialog.showModal === 'function';
+      if (supportsModal) dialog.showModal();
+      else dialog.setAttribute('open', '');
+      if (!supportsModal) {
+        dialog.addEventListener('keydown', event => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            settle(false);
+          }
+        });
+      }
+      if (!dialog.contains(document.activeElement)) cancel.focus();
+    });
   }
 
   function chartData(options) {
