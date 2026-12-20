@@ -17,6 +17,14 @@ import sys
 from typing import Optional
 
 from .components import AetherBadge, AetherButton, AetherLabel, AetherSwitch, GlassCard
+from .content import (
+    AetherDetailHeader,
+    AetherEmptyState,
+    AetherStat,
+    AetherSummary,
+    EmptyStateIcon,
+    StatusTone,
+)
 from .controls import (
     AetherAlert,
     AetherCheckbox,
@@ -28,6 +36,7 @@ from .controls import (
 from .inputs import AetherSelect, AetherTextArea, AetherTextField
 from .overlays import AetherDialog, AetherToast, DialogBackdrop, ToastTone
 from .palette import PaletteName
+from .patheditor import AetherPathListEditor
 from .render import Canvas, Rect, paint_ambient_background
 from .theme import Theme, default_theme
 from .tokens import (
@@ -45,7 +54,7 @@ from .tokens import (
 )
 
 SHOWCASE_WIDTH = 980
-SHOWCASE_HEIGHT = 2468
+SHOWCASE_HEIGHT = 3748
 
 USAGE = (
     "Usage: showcase [--out <path|->] [--dark] [--fallback] "
@@ -690,6 +699,105 @@ def _draw_advanced_card(canvas: Canvas, theme: Theme) -> None:
         toast.draw(canvas)
 
 
+def _draw_content_card(canvas: Canvas, theme: Theme) -> None:
+    empty = AetherEmptyState(
+        theme, "NO RECORDS", "ADD A PATH OR IMPORT\nA FILE TO GET STARTED."
+    )
+    empty.add_action("IMPORT", ButtonVariant.PRIMARY)
+    empty.add_action("LEARN MORE", ButtonVariant.SECONDARY)
+    ew, eh = empty.preferred_size()
+
+    stat = AetherStat(theme, "TOTAL ITEMS", "128")
+    stat.trend = "12% UP"
+    stat.trend_tone = StatusTone.SUCCESS
+    stat.meta = "LAST 30 DAYS"
+    stat.footer = "UPDATED JUST NOW"
+    sw, sh = stat.preferred_size()
+
+    detail = AetherDetailHeader(
+        theme,
+        "AETHER UI PYTHON",
+        "ZERO DEPENDENCY GLASS CONTENT COMPONENTS FOR DETAIL PAGES AND RECORDS.",
+    )
+    detail.eyebrow = "CONTENT DETAIL"
+    detail.add_meta("VERSION 0.1.0")
+    detail.add_meta("STANDARD LIBRARY")
+    detail.add_meta("PYTHON 3")
+    detail.add_action("OPEN", ButtonVariant.PRIMARY)
+    detail.add_action("SHARE", ButtonVariant.SECONDARY)
+    detail_width = 836
+    detail_height = detail.compute_geometry(detail_width).total_height
+
+    summary = AetherSummary(theme, "SCAN SUMMARY")
+    summary.note = "JUST FINISHED"
+    summary.add_item("IMPORTED", "128")
+    summary.add_item_with_meta("SKIPPED", "3", "NEEDS REVIEW", StatusTone.WARNING)
+    summary.add_item_with_meta("FAILED", "0", "ALL CLEAR", StatusTone.SUCCESS)
+    sumw, sumh = summary.preferred_size()
+
+    empty_tone = AetherEmptyState(
+        theme, "NO MATCHES", "TRY A DIFFERENT\nSEARCH TERM."
+    )
+    empty_tone.icon = EmptyStateIcon.SEARCH
+    empty_tone.tone = StatusTone.SUCCESS
+    empty_tone.add_action("RESET", ButtonVariant.SECONDARY)
+    etw, eth = empty_tone.preferred_size()
+
+    editor = AetherPathListEditor(theme, ["ASSETS/ICONS", "ASSETS/FONTS"])
+    editor.hover_index = 0
+    pew, peh = editor.preferred_size()
+
+    row1_h = max(eh, sh)
+    row2_h = detail_height
+    row3_h = max(sumh, eth)
+    row4_h = peh
+    card_h = 40 + 64 + row1_h + 16 + row2_h + 16 + row3_h + 16 + row4_h + 40
+
+    card = GlassCard(theme)
+    card.rect = Rect(32, 2468, 916, card_h)
+    card.draw(canvas)
+
+    x, y = card.rect.x + 40, card.rect.y + 40
+    _label(
+        canvas,
+        theme,
+        "Content components",
+        TypographyRole.SECTION_TITLE,
+        ColorRole.TEXT,
+        x,
+        y,
+    )
+    _label(
+        canvas,
+        theme,
+        "EmptyState, Stat, Summary, DetailHeader and PathListEditor.",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 32,
+    )
+
+    cursor = y + 64
+    empty.rect = Rect(x, cursor, ew, eh)
+    empty.draw(canvas)
+    stat.rect = Rect(x + ew + 16, cursor, sw, sh)
+    stat.draw(canvas)
+    cursor += row1_h + 16
+
+    detail.rect = Rect(x, cursor, detail_width, detail_height)
+    detail.draw(canvas)
+    cursor += row2_h + 16
+
+    summary.rect = Rect(x, cursor, sumw, sumh)
+    summary.draw(canvas)
+    empty_tone.rect = Rect(x + sumw + 16, cursor, min(etw, detail_width - sumw - 16), eth)
+    empty_tone.draw(canvas)
+    cursor += row3_h + 16
+
+    editor.rect = Rect(x, cursor, detail_width, peh)
+    editor.draw(canvas)
+
+
 def render_showcase(theme: Optional[Theme] = None) -> Canvas:
     if theme is None:
         theme = default_theme()
@@ -722,6 +830,7 @@ def render_showcase(theme: Optional[Theme] = None) -> Canvas:
     _draw_controls_card(canvas, theme)
     _draw_typography_card(canvas, theme)
     _draw_advanced_card(canvas, theme)
+    _draw_content_card(canvas, theme)
     return canvas
 
 
