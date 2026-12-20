@@ -37,30 +37,32 @@
   function showTasks() {
     const list = byId('list');
     list.replaceChildren();
-    tasks.forEach(task => {
+    tasks.forEach((task, index) => {
       const row = document.createElement('li');
-      const label = document.createElement('label');
-      label.className = 'ae-radius-control';
+      row.className = 'ae-list-item';
+      const id = `task-${index}`;
       const check = document.createElement('input');
       check.type = 'checkbox';
       check.className = 'ae-check';
+      check.id = id;
       check.checked = task.done;
       check.addEventListener('change', () => {
         task.done = check.checked;
         updateCount();
         save(taskKey, tasks);
       });
+      const label = document.createElement('label');
+      label.className = 'ae-list-item-body';
+      label.htmlFor = id;
       const title = document.createElement('span');
+      title.className = 'ae-list-item-title';
       title.textContent = task.name;
-      label.append(check, title);
-      row.append(label);
+      label.append(title);
+      row.append(check, label);
       list.append(row);
     });
-    if (!tasks.length) {
-      const empty = document.createElement('li');
-      empty.textContent = '清单已清空，添加一件想做的事吧。';
-      list.append(empty);
-    }
+    list.hidden = !tasks.length;
+    byId('list-empty').hidden = tasks.length > 0;
     updateCount();
   }
   function updateCount() {

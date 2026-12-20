@@ -44,8 +44,12 @@
   const endpoints = ['搜索', '同步', '登录'];
   const metrics = endpoints.map(name => {
     const metric = document.createElement('article');
-    metric.innerHTML = `<div><h2>${name} · P95 峰值</h2>
-      <div class="pair"><span><strong></strong> ms</span><small></small></div></div>
+    metric.className = 'ae-stat ae-tint-mist';
+    metric.innerHTML = `<div class="ae-stat-main">
+        <div class="ae-stat-header"><h2 class="ae-stat-label">${name} · P95 峰值</h2></div>
+        <div class="ae-stat-value"><strong></strong> <span class="ae-stat-meta">ms</span></div>
+        <div class="ae-stat-meta"><small></small></div>
+      </div>
       <div class="trend ae-tint-mist"></div>`;
     byId('peaks').append(metric);
     return metric;
