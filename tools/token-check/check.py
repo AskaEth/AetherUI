@@ -2354,7 +2354,16 @@ def check_go_tokens_go(platform, tokens, text, rel_path):
                     rel_path,
                 )
             state = level["stateOpacity"][theme]
-            for state_name, column in (("action", 6), ("status", 7), ("track", 8)):
+            for state_name, column in (
+                ("action", 6),
+                ("status", 7),
+                ("track", 8),
+                ("tableHead", 9),
+                ("tableRow", 10),
+                ("tableHover", 11),
+            ):
+                if state_name not in state:
+                    continue
                 node = row_field(row, column)
                 values = go_float_list_node(node)
                 actual = values[theme_index] if values is not None and len(values) > theme_index else None
@@ -2371,7 +2380,7 @@ def check_go_tokens_go(platform, tokens, text, rel_path):
                     actual,
                     rel_path,
                 )
-        for wash_key, column in (("start", 9), ("middle", 10), ("end", 11)):
+        for wash_key, column in (("start", 12), ("middle", 13), ("end", 14)):
             record_number(
                 "tokens/transparencyLevels.%s.washOpacity.%s" % (level_name, wash_key),
                 level["washOpacity"][wash_key],
@@ -2381,7 +2390,7 @@ def check_go_tokens_go(platform, tokens, text, rel_path):
         record_number(
             "tokens/transparencyLevels.%s.dialogBackdropOpacity" % level_name,
             level["dialogBackdropOpacity"],
-            row_field(row, 12),
+            row_field(row, 15),
             go_float,
         )
 
@@ -2405,6 +2414,8 @@ def check_go_tokens_go(platform, tokens, text, rel_path):
             ("action", 6),
             ("status", 7),
             ("track", 8),
+            ("tableHead", 9),
+            ("tableRow", 10),
         ):
             node = row_field(reduced_row, column)
             parsed = go_float_list_node(node)
@@ -2417,8 +2428,22 @@ def check_go_tokens_go(platform, tokens, text, rel_path):
                 "%s" % (parsed,) if parsed is not None else "(缺失)",
                 rel_path,
             )
+        mica_state = tokens["transparencyLevels"]["levels"].get("mica", {}).get("stateOpacity", {})
+        reduced_hover = row_field(reduced_row, 11)
+        parsed_hover = go_float_list_node(reduced_hover)
+        mica_hover = [mica_state.get("light", {}).get("tableHover"), mica_state.get("dark", {}).get("tableHover")]
+        if all(v is not None for v in mica_hover):
+            add_value_check(
+                platform,
+                "tokens/reducedTransparency.tableHover",
+                mica_hover,
+                parsed_hover,
+                "%s" % (mica_hover,),
+                "%s" % (parsed_hover,) if parsed_hover is not None else "(缺失)",
+                rel_path,
+            )
         mica_wash = tokens["transparencyLevels"]["levels"].get("mica", {}).get("washOpacity", {})
-        for wash_key, column in (("start", 9), ("middle", 10), ("end", 11)):
+        for wash_key, column in (("start", 12), ("middle", 13), ("end", 14)):
             if wash_key in mica_wash:
                 record_number(
                     "tokens/reducedTransparency.washOpacity.%s" % wash_key,
