@@ -27,7 +27,7 @@ Copy `aether.css` and `aether.js` from [platforms/web/dist](platforms/web/dist/)
 
 ```html
 <!doctype html>
-<html lang="en" data-ae-theme="light" data-ae-density="comfortable">
+<html lang="en" data-ae-theme="light" data-ae-density="comfortable" data-ae-transparency="mica">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -62,9 +62,9 @@ Copy `aether.css` and `aether.js` from [platforms/web/dist](platforms/web/dist/)
 | `data-ae-palette` | `default` (blue/white/rose), `ice`, `blush`, `twilight`, `midnight`; independent from theme |
 | `data-ae-radius` | `default` (original), `subtle`, `none`; explicit per-element settings take priority |
 | `data-ae-density` | `compact`, `comfortable` (default), `spacious` |
-| `data-ae-transparency` | `reduced` to reduce transparency; omit to respect system preferences |
+| `data-ae-transparency` | `mica` (default), `frosted` (semi-transparent frosted), `ultra` (ultra-transparent frosted); components can override locally. `reduced` is an accessibility solid-fill fallback that takes priority over visual levels and local overrides |
 
-`.ae-card` is frosted by default. Tinted buttons, switches, sliders, progress bars and status messages let background colors show through. Add `.ae-tint-peach` for a peach tint, or choose `.ae-tint-iris`, `.ae-tint-mist` or `.ae-tint-mint`. Components use an opaque base when transparency is reduced or backdrop blur is unavailable. Forced colors follow the system palette.
+`.ae-card` is frosted by default, with the Mica transparency level selected by default. Set `data-ae-transparency` on the root to `mica`, `frosted` or `ultra` to switch surface fills, color washes, interaction states and dialog backdrops throughout the page; an individual component can override the root level with the same attribute. Tinted buttons, switches, sliders, progress bars and status messages let background colors show through. Add `.ae-tint-peach` for a peach tint, or choose `.ae-tint-iris`, `.ae-tint-mist` or `.ae-tint-mint`. Root `data-ae-transparency="reduced"`, system reduced-transparency/high-contrast preferences, forced colors, or unavailable backdrop blur use a solid fallback. Forced colors follow the system palette.
 
 ## Optional Spatial 2D and per-element corners
 

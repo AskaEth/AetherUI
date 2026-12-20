@@ -367,9 +367,32 @@ ${content}
     palette();
     pulseLink();
   });
+  const transparencyLabels = {mica: '默认 · 云母', frosted: '半透明磨砂', ultra: '超高透明磨砂'};
+  let selectedTransparency = ['mica', 'frosted', 'ultra'].includes(root.dataset.aeTransparency)
+    ? root.dataset.aeTransparency : 'mica';
+  function setTransparency(level) {
+    selectedTransparency = level;
+    root.dataset.aeTransparency = level;
+    document.querySelectorAll('[data-transparency-level]').forEach(button => {
+      button.setAttribute('aria-pressed', button.dataset.transparencyLevel === level);
+    });
+    $('#transparency-value').textContent = transparencyLabels[level];
+    $('#opaque').checked = false;
+    pulseLink();
+  }
+  const reducedTransparency = root.dataset.aeTransparency === 'reduced';
+  document.querySelectorAll('[data-transparency-level]').forEach(button => {
+    button.setAttribute('aria-pressed', button.dataset.transparencyLevel === selectedTransparency);
+    button.addEventListener('click', () => setTransparency(button.dataset.transparencyLevel));
+  });
+  $('#transparency-value').textContent = `${reducedTransparency ? '实色回退 · ' : ''}${transparencyLabels[selectedTransparency]}`;
+  $('#opaque').checked = reducedTransparency;
+  $('#transparency-override').addEventListener('change', event => {
+    $('#transparency-local-sample').dataset.aeTransparency = event.target.value;
+  });
   $('#opaque').addEventListener('change', event => {
-    if (event.target.checked) root.dataset.aeTransparency = 'reduced';
-    else delete root.dataset.aeTransparency;
+    root.dataset.aeTransparency = event.target.checked ? 'reduced' : selectedTransparency;
+    pulseLink();
   });
   function pulseLink() {
     const {aeTheme, aePalette, aeRadius} = root.dataset;

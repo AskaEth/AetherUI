@@ -29,8 +29,11 @@
     <div id="snippet" class="ae-card"><pre>const threshold = 80;</pre></div>
     <div class="row">
       <label>Global corners <select class="ae-select" id="radius"><option value="default">Default</option><option value="subtle" selected>Subtle</option><option value="none">Square</option></select></label>
+      <label>Transparency <select class="ae-select" id="transparency"><option value="mica" selected>Mica · Default</option><option value="frosted">Frosted</option><option value="ultra">Ultra-clear frosted</option></select></label>
+      <button class="ae-btn" type="button" data-ae-transparency="ultra">Local ultra override</button>
       <a class="ae-btn" href="./quickstart.html">中文入门</a>
     </div>
+    <p>Root levels are mica (default), frosted, and ultra-clear frosted. Components can override locally; reduced-transparency, high-contrast, forced colors and unsupported blur use solid fills.</p>
     <p id="status" role="status"></p>
   </main>
   <script>
@@ -51,6 +54,9 @@
       });
       document.getElementById('radius').addEventListener('change', event => {
         document.documentElement.dataset.aeRadius = event.target.value;
+      });
+      document.getElementById('transparency').addEventListener('change', event => {
+        document.documentElement.dataset.aeTransparency = event.target.value;
       });
       document.getElementById('status').textContent = 'The chart and code sample are generated locally; no service request is made.';
     });
