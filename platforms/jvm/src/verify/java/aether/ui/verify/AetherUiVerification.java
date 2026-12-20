@@ -7,9 +7,18 @@
 package aether.ui.verify;
 
 import aether.ui.Aether;
+import aether.ui.component.AetherAlert;
 import aether.ui.component.AetherBadge;
 import aether.ui.component.AetherButton;
+import aether.ui.component.AetherCheckbox;
+import aether.ui.component.AetherLabel;
+import aether.ui.component.AetherProgress;
+import aether.ui.component.AetherRadio;
+import aether.ui.component.AetherRadioGroup;
+import aether.ui.component.AetherSlider;
 import aether.ui.component.AetherSwitch;
+import aether.ui.component.AetherTabs;
+import aether.ui.component.AetherTextField;
 import aether.ui.component.GlassCard;
 import aether.ui.demo.AetherDemo;
 import aether.ui.render.AetherColors;
@@ -80,6 +89,11 @@ public final class AetherUiVerification {
             verifySwitch();
             verifyThemesAndPalettes();
             verifyTypographyDensityMotion();
+            verifyTextField();
+            verifyCheckboxAndRadio();
+            verifySliderAndProgress();
+            verifyAlerts();
+            verifyTabs();
             if (outDir != null) {
                 saveSamples(outDir);
             }
@@ -901,6 +915,703 @@ public final class AetherUiVerification {
         check(Motion.FAST_MS == 140 && Motion.SLOW_MS == 220 && Motion.REDUCED_MS == 0
                 && Motion.PRESS_DURATION_MS == 80 && Math.abs(Motion.PRESS_SCALE - 0.98) < 1e-9,
                 "motion constants");
+    }
+
+    // ------------------------------------------------------------------ rendering: text field
+
+    private static void verifyTextField() {
+        AetherTheme theme = AetherTheme.defaults();
+        AetherTextField field = new AetherTextField(theme, "输入专注目标");
+        Dimension pref = field.getPreferredSize();
+        check(pref.height == theme.density().controlHeight() + AetherPainter.CONTROL_CHROME * 2,
+                "text field height follows density");
+        check(field.textField().isFocusable(), "text field inner editor is focusable");
+        check(field.textField().getAccessibleContext().getAccessibleName().equals("输入专注目标"),
+                "text field accessible name follows placeholder");
+        check(field.effectiveRadius(RadiusShape.CONTROL) == 12, "text field default control radius 12");
+
+        BufferedImage placeholderImg = render(field);
+        check(nonEmpty(placeholderImg), "text field renders non-empty");
+        check(countNear(placeholderImg, theme.color(ColorRole.MUTED), 40, 120) > 3,
+                "empty text field draws muted placeholder");
+        check(!containsOpaqueColor(placeholderImg, theme.color(ColorRole.BORDER)),
+                "text field draws no border");
+
+        // Focus ring.
+        field.setShowFocusRing(true);
+        BufferedImage focusImg = render(field);
+        check(field.isFocusRingVisible(), "showFocusRing marks field focused");
+        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 45, 64) > 10,
+                "text field focus ring uses accent outline");
+        field.setShowFocusRing(false);
+
+        // Text and action event.
+        field.setText("25 分钟");
+        AtomicInteger actions = new AtomicInteger();
+        field.addActionListener(e -> actions.incrementAndGet());
+        field.textField().postActionEvent();
+        check(actions.get() == 1, "text field forwards editor action events");
+        check(field.text().equals("25 分钟"), "text field exposes text");
+        BufferedImage textImg = render(field);
+        check(countNear(textImg, theme.color(ColorRole.TEXT), 55, 120) > 3,
+                "text field renders entered text in text colour");
+        check(diffPixels(placeholderImg, textImg) > 20, "text replaces placeholder");
+
+        // Invalid state uses dangerSoft fill and danger focus outline.
+        AetherTextField invalid = new AetherTextField(theme, "出错");
+        invalid.setInvalid(true);
+        invalid.setShowFocusRing(true);
+        BufferedImage invalidImg = render(invalid);
+        ShapeSample invalidPoint = new ShapeSample(invalid.getPreferredSize());
+        check(nearColor(invalidImg.getRGB(invalidPoint.rightInsideX, invalidPoint.centerY),
+                theme.color(ColorRole.DANGER_SOFT), 45), "invalid field uses dangerSoft fill");
+        check(countNear(invalidImg, theme.color(ColorRole.DANGER), 45, 64) > 8,
+                "invalid field focus ring uses danger colour");
+
+        // Hover emphasis transition runs with fast ease and returns to rest.
+        AetherTextField hovering = new AetherTextField(theme, "悬停");
+        check(close(hovering.emphasisProgress(), 0.0), "field starts at zero emphasis");
+        hovering.dispatchEvent(new MouseEvent(hovering, MouseEvent.MOUSE_ENTERED,
+                System.currentTimeMillis(), 0, 10, 10, 0, false));
+        check(hovering.isAnimating(), "field hover starts emphasis transition");
+        boolean hoverDone = waitUntil(() -> !hovering.isAnimating()
+                && Math.abs(hovering.emphasisProgress() - 0.5) < 1e-3, 1500);
+        check(hoverDone, "field hover emphasis reaches 0.5");
+        BufferedImage hoverImg = render(hovering);
+        check(diffPixels(placeholderImg, hoverImg) > 20, "field hover changes render");
+        hovering.dispatchEvent(new MouseEvent(hovering, MouseEvent.MOUSE_EXITED,
+                System.currentTimeMillis(), 0, 10, 10, 0, false));
+        boolean restDone = waitUntil(() -> !hovering.isAnimating()
+                && hovering.emphasisProgress() <= 1e-3, 1500);
+        check(restDone, "field emphasis returns to rest after exit");
+        hovering.setEmphasisProgress(0.75);
+        check(close(hovering.emphasisProgress(), 0.75), "field emphasis can be set deterministically");
+
+        // Editable toggle and disabled rendering.
+        field.setEditable(false);
+        check(!field.isEditable(), "setEditable toggles editing");
+        field.setEditable(true);
+        AetherTextField disabled = new AetherTextField(theme, "禁用");
+        disabled.setEnabled(false);
+        check(!disabled.textField().isEnabled(), "disabled field disables editor");
+        BufferedImage disabledImg = render(disabled);
+        check(maxAlpha(disabledImg) > 50 && maxAlpha(disabledImg) <= 150,
+                "disabled field rendered at reduced alpha (" + maxAlpha(disabledImg) + ")");
+
+        // Radius override and density.
+        AetherTextField square = new AetherTextField(theme, "圆角");
+        square.setRadiusModeOverride(RadiusMode.NONE);
+        check(square.effectiveRadius(RadiusShape.CONTROL) == 0, "field radius none override");
+        BufferedImage roundedImg = render(field, pref.width, pref.height);
+        BufferedImage squareImg = render(square, pref.width, pref.height);
+        int bx = AetherPainter.CONTROL_CHROME;
+        int by = AetherPainter.CONTROL_CHROME;
+        check(alpha(squareImg.getRGB(bx + 2, by + 2)) > alpha(roundedImg.getRGB(bx + 2, by + 2)),
+                "field radius none fills more of the corner than default");
+        for (Density density : Density.values()) {
+            AetherTextField themed = new AetherTextField(theme.withDensity(density), "密度");
+            check(themed.getPreferredSize().height
+                            == density.controlHeight() + AetherPainter.CONTROL_CHROME * 2,
+                    "field height for density " + density.key());
+        }
+
+        // Translucent surface approximation resolves alpha below opaque.
+        AetherTextField glass = new AetherTextField(theme.withBackdropBlurAvailable(true), "玻璃");
+        glass.setSurfaceModeOverride(SurfaceMode.MICA);
+        BufferedImage glassImg = render(glass);
+        check(glass.resolveSurfaceStyle().translucent(), "field resolves translucent surface");
+        check(alpha(glassImg.getRGB(invalidPoint.rightInsideX, invalidPoint.centerY)) < 255,
+                "translucent field surface has alpha");
+    }
+
+    private static final class ShapeSample {
+        final int rightInsideX;
+        final int centerY;
+
+        ShapeSample(Dimension pref) {
+            this.rightInsideX = Math.max(AetherPainter.CONTROL_CHROME + 4,
+                    pref.width - AetherPainter.CONTROL_CHROME - 8);
+            this.centerY = pref.height / 2;
+        }
+    }
+
+    // ------------------------------------------------------------------ rendering: checkbox & radio
+
+    private static void verifyCheckboxAndRadio() {
+        AetherTheme theme = AetherTheme.defaults();
+        int boxCenterX = AetherPainter.CONTROL_CHROME + AetherCheckbox.BOX_SIZE / 2;
+
+        AetherCheckbox checkbox = new AetherCheckbox(theme, "记住选择", false);
+        Dimension cbPref = checkbox.getPreferredSize();
+        check(cbPref.height == Math.max(AetherCheckbox.BOX_SIZE, Typography.Role.CONTROL.lineHeight())
+                        + AetherPainter.CONTROL_CHROME * 2,
+                "checkbox height follows box/line height + chrome");
+        check(checkbox.isFocusable(), "checkbox is focusable");
+        check(checkbox.getAccessibleContext().getAccessibleName().equals("记住选择"),
+                "checkbox accessible name");
+        check(checkbox.effectiveRadius(RadiusShape.MICRO) == 8, "checkbox default micro radius 8");
+
+        BufferedImage uncheckedImg = render(checkbox);
+        check(nonEmpty(uncheckedImg), "checkbox renders non-empty");
+        check(nearColor(uncheckedImg.getRGB(boxCenterX, cbPref.height / 2),
+                Tokens.trackInk(ThemeMode.LIGHT), 45), "unchecked checkbox uses track ink");
+        check(!containsOpaqueColor(uncheckedImg, theme.color(ColorRole.BORDER)),
+                "checkbox draws no border");
+
+        AtomicInteger cbChanges = new AtomicInteger();
+        checkbox.addChangeListener(e -> cbChanges.incrementAndGet());
+        checkbox.setChecked(true);
+        check(checkbox.isChecked(), "setChecked updates checkbox state immediately");
+        check(cbChanges.get() == 1, "checkbox fires change listener once");
+        check(checkbox.isAnimating(), "checkbox check transition animates");
+        boolean cbDone = waitUntil(() -> !checkbox.isAnimating() && checkbox.checkProgress() >= 0.999, 1500);
+        check(cbDone, "checkbox check transition reaches checked state");
+        BufferedImage checkedImg = render(checkbox);
+        check(diffPixels(uncheckedImg, checkedImg) > 40, "checked checkbox differs from unchecked");
+        check(countNearOpaque(checkedImg, theme.color(ColorRole.PRIMARY), 60) > 10,
+                "checked checkbox uses palette primary");
+        check(countNearOpaque(checkedImg, theme.color(ColorRole.ON_PRIMARY), 40) > 2,
+                "checked checkbox draws onPrimary check mark");
+        check(cbChanges.get() == 1, "checkbox transition does not duplicate change events");
+
+        checkbox.setCheckProgress(0.5);
+        BufferedImage midImg = render(checkbox);
+        check(diffPixels(midImg, checkedImg) > 10 && diffPixels(midImg, uncheckedImg) > 10,
+                "mid checkbox progress differs from both ends");
+
+        // Indeterminate dash.
+        AetherCheckbox indet = new AetherCheckbox(theme, "部分选中", true);
+        indet.setIndeterminate(true);
+        check(indet.isIndeterminate() && !indet.isChecked(), "indeterminate clears checked state");
+        BufferedImage indetImg = render(indet);
+        check(countNearOpaque(indetImg, theme.color(ColorRole.ON_PRIMARY), 40) > 3,
+                "indeterminate checkbox draws onPrimary dash");
+
+        // Focus ring.
+        checkbox.setShowFocusRing(true);
+        BufferedImage focusImg = render(checkbox);
+        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 45, 64) > 5,
+                "checkbox focus ring uses accent colour");
+        checkbox.setShowFocusRing(false);
+
+        // Reduced motion jumps immediately.
+        AetherCheckbox reduced = new AetherCheckbox(theme.withReducedMotion(true), "减少动效", false);
+        AtomicInteger reducedChanges = new AtomicInteger();
+        reduced.addChangeListener(e -> reducedChanges.incrementAndGet());
+        reduced.setChecked(true);
+        check(reduced.checkProgress() == 1.0 && !reduced.isAnimating(),
+                "reduced motion jumps checkbox progress");
+        check(reducedChanges.get() == 1, "reduced motion still fires checkbox change");
+
+        // Mouse click and keyboard toggle.
+        AetherCheckbox clickable = new AetherCheckbox(theme, "点击", false);
+        clickable.setSize(cbPref);
+        clickable.dispatchEvent(new MouseEvent(clickable, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, 20, 20, 1,
+                false, MouseEvent.BUTTON1));
+        clickable.dispatchEvent(new MouseEvent(clickable, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, 20, 20, 1, false, MouseEvent.BUTTON1));
+        check(clickable.isChecked(), "mouse click toggles checkbox");
+        AetherCheckbox keyboard = new AetherCheckbox(theme.withReducedMotion(true), "键盘", false);
+        keyboard.getActionMap().get("aether-toggle").actionPerformed(null);
+        check(keyboard.isChecked(), "keyboard action toggles checkbox");
+
+        // Radius none squares the box and disabled state lowers alpha.
+        AetherCheckbox square = new AetherCheckbox(theme, "圆角", true);
+        square.setRadiusModeOverride(RadiusMode.NONE);
+        check(square.effectiveRadius(RadiusShape.MICRO) == 0, "checkbox radius none override");
+        square.setCheckProgress(1.0);
+        BufferedImage squareImg = render(square, cbPref.width, cbPref.height);
+        BufferedImage roundImg = render(checkbox, cbPref.width, cbPref.height);
+        int cornerY = AetherPainter.CONTROL_CHROME + 1;
+        check(alpha(squareImg.getRGB(AetherPainter.CONTROL_CHROME + 1, cornerY))
+                        > alpha(roundImg.getRGB(AetherPainter.CONTROL_CHROME + 1, cornerY)),
+                "checkbox radius none fills the corner");
+        AetherCheckbox disabled = new AetherCheckbox(theme, "禁用", true);
+        disabled.setEnabled(false);
+        BufferedImage disabledImg = render(disabled);
+        check(maxAlpha(disabledImg) > 40 && maxAlpha(disabledImg) <= 150,
+                "disabled checkbox rendered at reduced alpha (" + maxAlpha(disabledImg) + ")");
+        boolean before = disabled.isChecked();
+        disabled.dispatchEvent(new MouseEvent(disabled, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, 20, 20, 1,
+                false, MouseEvent.BUTTON1));
+        disabled.dispatchEvent(new MouseEvent(disabled, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, 20, 20, 1, false, MouseEvent.BUTTON1));
+        check(disabled.isChecked() == before, "disabled checkbox ignores clicks");
+
+        // Translucent checkbox box has alpha.
+        AetherCheckbox glass = new AetherCheckbox(theme.withBackdropBlurAvailable(true), "玻璃", true);
+        glass.setSurfaceModeOverride(SurfaceMode.MICA);
+        BufferedImage glassImg = render(glass);
+        check(glass.resolveSurfaceStyle().translucent(), "checkbox resolves translucent surface");
+        check(alpha(glassImg.getRGB(boxCenterX, cbPref.height / 2)) < 255,
+                "translucent checkbox box has alpha");
+
+        // Radio group exclusivity and rendering.
+        AetherRadio radioA = new AetherRadio(theme, "5 分钟", true);
+        AetherRadio radioB = new AetherRadio(theme, "10 分钟", false);
+        AetherRadio radioC = new AetherRadio(theme, "15 分钟", false);
+        AetherRadioGroup group = new AetherRadioGroup();
+        group.add(radioA);
+        group.add(radioB);
+        group.add(radioC);
+        check(radioA.isSelected() && group.selectedRadio() == radioA, "radio group keeps initial selection");
+        check(radioB.effectiveRadius(RadiusShape.MICRO) == 8, "radio default micro radius 8");
+
+        Dimension radioPref = radioA.getPreferredSize();
+        check(radioPref.height == Math.max(AetherRadio.BOX_SIZE, Typography.Role.CONTROL.lineHeight())
+                        + AetherPainter.CONTROL_CHROME * 2,
+                "radio height follows box/line height + chrome");
+        AetherRadio radioAImmediate = new AetherRadio(theme, "A", true);
+        AetherRadio radioBImmediate = new AetherRadio(theme, "B", false);
+        AetherRadioGroup immediateGroup = new AetherRadioGroup();
+        immediateGroup.add(radioAImmediate);
+        immediateGroup.add(radioBImmediate);
+        radioAImmediate.setSelectionProgress(1.0);
+        radioBImmediate.setSelectionProgress(0.0);
+        BufferedImage radioSelectedImg = render(radioAImmediate, radioPref.width, radioPref.height);
+        BufferedImage radioUncheckedImg = render(radioBImmediate, radioPref.width, radioPref.height);
+        check(countNearOpaque(radioSelectedImg, theme.color(ColorRole.PRIMARY), 60) > 10,
+                "selected radio uses palette primary");
+        check(countNearOpaque(radioSelectedImg, theme.color(ColorRole.ON_PRIMARY), 40) > 3,
+                "selected radio draws onPrimary dot");
+        check(nearColor(radioUncheckedImg.getRGB(boxCenterX, radioPref.height / 2),
+                Tokens.trackInk(ThemeMode.LIGHT), 45), "unselected radio uses track ink");
+        check(diffPixels(radioSelectedImg, radioUncheckedImg) > 40, "selected radio differs from unselected");
+
+        AtomicInteger radioChanges = new AtomicInteger();
+        radioB.addChangeListener(e -> radioChanges.incrementAndGet());
+        radioB.select();
+        check(radioB.isSelected() && !radioA.isSelected() && !radioC.isSelected(),
+                "selecting a radio clears group peers");
+        check(group.selectedRadio() == radioB, "radio group reports new selection");
+        check(radioChanges.get() == 1, "radio fires change listener once");
+        boolean radioDone = waitUntil(() -> !radioB.isAnimating() && radioB.selectionProgress() >= 0.999, 1500);
+        check(radioDone, "radio selection transition completes");
+        radioC.setSelectedImmediate(true);
+        check(radioC.isSelected() && !radioB.isSelected(), "setSelectedImmediate also enforces group");
+        AtomicInteger radioReducedChanges = new AtomicInteger();
+        AetherRadio radioReduced = new AetherRadio(theme.withReducedMotion(true), "R", false);
+        radioReduced.addChangeListener(e -> radioReducedChanges.incrementAndGet());
+        radioReduced.select();
+        check(radioReduced.selectionProgress() == 1.0 && !radioReduced.isAnimating(),
+                "reduced motion jumps radio selection");
+        check(radioReducedChanges.get() == 1, "reduced motion fires radio change");
+
+        AetherRadio radioFocus = new AetherRadio(theme, "焦点", false);
+        radioFocus.setShowFocusRing(true);
+        BufferedImage radioFocusImg = render(radioFocus);
+        check(countNear(radioFocusImg, theme.color(ColorRole.ACCENT), 45, 64) > 5,
+                "radio focus ring uses accent colour");
+
+        // Radio default is circular; radius none squares corners.
+        AetherRadio radioCircle = new AetherRadio(theme, "圆", false);
+        AetherRadio radioSquare = new AetherRadio(theme, "方", false);
+        radioSquare.setRadiusModeOverride(RadiusMode.NONE);
+        BufferedImage circleImg = render(radioCircle, radioPref.width, radioPref.height);
+        BufferedImage radioSquareImg = render(radioSquare, radioPref.width, radioPref.height);
+        int radioCornerY = AetherPainter.CONTROL_CHROME + 1;
+        check(alpha(radioSquareImg.getRGB(AetherPainter.CONTROL_CHROME + 1, radioCornerY))
+                        > alpha(circleImg.getRGB(AetherPainter.CONTROL_CHROME + 1, radioCornerY)),
+                "radio radius none squares corners while default is circular");
+        AetherRadio radioDisabled = new AetherRadio(theme, "禁用", true);
+        radioDisabled.setEnabled(false);
+        BufferedImage radioDisabledImg = render(radioDisabled);
+        check(maxAlpha(radioDisabledImg) > 40 && maxAlpha(radioDisabledImg) <= 150,
+                "disabled radio rendered at reduced alpha (" + maxAlpha(radioDisabledImg) + ")");
+    }
+
+    // ------------------------------------------------------------------ rendering: slider & progress
+
+    private static void verifySliderAndProgress() {
+        AetherTheme theme = AetherTheme.defaults();
+        AetherSlider slider = new AetherSlider(theme, 0, 100, 70);
+        Dimension pref = slider.getPreferredSize();
+        check(pref.height == theme.density().controlHeight() + AetherPainter.CONTROL_CHROME * 2,
+                "slider height follows density");
+        check(slider.isFocusable(), "slider is focusable");
+        check(slider.getAccessibleContext().getAccessibleDescription().equals("70"),
+                "slider accessible description exposes value");
+        check(slider.effectiveRadius(RadiusShape.MICRO) == 8, "slider default micro radius 8");
+
+        int inset = AetherPainter.CONTROL_CHROME + AetherSlider.THUMB_WIDTH / 2;
+        int trackStart = inset;
+        int trackWidth = pref.width - inset * 2;
+        int centerY = pref.height / 2;
+        BufferedImage sliderImg = render(slider, pref.width, pref.height);
+        check(nonEmpty(sliderImg), "slider renders non-empty");
+        check(nearColor(sliderImg.getRGB(trackStart + 10, centerY),
+                theme.color(ColorRole.PRIMARY), 60), "slider played track uses primary");
+        check(nearColor(sliderImg.getRGB(trackStart + trackWidth - 10, centerY),
+                Tokens.trackInk(ThemeMode.LIGHT), 40), "slider unplayed track uses track ink");
+        check(!containsOpaqueColor(sliderImg, theme.color(ColorRole.BORDER)),
+                "slider draws no border");
+
+        AtomicInteger sliderChanges = new AtomicInteger();
+        slider.addChangeListener(e -> sliderChanges.incrementAndGet());
+        slider.setValue(100);
+        check(close(slider.value(), 100.0), "setValue updates semantic slider value immediately");
+        check(sliderChanges.get() == 1, "slider fires change listener once");
+        check(slider.isAnimating(), "slider value transition animates");
+        boolean sliderDone = waitUntil(() -> !slider.isAnimating()
+                && Math.abs(slider.displayedFraction() - 1.0) < 1e-3, 1500);
+        check(sliderDone, "slider value transition reaches target");
+        BufferedImage sliderEndImg = render(slider, pref.width, pref.height);
+        check(diffPixels(sliderImg, sliderEndImg) > 40, "slider value change alters render");
+
+        // Deterministic immediate values, snapping and clamping.
+        AetherSlider early = new AetherSlider(theme, 0, 100, 70);
+        sliderSetFraction(early, 0.5);
+        BufferedImage midSliderImg = render(early, pref.width, pref.height);
+        check(diffPixels(midSliderImg, sliderImg) > 20 && diffPixels(midSliderImg, sliderEndImg) > 20,
+                "mid slider fraction differs from both ends");
+        early.setStep(5);
+        early.setValueImmediate(23);
+        check(close(early.value(), 25.0), "slider snaps values to step");
+        early.setValueImmediate(250);
+        check(close(early.value(), 100.0), "slider clamps above maximum");
+        early.setValueImmediate(-15);
+        check(close(early.value(), 0.0), "slider clamps below minimum");
+
+        // Keyboard actions.
+        AetherTheme reducedTheme = theme.withReducedMotion(true);
+        AetherSlider keyboard = new AetherSlider(reducedTheme, 0, 100, 50);
+        keyboard.getActionMap().get("aether-inc").actionPerformed(null);
+        check(close(keyboard.value(), 51.0), "keyboard right increments slider");
+        keyboard.getActionMap().get("aether-dec").actionPerformed(null);
+        check(close(keyboard.value(), 50.0), "keyboard left decrements slider");
+        keyboard.getActionMap().get("aether-max").actionPerformed(null);
+        check(close(keyboard.value(), 100.0), "keyboard End jumps slider to maximum");
+        keyboard.getActionMap().get("aether-min").actionPerformed(null);
+        check(close(keyboard.value(), 0.0), "keyboard Home jumps slider to minimum");
+        check(!keyboard.isAnimating() && keyboard.displayedFraction() == 0.0,
+                "reduced motion slider jumps without animation");
+
+        // Mouse press, drag and release (thumb scale + value update).
+        AetherSlider mouseSlider = new AetherSlider(theme, 0, 100, 0);
+        mouseSlider.setSize(pref.width, pref.height);
+        int quarterX = trackStart + (int) Math.round(trackWidth * 0.25);
+        mouseSlider.dispatchEvent(new MouseEvent(mouseSlider, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, quarterX, centerY,
+                1, false, MouseEvent.BUTTON1));
+        check(Math.abs(mouseSlider.value() - 25.0) <= 1.0, "mouse press updates slider value");
+        check(close(mouseSlider.thumbScale(), AetherSlider.PRESS_THUMB_SCALE),
+                "slider thumb presses to scale 1.1");
+        int threeQuarterX = trackStart + (int) Math.round(trackWidth * 0.75);
+        mouseSlider.dispatchEvent(new MouseEvent(mouseSlider, MouseEvent.MOUSE_DRAGGED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, threeQuarterX, centerY,
+                0, false, MouseEvent.BUTTON1));
+        check(Math.abs(mouseSlider.value() - 75.0) <= 1.0, "mouse drag updates slider value");
+        mouseSlider.dispatchEvent(new MouseEvent(mouseSlider, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, threeQuarterX, centerY, 1, false, MouseEvent.BUTTON1));
+        boolean scaleSettled = waitUntil(() -> mouseSlider.thumbScale() <= 1.0001, 1500);
+        check(scaleSettled, "slider thumb scale eases back after release");
+
+        // Focus ring, disabled state and translucent surface.
+        AetherSlider focusSlider = new AetherSlider(theme, 0, 100, 50);
+        focusSlider.setShowFocusRing(true);
+        BufferedImage focusImg = render(focusSlider, pref.width, pref.height);
+        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 45, 64) > 10,
+                "slider focus ring uses accent colour");
+        AetherSlider disabledSlider = new AetherSlider(theme, 0, 100, 50);
+        disabledSlider.setEnabled(false);
+        BufferedImage disabledSliderImg = render(disabledSlider, pref.width, pref.height);
+        check(maxAlpha(disabledSliderImg) > 40 && maxAlpha(disabledSliderImg) <= 160,
+                "disabled slider rendered at reduced alpha (" + maxAlpha(disabledSliderImg) + ")");
+        disabledSlider.getActionMap().get("aether-inc").actionPerformed(null);
+        check(close(disabledSlider.value(), 50.0), "disabled slider ignores keyboard actions");
+        AetherSlider glassSlider = new AetherSlider(theme.withBackdropBlurAvailable(true), 0, 100, 50);
+        glassSlider.setSurfaceModeOverride(SurfaceMode.MICA);
+        BufferedImage glassSliderImg = render(glassSlider, pref.width, pref.height);
+        check(glassSlider.resolveSurfaceStyle().translucent(), "slider resolves translucent surface");
+        check(alpha(glassSliderImg.getRGB(trackStart + 10, centerY)) < 255,
+                "translucent slider track has alpha");
+
+        // Density applies to slider height.
+        for (Density density : Density.values()) {
+            AetherSlider themed = new AetherSlider(theme.withDensity(density));
+            check(themed.getPreferredSize().height
+                            == density.controlHeight() + AetherPainter.CONTROL_CHROME * 2,
+                    "slider height for density " + density.key());
+        }
+
+        // Progress bar.
+        AetherProgress progress = new AetherProgress(theme, 0.4);
+        Dimension progressPref = progress.getPreferredSize();
+        check(progressPref.height == AetherProgress.BAR_HEIGHT + AetherPainter.CONTROL_CHROME * 2,
+                "progress height is 8 + chrome");
+        int barCenterY = progressPref.height / 2;
+        int barLeft = AetherPainter.CONTROL_CHROME;
+        int barWidth = progressPref.width - AetherPainter.CONTROL_CHROME * 2;
+        BufferedImage progressImg = render(progress, progressPref.width, progressPref.height);
+        check(nonEmpty(progressImg), "progress renders non-empty");
+        check(nearColor(progressImg.getRGB(barLeft + 20, barCenterY),
+                theme.color(ColorRole.PRIMARY), 60), "progress fill uses primary");
+        check(nearColor(progressImg.getRGB(barLeft + barWidth - 20, barCenterY),
+                Tokens.trackInk(ThemeMode.LIGHT), 40), "progress track uses track ink");
+        check(!containsOpaqueColor(progressImg, theme.color(ColorRole.BORDER)),
+                "progress draws no border");
+
+        AtomicInteger progressChanges = new AtomicInteger();
+        progress.addChangeListener(e -> progressChanges.incrementAndGet());
+        progress.setValue(0.8);
+        check(close(progress.value(), 0.8), "progress updates semantic value immediately");
+        check(progressChanges.get() == 1, "progress fires change listener once");
+        check(progress.isAnimating(), "progress value transition animates");
+        boolean progressDone = waitUntil(() -> !progress.isAnimating()
+                && Math.abs(progress.displayedValue() - 0.8) < 1e-3, 1500);
+        check(progressDone, "progress transition reaches target");
+        BufferedImage progressEndImg = render(progress, progressPref.width, progressPref.height);
+        check(diffPixels(progressImg, progressEndImg) > 40, "progress value change alters render");
+        check(progress.getAccessibleContext().getAccessibleDescription().equals("80%"),
+                "progress accessible description reports percentage");
+
+        AetherProgress progressReduced = new AetherProgress(reducedTheme, 0.2);
+        progressReduced.setValue(1.0);
+        check(progressReduced.displayedValue() == 1.0 && !progressReduced.isAnimating(),
+                "reduced motion jumps progress without animation");
+        progressReduced.setValueImmediate(2.0);
+        check(close(progressReduced.value(), 1.0), "progress clamps above 1");
+        progressReduced.setValueImmediate(-1.0);
+        check(close(progressReduced.value(), 0.0), "progress clamps below 0");
+        AetherProgress disabledProgress = new AetherProgress(theme, 0.5);
+        disabledProgress.setEnabled(false);
+        BufferedImage disabledProgressImg = render(disabledProgress, progressPref.width,
+                progressPref.height);
+        check(maxAlpha(disabledProgressImg) > 40 && maxAlpha(disabledProgressImg) <= 160,
+                "disabled progress rendered at reduced alpha (" + maxAlpha(disabledProgressImg) + ")");
+        AetherProgress glassProgress = new AetherProgress(theme.withBackdropBlurAvailable(true), 0.5);
+        glassProgress.setSurfaceModeOverride(SurfaceMode.MICA);
+        BufferedImage glassProgressImg = render(glassProgress, progressPref.width, progressPref.height);
+        check(glassProgress.resolveSurfaceStyle().translucent(), "progress resolves translucent surface");
+        check(alpha(glassProgressImg.getRGB(barLeft + 20, barCenterY)) < 255,
+                "translucent progress fill has alpha");
+    }
+
+    private static double sliderSetFraction(AetherSlider slider, double fraction) {
+        slider.setValueImmediate(slider.min() + (slider.max() - slider.min()) * fraction);
+        return slider.displayedFraction();
+    }
+
+    // ------------------------------------------------------------------ rendering: alerts
+
+    private static void verifyAlerts() {
+        AetherTheme theme = AetherTheme.defaults();
+        AetherAlert info = new AetherAlert(theme, "已同步到本地。", AetherAlert.Tone.INFO);
+        AetherAlert success = new AetherAlert(theme, "会话已完成。", AetherAlert.Tone.SUCCESS);
+        AetherAlert warning = new AetherAlert(theme, "还有 5 分钟到期。", AetherAlert.Tone.WARNING);
+        AetherAlert danger = new AetherAlert(theme, "同步失败，请重试。", AetherAlert.Tone.DANGER);
+
+        Dimension infoPref = info.getPreferredSize();
+        check(infoPref.height >= Tokens.SPACING[6] + AetherPainter.CONTROL_CHROME * 2,
+                "alert keeps minimum 48px surface height");
+        check(info.effectiveRadius(RadiusShape.CONTROL) == 12, "alert default control radius 12");
+        check(info.getAccessibleContext().getAccessibleName().equals("已同步到本地。"),
+                "alert accessible name is message");
+
+        BufferedImage infoImg = render(info);
+        BufferedImage successImg = render(success);
+        BufferedImage warningImg = render(warning);
+        BufferedImage dangerImg = render(danger);
+        check(nonEmpty(infoImg) && nonEmpty(successImg) && nonEmpty(warningImg) && nonEmpty(dangerImg),
+                "all alert tones render non-empty");
+        ShapeSample infoPoint = new ShapeSample(infoPref);
+        check(nearColor(infoImg.getRGB(infoPoint.rightInsideX, infoPoint.centerY),
+                theme.color(ColorRole.SURFACE), 40), "info alert uses surface fill");
+        check(nearColor(successImg.getRGB(new ShapeSample(success.getPreferredSize()).rightInsideX,
+                        success.getPreferredSize().height / 2),
+                theme.color(ColorRole.SUCCESS_SOFT), 45), "success alert uses successSoft fill");
+        check(nearColor(warningImg.getRGB(new ShapeSample(warning.getPreferredSize()).rightInsideX,
+                        warning.getPreferredSize().height / 2),
+                theme.color(ColorRole.WARNING_SOFT), 45), "warning alert uses warningSoft fill");
+        check(nearColor(dangerImg.getRGB(new ShapeSample(danger.getPreferredSize()).rightInsideX,
+                        danger.getPreferredSize().height / 2),
+                theme.color(ColorRole.DANGER_SOFT), 45), "danger alert uses dangerSoft fill");
+
+        check(countNearOpaque(successImg, theme.color(ColorRole.SUCCESS), 55) > 3,
+                "success alert text uses success colour");
+        check(countNearOpaque(warningImg, theme.color(ColorRole.WARNING), 55) > 3,
+                "warning alert text uses warning colour");
+        check(countNearOpaque(dangerImg, theme.color(ColorRole.DANGER), 55) > 3,
+                "danger alert text uses danger colour");
+        check(countNearOpaque(infoImg, theme.color(ColorRole.TEXT), 55) > 3,
+                "info alert text uses text colour");
+        check(!containsOpaqueColor(successImg, theme.color(ColorRole.BORDER)),
+                "alert draws no border");
+        check(diffPixels(infoImg, successImg) > 100, "alert tones render differently");
+
+        // Title and multi-line message grow the banner.
+        AetherAlert titled = new AetherAlert(theme, "第一行\n第二行", AetherAlert.Tone.INFO);
+        int baseHeight = titled.getPreferredSize().height;
+        titled.setTitle("同步提示");
+        check(titled.getPreferredSize().height > baseHeight, "alert title increases preferred height");
+        BufferedImage titledImg = render(titled);
+        check(nonEmpty(titledImg), "titled multi-line alert renders");
+        check(countNearOpaque(titledImg, theme.color(ColorRole.TEXT), 55) > 6,
+                "titled alert renders title and lines");
+
+        // Tone changes repaint and dark theme remains non-empty.
+        AetherAlert mutated = new AetherAlert(theme, "状态变化");
+        BufferedImage before = render(mutated);
+        mutated.setTone(AetherAlert.Tone.DANGER);
+        BufferedImage after = render(mutated);
+        check(diffPixels(before, after) > 100, "changing alert tone changes render");
+        check(mutated.getAccessibleContext().getAccessibleDescription().equals("Aether danger alert"),
+                "alert accessible description follows tone");
+        AetherAlert dark = new AetherAlert(theme.withThemeMode(ThemeMode.DARK), "深色提示",
+                AetherAlert.Tone.SUCCESS);
+        BufferedImage darkImg = render(dark);
+        check(countNearOpaque(darkImg, theme.withThemeMode(ThemeMode.DARK).color(ColorRole.SUCCESS), 55) > 3,
+                "dark success alert uses dark success colour");
+    }
+
+    // ------------------------------------------------------------------ rendering: tabs
+
+    private static void verifyTabs() {
+        AetherTheme theme = AetherTheme.defaults();
+        AetherTabs tabs = new AetherTabs(theme);
+        check(tabs.addTab("概览") == 0, "first tab index 0");
+        check(tabs.addTab("记录") == 1, "second tab index 1");
+        check(tabs.addTab("设置") == 2, "third tab index 2");
+        check(tabs.tabCount() == 3, "tab count tracks added tabs");
+        check(tabs.selectedIndex() == 0 && tabs.selectedLabel().equals("概览"),
+                "first added tab becomes selected");
+        check(tabs.isFocusable(), "tabs are focusable");
+
+        Dimension pref = tabs.getPreferredSize();
+        check(pref.height == theme.density().controlHeight() + AetherPainter.CONTROL_CHROME * 2,
+                "tab bar height follows density + chrome");
+        check(tabs.effectiveRadius(RadiusShape.CONTROL) == 12, "tabs default control radius 12");
+
+        BufferedImage firstImg = render(tabs);
+        check(nonEmpty(firstImg), "tabs render non-empty");
+        check(countNear(firstImg, theme.color(ColorRole.PRIMARY), 55, 120) > 8,
+                "selected tab draws primary underline");
+        check(!containsOpaqueColor(firstImg, theme.color(ColorRole.BORDER)),
+                "tabs draw no border");
+
+        AtomicInteger tabChanges = new AtomicInteger();
+        tabs.addChangeListener(e -> tabChanges.incrementAndGet());
+        tabs.setSelectedIndex(1);
+        check(tabs.selectedIndex() == 1 && tabs.selectedLabel().equals("记录"),
+                "setSelectedIndex updates selection immediately");
+        check(tabChanges.get() == 1, "tabs fire change listener once");
+        check(tabs.isAnimating(), "tab selection animates");
+        boolean tabDone = waitUntil(() -> !tabs.isAnimating() && tabs.selectionProgress() >= 0.999, 1500);
+        check(tabDone, "tab selection transition completes");
+        check(tabs.getAccessibleContext().getAccessibleDescription().equals("记录"),
+                "tabs accessible description follows selection");
+        BufferedImage secondImg = render(tabs);
+        check(diffPixels(firstImg, secondImg) > 60, "changing tab selection changes render");
+        check(tabChanges.get() == 1, "tab transition does not duplicate change events");
+
+        tabs.setSelectionProgress(0.5);
+        BufferedImage midImg = render(tabs);
+        check(diffPixels(midImg, firstImg) > 20 && diffPixels(midImg, secondImg) > 20,
+                "mid tab progress differs from both ends");
+
+        // Reduced motion jumps, and keyboard actions navigate with wrap.
+        AetherTheme reducedTheme = theme.withReducedMotion(true);
+        AetherTabs keyboard = new AetherTabs(reducedTheme);
+        keyboard.addTab("一");
+        keyboard.addTab("二");
+        keyboard.addTab("三");
+        keyboard.getActionMap().get("aether-next").actionPerformed(null);
+        check(keyboard.selectedIndex() == 1 && !keyboard.isAnimating()
+                && keyboard.selectionProgress() == 1.0, "keyboard next selects second tab immediately");
+        keyboard.getActionMap().get("aether-prev").actionPerformed(null);
+        check(keyboard.selectedIndex() == 0, "keyboard previous wraps/Moves selection back");
+        keyboard.getActionMap().get("aether-prev").actionPerformed(null);
+        check(keyboard.selectedIndex() == 2, "keyboard previous wraps to last tab");
+        keyboard.getActionMap().get("aether-first").actionPerformed(null);
+        check(keyboard.selectedIndex() == 0, "keyboard Home selects first tab");
+        keyboard.getActionMap().get("aether-last").actionPerformed(null);
+        check(keyboard.selectedIndex() == 2, "keyboard End selects last tab");
+
+        // Mouse click on first tab.
+        keyboard.setSize(keyboard.getPreferredSize());
+        int clickX = AetherPainter.CONTROL_CHROME + 4 + 8;
+        int clickY = AetherPainter.CONTROL_CHROME + 4 + 8;
+        keyboard.dispatchEvent(new MouseEvent(keyboard, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, clickX, clickY, 1,
+                false, MouseEvent.BUTTON1));
+        keyboard.dispatchEvent(new MouseEvent(keyboard, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, clickX, clickY, 1, false, MouseEvent.BUTTON1));
+        check(keyboard.selectedIndex() == 0, "mouse click selects tab under pointer");
+
+        // Focus ring and disabled state.
+        AetherTabs focusTabs = new AetherTabs(theme);
+        focusTabs.addTab("焦点");
+        focusTabs.addTab("其他");
+        focusTabs.setShowFocusRing(true);
+        BufferedImage focusImg = render(focusTabs);
+        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 45, 64) > 10,
+                "tabs focus ring uses accent colour");
+        AetherTabs disabledTabs = new AetherTabs(reducedTheme);
+        disabledTabs.addTab("禁用");
+        disabledTabs.addTab("次项");
+        disabledTabs.setEnabled(false);
+        BufferedImage disabledTabsImg = render(disabledTabs);
+        check(maxAlpha(disabledTabsImg) > 40 && maxAlpha(disabledTabsImg) <= 160,
+                "disabled tabs rendered at reduced alpha (" + maxAlpha(disabledTabsImg) + ")");
+        disabledTabs.getActionMap().get("aether-next").actionPerformed(null);
+        check(disabledTabs.selectedIndex() == 0, "disabled tabs ignore keyboard actions");
+
+        // Content panels follow selection and layout below the tab list.
+        AetherTabs contentTabs = new AetherTabs(theme);
+        AetherLabel contentA = new AetherLabel(theme, "内容 A");
+        AetherLabel contentB = new AetherLabel(theme, "内容 B");
+        contentTabs.addTab("A", contentA);
+        contentTabs.addTab("B", contentB);
+        Dimension contentPref = contentTabs.getPreferredSize();
+        check(contentPref.height > theme.density().controlHeight() + AetherPainter.CONTROL_CHROME * 2,
+                "tabs with content reserve content height");
+        check(contentA.isVisible() && !contentB.isVisible(),
+                "only selected tab content is visible");
+        BufferedImage contentImgA = render(contentTabs, contentPref.width, contentPref.height);
+        check(contentA.getWidth() > 0, "selected tab content laid out");
+        contentTabs.setSelectedIndexImmediate(1);
+        check(contentB.isVisible() && !contentA.isVisible(),
+                "content visibility follows immediate selection");
+        BufferedImage contentImgB = render(contentTabs, contentPref.width, contentPref.height);
+        check(diffPixels(contentImgA, contentImgB) > 20, "switching content changes render");
+        check(tabs.effectiveRadius(RadiusShape.CONTROL) == 12, "tabs radius unchanged");
+
+        // Radius none squares tab list; translucent surface exposes alpha.
+        AetherTabs squareTabs = new AetherTabs(theme);
+        squareTabs.addTab("圆角");
+        squareTabs.setRadiusModeOverride(RadiusMode.NONE);
+        check(squareTabs.effectiveRadius(RadiusShape.CONTROL) == 0, "tabs radius none override");
+        BufferedImage squareTabsImg = render(squareTabs);
+        check(countNear(squareTabsImg, theme.color(ColorRole.SURFACE), 35, 180) > 10,
+                "square tabs render surface");
+        AetherTabs glassTabs = new AetherTabs(theme.withBackdropBlurAvailable(true));
+        glassTabs.addTab("玻璃");
+        glassTabs.setSurfaceModeOverride(SurfaceMode.MICA);
+        BufferedImage glassTabsImg = render(glassTabs);
+        check(glassTabs.resolveSurfaceStyle().translucent(), "tabs resolve translucent surface");
+        int tabListSampleX = AetherPainter.CONTROL_CHROME + 2;
+        int tabListSampleY = AetherPainter.CONTROL_CHROME + 2;
+        check(alpha(glassTabsImg.getRGB(tabListSampleX, tabListSampleY)) < 255,
+                "translucent tabs surface has alpha");
+
+        // Theme application reaches tabs and embedded content.
+        AetherTabs themedTabs = new AetherTabs(theme);
+        AetherLabel themedContent = new AetherLabel(theme, "主题内容");
+        themedTabs.addTab("主题", themedContent);
+        AetherTheme dark = theme.withThemeMode(ThemeMode.DARK);
+        Aether.applyTheme(themedTabs, dark);
+        check(themedTabs.theme().equals(dark) && themedContent.theme().equals(dark),
+                "Aether.applyTheme updates tabs and embedded content");
+
+        for (Density density : Density.values()) {
+            AetherTabs densityTabs = new AetherTabs(theme.withDensity(density));
+            densityTabs.addTab("密度");
+            check(densityTabs.getPreferredSize().height
+                            == density.controlHeight() + AetherPainter.CONTROL_CHROME * 2,
+                    "tab bar height for density " + density.key());
+        }
     }
 
     // ------------------------------------------------------------------ sample output & helpers
