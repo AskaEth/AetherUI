@@ -3,6 +3,7 @@
   const palette = document.getElementById('palette');
   const theme = document.getElementById('dark');
   const transparency = document.getElementById('reduce');
+  const container = document.getElementById('container');
   const radius = document.getElementById('radius');
   const localRadius = document.getElementById('local-radius');
   const sample = document.getElementById('sample');
@@ -42,8 +43,9 @@
   function makeSnippet() {
     const local = localRadius.value === 'follow' ? '' : ` data-ae-radius="${localRadius.value}"`;
     const reduced = transparency.checked ? ' data-ae-transparency="reduced"' : '';
+    const containerAttr = container.checked ? ' data-ae-container="on"' : '';
     return `<!doctype html>
-<html lang="zh-CN" data-ae-palette="${palette.value}" data-ae-theme="${theme.checked ? 'dark' : 'light'}" data-ae-radius="${radius.value}"${reduced}>
+<html lang="zh-CN" data-ae-palette="${palette.value}" data-ae-theme="${theme.checked ? 'dark' : 'light'}" data-ae-radius="${radius.value}"${reduced}${containerAttr}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -71,6 +73,7 @@
     root.dataset.aePalette = selected;
     root.dataset.aeTheme = theme.checked ? 'dark' : 'light';
     root.dataset.aeRadius = radius.value;
+    root.dataset.aeContainer = container.checked ? 'on' : 'off';
     if (transparency.checked) root.dataset.aeTransparency = 'reduced';
     else delete root.dataset.aeTransparency;
     if (localRadius.value === 'follow') delete sample.dataset.aeRadius;
@@ -99,6 +102,7 @@
     palette.value = 'default';
     theme.checked = false;
     transparency.checked = false;
+    container.checked = false;
     radius.value = 'default';
     localRadius.value = 'follow';
     update();
@@ -113,5 +117,6 @@
       copyResult.textContent = '代码已选中，请按 Ctrl+C 或 ⌘C 复制。';
     }
   });
+  container.checked = new URLSearchParams(location.search).get('container') === 'on';
   update();
 })();

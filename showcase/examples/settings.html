@@ -11,7 +11,7 @@
   <script src="flow.js" defer></script>
 </head>
 <body>
-  <header class="ae-card ae-glass ae-tint-mist bar">
+  <header class="ae-card ae-glass ae-tint-mist bar" data-ae-container="on">
     <a class="brand ae-radius-control" href="landing.html"><img src="../gallery/mark.svg" alt="" width="36" height="36">Aether Flow</a>
     <nav aria-label="产品导航">
       <a class="ae-radius-control" href="landing.html">产品介绍</a>
@@ -29,7 +29,7 @@
       <button type="button" class="ae-btn" id="defaults">恢复默认</button>
     </div>
     <div class="grid settings">
-      <form class="ae-form ae-card ae-glass ae-tint-mist" id="preferences" autocomplete="off">
+      <form class="ae-form ae-card ae-glass ae-tint-mist" id="preferences" data-ae-container="on" autocomplete="off">
         <h2>专注计划</h2>
         <div class="ae-field">
           <div class="pair"><label class="ae-field-label" for="goal">每日目标</label><output for="goal"><span data-goal>120</span> 分钟</output></div>
@@ -66,7 +66,7 @@
           <label>呼吸浮动 <input type="checkbox" class="ae-switch" id="breathe"></label>
         </div>
         <div class="ae-spatial-scene" data-ae-spatial="on">
-          <section class="ae-spatial-panel ae-card ae-tint-mist plan" data-ae-pose="sidebar">
+          <section class="ae-spatial-panel ae-card ae-tint-mist plan" data-ae-container="on" data-ae-pose="sidebar">
             <img src="../gallery/mark.svg" alt="" width="64" height="64" data-ae-depth="far">
             <h2>我的一天</h2>
             <p class="score" data-ae-depth="near"><strong id="sessions">5</strong> 段专注</p>

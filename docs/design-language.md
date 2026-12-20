@@ -64,7 +64,8 @@ Aether 是设计语言；Aether UI 是各端组件的共同品牌。品牌标记
 - 嵌套表面最多自动区分 3 层：子表面相对父表面分别混入 12% / 18% / 22% 的 Mist、Iris、Peach 邻近色，并逐层提高背景不透明度，封顶 100%。局部显式表面/材质设置优先；文字、图标和控件本身保持不透明。
 - 四档材质控制面填充与背景模糊，**不改变业务语义色**：主按钮以当前色卡的 `primary` 作彩色玻璃底，危险按钮保留 `danger`，成功/警告/危险提示保留各自状态底色与文字。Web 为保持可读性给语义控件设置最低填充比例：纯色 100%、云母 92%、磨砂 86%、高透 82%；即使在高透档，按钮文字仍须满足实际合成对比度。
 - 另设 `<html data-ae-transparency="mica|frosted|ultra">` 全局透明度档，与表面模式叠加；默认 `mica`。局部组件可单独覆盖，`reduced`、系统减少透明度、高对比与强制颜色优先回退为实色。操作色和状态色在透明度变化中保持语义色，只调整玻璃填充强度；在实际背景上检查标记与相邻表面的对比度，至少达到 3:1。
-- `.ae-card` 默认磨砂；例如专注面板用 `.ae-card.ae-tint-mist`，目标摘要用 `.ae-card.ae-tint-peach`，内部 `.ae-input` 和 `.ae-btn` 各有独立染色。主按钮、危险按钮、开关、复选框、单选框、滑块和进度条用着色玻璃。导航中的 `.ae-tabs` 让整条标签栏共用一层磨砂，选中项另加色差与字重。
+- 容器表面由 `data-ae-container` 开关控制，默认 `off`：`.ae-card`、`.ae-content-panel`、`.ae-topbar`、`.ae-bottombar`、`.ae-sidebar`、`.ae-stat`、`.ae-list`、`.ae-path-editor`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary`、`.ae-table` 与 `.ae-tabs [role="tablist"]` 默认不绘制背景、渐变、模糊与阴影（表格表头与行填充、空间版 `.ae-spatial-panel.ae-card` 的背景伪元素同步透明）。在 `<html>` 上设置 `data-ae-container="on"` 全局启用；单元素的 `on` / `off` 局部覆盖，且只作用于该元素自身、不向普通子元素继承。按钮、输入、选择、开关、滑块、徽标、提示条与菜单、对话框、Toast 浮层保持表面。开启后 `.ae-card` 默认磨砂，例如专注面板用 `.ae-card.ae-tint-mist`、目标摘要用 `.ae-card.ae-tint-peach`，内部 `.ae-input` 和 `.ae-btn` 各有独立染色；主按钮、危险按钮、开关、复选框、单选框、滑块和进度条用着色玻璃；导航中的 `.ae-tabs` 让整条标签栏共用一层磨砂，选中项另加色差与字重。容器开关只决定是否绘制外壳，不改变 `data-ae-surface`、`data-ae-transparency`、`data-ae-radius` 与色卡规则。
+- 标记示例：`<article class="ae-card" data-ae-container="on">…</article>` 局部开启可见卡片；`<html data-ae-container="on">` 全局启用，`<section class="ae-card" data-ae-container="off">…</section>` 在全局开启时局部关闭；由脚本生成的图表、代码卡片与媒体卡片按根级开关决定。
 
 透明度作用于**面填充与状态面**，文字、图标和几何轮廓保持独立。组件的局部 `data-ae-transparency` 覆盖根级视觉档位；根级 `data-ae-transparency="reduced"`、系统 `prefers-reduced-transparency: reduce`、高对比与强制颜色优先使用实色安全回退，局部视觉档位不能覆盖这些回退。浏览器不支持背景模糊或颜色混合时也使用实色；强制颜色模式尊重系统配色与原生控件。大面积雾感用静态渐变，避免逐帧改模糊半径或对整页做实时采样。
 

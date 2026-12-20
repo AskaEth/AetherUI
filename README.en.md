@@ -51,7 +51,7 @@ Or copy the static files from `node_modules/@askaeth/aether-ui/dist/` into your 
   </style>
 </head>
 <body>
-  <main class="ae-card">
+  <main class="ae-card" data-ae-container="on">
     <h1>Today's focus</h1>
     <p>3 sessions completed, 75 minutes total.</p>
     <button type="button" class="ae-btn ae-btn-primary" data-ae-open="info">View details</button>
@@ -75,8 +75,21 @@ Or copy the static files from `node_modules/@askaeth/aether-ui/dist/` into your 
 | `data-ae-density` | `compact`, `comfortable` (default), `spacious` |
 | `data-ae-transparency` | `mica` (default), `frosted` (semi-transparent frosted), `ultra` (ultra-transparent frosted); components can override locally. `reduced` is an accessibility solid-fill fallback that takes priority over visual levels and local overrides |
 | `data-ae-surface` | `solid`, `mica`, `frosted` (default), `ultra`; components may override locally, and nested surfaces get deterministic soft color separation |
+| `data-ae-container` | `off` (default), `on`; applies to the container component itself, local settings take priority and do not inherit through ordinary ancestors |
 
-`.ae-card` uses `frosted` by default. `data-ae-surface` selects solid, mica, frosted or ultra-clear glass; any component can override the root mode with the same attribute. The default frosted material uses 0.40 / 0.52 opacity in light / dark themes before the transparency profile is composed. Nested surfaces use up to three parent-relative mist, iris and peach tint layers with increasing background opacity; text, icons and controls keep their own opacity. `data-ae-transparency` remains a separate transparency profile; `reduced`, system reduced-transparency/high-contrast preferences, forced colors, or unavailable backdrop blur prioritize a solid no-blur fallback. Surface modes control fill and backdrop blur; screen-space refraction is a separate design axis. Tinted buttons, switches, sliders, progress bars and status messages let background colors show through. Add `.ae-tint-peach` for a peach tint, or choose `.ae-tint-iris`, `.ae-tint-mist` or `.ae-tint-mint`. Forced colors follow the system palette.
+Once container surfaces are enabled, `.ae-card` uses `frosted` by default (the container surface toggle is off by default; see below). `data-ae-surface` selects solid, mica, frosted or ultra-clear glass; any component can override the root mode with the same attribute. The default frosted material uses 0.40 / 0.52 opacity in light / dark themes before the transparency profile is composed. Nested surfaces use up to three parent-relative mist, iris and peach tint layers with increasing background opacity; text, icons and controls keep their own opacity. `data-ae-transparency` remains a separate transparency profile; `reduced`, system reduced-transparency/high-contrast preferences, forced colors, or unavailable backdrop blur prioritize a solid no-blur fallback. Surface modes control fill and backdrop blur; screen-space refraction is a separate design axis.
+
+The `data-ae-container` container surface toggle defaults to `off`: it removes background, gradient, backdrop blur and shadow from `.ae-card`, `.ae-content-panel`, `.ae-topbar`, `.ae-bottombar`, `.ae-sidebar`, `.ae-stat`, `.ae-list`, `.ae-path-editor`, `.ae-empty-state`, `.ae-detail-header`, `.ae-summary`, `.ae-table`, and `.ae-tabs [role="tablist"]` (table header/row fills and the spatial `.ae-spatial-panel.ae-card` background pseudo-element become transparent too). Set `data-ae-container="on"` on `<html>` to enable globally; an individual element may override locally with `data-ae-container="on"` or `"off"`, and the value applies only to that element without inheriting through ordinary ancestors. Controls such as buttons, inputs, selects, switches, sliders, badges and alerts, plus menu, dialog and toast overlays keep their own surfaces. The switch only controls whether the container shell is painted; it does not change `data-ae-surface`, `data-ae-transparency`, `data-ae-radius` or palette rules. Script-generated chart, code and media cards follow the root setting.
+
+```html
+<article class="ae-card">Default off: no container surface</article>
+<article class="ae-card" data-ae-container="on">Locally enabled card
+  <ul class="ae-list">Inner lists stay off by default</ul>
+</article>
+<!-- Or set <html data-ae-container="on"> globally, then close a container with data-ae-container="off" -->
+```
+
+Tinted buttons, switches, sliders, progress bars and status messages let background colors show through. Add `.ae-tint-peach` for a peach tint, or choose `.ae-tint-iris`, `.ae-tint-mist` or `.ae-tint-mint`. Forced colors follow the system palette.
 
 ## Optional Spatial 2D and per-element corners
 
@@ -84,7 +97,7 @@ Or copy the static files from `node_modules/@askaeth/aether-ui/dist/` into your 
 
 ```html
 <div class="ae-spatial-scene" data-ae-spatial="on" style="max-width:20rem;margin:2rem auto">
-  <article class="ae-card ae-spatial-panel ae-tint-mist" data-ae-pose="card" data-ae-radius="subtle">
+  <article class="ae-card ae-spatial-panel ae-tint-mist" data-ae-container="on" data-ae-pose="card" data-ae-radius="subtle">
     <h2 data-ae-depth="far">Today's focus</h2>
     <label data-ae-depth="near" style="display:block">Goal (minutes)
       <input class="ae-input" type="number" value="45" data-ae-radius="none">

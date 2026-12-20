@@ -12,7 +12,7 @@
   <script src="dashboard.js" defer></script>
 </head>
 <body>
-  <header class="ae-card ae-glass ae-tint-mist bar">
+  <header class="ae-card ae-glass ae-tint-mist bar" data-ae-container="on">
     <a class="brand ae-radius-control" href="landing.html"><img src="../gallery/mark.svg" alt="" width="36" height="36">Aether Flow</a>
     <nav aria-label="产品导航">
       <a class="ae-radius-control" href="landing.html">产品介绍</a>
@@ -30,7 +30,7 @@
       <button class="ae-btn ae-btn-primary" data-ae-open="new-task">＋ 添加任务</button>
     </div>
     <div class="grid">
-      <section class="ae-card ae-glass ae-tint-mist focus">
+      <section class="ae-card ae-glass ae-tint-mist focus" data-ae-container="on">
         <img class="terrace" src="../gallery/terrace.svg" alt="">
         <div class="actions"><h2>专注计时</h2><span class="ae-badge" id="state" role="status">准备开始</span></div>
         <div role="timer" id="timer">25:00</div>
@@ -45,13 +45,13 @@
           <label>呼吸浮动 <input type="checkbox" class="ae-switch" id="breathe"></label>
         </div>
       </section>
-      <section class="ae-card ae-glass ae-tint-mist goal">
+      <section class="ae-card ae-glass ae-tint-mist goal" data-ae-container="on">
         <div class="pair"><h2>今日目标</h2><a class="link ae-radius-control" href="settings.html">调整目标 →</a></div>
         <p class="score"><strong id="minutes">75</strong> / <span data-goal>120</span> 分钟</p>
         <progress class="ae-progress" id="progress" aria-label="今日目标完成度" value="75" max="120"></progress>
         <p id="remaining"></p>
       </section>
-      <section class="ae-card ae-glass ae-tint-mist tasks">
+      <section class="ae-card ae-glass ae-tint-mist tasks" data-ae-container="on">
         <div class="pair"><h2>任务清单</h2><span class="ae-badge" id="count" role="status"></span></div>
         <ul id="list" class="ae-list"></ul>
         <div id="list-empty" class="ae-empty-state ae-tint-mist" hidden>
@@ -66,7 +66,7 @@
         </div>
         <button class="ae-btn ae-btn-ghost ae-btn-sm" id="clear">清除已完成</button>
       </section>
-      <section class="ae-card ae-glass ae-tint-mist">
+      <section class="ae-card ae-glass ae-tint-mist" data-ae-container="on">
         <div class="pair"><h2>近七天趋势</h2><small>单位：分钟</small></div>
         <figure id="trend" aria-label="最近七天的专注时长"></figure>
       </section>

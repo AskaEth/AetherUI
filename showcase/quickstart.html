@@ -26,7 +26,7 @@
     <h1>做一张可操作的卡片</h1>
     <p>本页直接引用 <code>../platforms/web/dist/</code> 的 <code>aether.css</code>（含设计变量和组件样式）与 <code>aether.js</code>（交互增强）；在自己的页面中使用时，把这两个文件放在页面同一目录。只使用设计变量时才需要单独引用 <code>aether-tokens.css</code>。</p>
     <h2>01　试用</h2>
-    <article class="ae-card row">
+    <article class="ae-card row" data-ae-container="on">
       <p><strong>今日专注</strong><br>已完成 3 轮，共 75 分钟。</p>
       <button class="ae-btn ae-btn-primary" type="button" onclick="Aether.toast('已记录 75 分钟')">显示消息</button>
     </article>
@@ -48,7 +48,7 @@
   </style>
 </head>
 <body>
-  <article class="ae-card">
+  <article class="ae-card" data-ae-container="on">
     <h1>今日专注</h1>
     <p>已完成 3 轮，共 75 分钟。</p>
     <button type="button" class="ae-btn ae-btn-primary" onclick="Aether.toast('已记录 75 分钟')">显示消息</button>
@@ -58,7 +58,7 @@
     <p role="status" id="result"></p>
     <h2>03　调整整页外观</h2>
     <p>在 <code>&lt;html&gt;</code> 上设置属性。试试把全局圆角改为直角，对照两个按钮。</p>
-    <div class="ae-card row">
+    <div class="ae-card row" data-ae-container="on">
       <label>圆角 <select class="ae-select" id="radius">
         <option value="default">默认</option><option value="subtle">小圆角</option><option value="none">直角</option>
       </select></label>
@@ -67,6 +67,9 @@
       </select></label>
       <label>透明度 <select class="ae-select" id="transparency">
         <option value="mica" selected>默认 · 云母</option><option value="frosted">半透明磨砂</option><option value="ultra">超高透明磨砂</option>
+      </select></label>
+      <label>容器表面 <select class="ae-select" id="container">
+        <option value="off" selected>关闭 · 默认</option><option value="on">开启</option>
       </select></label>
       <button class="ae-btn" type="button" onclick="Aether.toast('跟随全局')">跟随全局</button>
       <button class="ae-btn" type="button" data-ae-radius="none" data-ae-transparency="ultra" data-ae-surface="solid" onclick="Aether.toast('局部覆盖')">局部 · 纯色直角</button>
@@ -77,6 +80,7 @@
       <dt>data-ae-density</dt><dd>compact、comfortable（默认）、spacious，调整控件高度和卡片留白。</dd>
       <dt>data-ae-surface</dt><dd>solid（纯色）、mica（云母）、frosted（默认磨砂玻璃）、ultra（高透玻璃）；局部组件可覆盖。材质只改变玻璃填充与背景模糊，主按钮与状态提示保留色卡语义色和不透明文字。</dd>
       <dt>data-ae-transparency</dt><dd>独立于表面模式的全局透明度档：mica（默认云母）、frosted（半透明磨砂）、ultra（超高透明磨砂）；局部可覆盖。reduced 及系统减少透明度、高对比、强制颜色与浏览器不支持模糊时使用实色回退。</dd>
+      <dt>data-ae-container</dt><dd>容器表面开关，取值 <code>off</code>（默认）或 <code>on</code>。默认关闭时卡片、面板、顶栏、底栏、侧栏、统计卡、列表、路径编辑器、空状态、详情头、摘要、表格与标签栏不绘制背景、模糊与阴影；<code>on</code> 启用，根级全局开启、单元素局部覆盖且不向普通子元素继承。按钮、输入等控件以及菜单、对话框、Toast 浮层保持表面。</dd>
     </dl>
     <h2 id="charts">04　图表与代码卡片</h2>
     <p>图表使用内联 SVG，代码卡片按安全文本绘制；两者都能在 <code>file://</code> 直接运行。</p>
@@ -148,6 +152,12 @@
     });
     document.getElementById('surface').addEventListener('change', event => {
       document.documentElement.dataset.aeSurface = event.target.value;
+    });
+    const containerSelect = document.getElementById('container');
+    if (new URLSearchParams(location.search).get('container') === 'on') containerSelect.value = 'on';
+    document.documentElement.dataset.aeContainer = containerSelect.value;
+    containerSelect.addEventListener('change', event => {
+      document.documentElement.dataset.aeContainer = event.target.value;
     });
   </script>
   <script type="module">

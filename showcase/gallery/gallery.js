@@ -5,6 +5,8 @@
   if (['light', 'dark'].includes(pageParams.get('theme'))) root.dataset.aeTheme = pageParams.get('theme');
   if (['default', 'ice', 'blush', 'twilight', 'midnight'].includes(pageParams.get('palette'))) root.dataset.aePalette = pageParams.get('palette');
   if (['default', 'subtle', 'none'].includes(pageParams.get('radius'))) root.dataset.aeRadius = pageParams.get('radius');
+  let containerOn = pageParams.get('container') === 'on';
+  root.dataset.aeContainer = containerOn ? 'on' : 'off';
   const $ = selector => document.querySelector(selector);
   const query = $('#query');
   const filters = [...document.querySelectorAll('.filters button')];
@@ -38,13 +40,14 @@
       $('#snippet-title').textContent = title;
       const radius = root.dataset.aeRadius || 'default';
       const surface = root.dataset.aeSurface || 'frosted';
+      const container = root.dataset.aeContainer === 'on' ? 'on' : 'off';
       const options = {
         title: /^zh\b/i.test(root.lang) ? '示例代码' : 'Code sample',
         language: 'html',
         meta: '',
         lineNumbers: true,
         wrap: snippetWrap,
-        code: `<!-- 全局：data-ae-surface="${surface}"、data-ae-radius="${radius}"；局部显式设置优先。 -->\n${source()}`
+        code: `<!-- 全局：data-ae-surface="${surface}"、data-ae-radius="${radius}"、data-ae-container="${container}"；局部显式设置优先。 -->\n${source()}`
       };
       if (snippetCard) snippetCard.update(options);
       else snippetCard = Aether.codeCard(snippetCode, options);
@@ -59,6 +62,7 @@
   function sample(name, english, category, html, aliases = '', preview = html) {
     const card = document.createElement('article');
     card.className = 'ae-card ae-glass tile';
+    card.dataset.aeContainer = 'on';
     card.dataset.category = category;
     card.dataset.keywords = `${name} ${english} ${category} ${aliases}`.toLowerCase();
     card.innerHTML = `
@@ -198,12 +202,12 @@
   <thead><tr><th>任务</th><th>时长</th></tr></thead>
   <tbody><tr><td>阅读</td><td>25 分钟</td></tr></tbody>
 </table>`);
-  sample('卡片', 'Card', '基础', `<article class="ae-card ae-tint-mist" style="width:100%">
+  sample('卡片', 'Card', '基础', `<article class="ae-card ae-tint-mist" data-ae-container="on" style="width:100%">
   <strong>专注清单</strong>
   <div style="color:var(--ae-muted)">今日共 4 项任务</div>
 </article>`, '容器 磨砂 frosted');
-  sample('玻璃面板', 'Glass', '基础', `<div class="ae-card" style="width:100%;background:linear-gradient(125deg,var(--ae-mist),var(--ae-peach));padding:14px">
-  <div class="ae-card ae-glass ae-tint-mist">Aether Mist</div>
+  sample('玻璃面板', 'Glass', '基础', `<div class="ae-card" data-ae-container="on" style="width:100%;background:linear-gradient(125deg,var(--ae-mist),var(--ae-peach));padding:14px">
+  <div class="ae-card ae-glass ae-tint-mist" data-ae-container="on">Aether Mist</div>
 </div>`, '材质 面板 glass card');
   sample('顶栏', 'Topbar', '布局', `<header class="ae-topbar" style="justify-content:space-between">
   <strong>Aether</strong>
@@ -610,7 +614,7 @@ ${content}
     const options = '<option value="">跟随全局</option>' + Object.entries(radiusOptions).map(([value, name]) =>
       `<option value="${value}" ${value === initial ? 'selected' : ''}>${name}</option>`).join('');
     example.innerHTML = `
-      <div class="ae-card ae-tint-mist" data-ae-radius="${initial}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div class="ae-card ae-tint-mist" data-ae-container="on" data-ae-radius="${initial}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <strong>专注计划</strong>
         <button class="ae-btn ae-btn-primary" data-ae-radius="${initial}" type="button" onclick="Aether.toast('计划已保存')">保存</button>
       </div>
@@ -636,6 +640,7 @@ ${content}
       const token = '--ae-' + key.replace(/[A-Z]/g, character => '-' + character.toLowerCase());
       const swatch = document.createElement('div');
       swatch.className = 'ae-card swatch ae-tint-mist';
+      swatch.dataset.aeContainer = 'on';
       swatch.innerHTML = `<i class="ae-radius-control" style="background:var(${token})"></i><div>${name} · ${tokens.getPropertyValue(token).trim()}<br><code>${token}</code></div>`;
       $('#palette').append(swatch);
     }
@@ -656,6 +661,14 @@ ${content}
     palette();
     pulseLink();
   });
+  const containerToggle = $('#container-toggle');
+  if (containerToggle) {
+    containerToggle.checked = containerOn;
+    containerToggle.addEventListener('change', () => {
+      containerOn = containerToggle.checked;
+      root.dataset.aeContainer = containerOn ? 'on' : 'off';
+    });
+  }
   const surfaceModes = ['solid', 'mica', 'frosted', 'ultra'];
   if (!surfaceModes.includes(root.dataset.aeSurface)) root.dataset.aeSurface = 'frosted';
   $('#surface-select').value = root.dataset.aeSurface;
