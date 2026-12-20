@@ -1344,6 +1344,10 @@ func TestInteractiveControlOverrides(t *testing.T) {
 		{"sidebar", &NewSidebar(theme).Component},
 		{"menu", &NewMenu(theme).Component},
 		{"table", &NewTable(theme).Component},
+		{"emptyState", &NewEmptyState(theme, "T", "D").Component},
+		{"stat", &NewStat(theme, "L", "V").Component},
+		{"summary", &NewSummary(theme, "T").Component},
+		{"pathEditor", &NewPathListEditor(theme).Component},
 	}
 	for _, tc := range components {
 		c := tc.c
@@ -4177,5 +4181,927 @@ func TestChartRendering(t *testing.T) {
 	reducedTheme.Draw(reducedThemeImg)
 	if a := reducedThemeImg.NRGBAAt(thinPaddingX, thinShape.Y+thinShape.H/2).A; a != 255 {
 		t.Fatalf("WithReducedTransparency must force opaque chart, alpha=%d", a)
+	}
+}
+
+func TestEmptyStateRendering(t *testing.T) {
+	theme := DefaultTheme()
+	e := NewEmptyState(theme, "NO FILES", "ADD A FILE TO BEGIN")
+	if len(e.Actions) != 0 || e.Icon != EmptyStateIconInbox || e.Tone != StatusNeutral {
+		t.Fatalf("empty state defaults wrong: %+v", e)
+	}
+	if i := e.AddAction("BROWSE", ButtonPrimary); i != 0 {
+		t.Fatalf("first AddAction index = %d", i)
+	}
+	e.AddAction("RETRY", ButtonSecondary)
+	if len(e.Actions) != 2 {
+		t.Fatalf("action count = %d, want 2", len(e.Actions))
+	}
+	w, h := e.PreferredSize()
+	inset := CardChrome + theme.Density.CardPadding()
+	if w < emptyStatePreferredWidth+inset*2 || h <= emptyStateIconSize+inset*2 {
+		t.Fatalf("empty state preferred size too small: %dx%d", w, h)
+	}
+	e.Rect = Rect{0, 0, w, h}
+	img := newImage(w, h)
+	e.Draw(img)
+	if countNearOpaque(img, theme.Color(ColorText), 30) <= 10 {
+		t.Fatalf("empty state title must render text colour")
+	}
+	if countNearOpaque(img, theme.Color(ColorMuted), 20) <= 4 {
+		t.Fatalf("empty state description must render muted colour")
+	}
+	if countNear(img, theme.Color(ColorAccent), 45, 64) <= 2 {
+		t.Fatalf("neutral empty state icon must use accent glyph")
+	}
+	if countNearOpaque(img, theme.Color(ColorPrimary), 45) <= 40 {
+		t.Fatalf("primary empty-state action must draw primary button shape")
+	}
+	if countNearOpaque(img, theme.Color(ColorOnPrimary), 35) <= 2 {
+		t.Fatalf("primary empty-state action must draw onPrimary label")
+	}
+	shape := (Rect{0, 0, w, h}).Inset(CardChrome)
+	assertNoBorder(t, img, shape, theme.Color(ColorBorder))
+
+	// Description lines grow the preferred height and actions are laid out in shapes.
+	oneLine := NewEmptyState(theme, "NO FILES", "LINE ONE")
+	_, oneH := oneLine.PreferredSize()
+	twoLine := NewEmptyState(theme, "NO FILES", "LINE ONE\nLINE TWO")
+	_, twoH := twoLine.PreferredSize()
+	if twoH <= oneH {
+		t.Fatalf("multi-line description height %d must exceed %d", twoH, oneH)
+	}
+	withAction := NewEmptyState(theme, "NO FILES", "LINE ONE")
+	withAction.AddAction("BROWSE", ButtonPrimary)
+	twoLine.AddAction("BROWSE", ButtonPrimary)
+	if _, wh := withAction.PreferredSize(); wh <= oneH {
+		t.Fatalf("action row must grow empty-state height")
+	}
+	narrow := NewEmptyState(theme, "NO FILES", "CHOOSE AN OPTION")
+	narrow.AddAction("ONE", ButtonPrimary)
+	narrow.AddAction("TWO", ButtonSecondary)
+	narrow.AddAction("THREE", ButtonDanger)
+	if nw, _ := narrow.PreferredSize(); nw < emptyStatePreferredWidth+inset*2 {
+		t.Fatalf("action row width wrong: %d", nw)
+	}
+	narrow.Rect = Rect{0, 0, 260, 300}
+	narrowImg := newImage(260, 300)
+	narrow.Draw(narrowImg)
+	if !nonEmpty(narrowImg) {
+		t.Fatalf("wrapped empty-state actions must render")
+	}
+
+	// Semantic icon tones: success / warning / danger and icon glyph variants.
+	for _, tc := range []struct {
+		name string
+		tone StatusTone
+		icon EmptyStateIcon
+		want color.NRGBA
+	}{
+		{"success", StatusSuccess, EmptyStateIconCheck, theme.Color(ColorSuccess)},
+		{"warning", StatusWarning, EmptyStateIconAlert, theme.Color(ColorWarning)},
+		{"danger", StatusDanger, EmptyStateIconAlert, theme.Color(ColorDanger)},
+	} {
+		es := NewEmptyState(theme, "STATE", "DESCRIPTION")
+		es.Tone = tc.tone
+		es.Icon = tc.icon
+		ew, eh := es.PreferredSize()
+		es.Rect = Rect{0, 0, ew, eh}
+		im := newImage(ew, eh)
+		es.Draw(im)
+		if countNear(im, tc.want, 45, 64) <= 2 {
+			t.Fatalf("%s empty state icon must use semantic colour", tc.name)
+		}
+	}
+	search := NewEmptyState(theme, "SEARCH", "")
+	search.Icon = EmptyStateIconSearch
+	sw, sh := search.PreferredSize()
+	search.Rect = Rect{0, 0, sw, sh}
+	simg := newImage(sw, sh)
+	search.Draw(simg)
+	if !nonEmpty(simg) {
+		t.Fatalf("search icon must render")
+	}
+
+	// ContainerMode: default OFF paints no root shell but keeps content; ON paints surface
+	// and directional shadow; local override wins; radius none squares the corners.
+	sampleX, sampleY := shape.X+shape.W/2, shape.Y+2
+	if a := alphaOf(img, sampleX, sampleY); a != 0 {
+		t.Fatalf("container off empty state must not paint root shell, alpha=%d", a)
+	}
+	onTheme := DefaultTheme().WithContainerMode(ContainerOn)
+	on := NewEmptyState(onTheme, "NO FILES", "ADD A FILE TO BEGIN")
+	on.AddAction("BROWSE", ButtonPrimary)
+	on.Rect = Rect{0, 0, w, h}
+	onImg := newImage(w, h)
+	on.Draw(onImg)
+	if a := alphaOf(onImg, sampleX, sampleY); a != 255 {
+		t.Fatalf("container on empty state must paint root surface, alpha=%d", a)
+	}
+	if countNearOpaque(onImg, onTheme.Color(ColorSurface), 10) <= 100 {
+		t.Fatalf("container on empty state must use surface fill")
+	}
+	shadowBR := alphaOf(onImg, shape.X+shape.W-4, shape.Y+shape.H+5)
+	shadowTL := alphaOf(onImg, shape.X-6, shape.Y-6)
+	if shadowBR <= 0 || shadowBR <= shadowTL {
+		t.Fatalf("empty state shadow must be outward directional: br=%d tl=%d", shadowBR, shadowTL)
+	}
+	assertNoBorder(t, onImg, shape, onTheme.Color(ColorBorder))
+	offMode := ContainerOff
+	on.SetContainerModeOverride(&offMode)
+	offImg := newImage(w, h)
+	on.Draw(offImg)
+	if a := alphaOf(offImg, sampleX, sampleY); a != 0 {
+		t.Fatalf("local container off override must omit empty-state shell, alpha=%d", a)
+	}
+	if countNearOpaque(offImg, onTheme.Color(ColorText), 30) <= 10 {
+		t.Fatalf("container off empty state must keep content")
+	}
+	on.SetContainerModeOverride(nil)
+	none := RadiusModeNone
+	on.SetRadiusModeOverride(&none)
+	squareImg := newImage(w, h)
+	on.Draw(squareImg)
+	if alphaOf(squareImg, shape.X+2, shape.Y+2) <= alphaOf(onImg, shape.X+2, shape.Y+2) {
+		t.Fatalf("radius none empty state must square corners")
+	}
+	on.SetRadiusModeOverride(nil)
+
+	// Local surface/transparency overrides and reduced-transparency fallback.
+	translucent := DefaultTheme().WithBackdropBlurAvailable(true).WithContainerMode(ContainerOn).
+		WithSurfaceMode(SurfaceUltra)
+	te := NewEmptyState(translucent, "NO FILES", "")
+	tw, th := te.PreferredSize()
+	te.Rect = Rect{0, 0, tw, th}
+	tShape := (Rect{0, 0, tw, th}).Inset(CardChrome)
+	tsx, tsy := tShape.X+tShape.W/2, tShape.Y+2
+	ultraImg := newImage(tw, th)
+	te.Draw(ultraImg)
+	ultraAlpha := alphaOf(ultraImg, tsx, tsy)
+	if ultraAlpha >= 255 || ultraAlpha == 0 {
+		t.Fatalf("translucent empty state alpha = %d, want 0<alpha<255", ultraAlpha)
+	}
+	solid := SurfaceSolid
+	te.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(tw, th)
+	te.Draw(solidImg)
+	if alphaOf(solidImg, tsx, tsy) != 255 {
+		t.Fatalf("empty state local solid override must be opaque")
+	}
+	te.SetSurfaceModeOverride(nil)
+	reduced := TransparencyReduced
+	te.SetTransparencyOverride(&reduced)
+	reducedImg := newImage(tw, th)
+	te.Draw(reducedImg)
+	if alphaOf(reducedImg, tsx, tsy) != 255 {
+		t.Fatalf("empty state local reduced transparency must be opaque")
+	}
+	te.SetTransparencyOverride(nil)
+	reducedTheme := NewEmptyState(translucent.WithReducedTransparency(true), "NO FILES", "")
+	reducedTheme.Rect = Rect{0, 0, tw, th}
+	rtImg := newImage(tw, th)
+	reducedTheme.Draw(rtImg)
+	if alphaOf(rtImg, tsx, tsy) != 255 {
+		t.Fatalf("empty state WithReducedTransparency must be opaque")
+	}
+}
+
+func TestStatRendering(t *testing.T) {
+	theme := DefaultTheme()
+	s := NewStat(theme, "TRACKS", "1280")
+	if s.TrendTone != StatusNeutral {
+		t.Fatalf("stat default trend tone = %v, want neutral", s.TrendTone)
+	}
+	s.Trend = "+12"
+	s.TrendTone = StatusSuccess
+	s.Meta = "THIS SCAN"
+	s.Footer = "UPDATED 2 MIN AGO"
+	w, h := s.PreferredSize()
+	inset := CardChrome + theme.Density.CardPadding()
+	if w < statPreferredWidth+inset*2 || h <= RolePageTitle.LineHeight()+inset*2 {
+		t.Fatalf("stat preferred size too small: %dx%d", w, h)
+	}
+	s.Rect = Rect{0, 0, w, h}
+	img := newImage(w, h)
+	s.Draw(img)
+	if countNearOpaque(img, theme.Color(ColorMuted), 20) <= 10 {
+		t.Fatalf("stat label/meta/footer must use muted colour")
+	}
+	if countNearOpaque(img, theme.Color(ColorText), 25) <= 20 {
+		t.Fatalf("stat value must use text colour")
+	}
+	if countNearOpaque(img, theme.Color(ColorSuccess), 35) <= 2 {
+		t.Fatalf("success trend must use success text colour")
+	}
+	if countNearOpaque(img, theme.Color(ColorSuccessSoft), 8) <= 20 {
+		t.Fatalf("success trend pill must use successSoft fill")
+	}
+	shape := (Rect{0, 0, w, h}).Inset(CardChrome)
+	assertNoBorder(t, img, shape, theme.Color(ColorBorder))
+
+	// Layout grows with optional sections.
+	plain := NewStat(theme, "TRACKS", "1280")
+	_, plainH := plain.PreferredSize()
+	if h <= plainH {
+		t.Fatalf("stat optional sections must grow height: %d <= %d", h, plainH)
+	}
+	metaOnly := NewStat(theme, "TRACKS", "1280")
+	metaOnly.Meta = "THIS SCAN"
+	_, metaH := metaOnly.PreferredSize()
+	footerOnly := NewStat(theme, "TRACKS", "1280")
+	footerOnly.Footer = "UPDATED"
+	_, footerH := footerOnly.PreferredSize()
+	if metaH <= plainH || footerH <= plainH || metaOnly.Meta == "" {
+		t.Fatalf("stat meta/footer heights wrong: plain=%d meta=%d footer=%d", plainH, metaH, footerH)
+	}
+
+	// Trend tones.
+	for _, tc := range []struct {
+		name     string
+		tone     StatusTone
+		wantText color.NRGBA
+		wantSoft color.NRGBA
+	}{
+		{"neutral", StatusNeutral, theme.Color(ColorText), theme.Color(ColorSoft)},
+		{"success", StatusSuccess, theme.Color(ColorSuccess), theme.Color(ColorSuccessSoft)},
+		{"warning", StatusWarning, theme.Color(ColorWarning), theme.Color(ColorWarningSoft)},
+		{"danger", StatusDanger, theme.Color(ColorDanger), theme.Color(ColorDangerSoft)},
+	} {
+		st := NewStat(theme, "LABEL", "42")
+		st.Trend = "TREND"
+		st.TrendTone = tc.tone
+		sw, sh := st.PreferredSize()
+		st.Rect = Rect{0, 0, sw, sh}
+		im := newImage(sw, sh)
+		st.Draw(im)
+		if countNear(im, tc.wantText, 35, 64) <= 2 {
+			t.Fatalf("%s stat trend must use semantic text", tc.name)
+		}
+		if countNearOpaque(im, tc.wantSoft, 8) <= 20 {
+			t.Fatalf("%s stat trend pill must use soft fill", tc.name)
+		}
+	}
+
+	// ContainerMode OFF/ON, local override, shadow and radius.
+	sampleX, sampleY := shape.X+shape.W/2, shape.Y+2
+	if alphaOf(img, sampleX, sampleY) != 0 {
+		t.Fatalf("container off stat must not paint root shell")
+	}
+	onTheme := DefaultTheme().WithContainerMode(ContainerOn)
+	on := NewStat(onTheme, "TRACKS", "1280")
+	on.Trend = "+12"
+	on.TrendTone = StatusSuccess
+	on.Meta = "THIS SCAN"
+	on.Footer = "UPDATED"
+	on.Rect = Rect{0, 0, w, h}
+	onImg := newImage(w, h)
+	on.Draw(onImg)
+	if alphaOf(onImg, sampleX, sampleY) != 255 {
+		t.Fatalf("container on stat must paint root surface")
+	}
+	if countNearOpaque(onImg, onTheme.Color(ColorSurface), 10) <= 100 {
+		t.Fatalf("container on stat must use surface fill")
+	}
+	shadowBR := alphaOf(onImg, shape.X+shape.W-4, shape.Y+shape.H+5)
+	shadowTL := alphaOf(onImg, shape.X-6, shape.Y-6)
+	if shadowBR <= 0 || shadowBR <= shadowTL {
+		t.Fatalf("stat shadow must be outward directional: br=%d tl=%d", shadowBR, shadowTL)
+	}
+	offMode := ContainerOff
+	on.SetContainerModeOverride(&offMode)
+	offImg := newImage(w, h)
+	on.Draw(offImg)
+	if alphaOf(offImg, sampleX, sampleY) != 0 {
+		t.Fatalf("local container off override must omit stat shell")
+	}
+	if countNearOpaque(offImg, onTheme.Color(ColorText), 25) <= 20 {
+		t.Fatalf("container off stat must keep value text")
+	}
+	on.SetContainerModeOverride(nil)
+	none := RadiusModeNone
+	on.SetRadiusModeOverride(&none)
+	squareImg := newImage(w, h)
+	on.Draw(squareImg)
+	if alphaOf(squareImg, shape.X+2, shape.Y+2) <= alphaOf(onImg, shape.X+2, shape.Y+2) {
+		t.Fatalf("radius none stat must square corners")
+	}
+	on.SetRadiusModeOverride(nil)
+
+	// Local overrides and reduced fallback.
+	translucent := DefaultTheme().WithBackdropBlurAvailable(true).WithContainerMode(ContainerOn).
+		WithSurfaceMode(SurfaceUltra)
+	ts := NewStat(translucent, "TRACKS", "1280")
+	tw, th := ts.PreferredSize()
+	ts.Rect = Rect{0, 0, tw, th}
+	tShape := (Rect{0, 0, tw, th}).Inset(CardChrome)
+	tsx, tsy := tShape.X+tShape.W/2, tShape.Y+2
+	ultraImg := newImage(tw, th)
+	ts.Draw(ultraImg)
+	ultraAlpha := alphaOf(ultraImg, tsx, tsy)
+	if ultraAlpha >= 255 || ultraAlpha == 0 {
+		t.Fatalf("translucent stat alpha = %d, want 0<alpha<255", ultraAlpha)
+	}
+	solid := SurfaceSolid
+	ts.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(tw, th)
+	ts.Draw(solidImg)
+	if alphaOf(solidImg, tsx, tsy) != 255 {
+		t.Fatalf("stat local solid override must be opaque")
+	}
+	ts.SetSurfaceModeOverride(nil)
+	reduced := TransparencyReduced
+	ts.SetTransparencyOverride(&reduced)
+	reducedImg := newImage(tw, th)
+	ts.Draw(reducedImg)
+	if alphaOf(reducedImg, tsx, tsy) != 255 {
+		t.Fatalf("stat local reduced transparency must be opaque")
+	}
+	ts.SetTransparencyOverride(nil)
+	reducedTheme := NewStat(translucent.WithReducedTransparency(true), "TRACKS", "1280")
+	reducedTheme.Rect = Rect{0, 0, tw, th}
+	rtImg := newImage(tw, th)
+	reducedTheme.Draw(rtImg)
+	if alphaOf(rtImg, tsx, tsy) != 255 {
+		t.Fatalf("stat WithReducedTransparency must be opaque")
+	}
+}
+
+func TestSummaryRendering(t *testing.T) {
+	theme := DefaultTheme()
+	s := NewSummary(theme, "SCAN SUMMARY")
+	if s.ItemCount() != 0 || len(s.Items) != 0 {
+		t.Fatalf("new summary must start empty")
+	}
+	s.Note = "JUST NOW"
+	if i := s.AddItem("IMPORTED", "128"); i != 0 {
+		t.Fatalf("first AddItem index = %d", i)
+	}
+	s.AddItemWithMeta("SKIPPED", "3", "UNREADABLE", StatusWarning)
+	s.AddItemWithMeta("FAILED", "1", "PERMISSION", StatusDanger)
+	s.AddItemWithMeta("DONE", "99", "", StatusSuccess)
+	if s.ItemCount() != 4 || len(s.Items) != 4 {
+		t.Fatalf("summary item count wrong: %d", s.ItemCount())
+	}
+	w, h := s.PreferredSize()
+	inset := CardChrome + theme.Density.CardPadding()
+	if w < summaryPreferredWidth+inset*2 || h <= inset*2 {
+		t.Fatalf("summary preferred size too small: %dx%d", w, h)
+	}
+	s.Rect = Rect{0, 0, w, h}
+	img := newImage(w, h)
+	s.Draw(img)
+	if countNearOpaque(img, theme.Color(ColorText), 25) <= 10 {
+		t.Fatalf("summary title/value must render text colour")
+	}
+	if countNearOpaque(img, theme.Color(ColorMuted), 20) <= 10 {
+		t.Fatalf("summary note/keys/meta must render muted colour")
+	}
+	if countNearOpaque(img, theme.Color(ColorWarning), 35) <= 1 {
+		t.Fatalf("warning summary value must use warning colour")
+	}
+	if countNearOpaque(img, theme.Color(ColorDanger), 35) <= 1 {
+		t.Fatalf("danger summary value must use danger colour")
+	}
+	if countNearOpaque(img, theme.Color(ColorSuccess), 35) <= 1 {
+		t.Fatalf("success summary value must use success colour")
+	}
+	shape := (Rect{0, 0, w, h}).Inset(CardChrome)
+	assertNoBorder(t, img, shape, theme.Color(ColorBorder))
+
+	// Item rows are laid out as flat soft key/value rows; meta grows item height.
+	row0 := s.ItemBounds(0)
+	row1 := s.ItemBounds(1)
+	if row0.W != w-inset*2 || row0.H <= 0 || row1.Y <= row0.Y+row0.H {
+		t.Fatalf("summary item bounds wrong: row0=%+v row1=%+v", row0, row1)
+	}
+	if row1.H <= row0.H {
+		t.Fatalf("meta item height %d must exceed plain item height %d", row1.H, row0.H)
+	}
+	if s.ItemBounds(-1) != (Rect{}) || s.ItemBounds(99) != (Rect{}) {
+		t.Fatalf("out-of-range ItemBounds must be empty")
+	}
+	sample := img.NRGBAAt(row0.X+20, row0.Y+summaryItemPaddingV-4)
+	if sample.A != 255 || !near(sample, theme.Color(ColorSoft), 8) {
+		t.Fatalf("summary item row fill wrong: %+v want %+v", sample, theme.Color(ColorSoft))
+	}
+	// Title + note header wraps when width is tight and pushes item rows down.
+	wrap := NewSummary(theme, "LONG SCAN SUMMARY TITLE")
+	wrap.Note = "A VERY LONG NOTE THAT WILL WRAP"
+	wrap.AddItem("KEY", "VALUE")
+	wrap.Rect = Rect{0, 0, 300, 400}
+	narrowRowY := wrap.ItemBounds(0).Y
+	wrap.Rect = Rect{0, 0, 800, 400}
+	wideRowY := wrap.ItemBounds(0).Y
+	if narrowRowY <= wideRowY {
+		t.Fatalf("summary wrapped header must push rows down: narrow=%d wide=%d", narrowRowY, wideRowY)
+	}
+
+	// ContainerMode OFF/ON, local override, shadow and radius.
+	sampleX, sampleY := shape.X+shape.W/2, shape.Y+2
+	if alphaOf(img, sampleX, sampleY) != 0 {
+		t.Fatalf("container off summary must not paint root shell")
+	}
+	onTheme := DefaultTheme().WithContainerMode(ContainerOn)
+	on := NewSummary(onTheme, "SCAN SUMMARY")
+	on.Note = "JUST NOW"
+	on.AddItem("IMPORTED", "128")
+	on.AddItemWithMeta("SKIPPED", "3", "UNREADABLE", StatusWarning)
+	on.Rect = Rect{0, 0, w, h}
+	onImg := newImage(w, h)
+	on.Draw(onImg)
+	if alphaOf(onImg, sampleX, sampleY) != 255 {
+		t.Fatalf("container on summary must paint root surface")
+	}
+	if countNearOpaque(onImg, onTheme.Color(ColorSurface), 10) <= 100 {
+		t.Fatalf("container on summary must use surface fill")
+	}
+	shadowBR := alphaOf(onImg, shape.X+shape.W-4, shape.Y+shape.H+5)
+	shadowTL := alphaOf(onImg, shape.X-6, shape.Y-6)
+	if shadowBR <= 0 || shadowBR <= shadowTL {
+		t.Fatalf("summary shadow must be outward directional: br=%d tl=%d", shadowBR, shadowTL)
+	}
+	offMode := ContainerOff
+	on.SetContainerModeOverride(&offMode)
+	offImg := newImage(w, h)
+	on.Draw(offImg)
+	if alphaOf(offImg, sampleX, sampleY) != 0 {
+		t.Fatalf("local container off override must omit summary shell")
+	}
+	if countNearOpaque(offImg, onTheme.Color(ColorText), 25) <= 10 {
+		t.Fatalf("container off summary must keep content")
+	}
+	if row := on.ItemBounds(0); row.W <= 0 {
+		t.Fatalf("container off summary must keep item layout")
+	}
+	on.SetContainerModeOverride(nil)
+	none := RadiusModeNone
+	on.SetRadiusModeOverride(&none)
+	squareImg := newImage(w, h)
+	on.Draw(squareImg)
+	if alphaOf(squareImg, shape.X+2, shape.Y+2) <= alphaOf(onImg, shape.X+2, shape.Y+2) {
+		t.Fatalf("radius none summary must square corners")
+	}
+	on.SetRadiusModeOverride(nil)
+
+	// Local overrides and reduced fallback.
+	translucent := DefaultTheme().WithBackdropBlurAvailable(true).WithContainerMode(ContainerOn).
+		WithSurfaceMode(SurfaceUltra)
+	ts := NewSummary(translucent, "SCAN SUMMARY")
+	ts.AddItem("IMPORTED", "128")
+	tw, th := ts.PreferredSize()
+	ts.Rect = Rect{0, 0, tw, th}
+	tShape := (Rect{0, 0, tw, th}).Inset(CardChrome)
+	tsx, tsy := tShape.X+tShape.W/2, tShape.Y+2
+	ultraImg := newImage(tw, th)
+	ts.Draw(ultraImg)
+	ultraAlpha := alphaOf(ultraImg, tsx, tsy)
+	if ultraAlpha >= 255 || ultraAlpha == 0 {
+		t.Fatalf("translucent summary alpha = %d, want 0<alpha<255", ultraAlpha)
+	}
+	solid := SurfaceSolid
+	ts.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(tw, th)
+	ts.Draw(solidImg)
+	if alphaOf(solidImg, tsx, tsy) != 255 {
+		t.Fatalf("summary local solid override must be opaque")
+	}
+	ts.SetSurfaceModeOverride(nil)
+	reduced := TransparencyReduced
+	ts.SetTransparencyOverride(&reduced)
+	reducedImg := newImage(tw, th)
+	ts.Draw(reducedImg)
+	if alphaOf(reducedImg, tsx, tsy) != 255 {
+		t.Fatalf("summary local reduced transparency must be opaque")
+	}
+	ts.SetTransparencyOverride(nil)
+	reducedTheme := NewSummary(translucent.WithReducedTransparency(true), "SCAN SUMMARY")
+	reducedTheme.AddItem("IMPORTED", "128")
+	reducedTheme.Rect = Rect{0, 0, tw, th}
+	rtImg := newImage(tw, th)
+	reducedTheme.Draw(rtImg)
+	if alphaOf(rtImg, tsx, tsy) != 255 {
+		t.Fatalf("summary WithReducedTransparency must be opaque")
+	}
+}
+
+func TestPathListEditorRendering(t *testing.T) {
+	theme := DefaultTheme()
+	ed := NewPathListEditor(theme)
+	if ed.EditingIndex != -1 || ed.RemovingIndex != -1 || ed.HoverIndex != -1 ||
+		ed.EnterProgress != 1 || ed.EditProgress != 1 || ed.RemoveProgress != 1 ||
+		ed.ErrorProgress != 0 || ed.ErrorVisible || ed.Adding || ed.Editing || ed.Removing {
+		t.Fatalf("path editor defaults wrong: %+v", ed)
+	}
+	if !ed.EmptyVisible() || ed.ItemCount() != 0 {
+		t.Fatalf("new path editor must be empty and visible")
+	}
+	if ed.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("path editor container default must be ContainerOff")
+	}
+	w, h := ed.PreferredSize()
+	inset := CardChrome + theme.Density.CardPadding()
+	if w < pathEditorMinWidth+inset*2 || h <= inset*2 {
+		t.Fatalf("path editor preferred size too small: %dx%d", w, h)
+	}
+	ed.Rect = Rect{0, 0, w, h}
+	emptyImg := newImage(w, h)
+	ed.Draw(emptyImg)
+	if countNearOpaque(emptyImg, theme.Color(ColorText), 25) <= 10 {
+		t.Fatalf("path editor header/empty title must render text")
+	}
+	if countNearOpaque(emptyImg, theme.Color(ColorMuted), 20) <= 5 {
+		t.Fatalf("path editor count/empty description must render muted")
+	}
+	softPixels := 0
+	b := emptyImg.Bounds()
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			c := emptyImg.NRGBAAt(x, y)
+			if c.A >= 200 && near(c, theme.Color(ColorSoft), 8) {
+				softPixels++
+			}
+		}
+	}
+	if softPixels <= 100 {
+		t.Fatalf("path editor empty state/count must use flat soft fill")
+	}
+	emptyBounds := ed.EmptyBounds()
+	if emptyBounds.W <= 0 || emptyBounds.H <= 0 {
+		t.Fatalf("empty bounds missing: %+v", emptyBounds)
+	}
+	addBtn := ed.AddButtonBounds()
+	if addBtn.W <= 0 || addBtn.H <= 0 {
+		t.Fatalf("add button bounds missing: %+v", addBtn)
+	}
+	if countNearOpaque(emptyImg, theme.Color(ColorPrimary), 45) <= 40 {
+		t.Fatalf("add button must draw primary shape")
+	}
+	if countNearOpaque(emptyImg, theme.Color(ColorOnPrimary), 35) <= 2 {
+		t.Fatalf("add button must draw onPrimary label")
+	}
+	shape := (Rect{0, 0, w, h}).Inset(CardChrome)
+
+	// Blank add shows the error state with a transition progress field.
+	if ed.Add("   ") {
+		t.Fatalf("blank path must be rejected")
+	}
+	if !ed.ErrorVisible || ed.ErrorMessage != pathEditorDefaultEmptyError || ed.ErrorProgress != 1 {
+		t.Fatalf("blank add error state wrong: visible=%v msg=%q progress=%v",
+			ed.ErrorVisible, ed.ErrorMessage, ed.ErrorProgress)
+	}
+	if _, eh := ed.PreferredSize(); eh <= h {
+		t.Fatalf("error line must grow the preferred height")
+	}
+	errImg := newImage(w, h)
+	ed.Draw(errImg)
+	if countNearOpaque(errImg, theme.Color(ColorDanger), 35) <= 2 {
+		t.Fatalf("error message must use danger colour")
+	}
+	if diffPixels(emptyImg, errImg) <= 20 {
+		t.Fatalf("error state must change the render")
+	}
+	ed.SetErrorProgress(0.5)
+	halfErr := newImage(w, h)
+	ed.Draw(halfErr)
+	if diffPixels(errImg, halfErr) <= 10 {
+		t.Fatalf("error progress must change the render")
+	}
+	ed.SetErrorProgress(0)
+	if ed.ErrorVisible || ed.ErrorMessage != "" || ed.ErrorProgress != 0 {
+		t.Fatalf("zero error progress must clear the error state")
+	}
+
+	// Add and SubmitAdd manage items, buffers and the Adding/EnterProgress fields.
+	if !ed.Add("/data/library") {
+		t.Fatalf("Add trimmed path failed")
+	}
+	if ed.ItemCount() != 1 || ed.Items[0] != "/data/library" || ed.EmptyVisible() {
+		t.Fatalf("added item bookkeeping wrong: %+v", ed)
+	}
+	if !ed.Adding || ed.EnterProgress != 1 {
+		t.Fatalf("normal Add must mark Adding at settled progress: adding=%v progress=%v",
+			ed.Adding, ed.EnterProgress)
+	}
+	ed.Input = "  /mnt/archive  "
+	if !ed.SubmitAdd() || ed.Input != "" || ed.ItemCount() != 2 || ed.Items[1] != "/mnt/archive" {
+		t.Fatalf("SubmitAdd must append trimmed input and clear buffer: %+v", ed)
+	}
+	if ed.CountText() != "2 ITEMS" {
+		t.Fatalf("count text = %q", ed.CountText())
+	}
+	ed.FinishTransitions()
+	if ed.Adding || ed.EnterProgress != 1 {
+		t.Fatalf("FinishTransitions must settle enter state")
+	}
+	rowBounds := ed.RowBounds(0)
+	if rowBounds.W <= 0 || rowBounds.H != ed.rowHeight() {
+		t.Fatalf("row bounds wrong: %+v", rowBounds)
+	}
+	editBtn := ed.EditButtonBounds(0)
+	removeBtn := ed.RemoveButtonBounds(0)
+	if editBtn.W <= 0 || removeBtn.W <= 0 || removeBtn.X <= editBtn.X {
+		t.Fatalf("row action button bounds wrong: edit=%+v remove=%+v", editBtn, removeBtn)
+	}
+	if ed.RowBounds(-1) != (Rect{}) || ed.RowBounds(5) != (Rect{}) {
+		t.Fatalf("out-of-range row bounds must be empty")
+	}
+	baseRow := newImage(w, h)
+	ed.Draw(baseRow)
+	if countNearOpaque(baseRow, theme.Color(ColorText), 25) <= 10 {
+		t.Fatalf("row values must render text colour")
+	}
+	if countNearOpaque(baseRow, theme.Color(ColorDanger), 35) <= 2 {
+		t.Fatalf("remove button must use danger text")
+	}
+	ed.HoverIndex = 0
+	hoverImg := newImage(w, h)
+	ed.Draw(hoverImg)
+	if diffPixels(baseRow, hoverImg) <= 20 {
+		t.Fatalf("row hover must change fill")
+	}
+	ed.HoverIndex = -1
+	ed.Adding = true
+	ed.SetEnterProgress(0.5)
+	if ed.EnterProgress != 0.5 || !ed.Adding {
+		t.Fatalf("enter progress state wrong: %+v", ed)
+	}
+	enterImg := newImage(w, h)
+	ed.Draw(enterImg)
+	if diffPixels(baseRow, enterImg) <= 20 {
+		t.Fatalf("enter progress must change the entering row render")
+	}
+	ed.SetEnterProgress(1)
+	if ed.Adding || ed.EnterProgress != 1 {
+		t.Fatalf("completed enter progress must clear Adding")
+	}
+
+	// Inline editing: state fields, input buffer, edit progress, invalid blank rejection.
+	if !ed.StartEdit(1) {
+		t.Fatalf("StartEdit(1) failed")
+	}
+	if !ed.Editing || !ed.IsEditing() || ed.EditingIndex != 1 ||
+		ed.EditBuffer != "/mnt/archive" || ed.EditProgress != 1 || ed.EditInvalid {
+		t.Fatalf("StartEdit state wrong: %+v", ed)
+	}
+	inputRect := ed.EditInputBounds()
+	saveRect := ed.SaveButtonBounds()
+	cancelRect := ed.CancelButtonBounds()
+	if inputRect.W <= 0 || saveRect.W <= 0 || cancelRect.W <= 0 {
+		t.Fatalf("edit bounds missing: input=%+v save=%+v cancel=%+v", inputRect, saveRect, cancelRect)
+	}
+	if ed.StartEdit(99) {
+		t.Fatalf("StartEdit out of range must fail")
+	}
+	editImg := newImage(w, h)
+	ed.Draw(editImg)
+	if diffPixels(baseRow, editImg) <= 100 {
+		t.Fatalf("editing row must differ from view row")
+	}
+	ed.SetEditProgress(0.5)
+	halfEdit := newImage(w, h)
+	ed.Draw(halfEdit)
+	if diffPixels(editImg, halfEdit) <= 5 {
+		t.Fatalf("edit progress must change row fill/shadow")
+	}
+	ed.SetEditProgress(1)
+	ed.EditBuffer = "   "
+	if ed.CommitEdit() {
+		t.Fatalf("blank edit must be rejected")
+	}
+	if !ed.EditInvalid || !ed.Editing || !ed.ErrorVisible || ed.ErrorMessage != pathEditorDefaultEmptyError {
+		t.Fatalf("blank edit invalid state wrong: %+v", ed)
+	}
+	invalidImg := newImage(w, h)
+	ed.Draw(invalidImg)
+	if countNearOpaque(invalidImg, theme.Color(ColorDangerSoft), 8) <= 20 {
+		t.Fatalf("invalid edit input must use dangerSoft fill")
+	}
+	ed.CancelEdit()
+	if ed.Editing || ed.EditingIndex != -1 || ed.EditBuffer != "" || ed.EditInvalid {
+		t.Fatalf("CancelEdit must reset edit state: %+v", ed)
+	}
+	if ed.ErrorVisible {
+		t.Fatalf("cancelling a rejected edit must clear its error")
+	}
+	if !ed.StartEdit(0) {
+		t.Fatalf("StartEdit(0) failed")
+	}
+	ed.EditBuffer = "  /data/new  "
+	if !ed.CommitEdit() {
+		t.Fatalf("CommitEdit failed")
+	}
+	if ed.Items[0] != "/data/new" || ed.Editing || ed.EditingIndex != -1 || ed.EditProgress != 1 {
+		t.Fatalf("commit edit state wrong: %+v", ed)
+	}
+
+	// Removing keeps a leaving snapshot; RemoveProgress drives the leaving row.
+	if !ed.Remove(1) {
+		t.Fatalf("Remove(1) failed")
+	}
+	if ed.ItemCount() != 1 || ed.Items[0] != "/data/new" {
+		t.Fatalf("remove item bookkeeping wrong: %+v", ed.Items)
+	}
+	if !ed.Removing || ed.RemovingIndex != 1 || ed.RemovingValue != "/mnt/archive" || ed.RemoveProgress != 1 {
+		t.Fatalf("remove snapshot state wrong: %+v", ed)
+	}
+	if ed.EmptyVisible() {
+		t.Fatalf("non-empty editor must not show empty state")
+	}
+	noLeaving := newImage(w, h)
+	ed.Draw(noLeaving)
+	ed.SetRemoveProgress(0.5)
+	if !ed.Removing || ed.RemoveProgress != 0.5 {
+		t.Fatalf("remove progress state wrong: %+v", ed)
+	}
+	leavingImg := newImage(w, h)
+	ed.Draw(leavingImg)
+	if diffPixels(noLeaving, leavingImg) <= 20 {
+		t.Fatalf("leaving row transition must change the render")
+	}
+	ed.SetRemoveProgress(1)
+	if ed.Removing || ed.RemovingIndex != -1 || ed.RemovingValue != "" || ed.RemoveProgress != 1 {
+		t.Fatalf("completed remove progress must clear leaving state: %+v", ed)
+	}
+	if !ed.Remove(0) {
+		t.Fatalf("Remove(0) failed")
+	}
+	if len(ed.Items) != 0 || !ed.EmptyVisible() {
+		t.Fatalf("removing the last item must show empty state")
+	}
+	ed.FinishTransitions()
+
+	// SetItems cleans values and resets transient state.
+	seeded := NewPathListEditorWithItems(theme, []string{" /a ", "", "   ", "/b"})
+	if seeded.ItemCount() != 2 || seeded.Items[0] != "/a" || seeded.Items[1] != "/b" {
+		t.Fatalf("seeded items cleaning wrong: %+v", seeded.Items)
+	}
+	seeded.Input = "/c"
+	if !seeded.SubmitAdd() || seeded.ItemCount() != 3 {
+		t.Fatalf("seeded SubmitAdd failed")
+	}
+	seeded.StartEdit(0)
+	seeded.SetItems([]string{" /x ", "/y"})
+	if seeded.ItemCount() != 2 || seeded.Items[0] != "/x" || seeded.Editing || seeded.Adding {
+		t.Fatalf("SetItems must clean and reset transitions: %+v", seeded)
+	}
+
+	// Disabled dims the whole editor and blocks mutation helpers.
+	disabled := NewPathListEditorWithItems(theme, []string{"/a"})
+	disabled.Disabled = true
+	dw, dh := disabled.PreferredSize()
+	disabled.Rect = Rect{0, 0, dw, dh}
+	disImg := newImage(dw, dh)
+	disabled.Draw(disImg)
+	if a := maxAlpha(disImg); a <= 50 || a > 150 {
+		t.Fatalf("disabled path editor alpha out of range: %d", a)
+	}
+	if disabled.Add("/b") || disabled.StartEdit(0) || disabled.Remove(0) {
+		t.Fatalf("disabled path editor must block mutations")
+	}
+	if disabled.ItemCount() != 1 || disabled.Editing || disabled.Removing {
+		t.Fatalf("disabled mutation guards changed state: %+v", disabled)
+	}
+
+	// ContainerMode OFF/ON, local override, directional shadow, radius and local overrides.
+	sampleX, sampleY := shape.X+shape.W/2, shape.Y+2
+	if alphaOf(emptyImg, sampleX, sampleY) != 0 {
+		t.Fatalf("container off path editor must not paint root shell")
+	}
+	onTheme := DefaultTheme().WithContainerMode(ContainerOn)
+	onEd := NewPathListEditorWithItems(onTheme, []string{"/a", "/b"})
+	ow, oh := onEd.PreferredSize()
+	onEd.Rect = Rect{0, 0, ow, oh}
+	onShape := (Rect{0, 0, ow, oh}).Inset(CardChrome)
+	onSampleX, onSampleY := onShape.X+onShape.W/2, onShape.Y+2
+	onImg := newImage(ow, oh)
+	onEd.Draw(onImg)
+	if alphaOf(onImg, onSampleX, onSampleY) != 255 {
+		t.Fatalf("container on path editor must paint root surface")
+	}
+	if countNearOpaque(onImg, onTheme.Color(ColorSurface), 10) <= 100 {
+		t.Fatalf("container on path editor must use surface fill")
+	}
+	shadowBR := alphaOf(onImg, onShape.X+onShape.W-4, onShape.Y+onShape.H+5)
+	shadowTL := alphaOf(onImg, onShape.X-6, onShape.Y-6)
+	if shadowBR <= 0 || shadowBR <= shadowTL {
+		t.Fatalf("path editor shadow must be outward directional: br=%d tl=%d", shadowBR, shadowTL)
+	}
+	assertNoBorder(t, onImg, onShape, onTheme.Color(ColorBorder))
+	offMode := ContainerOff
+	onEd.SetContainerModeOverride(&offMode)
+	offImg := newImage(ow, oh)
+	onEd.Draw(offImg)
+	if alphaOf(offImg, onSampleX, onSampleY) != 0 {
+		t.Fatalf("local container off override must omit path editor shell")
+	}
+	if countNearOpaque(offImg, onTheme.Color(ColorText), 25) <= 10 {
+		t.Fatalf("container off path editor must keep rows and controls")
+	}
+	onEd.SetContainerModeOverride(nil)
+	none := RadiusModeNone
+	onEd.SetRadiusModeOverride(&none)
+	squareImg := newImage(ow, oh)
+	onEd.Draw(squareImg)
+	if alphaOf(squareImg, onShape.X+2, onShape.Y+2) <= alphaOf(onImg, onShape.X+2, onShape.Y+2) {
+		t.Fatalf("radius none path editor must square corners")
+	}
+	onEd.SetRadiusModeOverride(nil)
+
+	// Local surface/transparency overrides and reduced fallback.
+	translucent := DefaultTheme().WithBackdropBlurAvailable(true).WithContainerMode(ContainerOn).
+		WithSurfaceMode(SurfaceUltra)
+	thin := NewPathListEditorWithItems(translucent, []string{"/a"})
+	tw, th := thin.PreferredSize()
+	thin.Rect = Rect{0, 0, tw, th}
+	tShape := (Rect{0, 0, tw, th}).Inset(CardChrome)
+	tsx, tsy := tShape.X+tShape.W/2, tShape.Y+2
+	ultraImg := newImage(tw, th)
+	thin.Draw(ultraImg)
+	ultraAlpha := alphaOf(ultraImg, tsx, tsy)
+	if ultraAlpha >= 255 || ultraAlpha == 0 {
+		t.Fatalf("translucent path editor alpha = %d, want 0<alpha<255", ultraAlpha)
+	}
+	solid := SurfaceSolid
+	thin.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(tw, th)
+	thin.Draw(solidImg)
+	if alphaOf(solidImg, tsx, tsy) != 255 {
+		t.Fatalf("path editor local solid override must be opaque")
+	}
+	thin.SetSurfaceModeOverride(nil)
+	reduced := TransparencyReduced
+	thin.SetTransparencyOverride(&reduced)
+	reducedImg := newImage(tw, th)
+	thin.Draw(reducedImg)
+	if alphaOf(reducedImg, tsx, tsy) != 255 {
+		t.Fatalf("path editor local reduced transparency must be opaque")
+	}
+	thin.SetTransparencyOverride(nil)
+	reducedTheme := NewPathListEditorWithItems(translucent.WithReducedTransparency(true), []string{"/a"})
+	reducedTheme.Rect = Rect{0, 0, tw, th}
+	rtImg := newImage(tw, th)
+	reducedTheme.Draw(rtImg)
+	if alphaOf(rtImg, tsx, tsy) != 255 {
+		t.Fatalf("path editor WithReducedTransparency must be opaque")
+	}
+
+	// Interior rows use flat fills only on translucent hosts (no stacked glass blur/wash).
+	flatEd := NewPathListEditorWithItems(
+		DefaultTheme().WithBackdropBlurAvailable(true).WithSurfaceMode(SurfaceFrosted),
+		[]string{"/flat"})
+	fw, fh := flatEd.PreferredSize()
+	flatEd.Rect = Rect{0, 0, fw, fh}
+	flatImg := newImage(fw, fh)
+	flatEd.Draw(flatImg)
+	flatRow := flatEd.RowBounds(0)
+	flatStyle := flatEd.ResolveSurfaceStyle()
+	wantRow := WithAlpha(flatEd.Color(ColorSoft), flatStyle.SoftOpacity)
+	gotRow := flatImg.NRGBAAt(flatRow.X+24, flatRow.Y+2)
+	if !near(gotRow, wantRow, 2) {
+		t.Fatalf("row fill must be flat soft colour: got %+v want %+v", gotRow, wantRow)
+	}
+	if d := int(gotRow.A) - int(wantRow.A); d < -1 || d > 1 {
+		t.Fatalf("row alpha must be flat soft opacity without blur: got %d want %d", gotRow.A, wantRow.A)
+	}
+
+	// Reduced motion skips transitions while keeping state and content.
+	reducedMotion := NewPathListEditor(DefaultTheme().WithReducedMotion(true))
+	if !reducedMotion.Add("/a") {
+		t.Fatalf("reduced Add failed")
+	}
+	if reducedMotion.Adding || reducedMotion.EnterProgress != 1 {
+		t.Fatalf("reduced Add must settle enter state: %+v", reducedMotion)
+	}
+	if !reducedMotion.StartEdit(0) {
+		t.Fatalf("reduced StartEdit failed")
+	}
+	if !reducedMotion.Editing || reducedMotion.EditProgress != 1 {
+		t.Fatalf("reduced StartEdit must settle edit progress")
+	}
+	if !reducedMotion.CommitEdit() {
+		t.Fatalf("reduced CommitEdit failed")
+	}
+	if !reducedMotion.Add("/b") {
+		t.Fatalf("reduced second Add failed")
+	}
+	if !reducedMotion.Remove(1) {
+		t.Fatalf("reduced Remove failed")
+	}
+	if reducedMotion.Removing || reducedMotion.RemoveProgress != 1 || reducedMotion.RemovingValue != "" {
+		t.Fatalf("reduced Remove must skip leaving transition: %+v", reducedMotion)
+	}
+	if reducedMotion.Add("   ") {
+		t.Fatalf("reduced blank Add must be rejected")
+	}
+	if !reducedMotion.ErrorVisible || reducedMotion.ErrorProgress != 1 {
+		t.Fatalf("reduced error state wrong: %+v", reducedMotion)
+	}
+	if rw, rh := reducedMotion.PreferredSize(); rw <= 0 || rh <= 0 {
+		t.Fatalf("reduced path editor preferred size wrong")
+	}
+	reducedMotion.Rect = Rect{}
+	reducedMotion.Draw(newImage(10, 10))
+	if reducedMotion.Rect.W == 0 || reducedMotion.Rect.H == 0 {
+		t.Fatalf("path editor Draw must allocate PreferredSize when Rect is empty")
 	}
 }
