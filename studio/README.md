@@ -52,7 +52,7 @@ fs.writeFileSync("studio/studio-tokens.js", header + "window.AETHER_STUDIO_TOKEN
 
 1. **概览**：版本对应（`language/v0.1.0` → `web/v0.1.2_b` 与 JVM / Go `0.1.0`）、平台状态（已实现 Web v0.1.2_b、JVM v0.1.0、Go v0.1.0 与 tools/token-check；Apple、Android、Windows、Flutter 四个平台规划中）、默认值与单位、独立外观控制轴与容器表面开关、阅读方式与只读边界。
 2. **令牌**：颜色语义与主题扩展值、五套色卡、材质与光照、表面模式（含局部覆盖实时预览与嵌套层次 / 回退）、透明度档位（含局部覆盖实时预览与 `reduced` 回退）、圆角、密度、字体排版与间距、动效。
-3. **平台映射**：平台状态总览与各实现详情。Web / HTML、CSS、JavaScript `web/v0.1.2_b`；JVM / Java 17 Swing `v0.1.0`（零外部依赖，`ContainerMode` 与顶栏 / 底栏 / 侧栏布局外壳，headless 验证 1562 项通过）；Go 1.27 标准库 `v0.1.0`（零外部依赖，`ContainerMode` 与基础 / 高级绘制控件，`go vet` / `go test` 通过）；tools/token-check `v0.1.0`（Web / JVM / Go 共 1247 项对齐校验通过）。Web / JVM / Go 三张实现卡片均列出语言与工具链、token / 表面 / 圆角 / 色卡映射、容器表面开关、组件覆盖、验证方式与已知限制，token-check 卡片列出各平台检查文件、项目数与检查范围；Apple SwiftUI、Android Compose、Windows WinUI、Flutter Dart 标注为「规划中 · 未开发」，仅列出代表 token / 组件映射示例与原生 API 对应。
+3. **平台映射**：平台状态总览与各实现详情。Web / HTML、CSS、JavaScript `web/v0.1.2_b`；JVM / Java 17 Swing `v0.1.0`（零外部依赖，`ContainerMode`、顶栏 / 底栏 / 侧栏布局外壳与 `AetherMenu` / `AetherTable` / `AetherCodeCard`，headless 验证 1785 项通过）；Go 1.27 标准库 `v0.1.0`（零外部依赖，`ContainerMode`、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳、`AetherMenu`、`AetherTable` 与基础 / 高级绘制控件，`go vet` / `go test` 通过）；tools/token-check `v0.1.0`（Web / JVM / Go 共 1247 项对齐校验；当前 Go 校验器字段偏移导致 15 项失败待修）。Web / JVM / Go 三张实现卡片均列出语言与工具链、token / 表面 / 圆角 / 色卡映射、容器表面开关、组件覆盖、验证方式与已知限制，token-check 卡片列出各平台检查文件、项目数与检查范围；Apple SwiftUI、Android Compose、Windows WinUI、Flutter Dart 标注为「规划中 · 未开发」，仅列出代表 token / 组件映射示例与原生 API 对应。
 4. **差异与边界**：共享语义契约与平台适配层、独立控制轴与优先级、容器表面开关三端语义（Web `data-ae-container`、JVM `ContainerMode`、Go `ContainerOff` / `ContainerOn`）、Web `data-ae-*` 属性与 CSS 变量映射、未实现平台边界、无障碍与降级差异、Spatial 与透明折砖折射实验轴、只读阶段范围与后续规划。
 
 ## 查看状态控制
@@ -76,7 +76,7 @@ fs.writeFileSync("studio/studio-tokens.js", header + "window.AETHER_STUDIO_TOKEN
 
 - 只读阶段不提供编辑、导出、对比度编辑或 token 转换。
 - 平台映射中 Web、JVM 与 Go 为已交付实现，版本、组件覆盖、验证方式与已知限制以各平台 README 为准；Apple、Android、Windows、Flutter 为设计方向示例，尚未开发、未发布，也没有可导入的包、版本或测试。
-- `tools/token-check` 是只读令牌对齐校验工具（Web 474 + JVM 323 + Go 450 = 1247 项通过）；Studio 只展示其检查范围与结果，不执行脚本、不写文件。
+- `tools/token-check` 是只读令牌对齐校验工具（Web 474 + JVM 323 + Go 450 = 1247 项；当前通过 1232、失败 15，Go 校验器字段偏移待修）；Studio 只展示其检查范围与结果，不执行脚本、不写文件。
 - Spatial 2D 与 H5 透明折砖折射属于可选展示 / 实验方向；Spatial 快照默认关闭，折射轴独立于表面材质，不能宣称已是跨端通用实现。
 - Studio 不成为运行时依赖，不替代 Web / JVM / Go 平台库或 token-check 的发布与验证；共享语义变更需经规范评审进入共享层。
 
@@ -84,6 +84,6 @@ fs.writeFileSync("studio/studio-tokens.js", header + "window.AETHER_STUDIO_TOKEN
 
 - 在真实 Chrome 通过 `file://` 打开 `studio/index.html`，确认无脚本 / 资源错误、无网络请求。
 - 逐个切换四个视图页签，确认键盘 `Tab` / 方向键 / `Home` / `End` 可用。
-- 确认平台映射显示 3 / 7 平台已实现（Web v0.1.2_b、JVM v0.1.0、Go v0.1.0）与 tools/token-check（Web / JVM / Go 共 1247 项），以及 JVM / Go 映射卡片、容器表面开关轴与三端对照表；Apple / Android / Windows / Flutter 仍为规划中。
+- 确认平台映射显示 3 / 7 平台已实现（Web v0.1.2_b、JVM v0.1.0、Go v0.1.0，JVM headless 验证 1785 项）与 tools/token-check（Web / JVM / Go 共 1247 项），以及 JVM / Go 映射卡片、容器表面开关轴与三端对照表；Apple / Android / Windows / Flutter 仍为规划中。
 - 切换明暗主题、五套色卡、表面模式、透明度档位（含 `reduced`）、圆角与密度，确认状态栏与页面反馈同步。
 - 在手机宽度（如 360px / 320px）确认页面无横向溢出；宽映射表在自身容器内滚动。
