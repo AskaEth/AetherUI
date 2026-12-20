@@ -24,7 +24,7 @@ import (
 
 const (
 	showcaseWidth  = 980
-	showcaseHeight = 5010
+	showcaseHeight = 5480
 )
 
 func main() {
@@ -123,6 +123,7 @@ func renderShowcase(theme *aetherui.Theme) *image.NRGBA {
 	drawCodeChartCard(img, theme)
 	drawContentCard(img, theme)
 	drawDetailLoadingCard(img, theme)
+	drawDrawerCard(img, theme)
 	return img
 }
 
@@ -619,4 +620,32 @@ func drawCodeChartCard(img *image.NRGBA, theme *aetherui.Theme) {
 	line.SelectedIndex = 2
 	line.Rect = aetherui.Rect{X: x + 420, Y: y + 64, W: 416, H: 440}
 	line.Draw(img)
+}
+
+func drawDrawerCard(img *image.NRGBA, theme *aetherui.Theme) {
+	card := aetherui.NewGlassCard(theme)
+	card.Rect = aetherui.Rect{X: 32, Y: 5010, W: 916, H: 440}
+	card.Draw(img)
+
+	x, y := card.Rect.X+40, card.Rect.Y+40
+	label(img, theme, "Drawer", aetherui.RoleSectionTitle, aetherui.ColorText, x, y, false)
+	label(img, theme, "Side drawer with header, wrapped body, footer actions and container switch.",
+		aetherui.RoleCaption, aetherui.ColorMuted, x, y+32, false)
+
+	right := aetherui.NewDrawer(theme, "QUEUE", "TRACK ONE\nTRACK TWO\nTRACK THREE")
+	right.AddFooterAction("CLOSE", aetherui.ButtonSecondary)
+	right.AddFooterAction("PLAY", aetherui.ButtonPrimary)
+	right.Rect = aetherui.Rect{X: x, Y: y + 64, W: 400, H: 320}
+	right.Draw(img)
+	label(img, theme, "RIGHT - CONTAINER ON", aetherui.RoleCaption, aetherui.ColorMuted, x+16, y+388, true)
+
+	left := aetherui.NewDrawer(theme, "FILTERS", "FILTER OPTIONS STAY VISIBLE WITHOUT THE CONTAINER SHELL.")
+	left.Side = aetherui.DrawerSideLeft
+	off := aetherui.ContainerOff
+	left.SetContainerModeOverride(&off)
+	left.AddFooterAction("RESET", aetherui.ButtonSecondary)
+	left.AddFooterAction("APPLY", aetherui.ButtonPrimary)
+	left.Rect = aetherui.Rect{X: x + 432, Y: y + 64, W: 400, H: 320}
+	left.Draw(img)
+	label(img, theme, "LEFT - CONTAINER OFF", aetherui.RoleCaption, aetherui.ColorMuted, x+448, y+388, true)
 }

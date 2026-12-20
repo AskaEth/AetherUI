@@ -5502,6 +5502,427 @@ func TestContentPanelRendering(t *testing.T) {
 	}
 }
 
+func TestDrawerRendering(t *testing.T) {
+	theme := DefaultTheme()
+	blank := NewDrawer(theme, "", "")
+	if blank.Side != DrawerSideRight || !blank.Open {
+		t.Fatalf("empty drawer initial state wrong: %+v", blank)
+	}
+	if blank.OpenProgress != 1 || blank.Disabled || blank.ShowFocusRing ||
+		blank.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("drawer defaults wrong: %+v", blank)
+	}
+	if blank.AccessibleName() != "Drawer" || blank.AccessibleDescription() != "Aether drawer" ||
+		blank.CloseAccessibleName() != "Close drawer" ||
+		blank.CloseAccessibleDescription() != "Aether drawer close button" {
+		t.Fatalf("blank drawer accessible helpers wrong")
+	}
+	for _, tc := range []struct {
+		side DrawerSide
+		key  string
+	}{
+		{DrawerSideRight, "right"},
+		{DrawerSideLeft, "left"},
+	} {
+		if tc.side.Key() != tc.key || DrawerSideFromKey(tc.key) != tc.side ||
+			DrawerSideFromKey(" "+strings.ToUpper(tc.key)+" ") != tc.side {
+			t.Fatalf("drawer side mapping wrong for %q", tc.key)
+		}
+	}
+	if DrawerSideFromKey("bogus") != DrawerSideRight {
+		t.Fatalf("unknown drawer side must fall back to right")
+	}
+
+	d := NewDrawer(theme, "QUEUE", "TRACK ONE\nTRACK TWO")
+	if d.AccessibleName() != "QUEUE" || d.CloseAccessibleName() != "Close QUEUE" {
+		t.Fatalf("drawer accessible names must use title: %q / %q",
+			d.AccessibleName(), d.CloseAccessibleName())
+	}
+	if idx := d.AddFooterAction("PRIMARY", ButtonPrimary); idx != 0 {
+		t.Fatalf("first drawer footer action index = %d", idx)
+	}
+	d.AddFooterAction("SECONDARY", ButtonSecondary)
+	if d.FooterActionCount() != 2 {
+		t.Fatalf("drawer footer action count = %d", d.FooterActionCount())
+	}
+	w, h := d.PreferredSize()
+	if w != drawerWidth+CardChrome*2 {
+		t.Fatalf("drawer preferred width = %d, want %d", w, drawerWidth+CardChrome*2)
+	}
+	inset := CardChrome + theme.Density.CardPadding()
+	wantH := inset*2 + drawerCloseSize + drawerGap + 2*drawerBodyLineHeight + drawerGap + theme.Density.ControlHeight()
+	if h != wantH {
+		t.Fatalf("drawer preferred height = %d, want %d", h, wantH)
+	}
+	d.Rect = Rect{0, 0, w, h}
+	img := newImage(w, h)
+	d.Draw(img)
+	if !nonEmpty(img) {
+		t.Fatalf("drawer must render")
+	}
+
+	// Layout: header title plus close button, body between gaps and right-aligned footer.
+	shape := (Rect{0, 0, w, h}).Inset(CardChrome)
+	if got := d.DrawerBounds(); got != shape || got.W != drawerWidth {
+		t.Fatalf("drawer bounds wrong: %+v want %+v", got, shape)
+	}
+	contentW := w - inset*2
+	closeRect := d.CloseBounds()
+	if closeRect != (Rect{w - inset - drawerCloseSize, inset, drawerCloseSize, drawerCloseSize}) {
+		t.Fatalf("drawer close bounds wrong: %+v", closeRect)
+	}
+	titleRect := d.TitleBounds()
+	if titleRect.X != inset || titleRect.W != contentW-drawerCloseSize-drawerHeaderGap ||
+		titleRect.H != drawerTitleLineHeight {
+		t.Fatalf("drawer title bounds wrong: %+v", titleRect)
+	}
+	bodyRect := d.BodyBounds()
+	if bodyRect.X != inset || bodyRect.W != contentW || bodyRect.H != 2*drawerBodyLineHeight ||
+		bodyRect.Y != inset+drawerCloseSize+drawerGap {
+		t.Fatalf("drawer body bounds wrong: %+v", bodyRect)
+	}
+	footerRect := d.FooterBounds()
+	if footerRect.X != inset || footerRect.W != contentW || footerRect.H != theme.Density.ControlHeight() ||
+		footerRect.Y != bodyRect.Y+bodyRect.H+drawerGap {
+		t.Fatalf("drawer footer bounds wrong: %+v", footerRect)
+	}
+	firstAction := d.FooterActionBounds(0)
+	lastAction := d.FooterActionBounds(1)
+	if firstAction.Y != footerRect.Y || lastAction.Y != footerRect.Y ||
+		lastAction.X != firstAction.X+firstAction.W+drawerFooterGap ||
+		lastAction.X+lastAction.W != inset+contentW {
+		t.Fatalf("drawer footer actions must right-align and wrap: first=%+v last=%+v footer=%+v",
+			firstAction, lastAction, footerRect)
+	}
+	if d.FooterActionBounds(99).W != 0 {
+		t.Fatalf("out-of-range drawer action bounds must be empty")
+	}
+
+	// Content is drawn in both header and body; body wraps on narrow widths.
+	if countNearOpaque(img, theme.Color(ColorText), 30) <= 15 {
+		t.Fatalf("drawer title/body must render text colour")
+	}
+	if countNearOpaque(img, theme.Color(ColorMuted), 20) <= 2 {
+		t.Fatalf("drawer close glyph must use muted colour")
+	}
+	if countNearOpaque(img, theme.Color(ColorPrimary), 45) <= 40 {
+		t.Fatalf("drawer primary footer action must draw button shape")
+	}
+	if countNearOpaque(img, theme.Color(ColorOnPrimary), 35) <= 2 {
+		t.Fatalf("drawer primary footer action must draw label")
+	}
+	noBody := NewDrawer(theme, "QUEUE", "")
+	noBody.AddFooterAction("PRIMARY", ButtonPrimary)
+	noBody.AddFooterAction("SECONDARY", ButtonSecondary)
+	nbw, nbh := noBody.PreferredSize()
+	noBody.Rect = Rect{0, 0, nbw, nbh}
+	if nbh >= h {
+		t.Fatalf("body text must grow drawer preferred height: %d vs %d", nbh, h)
+	}
+	narrow := NewDrawer(theme, "A VERY LONG DRAWER TITLE THAT MUST WRAP ACROSS LINES",
+		"A LONG BODY LINE THAT WRAPS SEVERAL TIMES IN A NARROW DRAWER PANEL")
+	narrow.AddFooterAction("PRIMARY", ButtonPrimary)
+	narrow.AddFooterAction("SECONDARY", ButtonSecondary)
+	narrow.Rect = Rect{0, 0, 260, 420}
+	narrowImg := newImage(260, 420)
+	narrow.Draw(narrowImg)
+	if !nonEmpty(narrowImg) {
+		t.Fatalf("narrow drawer must render")
+	}
+	if narrow.TitleBounds().H <= drawerTitleLineHeight {
+		t.Fatalf("narrow drawer title must wrap: %+v", narrow.TitleBounds())
+	}
+	if narrow.BodyBounds().H <= drawerBodyLineHeight {
+		t.Fatalf("narrow drawer body must wrap: %+v", narrow.BodyBounds())
+	}
+	if narrow.FooterActionBounds(1).Y <= narrow.FooterActionBounds(0).Y {
+		t.Fatalf("narrow drawer footer actions must wrap to a new row: %+v %+v",
+			narrow.FooterActionBounds(0), narrow.FooterActionBounds(1))
+	}
+
+	// Close button hover, press and focus ring.
+	baseImg := newImage(w, h)
+	d.Draw(baseImg)
+	d.Hovered = true
+	hoverImg := newImage(w, h)
+	d.Draw(hoverImg)
+	if diffPixels(baseImg, hoverImg) <= 5 {
+		t.Fatalf("drawer close hover must change render")
+	}
+	d.Pressed = true
+	pressedImg := newImage(w, h)
+	d.Draw(pressedImg)
+	if diffPixels(hoverImg, pressedImg) <= 2 {
+		t.Fatalf("drawer close press must change render")
+	}
+	d.Hovered = false
+	d.Pressed = false
+	d.ShowFocusRing = true
+	focusImg := newImage(w, h)
+	d.Draw(focusImg)
+	if countNear(focusImg, theme.Color(ColorAccent), 45, 64) <= 5 {
+		t.Fatalf("drawer close focus ring must draw accent")
+	}
+	d.ShowFocusRing = false
+
+	// Open transition: progress slides and fades the panel; reduced helpers jump to final.
+	d.SetOpenProgress(0.5)
+	midImg := newImage(w, h)
+	d.Draw(midImg)
+	if diffPixels(baseImg, midImg) <= 100 {
+		t.Fatalf("drawer open progress must change render")
+	}
+	if midMax := maxAlpha(midImg); midMax <= 0 || midMax >= 255 {
+		t.Fatalf("half progress drawer max alpha out of range: %d", midMax)
+	}
+	d.SetOpenProgress(2)
+	if d.OpenProgress != 1 {
+		t.Fatalf("drawer open progress must clamp to 1")
+	}
+	d.SetOpenProgress(-1)
+	if d.OpenProgress != 0 {
+		t.Fatalf("drawer open progress must clamp to 0")
+	}
+	zeroImg := newImage(w, h)
+	d.Draw(zeroImg)
+	if maxAlpha(zeroImg) != 0 {
+		t.Fatalf("zero progress drawer must paint nothing")
+	}
+	d.Show()
+	if !d.Open || d.OpenProgress != 1 {
+		t.Fatalf("drawer Show must open at final state: %+v", d)
+	}
+	d.Hide()
+	if d.Open || d.OpenProgress != 0 {
+		t.Fatalf("drawer Hide must close: %+v", d)
+	}
+	d.SetOpen(true)
+	normal := NewDrawer(theme, "QUEUE", "BODY")
+	normal.SetOpenProgress(0.25)
+	normal.StartOpen()
+	if !normal.Open || normal.OpenProgress != 0.25 {
+		t.Fatalf("non-reduced StartOpen must leave progress for the host: %+v", normal)
+	}
+	normal.SetOpenProgress(1)
+	normal.StartClose()
+	if normal.Open || normal.OpenProgress != 1 {
+		t.Fatalf("non-reduced StartClose must leave progress for the host: %+v", normal)
+	}
+	reduced := NewDrawer(theme.WithReducedMotion(true), "QUEUE", "BODY")
+	reduced.SetOpenProgress(0)
+	reduced.StartOpen()
+	if !reduced.Open || reduced.OpenProgress != 1 {
+		t.Fatalf("reduced motion StartOpen must jump to final state: %+v", reduced)
+	}
+	reduced.SetOpenProgress(0.4)
+	reduced.StartClose()
+	if reduced.Open || reduced.OpenProgress != 0 {
+		t.Fatalf("reduced motion StartClose must jump to closed state: %+v", reduced)
+	}
+
+	// Side controls the slide direction at mid transition.
+	onTheme := theme.WithContainerMode(ContainerOn)
+	right := NewDrawer(onTheme, "QUEUE", "BODY")
+	right.AddFooterAction("DONE", ButtonPrimary)
+	rw, rh := right.PreferredSize()
+	right.Rect = Rect{0, 0, rw, rh}
+	right.SetOpenProgress(0.5)
+	rightImg := newImage(rw, rh)
+	right.Draw(rightImg)
+	if alphaOf(rightImg, rw-4, rh/2) == 0 {
+		t.Fatalf("right drawer must slide in from the right edge")
+	}
+	if alphaOf(rightImg, 4, rh/2) != 0 {
+		t.Fatalf("right drawer must not occupy left edge mid transition")
+	}
+	right.SetSide(DrawerSideLeft)
+	leftImg := newImage(rw, rh)
+	right.Draw(leftImg)
+	if alphaOf(leftImg, 4, rh/2) == 0 || alphaOf(leftImg, rw-4, rh/2) != 0 {
+		t.Fatalf("left drawer must slide in from the left edge")
+	}
+	if diffPixels(rightImg, leftImg) <= 1000 {
+		t.Fatalf("drawer side must change mid transition render")
+	}
+	right.SetSide(DrawerSideRight)
+	right.SetOpenProgress(1)
+
+	// ContainerMode: OFF default paints no shell/shadow but keeps content; ON paints glass
+	// surface and float shadow with PANEL corners.
+	offDrawer := NewDrawer(theme, "QUEUE", "TRACK ONE\nTRACK TWO")
+	offDrawer.AddFooterAction("PRIMARY", ButtonPrimary)
+	offDrawer.AddFooterAction("SECONDARY", ButtonSecondary)
+	offDrawer.Rect = Rect{0, 0, w, h}
+	offImg := newImage(w, h)
+	offDrawer.Draw(offImg)
+	bgX := shape.X + shape.W/2
+	bgY := shape.Y + shape.H - 10
+	if alphaOf(offImg, bgX, bgY) != 0 {
+		t.Fatalf("container off drawer must paint no shell, alpha=%d", alphaOf(offImg, bgX, bgY))
+	}
+	if alphaOf(offImg, shape.X+shape.W-4, shape.Y+shape.H+5) != 0 {
+		t.Fatalf("container off drawer must paint no shadow")
+	}
+	if countNearOpaque(offImg, theme.Color(ColorOnPrimary), 35) <= 2 {
+		t.Fatalf("container off drawer must keep footer action shapes")
+	}
+	if countNearOpaque(offImg, theme.Color(ColorText), 30) <= 15 {
+		t.Fatalf("container off drawer must keep title and body")
+	}
+
+	onDrawer := NewDrawer(onTheme, "QUEUE", "TRACK ONE\nTRACK TWO")
+	onDrawer.AddFooterAction("PRIMARY", ButtonPrimary)
+	onDrawer.AddFooterAction("SECONDARY", ButtonSecondary)
+	onDrawer.Rect = Rect{0, 0, w, h}
+	if onDrawer.DrawerBounds() != offDrawer.DrawerBounds() ||
+		onDrawer.FooterActionBounds(1) != offDrawer.FooterActionBounds(1) {
+		t.Fatalf("container switch must keep drawer layout bounds")
+	}
+	onImg := newImage(w, h)
+	onDrawer.Draw(onImg)
+	if alphaOf(onImg, bgX, bgY) != 255 {
+		t.Fatalf("container on drawer surface must be opaque under fallback, alpha=%d",
+			alphaOf(onImg, bgX, bgY))
+	}
+	shadowBR := alphaOf(onImg, shape.X+shape.W-4, shape.Y+shape.H+5)
+	shadowTL := alphaOf(onImg, shape.X-6, shape.Y-6)
+	if shadowBR <= 0 || shadowBR <= shadowTL {
+		t.Fatalf("container on drawer must paint outward float shadow: br=%d tl=%d",
+			shadowBR, shadowTL)
+	}
+	assertNoBorder(t, onImg, shape, theme.Color(ColorBorder))
+
+	localOn := NewDrawer(theme, "QUEUE", "BODY")
+	localOn.Rect = Rect{0, 0, w, h}
+	on := ContainerOn
+	localOn.SetContainerModeOverride(&on)
+	localOnImg := newImage(w, h)
+	localOn.Draw(localOnImg)
+	if alphaOf(localOnImg, bgX, bgY) != 255 {
+		t.Fatalf("drawer local container on must override theme off")
+	}
+	localOff := NewDrawer(onTheme, "QUEUE", "BODY")
+	localOff.Rect = Rect{0, 0, w, h}
+	off := ContainerOff
+	localOff.SetContainerModeOverride(&off)
+	localOffImg := newImage(w, h)
+	localOff.Draw(localOffImg)
+	if alphaOf(localOffImg, bgX, bgY) != 0 {
+		t.Fatalf("drawer local container off must clear theme on surface")
+	}
+	localOff.SetContainerModeOverride(nil)
+	restoredImg := newImage(w, h)
+	localOff.Draw(restoredImg)
+	if alphaOf(restoredImg, bgX, bgY) != 255 {
+		t.Fatalf("clearing drawer container override must follow theme on")
+	}
+
+	// Radius modes follow the PANEL bucket: default > subtle > none in corner fill.
+	drawerWithRadius := func(mode RadiusMode) *image.NRGBA {
+		dd := NewDrawer(onTheme, "QUEUE", "BODY")
+		dd.Rect = Rect{0, 0, w, h}
+		rm := mode
+		dd.SetRadiusModeOverride(&rm)
+		im := newImage(w, h)
+		dd.Draw(im)
+		return im
+	}
+	defaultRadiusImg := drawerWithRadius(RadiusModeDefault)
+	subtleImg := drawerWithRadius(RadiusModeSubtle)
+	noneImg := drawerWithRadius(RadiusModeNone)
+	if alphaOf(noneImg, shape.X+1, shape.Y+1) <= alphaOf(subtleImg, shape.X+1, shape.Y+1) {
+		t.Fatalf("none radius must square drawer corner: subtle=%d none=%d",
+			alphaOf(subtleImg, shape.X+1, shape.Y+1), alphaOf(noneImg, shape.X+1, shape.Y+1))
+	}
+	if alphaOf(subtleImg, shape.X+6, shape.Y+6) <= alphaOf(defaultRadiusImg, shape.X+6, shape.Y+6) {
+		t.Fatalf("subtle radius must fill more drawer corner than default: default=%d subtle=%d",
+			alphaOf(defaultRadiusImg, shape.X+6, shape.Y+6),
+			alphaOf(subtleImg, shape.X+6, shape.Y+6))
+	}
+	if onDrawer.EffectiveRadius(ShapePanel) != RadiusXL ||
+		func() int {
+			d := NewDrawer(onTheme, "", "")
+			r := RadiusModeSubtle
+			d.SetRadiusModeOverride(&r)
+			return d.EffectiveRadius(ShapePanel)
+		}() != RadiusSubtlePanel ||
+		func() int {
+			d := NewDrawer(onTheme, "", "")
+			r := RadiusModeNone
+			d.SetRadiusModeOverride(&r)
+			return d.EffectiveRadius(ShapePanel)
+		}() != RadiusNone {
+		t.Fatalf("drawer PANEL radius buckets wrong")
+	}
+
+	// Local surface / transparency overrides and reduced transparency fallback.
+	blurTheme := theme.WithBackdropBlurAvailable(true).WithContainerMode(ContainerOn)
+	glass := NewDrawer(blurTheme, "QUEUE", "TRACK ONE\nTRACK TWO")
+	glass.AddFooterAction("PRIMARY", ButtonPrimary)
+	glass.Rect = Rect{0, 0, w, h}
+	glassImg := newImage(w, h)
+	glass.Draw(glassImg)
+	glassAlpha := alphaOf(glassImg, bgX, bgY)
+	if glassAlpha <= 0 || glassAlpha >= 255 {
+		t.Fatalf("translucent drawer surface alpha = %d", glassAlpha)
+	}
+	solid := SurfaceSolid
+	glass.SetSurfaceModeOverride(&solid)
+	solidDrawerImg := newImage(w, h)
+	glass.Draw(solidDrawerImg)
+	if alphaOf(solidDrawerImg, bgX, bgY) != 255 {
+		t.Fatalf("drawer local solid override must make surface opaque")
+	}
+	glass.SetSurfaceModeOverride(nil)
+	reducedLevel := TransparencyReduced
+	glass.SetTransparencyOverride(&reducedLevel)
+	reducedDrawerImg := newImage(w, h)
+	glass.Draw(reducedDrawerImg)
+	if alphaOf(reducedDrawerImg, bgX, bgY) != 255 {
+		t.Fatalf("drawer local reduced transparency must make surface opaque")
+	}
+	glass.SetTransparencyOverride(nil)
+	reducedThemeDrawer := NewDrawer(blurTheme.WithReducedTransparency(true), "QUEUE", "BODY")
+	reducedThemeDrawer.Rect = Rect{0, 0, w, h}
+	rtImg := newImage(w, h)
+	reducedThemeDrawer.Draw(rtImg)
+	if alphaOf(rtImg, bgX, bgY) != 255 {
+		t.Fatalf("WithReducedTransparency must make drawer surface opaque")
+	}
+
+	// Disabled dims the whole layer and suppresses close button hover feedback.
+	d.Disabled = true
+	d.Hovered = true
+	disabledHoverImg := newImage(w, h)
+	d.Draw(disabledHoverImg)
+	d.Hovered = false
+	disabledImg := newImage(w, h)
+	d.Draw(disabledImg)
+	if diffPixels(disabledImg, disabledHoverImg) != 0 {
+		t.Fatalf("disabled drawer close button must ignore hover")
+	}
+	if diffPixels(baseImg, disabledImg) <= 20 {
+		t.Fatalf("disabled drawer must dim its content")
+	}
+	if maxA := maxAlpha(disabledImg); maxA >= 200 || maxA <= 80 {
+		t.Fatalf("disabled drawer max alpha out of range: %d", maxA)
+	}
+	d.Disabled = false
+
+	// Empty Rect allocates PreferredSize; footer actions clear cleanly.
+	empty := NewDrawer(theme, "QUEUE", "BODY")
+	empty.AddFooterAction("DONE", ButtonPrimary)
+	empty.Draw(newImage(20, 20))
+	ew, eh := empty.PreferredSize()
+	if empty.Rect.W != ew || empty.Rect.H != eh {
+		t.Fatalf("drawer Draw must allocate PreferredSize when Rect is empty: %+v", empty.Rect)
+	}
+	empty.ClearFooterActions()
+	if empty.FooterActionCount() != 0 {
+		t.Fatalf("drawer ClearFooterActions failed")
+	}
+}
+
 func TestSkeletonRendering(t *testing.T) {
 	theme := DefaultTheme()
 	text := NewSkeleton(theme, SkeletonText)

@@ -1508,6 +1508,18 @@ func TestDetailContentLoadingTokens(t *testing.T) {
 		{"contentPanelBodyLineHeight", contentPanelBodyLineHeight, 25},
 		{"contentPanelActionPaddingH=spacing[3]", contentPanelActionPaddingH, sp(3)},
 		{"contentPanelMinActionWidth=spacing[6]", contentPanelMinActionWidth, sp(6)},
+		{"drawerWidth", drawerWidth, 380},
+		{"drawerGap=spacing[3]", drawerGap, sp(3)},
+		{"drawerHeaderGap=spacing[2]", drawerHeaderGap, sp(2)},
+		{"drawerHeaderRowGap=spacing[1]", drawerHeaderRowGap, sp(1)},
+		{"drawerFooterGap=spacing[1]", drawerFooterGap, sp(1)},
+		{"drawerTitleFontSize", drawerTitleFontSize, 18},
+		{"drawerTitleLineHeight", drawerTitleLineHeight, 24},
+		{"drawerBodyFontSize=RoleBody.Size", drawerBodyFontSize, RoleBody.Size()},
+		{"drawerBodyLineHeight=RoleBody.LineHeight", drawerBodyLineHeight, RoleBody.LineHeight()},
+		{"drawerCloseSize=spacing[4]", drawerCloseSize, sp(4)},
+		{"drawerActionPaddingH=spacing[3]", drawerActionPaddingH, sp(3)},
+		{"drawerMinActionWidth=spacing[6]", drawerMinActionWidth, sp(6)},
 		{"skeletonTextWidth=spacing[6]*4", skeletonTextWidth, sp(6) * 4},
 		{"skeletonTextHeight", skeletonTextHeight, 12},
 		{"skeletonBlockWidth=spacing[6]*5", skeletonBlockWidth, sp(6) * 5},
@@ -1532,8 +1544,26 @@ func TestDetailContentLoadingTokens(t *testing.T) {
 		}
 	}
 	checkClose(t, "skeletonShimmerPeakAlpha", skeletonShimmerPeakAlpha, 0.09)
+	checkClose(t, "drawerDisabledOpacity", drawerDisabledOpacity, disabledAlpha)
+	checkClose(t, "drawerCloseIconSize", drawerCloseIconSize, 10.0)
+	checkClose(t, "drawerCloseStroke", drawerCloseStroke, 1.8)
 
 	// Alignment, skeleton kind and spinner variant keys round-trip with fallbacks.
+	for _, tc := range []struct {
+		side DrawerSide
+		key  string
+	}{
+		{DrawerSideRight, "right"},
+		{DrawerSideLeft, "left"},
+	} {
+		if tc.side.Key() != tc.key || DrawerSideFromKey(tc.key) != tc.side ||
+			DrawerSideFromKey(" "+strings.ToUpper(tc.key)+" ") != tc.side {
+			t.Fatalf("drawer side mapping wrong for %q", tc.key)
+		}
+	}
+	if DrawerSideFromKey("bogus") != DrawerSideRight {
+		t.Fatalf("unknown drawer side must fall back to right")
+	}
 	for _, tc := range []struct {
 		align ContentAlign
 		key   string
@@ -1655,6 +1685,43 @@ func TestDetailContentLoadingTokens(t *testing.T) {
 		t.Fatalf("content panel ClearActions failed")
 	}
 
+	drawer := NewDrawer(theme, "QUEUE", "BODY")
+	if drawer.Title != "QUEUE" || drawer.Body != "BODY" || drawer.Side != DrawerSideRight ||
+		drawer.FooterActionCount() != 0 || !drawer.Open || drawer.OpenProgress != 1 ||
+		drawer.Disabled || drawer.ShowFocusRing ||
+		drawer.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("drawer defaults wrong: %+v", drawer)
+	}
+	if drawer.AccessibleName() != "QUEUE" || drawer.AccessibleDescription() != "Aether drawer" ||
+		drawer.CloseAccessibleName() != "Close QUEUE" ||
+		drawer.CloseAccessibleDescription() != "Aether drawer close button" {
+		t.Fatalf("drawer accessible helpers wrong")
+	}
+	if idx := drawer.AddFooterAction("DONE", ButtonPrimary); idx != 0 ||
+		drawer.FooterActionCount() != 1 {
+		t.Fatalf("drawer AddFooterAction wrong")
+	}
+	drawer.ClearFooterActions()
+	if drawer.FooterActionCount() != 0 {
+		t.Fatalf("drawer ClearFooterActions failed")
+	}
+	drawer.SetOpenProgress(2)
+	if drawer.OpenProgress != 1 {
+		t.Fatalf("drawer open progress must clamp to 1")
+	}
+	drawer.SetOpenProgress(-1)
+	if drawer.OpenProgress != 0 {
+		t.Fatalf("drawer open progress must clamp to 0")
+	}
+	drawer.SetSide(DrawerSideLeft)
+	if drawer.Side != DrawerSideLeft {
+		t.Fatalf("drawer SetSide left failed")
+	}
+	if empty := NewDrawer(theme, "", ""); empty.AccessibleName() != "Drawer" ||
+		empty.CloseAccessibleName() != "Close drawer" {
+		t.Fatalf("empty drawer accessible fallbacks wrong")
+	}
+
 	text := NewSkeleton(theme, SkeletonText)
 	block := NewSkeleton(theme, SkeletonBlock)
 	circle := NewSkeleton(theme, SkeletonCircle)
@@ -1737,6 +1804,7 @@ func TestDetailContentLoadingTokens(t *testing.T) {
 	}{
 		{"detailHeader", &NewDetailHeader(onTheme, "T", "D").Component},
 		{"contentPanel", &NewContentPanel(onTheme, "T", "B").Component},
+		{"drawer", &NewDrawer(onTheme, "T", "B").Component},
 	}
 	for _, tc := range holders {
 		if tc.c.EffectiveContainerMode() != ContainerOn {
@@ -1760,6 +1828,7 @@ func TestDetailContentLoadingTokens(t *testing.T) {
 	}{
 		{"detailHeader", &NewDetailHeader(blurTheme, "T", "D").Component},
 		{"contentPanel", &NewContentPanel(blurTheme, "T", "B").Component},
+		{"drawer", &NewDrawer(blurTheme, "T", "B").Component},
 		{"skeleton", &NewSkeleton(blurTheme, SkeletonBlock).Component},
 		{"spinner", &NewSpinner(blurTheme, SpinnerPrism).Component},
 	}
@@ -1809,6 +1878,7 @@ func TestDetailContentLoadingTokens(t *testing.T) {
 	}{
 		{"detailHeader", &NewDetailHeader(reducedTheme, "T", "D").Component},
 		{"contentPanel", &NewContentPanel(reducedTheme, "T", "B").Component},
+		{"drawer", &NewDrawer(reducedTheme, "T", "B").Component},
 		{"skeleton", &NewSkeleton(reducedTheme, SkeletonBlock).Component},
 		{"spinner", &NewSpinner(reducedTheme, SpinnerPrism).Component},
 	}
@@ -1825,6 +1895,10 @@ func TestDetailContentLoadingTokens(t *testing.T) {
 	if NewContentPanel(blurTheme, "T", "B").ResolveSurfaceStyle() !=
 		NewContentPanel(blurTheme.WithContainerMode(ContainerOn), "T", "B").ResolveSurfaceStyle() {
 		t.Fatalf("container switch must not change content panel surface resolution")
+	}
+	if NewDrawer(blurTheme, "T", "B").ResolveSurfaceStyle() !=
+		NewDrawer(blurTheme.WithContainerMode(ContainerOn), "T", "B").ResolveSurfaceStyle() {
+		t.Fatalf("container switch must not change drawer surface resolution")
 	}
 
 	// Density pairing: container padding affects preferred sizes, cover size stays fixed.
@@ -1852,6 +1926,13 @@ func TestDetailContentLoadingTokens(t *testing.T) {
 		checkInt(t, "contentPanelPreferredWidth."+tc.key, cpw, contentPanelPreferredWidth+inset*2)
 		if cph <= inset*2 {
 			t.Fatalf("content panel preferred height too small for %s: %d", tc.key, cph)
+		}
+		dr := NewDrawer(th, "TITLE", "SHORT")
+		dr.AddFooterAction("DONE", ButtonPrimary)
+		drw, drh := dr.PreferredSize()
+		checkInt(t, "drawerPreferredWidth."+tc.key, drw, drawerWidth+CardChrome*2)
+		if want := inset*2 + drawerCloseSize + drawerGap + drawerBodyLineHeight + drawerGap + th.Density.ControlHeight(); drh != want {
+			t.Fatalf("drawer preferred height for %s = %d, want %d", tc.key, drh, want)
 		}
 	}
 }
