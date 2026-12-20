@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default" data-ae-density="comfortable">
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default" data-ae-density="comfortable" data-ae-transparency="mica">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -94,6 +94,39 @@
         <article class="ae-card ae-frosted"><h3>磨砂 · Frosted</h3><code>.ae-frosted</code><p>默认材质，柔化背景细节。</p></article>
         <article class="ae-card ae-glass"><h3>玻璃 · Glass</h3><code>.ae-glass</code><p>让导航和悬浮控件透光。</p></article>
       </div>
+      <section class="transparency-lab ae-card ae-tint-mist" aria-labelledby="transparency-title">
+        <div class="between">
+          <div><h2 id="transparency-title">全局透明度</h2><p>一次切换整页组件表面；局部档位可覆盖全局。</p></div>
+          <output id="transparency-value" for="transparency-levels">默认 · 云母</output>
+        </div>
+        <div class="transparency-levels" id="transparency-levels" role="group" aria-label="全局透明度档位">
+          <button class="ae-btn" type="button" data-transparency-level="mica" aria-pressed="true">默认 · 云母</button>
+          <button class="ae-btn" type="button" data-transparency-level="frosted" aria-pressed="false">半透明磨砂</button>
+          <button class="ae-btn" type="button" data-transparency-level="ultra" aria-pressed="false">超高透明磨砂</button>
+        </div>
+        <p class="transparency-note" id="transparency-note">支持背景模糊时，面填充依次降低；系统减少透明度和强制颜色优先使用实色回退。</p>
+        <div class="transparency-stage">
+          <article class="ae-card ae-glass transparency-example" id="transparency-global-sample">
+            <h3>跟随全局</h3><p>此卡片和控件继承根级档位。</p>
+            <button class="ae-btn ae-btn-primary" type="button">主要操作</button>
+            <input class="ae-input" aria-label="全局样例输入" value="全局档位">
+            <span class="ae-badge ae-success">已同步</span>
+          </article>
+          <article class="ae-card ae-glass transparency-example" id="transparency-local-sample" data-ae-transparency="ultra">
+            <h3>组件局部覆盖</h3>
+            <label>本卡片档位
+              <select class="ae-select" id="transparency-override" aria-label="组件局部透明度">
+                <option value="mica">默认 · 云母</option>
+                <option value="frosted">半透明磨砂</option>
+                <option value="ultra" selected>超高透明磨砂</option>
+              </select>
+            </label>
+            <button class="ae-btn ae-btn-primary" type="button">局部操作</button>
+            <input class="ae-input" aria-label="局部样例输入" value="组件覆盖">
+            <span class="ae-badge ae-warning">独立档位</span>
+          </article>
+        </div>
+      </section>
       <p>环境光 · Ambient　观察色带在卡片内外的变化。打开「显示设置」降低透明度，可对照实色背景下的阅读效果。</p>
       <h2>界面色彩</h2>
       <div id="palette" class="grid"></div>

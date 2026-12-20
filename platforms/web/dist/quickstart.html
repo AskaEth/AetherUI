@@ -62,14 +62,17 @@
       <label>圆角 <select class="ae-select" id="radius">
         <option value="default">默认</option><option value="subtle">小圆角</option><option value="none">直角</option>
       </select></label>
+      <label>透明度 <select class="ae-select" id="transparency">
+        <option value="mica" selected>默认 · 云母</option><option value="frosted">半透明磨砂</option><option value="ultra">超高透明磨砂</option>
+      </select></label>
       <button class="ae-btn" type="button" onclick="Aether.toast('跟随全局')">跟随全局</button>
-      <button class="ae-btn" type="button" data-ae-radius="default" onclick="Aether.toast('保留默认圆角')">保留默认圆角</button>
+      <button class="ae-btn" type="button" data-ae-radius="default" data-ae-transparency="ultra" onclick="Aether.toast('局部覆盖')">直角 · 超高透明</button>
     </div>
     <dl>
       <dt>data-ae-radius</dt><dd>default（默认）、subtle、none。控件自身的设置优先，例如第二个按钮使用 <code>data-ae-radius="default"</code>。删掉局部属性即可恢复跟随。独立子控件、弹层和新消息各自读取全局等级。</dd>
       <dt>data-ae-theme</dt><dd>light（默认）或 dark。</dd>
       <dt>data-ae-density</dt><dd>compact、comfortable（默认）、spacious，调整控件高度和卡片留白。</dd>
-      <dt>data-ae-transparency</dt><dd>默认跟随系统；reduced 切换为不透明底。着色玻璃放在有色背景上更易看出透光效果。</dd>
+      <dt>data-ae-transparency</dt><dd>mica（默认云母）、frosted（半透明磨砂）、ultra（超高透明磨砂）；局部组件可覆盖。reduced 及系统减少透明度、高对比、强制颜色与浏览器不支持模糊时使用实色回退。</dd>
     </dl>
     <h2 id="charts">04　图表与代码卡片</h2>
     <p>图表使用内联 SVG，代码卡片按安全文本绘制；两者都能在 <code>file://</code> 直接运行。</p>
@@ -115,6 +118,9 @@
     });
     document.getElementById('radius').addEventListener('change', event => {
       document.documentElement.dataset.aeRadius = event.target.value;
+    });
+    document.getElementById('transparency').addEventListener('change', event => {
+      document.documentElement.dataset.aeTransparency = event.target.value;
     });
   </script>
 </body>

@@ -69,6 +69,10 @@
   --ae-fill-soft: var(--ae-soft);
   --ae-fill-frosted: var(--ae-surface);
   --ae-fill-glass: var(--ae-surface);
+  --ae-wash-start-opacity: 12%;
+  --ae-wash-middle-opacity: 5%;
+  --ae-wash-end-opacity: 14%;
+  --ae-dialog-backdrop-opacity: 42%;
   --ae-filter-soft: none;
   --ae-filter-frosted: none;
   --ae-filter-glass: none;
@@ -136,7 +140,7 @@ html[data-ae-radius="none"] {
   --ae-card-padding: 32px;
 }
 
-/* 仅在支持背景采样且用户允许时开启透明；其他情况保持不透明底。 */
+/* 只在支持背景采样且用户允许时启用视觉透明档位；其余情况保持实色回退。 */
 @supports ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) and (color: color-mix(in srgb, blue, white)) {
   @media not ((prefers-reduced-transparency: reduce) or (prefers-contrast: more) or (forced-colors: active)) {
     :root:not([data-ae-transparency="reduced"]) {
@@ -146,22 +150,162 @@ html[data-ae-radius="none"] {
       --ae-filter-soft: blur(var(--ae-blur-soft));
       --ae-filter-frosted: blur(var(--ae-blur-frosted));
       --ae-filter-glass: blur(var(--ae-blur-glass));
-      --ae-fill-soft: rgb(238 236 255 / 88%);
-      --ae-fill-frosted: rgb(255 255 255 / 39%);
-      --ae-fill-glass: rgb(255 255 255 / 24%);
-      --ae-action-opacity: 72%;
-      --ae-status-opacity: 66%;
-      --ae-track-opacity: 70%;
+      --ae-mica-soft-opacity: 94%;
+      --ae-mica-frosted-opacity: 78%;
+      --ae-mica-glass-opacity: 68%;
+      --ae-mica-action-opacity: 84%;
+      --ae-mica-status-opacity: 86%;
+      --ae-mica-track-opacity: 84%;
+      --ae-mica-table-head-opacity: 76%;
+      --ae-mica-table-row-opacity: 72%;
+      --ae-mica-table-hover-opacity: 12%;
+      --ae-mica-tab-hover-opacity: 84%;
+      --ae-mica-wash-start-opacity: 12%;
+      --ae-mica-wash-middle-opacity: 5%;
+      --ae-mica-wash-end-opacity: 14%;
+      --ae-mica-dialog-backdrop-opacity: 42%;
+      --ae-frosted-soft-opacity: 90%;
+      --ae-frosted-frosted-opacity: 52%;
+      --ae-frosted-glass-opacity: 42%;
+      --ae-frosted-action-opacity: 65%;
+      --ae-frosted-status-opacity: 64%;
+      --ae-frosted-track-opacity: 62%;
+      --ae-frosted-table-head-opacity: 58%;
+      --ae-frosted-table-row-opacity: 48%;
+      --ae-frosted-table-hover-opacity: 8%;
+      --ae-frosted-tab-hover-opacity: 64%;
+      --ae-frosted-wash-start-opacity: 10%;
+      --ae-frosted-wash-middle-opacity: 4%;
+      --ae-frosted-wash-end-opacity: 12%;
+      --ae-frosted-dialog-backdrop-opacity: 34%;
+      --ae-ultra-soft-opacity: 82%;
+      --ae-ultra-frosted-opacity: 28%;
+      --ae-ultra-glass-opacity: 20%;
+      --ae-ultra-action-opacity: 40%;
+      --ae-ultra-status-opacity: 38%;
+      --ae-ultra-track-opacity: 36%;
+      --ae-ultra-table-head-opacity: 36%;
+      --ae-ultra-table-row-opacity: 28%;
+      --ae-ultra-table-hover-opacity: 6%;
+      --ae-ultra-tab-hover-opacity: 38%;
+      --ae-ultra-wash-start-opacity: 8%;
+      --ae-ultra-wash-middle-opacity: 3%;
+      --ae-ultra-wash-end-opacity: 10%;
+      --ae-ultra-dialog-backdrop-opacity: 26%;
       --ae-action-ink: #302273;
       --ae-danger-ink: #77092b;
     }
     :root[data-ae-theme="dark"]:not([data-ae-transparency="reduced"]) {
-      --ae-fill-soft: rgb(52 48 94 / 90%);
-      --ae-fill-frosted: rgb(18 22 33 / 55%);
-      --ae-fill-glass: rgb(18 22 33 / 50%);
-      --ae-status-opacity: 78%;
+      --ae-mica-soft-opacity: 94%;
+      --ae-mica-frosted-opacity: 84%;
+      --ae-mica-glass-opacity: 76%;
+      --ae-mica-action-opacity: 88%;
+      --ae-mica-status-opacity: 86%;
+      --ae-mica-track-opacity: 84%;
+      --ae-mica-table-head-opacity: 82%;
+      --ae-mica-table-row-opacity: 76%;
+      --ae-mica-table-hover-opacity: 14%;
+      --ae-mica-tab-hover-opacity: 88%;
+      --ae-frosted-soft-opacity: 92%;
+      --ae-frosted-frosted-opacity: 62%;
+      --ae-frosted-glass-opacity: 54%;
+      --ae-frosted-action-opacity: 72%;
+      --ae-frosted-status-opacity: 70%;
+      --ae-frosted-track-opacity: 66%;
+      --ae-frosted-table-head-opacity: 64%;
+      --ae-frosted-table-row-opacity: 56%;
+      --ae-frosted-table-hover-opacity: 10%;
+      --ae-frosted-tab-hover-opacity: 72%;
+      --ae-ultra-soft-opacity: 86%;
+      --ae-ultra-frosted-opacity: 38%;
+      --ae-ultra-glass-opacity: 30%;
+      --ae-ultra-action-opacity: 46%;
+      --ae-ultra-status-opacity: 44%;
+      --ae-ultra-track-opacity: 42%;
+      --ae-ultra-table-head-opacity: 42%;
+      --ae-ultra-table-row-opacity: 34%;
+      --ae-ultra-table-hover-opacity: 7%;
+      --ae-ultra-tab-hover-opacity: 44%;
       --ae-action-ink: #e7dfff;
       --ae-danger-ink: #ffd0d8;
+    }
+    :root:not([data-ae-transparency="reduced"]),
+    :root:not([data-ae-transparency="reduced"]) [data-ae-transparency="mica"] {
+      --ae-transparency-soft-opacity: var(--ae-mica-soft-opacity);
+      --ae-transparency-frosted-opacity: var(--ae-mica-frosted-opacity);
+      --ae-transparency-glass-opacity: var(--ae-mica-glass-opacity);
+      --ae-transparency-action-opacity: var(--ae-mica-action-opacity);
+      --ae-transparency-status-opacity: var(--ae-mica-status-opacity);
+      --ae-transparency-track-opacity: var(--ae-mica-track-opacity);
+      --ae-transparency-table-head-opacity: var(--ae-mica-table-head-opacity);
+      --ae-transparency-table-row-opacity: var(--ae-mica-table-row-opacity);
+      --ae-transparency-table-hover-opacity: var(--ae-mica-table-hover-opacity);
+      --ae-transparency-tab-hover-opacity: var(--ae-mica-tab-hover-opacity);
+      --ae-transparency-wash-start-opacity: var(--ae-mica-wash-start-opacity);
+      --ae-transparency-wash-middle-opacity: var(--ae-mica-wash-middle-opacity);
+      --ae-transparency-wash-end-opacity: var(--ae-mica-wash-end-opacity);
+      --ae-transparency-dialog-backdrop-opacity: var(--ae-mica-dialog-backdrop-opacity);
+      --ae-fill-soft: color-mix(in srgb, var(--ae-soft) var(--ae-transparency-soft-opacity), transparent);
+      --ae-fill-frosted: color-mix(in srgb, var(--ae-surface) var(--ae-transparency-frosted-opacity), transparent);
+      --ae-fill-glass: color-mix(in srgb, var(--ae-surface) var(--ae-transparency-glass-opacity), transparent);
+      --ae-action-opacity: var(--ae-transparency-action-opacity);
+      --ae-status-opacity: var(--ae-transparency-status-opacity);
+      --ae-track-opacity: var(--ae-transparency-track-opacity);
+    }
+    :root[data-ae-transparency="frosted"]:not([data-ae-transparency="reduced"]),
+    :root:not([data-ae-transparency="reduced"]) [data-ae-transparency="frosted"] {
+      --ae-transparency-soft-opacity: var(--ae-frosted-soft-opacity);
+      --ae-transparency-frosted-opacity: var(--ae-frosted-frosted-opacity);
+      --ae-transparency-glass-opacity: var(--ae-frosted-glass-opacity);
+      --ae-transparency-action-opacity: var(--ae-frosted-action-opacity);
+      --ae-transparency-status-opacity: var(--ae-frosted-status-opacity);
+      --ae-transparency-track-opacity: var(--ae-frosted-track-opacity);
+      --ae-transparency-table-head-opacity: var(--ae-frosted-table-head-opacity);
+      --ae-transparency-table-row-opacity: var(--ae-frosted-table-row-opacity);
+      --ae-transparency-table-hover-opacity: var(--ae-frosted-table-hover-opacity);
+      --ae-transparency-tab-hover-opacity: var(--ae-frosted-tab-hover-opacity);
+      --ae-transparency-wash-start-opacity: var(--ae-frosted-wash-start-opacity);
+      --ae-transparency-wash-middle-opacity: var(--ae-frosted-wash-middle-opacity);
+      --ae-transparency-wash-end-opacity: var(--ae-frosted-wash-end-opacity);
+      --ae-transparency-dialog-backdrop-opacity: var(--ae-frosted-dialog-backdrop-opacity);
+      --ae-fill-soft: color-mix(in srgb, var(--ae-soft) var(--ae-transparency-soft-opacity), transparent);
+      --ae-fill-frosted: color-mix(in srgb, var(--ae-surface) var(--ae-transparency-frosted-opacity), transparent);
+      --ae-fill-glass: color-mix(in srgb, var(--ae-surface) var(--ae-transparency-glass-opacity), transparent);
+      --ae-action-opacity: var(--ae-transparency-action-opacity);
+      --ae-status-opacity: var(--ae-transparency-status-opacity);
+      --ae-track-opacity: var(--ae-transparency-track-opacity);
+    }
+    :root[data-ae-transparency="ultra"]:not([data-ae-transparency="reduced"]),
+    :root:not([data-ae-transparency="reduced"]) [data-ae-transparency="ultra"] {
+      --ae-transparency-soft-opacity: var(--ae-ultra-soft-opacity);
+      --ae-transparency-frosted-opacity: var(--ae-ultra-frosted-opacity);
+      --ae-transparency-glass-opacity: var(--ae-ultra-glass-opacity);
+      --ae-transparency-action-opacity: var(--ae-ultra-action-opacity);
+      --ae-transparency-status-opacity: var(--ae-ultra-status-opacity);
+      --ae-transparency-track-opacity: var(--ae-ultra-track-opacity);
+      --ae-transparency-table-head-opacity: var(--ae-ultra-table-head-opacity);
+      --ae-transparency-table-row-opacity: var(--ae-ultra-table-row-opacity);
+      --ae-transparency-table-hover-opacity: var(--ae-ultra-table-hover-opacity);
+      --ae-transparency-tab-hover-opacity: var(--ae-ultra-tab-hover-opacity);
+      --ae-transparency-wash-start-opacity: var(--ae-ultra-wash-start-opacity);
+      --ae-transparency-wash-middle-opacity: var(--ae-ultra-wash-middle-opacity);
+      --ae-transparency-wash-end-opacity: var(--ae-ultra-wash-end-opacity);
+      --ae-transparency-dialog-backdrop-opacity: var(--ae-ultra-dialog-backdrop-opacity);
+      --ae-fill-soft: color-mix(in srgb, var(--ae-soft) var(--ae-transparency-soft-opacity), transparent);
+      --ae-fill-frosted: color-mix(in srgb, var(--ae-surface) var(--ae-transparency-frosted-opacity), transparent);
+      --ae-fill-glass: color-mix(in srgb, var(--ae-surface) var(--ae-transparency-glass-opacity), transparent);
+      --ae-action-opacity: var(--ae-transparency-action-opacity);
+      --ae-status-opacity: var(--ae-transparency-status-opacity);
+      --ae-track-opacity: var(--ae-transparency-track-opacity);
+    }
+    :root:not([data-ae-transparency="reduced"]) :is(.ae-card, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
+        :where(.ae-tabs) [role="tablist"], .ae-menu, .ae-dialog, .ae-toast) {
+      --ae-fill-soft: color-mix(in srgb, var(--ae-soft) var(--ae-transparency-soft-opacity), transparent);
+      --ae-fill-frosted: color-mix(in srgb, var(--ae-surface) var(--ae-transparency-frosted-opacity), transparent);
+      --ae-fill-glass: color-mix(in srgb, var(--ae-surface) var(--ae-transparency-glass-opacity), transparent);
+      --ae-action-opacity: var(--ae-transparency-action-opacity);
+      --ae-status-opacity: var(--ae-transparency-status-opacity);
+      --ae-track-opacity: var(--ae-transparency-track-opacity);
     }
   }
 }
@@ -192,7 +336,7 @@ html[data-ae-radius="none"] {
   overflow-wrap: anywhere;
 }
 
-/* 每个面独立取色，嵌套控件不继承父卡片的染色、透明度或高度。 */
+/* 每个面独立取色；嵌套控件沿用当前透明档位，但各自确定染色与尺寸。 */
 .ae-card, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
 :where(.ae-tabs) [role="tablist"], .ae-menu, .ae-dialog, .ae-toast {
   --ae-fill: var(--ae-fill-frosted);
@@ -213,16 +357,16 @@ html[data-ae-radius="none"] {
   .ae-card, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
   :where(.ae-tabs) [role="tablist"], .ae-menu, .ae-dialog, .ae-toast {
     --ae-wash: linear-gradient(115deg,
-      color-mix(in srgb, var(--ae-pair) 12%, transparent),
-      color-mix(in srgb, var(--ae-tint) 5%, transparent) 50%,
-      color-mix(in srgb, var(--ae-tint) 14%, transparent));
+      color-mix(in srgb, var(--ae-pair) var(--ae-transparency-wash-start-opacity), transparent),
+      color-mix(in srgb, var(--ae-tint) var(--ae-transparency-wash-middle-opacity), transparent) 50%,
+      color-mix(in srgb, var(--ae-tint) var(--ae-transparency-wash-end-opacity), transparent));
   }
   .ae-table {
-    --ae-table-head: color-mix(in srgb, var(--ae-mist) 44%, transparent);
-    --ae-table-row: color-mix(in srgb, var(--ae-surface) 44%, transparent);
-    --ae-table-hover: color-mix(in srgb, var(--ae-primary) 5%, transparent);
+    --ae-table-head: color-mix(in srgb, var(--ae-mist) var(--ae-transparency-table-head-opacity), transparent);
+    --ae-table-row: color-mix(in srgb, var(--ae-surface) var(--ae-transparency-table-row-opacity), transparent);
+    --ae-table-hover: color-mix(in srgb, var(--ae-primary) var(--ae-transparency-table-hover-opacity), transparent);
   }
-  .ae-tab { --ae-tab-hover: color-mix(in srgb, var(--ae-surface) 60%, transparent); }
+  .ae-tab { --ae-tab-hover: color-mix(in srgb, var(--ae-surface) var(--ae-transparency-tab-hover-opacity), transparent); }
   .ae-btn {
     --ae-btn-shadow: color-mix(in srgb, var(--ae-line) 20%, transparent);
     --ae-pressed-shadow: color-mix(in srgb, var(--ae-accent) 28%, transparent);
@@ -660,6 +804,7 @@ html[data-ae-radius="none"] {
 .ae-dialog {
   --ae-fill: var(--ae-fill-soft);
   --ae-filter: var(--ae-filter-soft);
+  --ae-modal-backdrop-alpha: var(--ae-transparency-dialog-backdrop-opacity, var(--ae-dialog-backdrop-opacity, 42%));
   isolation: isolate;
   width: min(100% - 32px, 520px);
   max-height: calc(100dvh - 32px);
@@ -668,7 +813,7 @@ html[data-ae-radius="none"] {
   overscroll-behavior: contain;
 }
 .ae-dialog[data-ae-backdrop="subtle"] { --ae-modal-backdrop-alpha: 24%; }
-.ae-dialog[data-ae-backdrop="default"] { --ae-modal-backdrop-alpha: 42%; }
+.ae-dialog[data-ae-backdrop="default"] { --ae-modal-backdrop-alpha: var(--ae-transparency-dialog-backdrop-opacity, var(--ae-dialog-backdrop-opacity, 42%)); }
 .ae-dialog[data-ae-backdrop="strong"] { --ae-modal-backdrop-alpha: 62%; }
 .ae-dialog[data-ae-backdrop="none"],
 .ae-dialog[data-ae-backdrop="transparent"] { --ae-modal-backdrop-alpha: 0%; }
@@ -929,9 +1074,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
   font-variant-numeric: tabular-nums;
 }
 @supports (color: color-mix(in srgb, blue, white)) {
-  :is(.ae-chart, .ae-code-card).ae-card {
-    --ae-fill: color-mix(in srgb, var(--ae-surface) 50%, var(--ae-fill-frosted));
-  }
+  :is(.ae-chart, .ae-code-card).ae-card { --ae-fill: var(--ae-fill-frosted); }
 }
 .ae-data-title { display: block; min-width: 0; overflow-wrap: anywhere; font-size: 1rem; font-weight: 650; }
 .ae-data-scroll { max-width: 100%; max-height: 24rem; overflow: auto; }
@@ -1183,4 +1326,58 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
   .ae-range::-moz-range-track { forced-color-adjust: none; background: ButtonText; }
   .ae-progress::-webkit-progress-value { forced-color-adjust: none; background: Highlight; }
   .ae-progress::-moz-progress-bar { forced-color-adjust: none; background: Highlight; }
+}
+
+:root[data-ae-transparency="reduced"] :is(.ae-card, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
+    .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast) {
+  --ae-fill: var(--ae-surface) !important;
+  --ae-fill-soft: var(--ae-surface) !important;
+  --ae-fill-frosted: var(--ae-surface) !important;
+  --ae-fill-glass: var(--ae-surface) !important;
+  --ae-filter: none !important;
+  --ae-filter-soft: none !important;
+  --ae-filter-frosted: none !important;
+  --ae-filter-glass: none !important;
+  --ae-action-opacity: 100% !important;
+  --ae-status-opacity: 100% !important;
+  --ae-track-opacity: 100% !important;
+  --ae-table-head: var(--ae-mist) !important;
+  --ae-table-row: var(--ae-surface) !important;
+  --ae-table-hover: var(--ae-soft) !important;
+  --ae-tab-hover: var(--ae-surface) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-ae-transparency="reduced"] :is(.ae-card, .ae-input, .ae-select, .ae-textarea, .ae-table,
+    .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast) {
+  background-color: var(--ae-surface) !important;
+}
+:root[data-ae-transparency="reduced"] .ae-dialog::backdrop { background: var(--ae-bg); }
+
+@media (prefers-reduced-transparency: reduce) {
+  :root :is(.ae-card, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
+      .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast) {
+    --ae-fill: var(--ae-surface) !important;
+    --ae-fill-soft: var(--ae-surface) !important;
+    --ae-fill-frosted: var(--ae-surface) !important;
+    --ae-fill-glass: var(--ae-surface) !important;
+    --ae-filter: none !important;
+    --ae-filter-soft: none !important;
+    --ae-filter-frosted: none !important;
+    --ae-filter-glass: none !important;
+    --ae-action-opacity: 100% !important;
+    --ae-status-opacity: 100% !important;
+    --ae-track-opacity: 100% !important;
+    --ae-table-head: var(--ae-mist) !important;
+    --ae-table-row: var(--ae-surface) !important;
+    --ae-table-hover: var(--ae-soft) !important;
+    --ae-tab-hover: var(--ae-surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  :root :is(.ae-card, .ae-input, .ae-select, .ae-textarea, .ae-table,
+      .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast) {
+    background-color: var(--ae-surface) !important;
+  }
+  :root .ae-dialog::backdrop { background: var(--ae-bg); }
 }

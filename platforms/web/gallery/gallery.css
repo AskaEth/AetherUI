@@ -149,6 +149,24 @@ footer { padding-block: 42px; text-align: center; font-size: 13px; color: var(--
 .materials h3 { margin: 0 0 6px; }
 .materials p { margin-bottom: 0; color: var(--ae-text); }
 #foundations > h2 { margin: 32px 0 16px; }
+.transparency-lab { margin-top: 24px; }
+.transparency-lab h2 { margin: 0; }
+.transparency-lab p { margin: 6px 0 0; font-size: 14px; }
+#transparency-value { flex: none; color: var(--ae-accent); font-size: 14px; font-weight: 700; }
+.transparency-levels { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.transparency-levels .ae-btn { min-height: 40px; }
+.transparency-levels [aria-pressed="true"] { color: var(--ae-accent); box-shadow: 0 0 0 2px var(--ae-accent); }
+.transparency-note { margin-block: 12px 18px !important; }
+.transparency-stage {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 18px;
+  border-radius: var(--ae-radius-md);
+  background: repeating-linear-gradient(135deg, var(--ae-mist) 0 22px, var(--ae-peach) 22px 44px, var(--ae-iris) 44px 66px);
+}
+.transparency-example { display: grid; align-content: start; gap: 10px; padding: 16px; }
+.transparency-example h3, .transparency-example p { margin: 0; }
+.transparency-example label { display: grid; gap: 6px; font-size: 14px; }
+.transparency-example .ae-input { min-height: 36px; }
+.transparency-example .ae-badge { width: fit-content; }
 .swatch { gap: 16px; }
 #radii article { display: grid; gap: 16px; align-content: start; }
 #radii article > div { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
@@ -254,12 +272,17 @@ footer { padding-block: 42px; text-align: center; font-size: 13px; color: var(--
   .view:first-child > strong { margin-bottom: 16px; }
   .preview { min-height: 100px; gap: 10px; }
   .materials { grid-template-columns: minmax(0, 1fr); }
+  .transparency-stage { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .transparency-levels { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .transparency-levels .ae-btn { width: 100%; }
   h2 { font-size: 18px; }
 }
 @media (max-width: 380px) {
   .brand { font-size: 17px; }
   .corners label { font-size: 13px; }
   .lookup { flex: 1; min-width: 0; }
+  .transparency-stage { padding: 8px; }
+  #transparency-value { max-width: 42%; white-space: normal; text-align: end; }
   .terrace { right: -14%; }
   .preview { gap: 6px; }
 }

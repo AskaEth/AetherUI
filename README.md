@@ -26,7 +26,7 @@
 
 ```html
 <!doctype html>
-<html lang="zh-CN" data-ae-theme="light" data-ae-density="comfortable">
+<html lang="zh-CN" data-ae-theme="light" data-ae-density="comfortable" data-ae-transparency="mica">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -61,9 +61,9 @@
 | `data-ae-palette` | `default`（蓝白粉）、`ice`、`blush`、`twilight`、`midnight`；与主题独立 |
 | `data-ae-radius` | `default`（默认）、`subtle`、`none`；单个控件的显式设置优先 |
 | `data-ae-density` | `compact`、`comfortable`（默认）、`spacious` |
-| `data-ae-transparency` | `reduced` 降低透明度；省略时尊重系统偏好 |
+| `data-ae-transparency` | `mica`（默认云母）、`frosted`（半透明磨砂）、`ultra`（超高透明磨砂）；组件可局部覆盖。`reduced` 为独立无障碍实色回退，优先于视觉档位和局部覆盖 |
 
-`.ae-card` 默认磨砂。带底色的按钮、开关、滑块、进度条与状态提示会透出环境色。给卡片加 `.ae-tint-peach` 可将主染色换成淡桃，其他可选色是 `.ae-tint-iris`、`.ae-tint-mist`、`.ae-tint-mint`。降低透明度或浏览器不支持背景模糊时，组件使用不透明底；强制颜色模式服从系统配色。
+`.ae-card` 默认磨砂，默认透明档为云母。根级 `data-ae-transparency` 选择 `mica`、`frosted` 或 `ultra`，一处切换全局表面、柔彩洗色、交互状态面和弹层遮罩；组件可设置同名属性单独覆盖。带底色的按钮、开关、滑块、进度条与状态提示会透出环境色。给卡片加 `.ae-tint-peach` 可将主染色换成淡桃，其他可选色是 `.ae-tint-iris`、`.ae-tint-mist`、`.ae-tint-mint`。根级 `data-ae-transparency="reduced"`、系统减少透明度/高对比偏好、强制颜色或浏览器不支持背景模糊时，组件使用实色回退；强制颜色模式服从系统配色。
 
 ## 可选的空间版与逐元素圆角
 
