@@ -71,6 +71,30 @@
       <dt>data-ae-density</dt><dd>compact、comfortable（默认）、spacious，调整控件高度和卡片留白。</dd>
       <dt>data-ae-transparency</dt><dd>默认跟随系统；reduced 切换为不透明底。着色玻璃放在有色背景上更易看出透光效果。</dd>
     </dl>
+    <h2 id="charts">04　图表与代码卡片</h2>
+    <p>图表使用内联 SVG，代码卡片按安全文本绘制；两者都能在 <code>file://</code> 直接运行。</p>
+    <div class="row"><p>方向键可查图表数值，图例可切换序列，也可展开完整数据表。</p><button type="button" class="ae-btn" id="chart-mode">切换为柱状图</button></div>
+    <div class="ae-card" id="pulse"><p>09:00 / 09:05 / 09:10：搜索 42、缺测、44 ms；认证 30、35、32 ms。</p></div>
+    <div class="ae-card" id="snippet"><pre>const limit = 80;</pre></div>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const pulse = Aether.chart(document.getElementById('pulse'), {
+          title: '接口延时', unit: ' ms', labels: ['09:00', '09:05', '09:10'],
+          series: [{ name: '搜索', values: [42, null, 44] }, { name: '认证', values: [30, 35, 32] }]
+        });
+        Aether.codeCard(document.getElementById('snippet'), {
+          title: 'limit.js', language: 'js', meta: '本地示例',
+          code: 'const limit = 80;\nconsole.log(limit);', wrap: true
+        });
+        let bars = false;
+        document.getElementById('chart-mode').addEventListener('click', event => {
+          bars = !bars;
+          pulse.update({ type: bars ? 'bar' : 'line' });
+          event.currentTarget.textContent = bars ? '切换为折线图' : '切换为柱状图';
+        });
+      });
+    </script>
+    <p>图表可用 <code>pulse.update({type: 'bar'})</code> 切换；换数据时传入等长的 <code>labels</code> 和 <code>series</code>，<code>null</code> 表示缺测。代码卡片优先复制原文，剪贴板不可用时会选中只读文本框，可按 Ctrl+C、⌘C 或使用系统菜单。</p>
     <h2>常见问题</h2>
     <p><strong>样式缺失：</strong>检查文件名和相对路径，确认保存的是 .html 文件。只加载变量表时还需改用完整样式表。</p>
     <p><strong>点击没有消息：</strong>检查同目录的 aether.js 和脚本标签的 defer 属性。消息只做界面反馈，保存数据的操作由页面实现。</p>

@@ -100,6 +100,55 @@
 - 直接子元素用 `data-ae-depth="far"`（4px）或 `near`（16px），整组图文和控件可放在同一层。普通行内文字用块级或 `inline-block` 容器承载。未标记的内容随面板投影。为键盘焦点和变形后的命中区留足空间。展开下拉菜单时，面板保持原有姿态，内部暂用平面堆叠以保障菜单可见和可点，收起后恢复层深。
 - 仅当场景同时设置 `data-ae-spatial="on"` 与 `data-ae-breathe="on"` 时浮动。悬停、按下或焦点进入时暂停，`prefers-reduced-motion: reduce` 时静止。移除呼吸属性或设为 `off` 即停；移除透视属性或设为 `off`，整组恢复平面。降低透明度沿用实色回退，高对比、强制颜色、缺少 3D 变换或 `:has()` 时使用平面版，保证下拉菜单的命中顺序。
 
+## 图表 Charts
+
+监控图表与代码卡片使用原生 DOM/SVG、`aether.css` 和经典 `aether.js`，无需联网或额外依赖。[中文离线入门](../platforms/web/dist/quickstart.html) 与 [English quickstart](../platforms/web/dist/quickstart.en.html) 可直接用 Chrome 的 `file://` 打开。API 调用应在脚本加载后执行；若外部脚本带 `defer`，可在内联脚本中注册 `DOMContentLoaded` 回调。两个工厂接收 DOM 元素、替换其子节点，并返回可用 `update(patch)` 局部更新的实例。靠近宿主的 `lang="zh"` / `lang="zh-*"` 使用中文内置文案。
+
+`Aether.chart(host, options)` 创建带完整数据表的 `.ae-card.ae-chart`。`title` 默认「趋势」，`unit` 默认空；`type` 为 `line`（默认）、`area`、`bar` 或 `sparkline`。标签按输入顺序等距排列；每项序列 `{name, values}` 必须有唯一非空名称且值数与标签数相同，最多四条。有限数值按原样显示，`null`、`NaN`、无穷大和非数值按缺测处理；折线/面积在缺测处断开。无效类型、重复名称或长度不匹配会抛出 `TypeError`，不会替换上一次有效数据。`animate` 默认关闭，显式设为 `true` 才允许短淡入。
+
+```html
+<div id="pulse"></div>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const chart = Aether.chart(document.getElementById('pulse'), {
+      type: 'line', title: '接口 P95', unit: ' ms',
+      labels: ['09:00', '09:05', '09:10'],
+      series: [
+        { name: '搜索', values: [120, 132, null] },
+        { name: '认证', values: [88, 91, 95] }
+      ]
+    });
+    chart.update({ type: 'bar' });
+  });
+</script>
+```
+
+多序列图例用 Enter 或空格切换，至少保留一条可见序列；通过 `update({labels, series})` 换数据窗口时，按稳定名称保留仍存在序列的显隐，重排不改变状态。移除序列即清除其显隐状态，之后重新加入时默认显示。聚焦图形后可用左右/上下方向键、Home、End 查值；指针点按或移动也更新读数，`aria-valuetext` 同步当前标签和可见序列。展开「查看全部数据」查看全部序列（包含隐藏列）。单序列和无样本状态不依赖图例，空图表显示「暂无数据」。
+
+## 代码卡片 CodeCard
+
+`Aether.codeCard(host, options)` 生成带语言、标题、可选元信息、行号及复制按钮的 `.ae-card.ae-code-card`。默认从宿主 `textContent` 读取原文；`title` 默认「代码」，`language` 默认 `text`，`meta` 默认空，`lineNumbers` 默认 `true`，`wrap` 默认 `false`（横向滚动）。支持 `js` / `javascript`、`html`、`css` 的基础词法着色，其他语言显示纯文本。原文一律作为文本节点绘制，不按 HTML 解析。
+
+`title`、`language`、`meta`、`code` 必须是字符串；`lineNumbers` 与 `wrap` 必须是布尔值。更新先合并并完整校验，再生成新代码片段，全部成功后才替换当前内容。无效字段会抛出 `TypeError`，且保留前一次的标题、代码、行号、布局与 DOM；不会把 `null` 标题转为空文本，也不会把字符串或数字隐式转换为布尔选项。语言标签会去除首尾空白，空标签规范为 `text`。
+
+```html
+<div id="snippet"></div>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const card = Aether.codeCard(document.getElementById('snippet'), {
+      title: 'pulse.js', language: 'js', meta: '离线示例',
+      code: 'const value = 42;\nconsole.log(value);',
+      lineNumbers: true, wrap: false
+    });
+    card.update({ wrap: true });
+  });
+</script>
+```
+
+复制优先使用 `navigator.clipboard.writeText`；在静态 `file://` 或权限拒绝时，将原始文本放入只读文本框并选中，用户可按 Ctrl+C、⌘C 或使用系统菜单复制。复制内容保留缩进、空行与末尾换行，不包含行号和高亮标记。动态代码通过 `code` 字符串传入；若在静态 HTML 中提供代码，先将 `<` 和 `&` 转义。
+
+两种卡片都服从根级 `html[data-ae-radius="default|subtle|none"]` 与宿主的显式局部覆盖；内部按钮、图例和数据表独立跟随全局等级。底色维持较稳的磨砂阅读面，正文与图表线条不透明，系列用蓝、玫、青、石墨四种主题色搭配不同线型；高对比/强制颜色下仍可按图例与数据表读取。卡片默认平面，短趋势可按 Spatial 2D 契约倾斜。
+
 ## 状态与数据
 
 ```html

@@ -1,5 +1,9 @@
 /* Aether Web 0.1.0 · Aether Mist */
 :root {
+  --ae-data-blue: #143761;
+  --ae-data-rose: #61163a;
+  --ae-data-teal: #07403e;
+  --ae-data-slate: #313450;
   --ae-font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --ae-scheme: light;
   --ae-bg: #f9fbfd;
@@ -72,6 +76,10 @@
 
 :root[data-ae-theme="dark"] {
   --ae-scheme: dark;
+  --ae-data-blue: #b9dbff;
+  --ae-data-rose: #ffc5de;
+  --ae-data-teal: #aceee5;
+  --ae-data-slate: #e0dbff;
   --ae-bg: #0c1019;
   --ae-surface: #121621;
   --ae-text: #f0f1ff;
