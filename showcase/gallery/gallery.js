@@ -244,7 +244,7 @@
   <button class="ae-btn ae-btn-primary ae-btn-sm" type="button" onclick="Aether.toast('已同步全部更改')">同步</button>
 </footer>`);
   sample('侧边栏', 'Sidebar', '布局', `<aside class="ae-sidebar" aria-label="工作区侧栏" style="--ae-sidebar-width:224px">
-  <strong style="font-size:16px">山岚工作区</strong>
+  <strong style="font-size:16px">归雨工作区</strong>
   <nav aria-label="侧栏导航" style="display:grid;gap:6px">
     <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#components" aria-current="page" style="justify-content:flex-start">概览</a>
     <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#foundations" style="justify-content:flex-start">设计基础</a>
@@ -483,7 +483,7 @@ ${content}
     <path fill="#517496" d="M0 42Q54 39 127 80H0ZM240 49Q209 51 174 80H240Z"/>
   </svg>`);
   compare('导航侧栏', 'Sidebar', 'sidebar', 'mist', 268, `    <img class="ae-radius-control" data-ae-depth="far" alt="" style="width:100%" src="data:image/svg+xml,${horizon}">
-    <strong style="font-size:18px">山岚工作室</strong>
+    <strong style="font-size:18px">归雨工作室</strong>
     <!-- 替换为你的页面链接 -->
     <nav data-ae-depth="near" aria-label="工作室" style="display:grid;gap:10px">
       <a class="ae-btn ae-tint-mist" href="#foundations">设计基础　↗</a>
