@@ -1,6 +1,6 @@
 # Aether 组件行为 · v0.1.0
 
-[设计语言](design-language.md) · [Web 接入](../README.md) · [交互展示](../platforms/web/index.html#components)
+[设计语言](design-language.md) · [Web 接入](../README.md) · [交互展示](../showcase/index.html#components)
 
 跨平台共享的是组件的用途、状态变化与可感知结果。以下用 Web v0.1.0 说明如何实现。先写语义完整的静态 HTML，再加载 `aether.css` 与 `defer` 经典脚本 `aether.js`。脚本在文档就绪时识别现有结构；页面处理业务事件、提交、数据和主题选择。复制多组代码时同步替换所有 ID 和关联属性。
 
@@ -95,7 +95,7 @@
 
 自绘表面用 `.ae-radius-panel`、`.ae-radius-control` 或 `.ae-radius-micro` 接入相应档位，默认轮廓由页面提供。卡片、按钮、表单控件、`.ae-menu` 与菜单项、`.ae-dialog`、`.ae-table` 和 `[role="tablist"]` 都可逐个选择。圆角只跟随该表面及其装饰，子组件和兄弟组件各自决定。
 
-[空间版对照演示](../platforms/web/index.html#spatial) 使用 `aether.css` 的局部开关。下面的开关只控制这一个侧栏；两个开关由页面处理，初始都可用，呼吸默认关闭。
+[空间版对照演示](../showcase/index.html#spatial) 使用 `aether.css` 的局部开关。下面的开关只控制这一个侧栏；两个开关由页面处理，初始都可用，呼吸默认关闭。
 
 ```html
 <label>透视 <input type="checkbox" class="ae-switch" checked

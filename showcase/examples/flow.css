@@ -1,4 +1,4 @@
-@import "../dist/aether-palettes.css";
+@import "../../platforms/web/dist/aether-palettes.css";
 
 * { box-sizing: border-box; }
 :is(.ae-card.ae-glass, .ae-card, .ae-dialog, .ae-menu, .ae-toast) { --ae-elevation: var(--ae-shadow-directional); }

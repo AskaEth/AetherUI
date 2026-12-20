@@ -10,12 +10,17 @@
 | --- | --- | --- |
 | [foundations/tokens.json](../foundations/tokens.json) | 可转换的语义设计值及语言版本 | 各平台适配者、设计评审 |
 | [设计语言](design-language.md) / [组件行为](components.md) | 用量、组合、状态、可访问性和退化策略 | 设计与开发共同维护 |
-| [platforms/web/dist/](../platforms/web/dist/) | 手写静态分发文件：`aether.css`、`aether.js`、`aether-tokens.css` | Web 页面直接引用 |
-| [platforms/web/index.html](../platforms/web/index.html) 和 `gallery/` | 离线展示、组件用法、基础对照 | 设计评审与接入者 |
-| [platforms/web/examples/](../platforms/web/examples/)（包括 [music-streaming](../platforms/web/examples/music-streaming/index.html)） | 使用公共库的独立产品场景；所有 Web 页面继续共用 `dist/` | 组合验证与应用参考 |
+| [platforms/web/dist/](../platforms/web/dist/) | 手写静态分发文件：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css` 与 `quickstart.html` / `quickstart.en.html` | Web 页面直接引用、发行包 |
+| [showcase/index.html](../showcase/index.html) 和 [showcase/gallery/](../showcase/gallery/) | 离线展示、组件用法、基础对照 | 设计评审与接入者 |
+| [showcase/palettes/](../showcase/palettes/) | 色卡、主题、透明度与圆角预览页 | 设计评审与接入者 |
+| [showcase/examples/](../showcase/examples/)（包括 [music-streaming](../showcase/examples/music-streaming/index.html)） | 使用公共库的独立产品场景；所有 Web 页面继续共用 `platforms/web/dist/` | 组合验证与应用参考 |
 | [根入口](../index.html) 和 [README](../README.md) | 跳转到展示中心、离线接入指南 | 首次使用者 |
 
-仓库历史中的 `start.md` 初稿记录设计来源。现行规范以[柔彩磨砂设计语言](design-language.md)为准，首版采用浏览器原生 HTML、CSS、JavaScript 与本地资源。展示和示例依赖 `dist/`，组件库独立于页面；布局、搜索、主题按钮和业务状态归页面。`file://` 下使用相对路径与经典脚本 `defer`，无需 CDN、`fetch`、模块加载、框架、服务器、Node.js 或任何构建步骤。
+## 源码仓库与发行包边界
+
+源码仓库保留 `showcase/` 用于 GitHub Pages 展示、设计评审与组合验证：组件总览、色卡预览和产品示例都引用 `platforms/web/dist/` 的运行时文件，但不随发行包分发。发行包仅取 `platforms/web/dist/` 中的运行时文件（`aether.css`、`aether-tokens.css`、`aether-palettes.css`、`aether.js`）、快速上手页、[许可证](../LICENSE)与使用说明，不含示例或展示页。根目录 `index.html` 只作为展示入口跳转到 `showcase/index.html`。
+
+仓库历史中的 `start.md` 初稿记录设计来源。现行规范以[柔彩磨砂设计语言](design-language.md)为准，首版采用浏览器原生 HTML、CSS、JavaScript 与本地资源。展示和示例依赖 `platforms/web/dist/`，组件库独立于页面；布局、搜索、主题按钮和业务状态归页面。`file://` 下使用相对路径与经典脚本 `defer`，无需 CDN、`fetch`、模块加载、框架、服务器、Node.js 或任何构建步骤。
 
 ## 设计值如何转换
 
@@ -47,7 +52,7 @@
 - 共享语言与各平台分别使用 `主.次.修订` 版本号。建议标签 `language/v0.1.0`、`web/v0.1.0`；标签按交付单元区分。每次平台发布明确记录平台版本、对应设计语言版本、变更、支持环境、已知差异与迁移步骤。
 - 语义不变的修复升修订号；新增兼容角色或组件升次版本。删除、重命名、改变含义或默认行为需给出旧新对照与迁移期，稳定版升主版本；在 `0.x` 阶段至少升次版本并标明破坏性变更。
 - 共享变更先审查规范和 token，再列出受影响平台，各端按自己的计划采纳。未升级的平台继续声明原有语言版本。比如只修复 Web 菜单定位可发布 `web/v0.1.1`，仍对应 `language/v0.1.0`，其他端无需跟发。
-- 发包前从对应版本检查独立接入、示例、回归结果与[许可证](../LICENSE)。Web 将静态文件原样交付，连同许可与版本说明；若分发完整预览则保留展示和示例的目录关系。回退时整套恢复上一已验证版本，避免混用不同版本的 CSS 与脚本。
+- 发包前从对应版本检查独立接入、回归结果与[许可证](../LICENSE)。Web 发行包仅原样交付 `platforms/web/dist/` 运行时文件、快速上手页、许可与版本说明，不包含 `showcase/` 展示与示例；若另行分发完整源码仓库预览，则保留展示和示例的目录关系。回退时整套恢复上一已验证版本，避免混用不同版本的 CSS 与脚本。
 
 ## Web 首版确认门槛
 
