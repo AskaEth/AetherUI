@@ -31,10 +31,12 @@
       <label>Global corners <select class="ae-select" id="radius"><option value="default">Default</option><option value="subtle" selected>Subtle</option><option value="none">Square</option></select></label>
       <label>Surface <select class="ae-select" id="surface"><option value="solid">Solid</option><option value="mica">Mica</option><option value="frosted" selected>Frosted glass</option><option value="ultra">Ultra-clear glass</option></select></label>
       <label>Transparency <select class="ae-select" id="transparency"><option value="mica" selected>Mica · Default</option><option value="frosted">Frosted</option><option value="ultra">Ultra-clear frosted</option></select></label>
+      <label>Container surface <select class="ae-select" id="container"><option value="off" selected>Off · default</option><option value="on">On</option></select></label>
       <button class="ae-btn" type="button" data-ae-surface="solid" data-ae-transparency="ultra">Local solid override</button>
       <a class="ae-btn" href="./quickstart.html">中文入门</a>
     </div>
     <p><code>data-ae-surface</code> selects solid, mica, frosted glass (default), or ultra-clear glass; <code>data-ae-transparency</code> separately selects mica (default), frosted, or ultra-clear fill levels. Components can override either locally; primary buttons and status surfaces keep their palette colors and opaque text. Reduced-transparency, high-contrast, forced colors and unsupported blur use solid fills.</p>
+    <p><code>data-ae-container="off|on"</code> toggles container surfaces and defaults to <code>off</code>: cards, panels, topbars, bottombars, sidebars, stat cards, lists, path editors, empty states, detail headers, summaries, tables and tablists omit background, blur and shadow unless enabled. Set it on <code>&lt;html&gt;</code> to enable globally, or override per element with <code>on</code>/<code>off</code>; the local value does not inherit through ordinary ancestors. Controls and menu, dialog and toast overlays keep their surfaces.</p>
     <p id="status" role="status"></p>
     <h2 id="entry">Script order and module entry</h2>
     <p>Declare classic scripts in order — <code>aether.js</code>, <code>media/player.js</code>, then each media view script — with <code>defer</code>; they run in document order and finish before <code>DOMContentLoaded</code>. Native <code>&lt;script type="module"&gt;</code> is deferred too, but do not assume it runs before or after classic defer scripts. In a module entry, wait for <code>DOMContentLoaded</code>, then <code>await Aether.ready</code> before calling <code>Aether.media.*</code>.</p>
@@ -80,6 +82,12 @@
       });
       document.getElementById('surface').addEventListener('change', event => {
         document.documentElement.dataset.aeSurface = event.target.value;
+      });
+      const containerSelect = document.getElementById('container');
+      if (new URLSearchParams(location.search).get('container') === 'on') containerSelect.value = 'on';
+      document.documentElement.dataset.aeContainer = containerSelect.value;
+      containerSelect.addEventListener('change', event => {
+        document.documentElement.dataset.aeContainer = event.target.value;
       });
       document.getElementById('status').textContent = 'The chart and code sample are generated locally; no service request is made.';
     });

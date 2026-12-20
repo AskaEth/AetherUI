@@ -22,7 +22,7 @@
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
   </svg>
-  <header class="ae-card ae-glass ae-tint-mist">
+  <header class="ae-card ae-glass ae-tint-mist" data-ae-container="on">
     <div class="wrap bar">
       <a class="brand ae-radius-control" href="index.html"><img src="gallery/mark.svg" alt="" width="37" height="37">Aether UI</a>
       <nav aria-label="主导航">
@@ -31,7 +31,7 @@
         <a class="ae-radius-control" href="#foundations">设计基础</a>
         <a class="ae-radius-control" href="#examples">示例</a>
       </nav>
-      <label class="lookup ae-card ae-tint-mist">
+      <label class="lookup ae-card ae-tint-mist" data-ae-container="on">
         <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
         <input id="query" type="search" placeholder="搜索组件…" aria-label="搜索组件" aria-keyshortcuts="/ Control+k Meta+k" autocomplete="off">
         <kbd class="ae-radius-micro">/</kbd>
@@ -42,7 +42,7 @@
     </div>
   </header>
   <main class="wrap">
-    <div class="hero ae-card ae-glass ae-tint-mist">
+    <div class="hero ae-card ae-glass ae-tint-mist" data-ae-container="on">
       <img class="terrace" src="gallery/terrace.svg" alt="">
       <div class="intro">
         <div class="version">
@@ -76,11 +76,15 @@
           <label class="ae-radius-control"><input type="radio" name="corners" value="none">
             <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16V2H16"/></svg>无圆角</label>
         </div>
+        <label class="containers ae-radius-control" title="切换容器型组件的表面样式（默认关闭）">
+          <input type="checkbox" class="ae-switch" id="container-toggle" role="switch">
+          <span>容器表面</span>
+        </label>
         <button class="tool ae-btn ae-btn-icon ae-tint-mist" data-ae-open="appearance" title="显示设置" aria-label="显示设置"><svg class="icon" aria-hidden="true"><use href="#adjust"/></svg></button>
       </div>
       <noscript>请启用 JavaScript 以查看交互组件。</noscript>
       <div id="results" class="grid"></div>
-      <div id="empty" class="ae-empty-state ae-card ae-tint-mist" hidden>
+      <div id="empty" class="ae-empty-state ae-card ae-tint-mist" data-ae-container="on" hidden>
         <span class="ae-empty-state-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M8 10.5h5"/></svg>
         </span>
@@ -97,12 +101,12 @@
         <button class="ae-btn ae-btn-sm" data-ae-open="appearance"><svg class="icon" aria-hidden="true"><use href="#adjust"/></svg>显示设置</button>
       </div>
       <div class="materials ae-radius-panel">
-        <article class="ae-card" data-ae-surface="solid"><h3>纯色 · Solid</h3><code>data-ae-surface="solid"</code><p>不透明、无模糊，适合高密度文字。</p></article>
-        <article class="ae-card" data-ae-surface="mica"><h3>云母 · Mica</h3><code>data-ae-surface="mica"</code><p>较实的柔和彩底，轻微透出环境色。</p></article>
-        <article class="ae-card" data-ae-surface="frosted"><h3>磨砂玻璃 · Frosted</h3><code>data-ae-surface="frosted"</code><p>默认材质；降低填充不透明度并柔化背景。</p></article>
-        <article class="ae-card" data-ae-surface="ultra"><h3>高透玻璃 · Ultra</h3><code>data-ae-surface="ultra"</code><p>最轻的玻璃填充，保留深度模糊。</p></article>
+        <article class="ae-card" data-ae-surface="solid" data-ae-container="on"><h3>纯色 · Solid</h3><code>data-ae-surface="solid"</code><p>不透明、无模糊，适合高密度文字。</p></article>
+        <article class="ae-card" data-ae-surface="mica" data-ae-container="on"><h3>云母 · Mica</h3><code>data-ae-surface="mica"</code><p>较实的柔和彩底，轻微透出环境色。</p></article>
+        <article class="ae-card" data-ae-surface="frosted" data-ae-container="on"><h3>磨砂玻璃 · Frosted</h3><code>data-ae-surface="frosted"</code><p>默认材质；降低填充不透明度并柔化背景。</p></article>
+        <article class="ae-card" data-ae-surface="ultra" data-ae-container="on"><h3>高透玻璃 · Ultra</h3><code>data-ae-surface="ultra"</code><p>最轻的玻璃填充，保留深度模糊。</p></article>
       </div>
-      <section class="transparency-lab ae-card ae-tint-mist" aria-labelledby="transparency-title">
+      <section class="transparency-lab ae-card ae-tint-mist" data-ae-container="on" aria-labelledby="transparency-title">
         <div class="between">
           <div><h2 id="transparency-title">全局透明度</h2><p>一次切换整页组件表面；局部档位可覆盖全局。</p></div>
           <output id="transparency-value" for="transparency-levels">默认 · 云母</output>
@@ -114,13 +118,13 @@
         </div>
         <p class="transparency-note" id="transparency-note">支持背景模糊时，面填充依次降低；系统减少透明度和强制颜色优先使用实色回退。</p>
         <div class="transparency-stage">
-          <article class="ae-card ae-glass transparency-example" id="transparency-global-sample">
+          <article class="ae-card ae-glass transparency-example" id="transparency-global-sample" data-ae-container="on">
             <h3>跟随全局</h3><p>此卡片和控件继承根级档位。</p>
             <button class="ae-btn ae-btn-primary" type="button">主要操作</button>
             <input class="ae-input" aria-label="全局样例输入" value="全局档位">
             <span class="ae-badge ae-success">已同步</span>
           </article>
-          <article class="ae-card ae-glass transparency-example" id="transparency-local-sample" data-ae-transparency="ultra" data-ae-surface="ultra">
+          <article class="ae-card ae-glass transparency-example" id="transparency-local-sample" data-ae-container="on" data-ae-transparency="ultra" data-ae-surface="ultra">
             <h3>组件局部覆盖</h3>
             <label>本卡片透明档位
               <select class="ae-select" id="transparency-override" aria-label="组件局部透明度">
@@ -153,36 +157,36 @@
     </section>
     <section id="examples" aria-label="产品示例" hidden>
       <div class="grid">
-        <a class="ae-card ae-glass ae-tint-mist example" href="examples/dashboard.html">
+        <a class="ae-card ae-glass ae-tint-mist example" data-ae-container="on" href="examples/dashboard.html">
           <div class="thumbnail ae-radius-control chart" aria-hidden="true"><b>25:00</b><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i></div>
           <h2>今日工作台<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
           <p>用悬浮工具栏控制计时，查看任务与趋势。</p>
         </a>
-        <a class="ae-card ae-glass ae-tint-mist example" href="examples/settings.html">
+        <a class="ae-card ae-glass ae-tint-mist example" data-ae-container="on" href="examples/settings.html">
           <div class="thumbnail ae-radius-control preferences" aria-hidden="true"><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i></div>
           <h2>偏好设置<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
           <p>设置专注目标，在透视侧栏预览计划。</p>
         </a>
-        <a class="ae-card ae-glass ae-tint-mist example" href="examples/landing.html">
+        <a class="ae-card ae-glass ae-tint-mist example" data-ae-container="on" href="examples/landing.html">
           <div class="thumbnail ae-radius-control" aria-hidden="true"><img src="gallery/mark.svg" width="64" height="64" alt="">Aether Flow</div>
           <h2>品牌落地页<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
           <p>试用空间卡片，了解专注流程。</p>
         </a>
-        <a class="ae-card ae-glass ae-tint-mist example" href="examples/music-streaming/index.html">
+        <a class="ae-card ae-glass ae-tint-mist example" data-ae-container="on" href="examples/music-streaming/index.html">
           <div class="thumbnail ae-radius-control" aria-hidden="true">
             <svg class="icon" viewBox="0 0 24 24"><path d="M8 17V5l13-3v13M8 9l13-3"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg>Aether Music
           </div>
           <h2>本地听音室<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
           <p>选择本地音乐，查看播放队列和歌词。</p>
         </a>
-        <a class="ae-card ae-glass ae-tint-mist example" href="examples/timed-text.html">
+        <a class="ae-card ae-glass ae-tint-mist example" data-ae-container="on" href="examples/timed-text.html">
           <div class="thumbnail ae-radius-control" aria-hidden="true">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h12"/></svg>Async Lyrics
           </div>
           <h2>异步歌词热更新<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
           <p>歌词异步到达后经 <code>updateTrack</code> 热更新，展示空状态、纯文本与同步歌词。</p>
         </a>
-        <a class="ae-card ae-glass ae-tint-mist example" id="pulse" href="examples/monitoring.html">
+        <a class="ae-card ae-glass ae-tint-mist example" data-ae-container="on" id="pulse" href="examples/monitoring.html">
           <div class="thumbnail ae-radius-control" aria-hidden="true">
             <svg width="62" height="48" viewBox="0 0 62 48" fill="none" stroke="var(--ae-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 25h12l8-19 11 36 8-23 6 6h11"/>
@@ -191,7 +195,7 @@
           <h2>服务监控<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
           <p>对比接口响应时间，回看模拟数据并复制图表代码。</p>
         </a>
-        <a class="ae-card ae-glass ae-tint-mist example" href="examples/index.html">
+        <a class="ae-card ae-glass ae-tint-mist example" data-ae-container="on" href="examples/index.html">
           <div class="thumbnail ae-radius-control" aria-hidden="true">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Canonical Examples
           </div>

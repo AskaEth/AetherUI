@@ -22,7 +22,7 @@
   <script src="timed-text-demo.js" defer></script>
 </head>
 <body>
-  <header class="ae-card ae-glass ae-tint-mist bar">
+  <header class="ae-card ae-glass ae-tint-mist bar" data-ae-container="on">
     <a class="brand ae-radius-control" href="index.html"><img src="../gallery/mark.svg" alt="" width="36" height="36">Aether Examples</a>
     <nav aria-label="示例导航">
       <a class="ae-radius-control" href="index.html">示例索引</a>
@@ -51,7 +51,7 @@
           <div id="lyrics"></div>
         </div>
       </div>
-      <aside class="ae-card ae-glass ae-tint-mist lyrics-side" aria-labelledby="flow-title">
+      <aside class="ae-card ae-glass ae-tint-mist lyrics-side" data-ae-container="on" aria-labelledby="flow-title">
         <h2 id="flow-title">演示流程</h2>
         <ol class="lyrics-steps">
           <li>「潮汐之门」初始没有歌词，面板显示空状态；约 1.4 秒后异步歌词到达，经 <code>updateTrack</code> 热更新为同步歌词。</li>

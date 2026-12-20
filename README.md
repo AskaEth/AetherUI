@@ -50,7 +50,7 @@ import '@askaeth/aether-ui/aether.js';
   </style>
 </head>
 <body>
-  <main class="ae-card">
+  <main class="ae-card" data-ae-container="on">
     <h1>今日专注</h1>
     <p>已完成 3 轮，共 75 分钟。</p>
     <button type="button" class="ae-btn ae-btn-primary" data-ae-open="info">查看说明</button>
@@ -74,8 +74,21 @@ import '@askaeth/aether-ui/aether.js';
 | `data-ae-density` | `compact`、`comfortable`（默认）、`spacious` |
 | `data-ae-transparency` | `mica`（默认云母）、`frosted`（半透明磨砂）、`ultra`（超高透明磨砂）；组件可局部覆盖。`reduced` 为独立无障碍实色回退，优先于视觉档位和局部覆盖 |
 | `data-ae-surface` | `solid`、`mica`、`frosted`（默认）、`ultra`；组件可局部覆盖，嵌套表面自动柔色区分 |
+| `data-ae-container` | `off`（默认）、`on`；仅作用于容器型组件自身，局部设置优先且不从普通祖先继承 |
 
-`.ae-card` 默认磨砂。`data-ae-surface` 选择纯色、云母、磨砂或高透玻璃，并通过同名组件属性覆盖；默认磨砂在浅/深主题下的材质 opacity 为 0.40 / 0.52。嵌套表面最多三层，依次混入 Mist、Iris、Peach 邻近色并逐层提高背景不透明度；文字、图标和控件保持自身不透明。`data-ae-transparency` 是独立的透明档位，与 surface 材质叠加；`reduced`、系统减少透明度/高对比偏好、强制颜色或浏览器不支持背景模糊时优先使用实色无模糊回退。Surface 只控制填充和背景模糊，屏幕空间折射属于独立设计轴。带底色的按钮、开关、滑块、进度条与状态提示会透出环境色；给卡片加 `.ae-tint-peach` 可将主染色换成淡桃，其他可选色是 `.ae-tint-iris`、`.ae-tint-mist`、`.ae-tint-mint`。
+`.ae-card` 在容器表面开启后默认磨砂（容器表面开关默认关闭，见下段）。`data-ae-surface` 选择纯色、云母、磨砂或高透玻璃，并通过同名组件属性覆盖；默认磨砂在浅/深主题下的材质 opacity 为 0.40 / 0.52。嵌套表面最多三层，依次混入 Mist、Iris、Peach 邻近色并逐层提高背景不透明度；文字、图标和控件保持自身不透明。`data-ae-transparency` 是独立的透明档位，与 surface 材质叠加；`reduced`、系统减少透明度/高对比偏好、强制颜色或浏览器不支持背景模糊时优先使用实色无模糊回退。Surface 只控制填充和背景模糊，屏幕空间折射属于独立设计轴。
+
+容器表面由 `data-ae-container` 控制，默认 `off`：关闭 `.ae-card`、`.ae-content-panel`、`.ae-topbar`、`.ae-bottombar`、`.ae-sidebar`、`.ae-stat`、`.ae-list`、`.ae-path-editor`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary`、`.ae-table` 与 `.ae-tabs [role="tablist"]` 的背景、渐变、背景模糊与阴影（表格表头/行填充及空间版 `.ae-spatial-panel.ae-card` 的背景伪元素同步透明）。在 `<html>` 上设置 `data-ae-container="on"` 可全局启用；单元素可设 `data-ae-container="on"` 或 `"off"` 局部覆盖，且只作用于该元素自身、不向普通子元素继承。按钮、输入、选择、开关、滑块、徽标、提示条等控件及菜单、对话框、Toast 浮层保持表面。容器开关只决定是否绘制外壳，不改变 `data-ae-surface`、`data-ae-transparency`、`data-ae-radius` 与色卡规则；由脚本生成的图表、代码卡片与媒体卡片按根级开关决定。
+
+```html
+<article class="ae-card">默认 off：无容器表面</article>
+<article class="ae-card" data-ae-container="on">局部开启的可见卡片
+  <ul class="ae-list">内部列表保持默认 off</ul>
+</article>
+<!-- 或 <html data-ae-container="on"> 全局开启，再用 <section class="ae-card" data-ae-container="off"> 个别关闭 -->
+```
+
+带底色的按钮、开关、滑块、进度条与状态提示会透出环境色；给卡片加 `.ae-tint-peach` 可将主染色换成淡桃，其他可选色是 `.ae-tint-iris`、`.ae-tint-mist`、`.ae-tint-mint`。
 
 ## 可选的空间版与逐元素圆角
 
@@ -83,7 +96,7 @@ import '@askaeth/aether-ui/aether.js';
 
 ```html
 <div class="ae-spatial-scene" data-ae-spatial="on" style="max-width:20rem;margin:2rem auto">
-  <article class="ae-card ae-spatial-panel ae-tint-mist" data-ae-pose="card" data-ae-radius="subtle">
+  <article class="ae-card ae-spatial-panel ae-tint-mist" data-ae-container="on" data-ae-pose="card" data-ae-radius="subtle">
     <h2 data-ae-depth="far">今日专注</h2>
     <label data-ae-depth="near" style="display:block">目标（分钟）
       <input class="ae-input" type="number" value="45" data-ae-radius="none">

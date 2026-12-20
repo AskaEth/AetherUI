@@ -88,6 +88,13 @@ p { color: var(--ae-muted); }
 }
 .corners .icon { width: 15px; height: 15px; stroke-linejoin: miter; }
 .corners input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.containers {
+  display: flex; flex-shrink: 0; align-items: center; gap: 8px;
+  padding-inline: 10px; min-height: 40px; border-radius: var(--ae-radius-md);
+  color: var(--ae-muted); font-size: 14px; cursor: pointer;
+}
+.containers .ae-switch { flex-shrink: 0; }
+.containers:has(:checked) { color: var(--ae-accent); font-weight: 680; }
 .corners label:hover { color: var(--ae-accent); }
 .corners label:has(:checked), .filters button[aria-pressed="true"] {
   color: var(--ae-accent); font-weight: 680;
@@ -235,13 +242,15 @@ footer { padding-block: 42px; text-align: center; font-size: 13px; color: var(--
 @media (max-width: 1080px) {
   .filters button { padding-inline: 9px; }
   .corners label { padding-inline: 7px; }
+  .containers { padding-inline: 7px; }
 }
 @media (max-width: 980px) {
   #components .controls { flex-wrap: wrap; gap: 10px; }
   .filters, #spatial-guide { width: 100%; }
   .corners { margin-right: auto; }
-  #count { order: 1; }
-  #components .controls > .tool { order: 2; }
+  .containers { order: 1; margin-right: auto; }
+  #count { order: 2; }
+  #components .controls > .tool { order: 3; }
 }
 @media (max-width: 920px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

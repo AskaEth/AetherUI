@@ -59,7 +59,7 @@
 ## 表面与动作
 
 ```html
-<article class="ae-card ae-tint-mist">
+<article class="ae-card ae-tint-mist" data-ae-container="on">
   <h2>今日专注</h2>
   <button type="button" class="ae-btn ae-btn-primary">开始专注</button>
   <button type="button" class="ae-btn">修改目标</button>
@@ -67,7 +67,7 @@
 ```
 
 - 按钮由浅色斜切面提示方向；开关与滑块用柔角短板，徽标用紧凑矩形。标签页选中时同时显示短光带、强调色和 `aria-selected="true"`，键盘焦点仍由清晰轮廓标明。
-- 全局在 `<html>` 设置 `data-ae-surface="solid|mica|frosted|ultra"`；省略时默认 `frosted`。卡片、按钮、输入控件、状态提示、表格、标签页、菜单、对话框、Toast、图表与代码卡片都读取此模式。单个绘制表面的组件可设置同名属性覆盖根级模式，移除局部属性后恢复跟随。
+- 全局在 `<html>` 设置 `data-ae-surface="solid|mica|frosted|ultra"`；省略时默认 `frosted`。卡片、按钮、输入控件、状态提示、表格、标签页、菜单、对话框、Toast、图表与代码卡片都读取此模式。单个绘制表面的组件可设置同名属性覆盖根级模式，移除局部属性后恢复跟随。容器型组件另受 `data-ae-container` 容器表面开关控制（默认关闭，见「容器表面开关」）。
 - `solid` 为纯色无模糊；`mica` 为云母质感（浅/深色材质 alpha 基准 0.84 / 0.88，模糊 10px）；`frosted` 为默认磨砂（浅/深色材质 alpha 基准 0.40 / 0.52，模糊 20px）；`ultra` 为高透玻璃（浅/深色材质 alpha 基准 0.18 / 0.30，模糊 28px）。Surface fill 与 `data-ae-transparency` 的普通透明档位组合；`data-ae-transparency="reduced"`、系统减少透明度、高对比及强制颜色仍优先回退到不透明样式。
 - 嵌套表面最多自动区分 3 层：每层相对父表面混入 Mist / Iris / Peach 邻近色（12% / 18% / 22%），并按材质逐层提高背景不透明度，封顶 100%。文字、图标和控件本身不降低不透明度；带显式 `data-ae-surface` 的子表面跳过自动材质层级。
 - 表面模式只控制底色与背景模糊；屏幕空间折射属于独立设计轴。旧 `.ae-soft`、`.ae-glass`、`.ae-solid` 仍可用于表达底色或阴影意图。卡片内用独立按钮执行动作，跳转使用真实链接。
@@ -105,7 +105,7 @@
 
 ```html
 <html data-ae-transparency="frosted">
-  <article class="ae-card">
+  <article class="ae-card" data-ae-container="on">
     <button class="ae-btn">跟随全局：半透明磨砂</button>
     <input class="ae-input" data-ae-transparency="ultra" aria-label="局部超高透明输入">
   </article>
@@ -114,13 +114,34 @@
 
 任意组件表面可用相同的 `data-ae-transparency` 属性并选择 `mica`、`frosted` 或 `ultra` 显式覆盖根级值；移除后恢复跟随。新增的 `.ae-stat`、`.ae-list`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary`、`.ae-drawer`、`.ae-table` 与 `dist/media/` 媒体卡片同样读取这一档位，并共用减少透明度与高对比实色回退。`data-ae-transparency="reduced"` 是独立的无障碍安全回退：它优先于视觉档位和组件局部覆盖。系统 `prefers-reduced-transparency: reduce`、高对比偏好、强制颜色模式，或缺少背景模糊/颜色混合支持时，也使用实色背景；强制颜色由系统配色接管。减少透明度时仍保留状态标记和可见键盘焦点。
 
+## 容器表面开关
+
+容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-container` 控制，默认 `off`。关闭时下列容器不再绘制外壳表面：`.ae-card`、`.ae-content-panel`、`.ae-topbar`、`.ae-bottombar`、`.ae-sidebar`、`.ae-stat`、`.ae-list`、`.ae-path-editor`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary`、`.ae-table` 与 `.ae-tabs [role="tablist"]`；其中 `.ae-table` 的表头与行填充同时透明，空间版 `.ae-spatial-panel.ae-card` 的背景伪元素也透明。按钮、输入框、选择框、开关、滑块、徽标、提示条等控件，以及 `.ae-menu`、`.ae-dialog`、`.ae-toast` 浮层保持自身表面，不受开关影响。
+
+在 `<html>` 上设置 `data-ae-container="on"` 可全局启用；单元素上的 `data-ae-container="on"` / `off` 局部覆盖根级设置。该属性只作用于命中容器类或角色的元素自身，不从普通祖先继承：结构卡片可局部 `on`，其内部列表、表格、标签栏等仍保持默认 `off`。容器开关只决定是否绘制容器外壳；开启后，局部或全局的 `data-ae-surface`（材质与背景模糊）、`data-ae-transparency`（透明度档与实色回退）、`data-ae-radius`（圆角）与色卡继续生效，减少透明度、高对比与强制颜色回退也不变。由脚本生成的 `.ae-card`（图表卡片、代码卡片、媒体组件卡片）同样按根级开关决定；需要全局显示时启用根级 `on`，静态结构卡片则可在元素上局部开启。
+
+```html
+<!-- 默认关闭：容器不绘制背景、模糊与阴影 -->
+<article class="ae-card">…</article>
+
+<!-- 局部开启结构卡片；内部列表、表格等容器保持默认 off -->
+<article class="ae-card" data-ae-container="on">
+  <ul class="ae-list">…</ul>
+</article>
+
+<!-- 全局开启；单个容器可用 off 再关闭 -->
+<html data-ae-container="on">
+  <section class="ae-card" data-ae-container="off">…</section>
+</html>
+```
+
 ## 局部圆角与 Spatial 2D
 
 在 `<html data-ae-radius="subtle">` 选择全局等级。`default` 为大圆角，`subtle` 为小圆角，`none` 为直角；面板 / 普通控件 / 微型元素在 subtle 档分别取 10 / 6 / 3 px，none 档取 0。单行输入框和选择器将 default 档呈现为胶囊、subtle 档呈现为 6 px 圆角矩形、none 档呈现为矩形；多行文本域在 default 档使用圆角矩形（不使用胶囊），subtle 为 6 px 小圆角矩形，none 为直角矩形。表格本体、表头首行与末行的四个外角共同继承当前表格圆角，避免主题色单元格覆盖角部。省略根属性时全局为 `default`。给绘制表面的控件单独标记 `data-ae-radius` 即可优先采用局部等级，包括显式 `default`；移除后立即恢复跟随。动态添加的控件、对话框和轻提示也遵循这一规则。
 
 ```html
 <!-- 全局为 subtle 时：外卡直角，内嵌按钮 6px，输入框覆盖为胶囊 -->
-<article class="ae-card" data-ae-radius="none">
+<article class="ae-card" data-ae-container="on" data-ae-radius="none">
   <label>任务<input class="ae-input" data-ae-radius="default"></label>
   <button class="ae-btn" type="button">保存</button>
 </article>
@@ -136,7 +157,7 @@
 <label>呼吸浮动 <input type="checkbox" class="ae-switch"
   onchange="document.getElementById('plan-scene').dataset.aeBreathe = this.checked ? 'on' : 'off'"></label>
 <div id="plan-scene" class="ae-spatial-scene" data-ae-spatial="on" style="max-width:20rem;margin:2rem auto">
-  <aside class="ae-card ae-tint-mist ae-spatial-panel" data-ae-pose="sidebar" data-ae-radius="subtle">
+  <aside class="ae-card ae-tint-mist ae-spatial-panel" data-ae-container="on" data-ae-pose="sidebar" data-ae-radius="subtle">
     <h2 data-ae-depth="far">今日计划</h2>
     <label>目标（分钟）<input class="ae-input" type="number" value="45"></label>
     <nav data-ae-depth="near" aria-label="计划操作" style="margin-top:1rem">
@@ -153,10 +174,10 @@
 
 ## 布局外壳 Topbar / Bottombar / Sidebar
 
-常规 2D 页面使用 `.ae-topbar`、`.ae-bottombar` 与 `.ae-sidebar` 搭建顶栏、底栏和纵向侧栏。三者直接继承 Aether 磨砂表面：默认读取当前 `data-ae-surface` 与 `data-ae-transparency`，支持 `.ae-glass`、`.ae-soft`、`.ae-solid` 和 `.ae-tint-*`，并复用全局或局部 `data-ae-radius`、嵌套表面分层、减少透明度、高对比/强制颜色与减少动效回退。它们不绘制实线边框或内阴影，只保留单方向柔和外投影。
+常规 2D 页面使用 `.ae-topbar`、`.ae-bottombar` 与 `.ae-sidebar` 搭建顶栏、底栏和纵向侧栏。三者在容器表面开启时（根级或元素级 `data-ae-container="on"`；默认 `off` 不绘制表面）直接继承 Aether 磨砂表面：读取当前 `data-ae-surface` 与 `data-ae-transparency`，支持 `.ae-glass`、`.ae-soft`、`.ae-solid` 和 `.ae-tint-*`，并复用全局或局部 `data-ae-radius`、嵌套表面分层、减少透明度、高对比/强制颜色与减少动效回退。它们不绘制实线边框或内阴影，只保留单方向柔和外投影。
 
 ```html
-<header class="ae-topbar" style="justify-content:space-between">
+<header class="ae-topbar" data-ae-container="on" style="justify-content:space-between">
   <a class="ae-btn ae-btn-ghost" href="#home">Aether</a>
   <nav aria-label="主导航" style="display:flex;flex-wrap:wrap;gap:4px">
     <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#components" aria-current="page">组件</a>
@@ -167,7 +188,7 @@
   </label>
 </header>
 <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px">
-  <aside class="ae-sidebar" aria-label="工作区侧栏" style="--ae-sidebar-width:240px">
+  <aside class="ae-sidebar" data-ae-container="on" aria-label="工作区侧栏" style="--ae-sidebar-width:240px">
     <strong>归雨工作区</strong>
     <nav aria-label="侧栏导航" style="display:grid;gap:6px">
       <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#components" aria-current="page" style="justify-content:flex-start">概览</a>
@@ -179,7 +200,7 @@
   </aside>
   <main id="home">页面内容</main>
 </div>
-<footer class="ae-bottombar" style="justify-content:space-between">
+<footer class="ae-bottombar" data-ae-container="on" style="justify-content:space-between">
   <span>3 项待办</span>
   <button class="ae-btn ae-btn-primary ae-btn-sm" type="button">同步</button>
 </footer>
@@ -188,7 +209,7 @@
 - 语义标签：页级顶栏用 `<header class="ae-topbar">`，底栏用 `<footer class="ae-bottombar">`，侧栏用 `<aside class="ae-sidebar">` 并在内部给 `<nav>` 命名（如 `aria-label="主导航"` / `aria-label="侧栏导航"`）。导航项使用真实 `<a href>`，操作使用 `<button>`，开关使用原生 `<input class="ae-switch" type="checkbox" role="switch">` 并保留可见标签或 `aria-label`；当前页链接用 `aria-current="page"`。同一页面避免出现多个未命名的同角色地标，地标内的 `<header>` 不要重复声明 `role="banner"`。
 - 顶栏与底栏：`.ae-topbar` / `.ae-bottombar` 为横向 flex，默认 `flex-wrap: wrap`、居中、`gap: 12px`、`width: 100%`、最小高度 56px；直接子项允许收缩并限制在容器宽度内，长文本自动换行，窄屏不会横向溢出。两者默认 `position: sticky`（顶栏 `top: 0`、底栏 `bottom: 0`，层级 20）；加 `data-ae-sticky="off"` 改为静态，添加 `.ae-topbar-fixed` / `.ae-bottombar-fixed` 改为横向铺满视口的固定栏（层级 30，可配合页面内边距使用）。上下左右内边距与 `env(safe-area-inset-*)` 取最大值，适配刘海与圆角屏幕。间距、内边距、最小高度、偏移与层级可用 `--ae-topbar-gap`、`--ae-topbar-padding-block`、`--ae-topbar-padding-inline`、`--ae-topbar-min-height`、`--ae-topbar-top`、`--ae-topbar-z`（底栏对应 `--ae-bottombar-*`）局部覆盖。
 - 侧边栏：`.ae-sidebar` 为纵向 flex，默认宽度 `264px`、`max-width: 100%`、`max-height: 100dvh`、`overflow-y: auto` 且 `overscroll-behavior: contain`；内容超高时在自身内部滚动，不把整页拉宽。使用 `--ae-sidebar-width`、`--ae-sidebar-max-width`、`--ae-sidebar-max-height`、`--ae-sidebar-gap` 与 `--ae-sidebar-padding-block` / `--ae-sidebar-padding-inline` 调整宽度、最大尺寸、间距与内边距。720px 以下自动改为全宽、取消最大高度与内部滚动并解除固定宽度，按正常文档流堆叠。
-- 表面与无障碍：三者默认使用磨砂玻璃表面，与新增的 `.ae-stat`、`.ae-list`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary` 及媒体组件一致；可在根级或单个组件上用 `data-ae-surface="solid|mica|frosted|ultra"`、`data-ae-transparency="mica|frosted|ultra"`、`data-ae-radius="default|subtle|none"` 及色卡 `data-ae-palette` 控制；移除局部属性即恢复跟随全局。`data-ae-transparency="reduced"`、系统减少透明度、高对比、强制颜色以及缺少背景模糊支持时回退为实色表面与清晰系统轮廓；`prefers-reduced-motion: reduce` 下不产生额外位移或动画。键盘焦点沿用强调色虚线轮廓与单方向短投影，按 DOM 顺序在链接、按钮和开关间移动；为固定或粘性栏预留 `scroll-padding`，避免焦点被遮挡。固定高度产生内部滚动时，可为滚动区域补充可聚焦名称，或保证内部控件可键盘滚动且不被裁切。
+- 表面与无障碍：容器表面开启后三者使用磨砂玻璃表面（默认 `data-ae-container` 关闭时不绘制容器表面），与新增的 `.ae-stat`、`.ae-list`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary` 及媒体组件一致；可在根级或单个组件上用 `data-ae-surface="solid|mica|frosted|ultra"`、`data-ae-transparency="mica|frosted|ultra"`、`data-ae-radius="default|subtle|none"` 及色卡 `data-ae-palette` 控制；移除局部属性即恢复跟随全局。`data-ae-transparency="reduced"`、系统减少透明度、高对比、强制颜色以及缺少背景模糊支持时回退为实色表面与清晰系统轮廓；`prefers-reduced-motion: reduce` 下不产生额外位移或动画。键盘焦点沿用强调色虚线轮廓与单方向短投影，按 DOM 顺序在链接、按钮和开关间移动；为固定或粘性栏预留 `scroll-padding`，避免焦点被遮挡。固定高度产生内部滚动时，可为滚动区域补充可聚焦名称，或保证内部控件可键盘滚动且不被裁切。
 - 与 Spatial 2D 的关系：空间版演示继续使用 `.ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel[data-ae-pose="sidebar|dock|card"]` 与 `.ae-card`，原有透视、呼吸和层深行为不受影响。常规 `.ae-topbar` / `.ae-bottombar` / `.ae-sidebar` 是平面布局外壳，可与空间版组件同页共存；不要把 `.ae-sidebar` 与 `.ae-spatial-panel` 或 `data-ae-pose` 加在同一元素上，空间姿态面板请继续使用 `.ae-card.ae-spatial-panel`。
 
 ## 抽屉 Drawer
@@ -203,7 +224,7 @@
     <button type="button" class="ae-btn ae-btn-icon ae-btn-ghost" data-ae-close aria-label="关闭队列">×</button>
   </header>
   <div class="ae-drawer-body">
-    <ul class="ae-list"><li><button type="button" class="ae-list-item">曲目一</button></li></ul>
+    <ul class="ae-list" data-ae-container="on"><li><button type="button" class="ae-list-item">曲目一</button></li></ul>
   </div>
   <footer class="ae-drawer-footer"><button type="button" class="ae-btn" data-ae-close>完成</button></footer>
 </dialog>
@@ -216,7 +237,7 @@
 `.ae-list` / `.ae-list-item` 用于曲目、播放列表、媒体库条目等通用列表；可放在 `ul` 中，也可直接使用 `<button>` 或 `<a>` 作为行。当前项用 `aria-current` 或 `aria-selected="true"`，悬停与选中显示强调条和柔和磨砂底，禁用项降低对比度。行内可组合 `.ae-list-item-leading`、`.ae-list-item-body`（含 `.ae-list-item-title` 与 `.ae-list-item-meta`）和 `.ae-list-item-trailing`。
 
 ```html
-<ul class="ae-list">
+<ul class="ae-list" data-ae-container="on">
   <li>
     <button type="button" class="ae-list-item" aria-current="true">
       <span class="ae-list-item-leading" aria-hidden="true">♪</span>
@@ -230,11 +251,11 @@
 </ul>
 ```
 
-`.ae-table` 数据表放在可聚焦滚动容器 `.ae-data-scroll` 中，长表或窄屏保持列关系与滚动可达（`max-height: 24rem`，内部可滚动，建议 `tabindex="0"`、`role="region"` 与 `aria-label`）。图表与代码卡片也复用 `.ae-data-scroll` 作为横向或完整数据滚动区。表格圆角随全局或局部 `data-ae-radius` 同步到表头与末行外角，表头、斑马行和悬停背景读取当前表面与透明档位。
+`.ae-table` 数据表放在可聚焦滚动容器 `.ae-data-scroll` 中，长表或窄屏保持列关系与滚动可达（`max-height: 24rem`，内部可滚动，建议 `tabindex="0"`、`role="region"` 与 `aria-label`）。图表与代码卡片也复用 `.ae-data-scroll` 作为横向或完整数据滚动区。表格圆角随全局或局部 `data-ae-radius` 同步到表头与末行外角，表头、斑马行和悬停背景读取当前表面与透明档位；表头与行填充仅在容器表面开启时绘制（见「容器表面开关」）。
 
 ```html
 <div class="ae-data-scroll" tabindex="0" role="region" aria-label="用户表格">
-  <table class="ae-table">
+  <table class="ae-table" data-ae-container="on">
     <caption>用户与角色</caption>
     <thead><tr><th scope="col">名称</th><th scope="col">角色</th></tr></thead>
     <tbody><tr><th scope="row">林澄</th><td><span class="ae-badge ae-success">管理员</span></td></tr></tbody>
@@ -275,7 +296,7 @@
 `.ae-path-editor` 与 `Aether.pathListEditor(host, options)` 提供通用的路径/集合列表编辑：输入框添加（Enter 或「添加」按钮）、逐行行内编辑（保存/取消，Enter 保存、Escape 取消）、逐行移除、禁用、空状态提示与读屏状态播报。`CollectionEditor` 为文档别名，`Aether.collectionEditor` 指向同一工厂。组件不绑定具体内容类型，可用于扫描目录、收藏路径、白名单或任意字符串集合。
 
 ```html
-<div id="paths" class="ae-tint-mist"></div>
+<div id="paths" class="ae-tint-mist" data-ae-container="on"></div>
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     const editor = Aether.pathListEditor(document.getElementById('paths'), {
@@ -296,10 +317,10 @@
 
 ## 详情头图 DetailHeader 与摘要 Summary
 
-`.ae-detail-header` 组合封面、眉标、标题、描述、元信息与操作，用于专辑、艺人或媒体详情的头图区域；窄屏自动折排并缩小封面。`.ae-detail-cover` 承载图片或装饰性占位 SVG（如折叠玻璃棱面/方砖折面，装饰层加 `aria-hidden="true"`，用 `currentColor` 与透明度适配主题和色卡），`.ae-detail-content` 包裹 `.ae-detail-eyebrow`、`.ae-detail-title`、`.ae-detail-description`、`.ae-detail-meta`（`ul`）与 `.ae-detail-actions`。头图继承磨砂表面、染色、圆角与透明度档位，焦点和交互按钮沿用全局样式。
+`.ae-detail-header` 组合封面、眉标、标题、描述、元信息与操作，用于专辑、艺人或媒体详情的头图区域；窄屏自动折排并缩小封面。`.ae-detail-cover` 承载图片或装饰性占位 SVG（如折叠玻璃棱面/方砖折面，装饰层加 `aria-hidden="true"`，用 `currentColor` 与透明度适配主题和色卡），`.ae-detail-content` 包裹 `.ae-detail-eyebrow`、`.ae-detail-title`、`.ae-detail-description`、`.ae-detail-meta`（`ul`）与 `.ae-detail-actions`。头图在容器表面开启后继承磨砂表面、染色、圆角与透明度档位，焦点和交互按钮沿用全局样式。
 
 ```html
-<header class="ae-detail-header ae-tint-mist">
+<header class="ae-detail-header ae-tint-mist" data-ae-container="on">
   <div class="ae-detail-cover"><img src="./art/cover.svg" alt="专辑封面"></div>
   <div class="ae-detail-content">
     <p class="ae-detail-eyebrow">专辑</p>
@@ -314,7 +335,7 @@
 `.ae-summary` 用于扫描结果等键值摘要：`.ae-summary-header` 放标题与说明，`.ae-summary-list` / `.ae-summary-grid` 放 `.ae-summary-item`（`.ae-summary-key` + `.ae-summary-value`，可附 `.ae-summary-meta`），或使用 `.ae-summary-rows` / `.ae-summary-row` 展示逐行汇总。数值可加 `.ae-success` / `.ae-warning` / `.ae-danger` 语义色。
 
 ```html
-<section class="ae-summary" aria-labelledby="scan-summary-title">
+<section class="ae-summary" data-ae-container="on" aria-labelledby="scan-summary-title">
   <header class="ae-summary-header">
     <h2 class="ae-summary-title" id="scan-summary-title">扫描结果摘要</h2>
     <p class="ae-summary-note">刚刚完成</p>
@@ -331,7 +352,7 @@
 `.ae-stat` 是管理统计卡片（MetricCard / StatCard）：`.ae-stat-header` 放 `.ae-stat-label` 与 `.ae-stat-trend`（可加 `.ae-success` / `.ae-warning` / `.ae-danger`），数值用 `.ae-stat-value`，辅文用 `.ae-stat-meta` 或 `.ae-stat-footer`。它与 `.ae-card` 共用表面、圆角、透明度和嵌套分层规则。
 
 ```html
-<article class="ae-stat">
+<article class="ae-stat" data-ae-container="on">
   <div class="ae-stat-header">
     <span class="ae-stat-label">曲目总数</span>
     <span class="ae-stat-trend ae-success">+12</span>
@@ -344,7 +365,7 @@
 `.ae-empty-state` 用于空状态与错误状态：`.ae-empty-state-icon`、`.ae-empty-state-title`、`.ae-empty-state-description` 与 `.ae-empty-state-actions` 组成完整反馈；加 `.ae-danger` 并以 `role="alert"` 标记错误状态，加 `.ae-success` / `.ae-warning` 改变图标语义色。错误时保留输入与重试入口，空状态说明下一步。
 
 ```html
-<section class="ae-empty-state ae-danger" role="alert">
+<section class="ae-empty-state ae-danger" data-ae-container="on" role="alert">
   <span class="ae-empty-state-icon" aria-hidden="true">!</span>
   <h2 class="ae-empty-state-title">媒体库不可用</h2>
   <p class="ae-empty-state-description">请检查目录路径或权限后重试。</p>
@@ -430,10 +451,10 @@
 
 ## 内容面板 ContentPanel
 
-`.ae-content-panel` 是通用内容/文本面板容器，可单独使用（自带磨砂表面、圆角、透明度与嵌套分层，规则与 `.ae-card` 一致），也可与 `.ae-card` 组合。通过 `data-ae-align="left|center|right"` 切换内部标题、正文与操作的对齐方式；省略时等同 `left`。可选的 `.ae-content-panel-title`、`.ae-content-panel-body` 与 `.ae-content-panel-actions` 分别约束标题、正文与操作行，操作行会随面板对齐到起始、居中或末尾。
+`.ae-content-panel` 是通用内容/文本面板容器，可单独使用（容器表面开启时自带磨砂表面、圆角、透明度与嵌套分层，规则与 `.ae-card` 一致；`data-ae-container` 默认关闭），也可与 `.ae-card` 组合。通过 `data-ae-align="left|center|right"` 切换内部标题、正文与操作的对齐方式；省略时等同 `left`。可选的 `.ae-content-panel-title`、`.ae-content-panel-body` 与 `.ae-content-panel-actions` 分别约束标题、正文与操作行，操作行会随面板对齐到起始、居中或末尾。
 
 ```html
-<section class="ae-content-panel ae-card ae-tint-mist" data-ae-align="center">
+<section class="ae-content-panel ae-card ae-tint-mist" data-ae-container="on" data-ae-align="center">
   <small>歌词</small>
   <h3 class="ae-content-panel-title">山路变得柔软</h3>
   <p class="ae-content-panel-body">雨落在松针上，沿溪寻一盏灯。</p>
@@ -496,9 +517,9 @@
 - **导航钩子**：提供 `trackHref(track)` 时，封面与曲目信息渲染为语义 `<a href>`（优先于 `onOpenTrack`）；仅提供 `onOpenTrack(track)` 时渲染为 `<button type="button">`。两种模式均支持键盘激活与读屏，`aria-label` 含当前曲目名；无当前条目时按钮禁用、链接移除 `href` 并设 `aria-disabled="true"`。宿主无需在挂载后查询内部 class。
 - **相邻槽位组合**：播放队列或详情入口仍可由宿主在自己的容器/相邻插槽中放置语义按钮或链接并自行绑定，再把同一个播放器 `player` 传给 `mountTransport`。
 - **安全区与定位**：组件自身不设置固定定位；宿主定位时处理安全区，例如底部导航上方使用 `padding-block-end: env(safe-area-inset-bottom)` 或 `bottom: calc(env(safe-area-inset-bottom) + <导航高度>)`，页面 `viewport` 启用 `viewport-fit=cover`。
-- `Aether.media.mountList(root, player, options)`：通用媒体列表（搜索、分组、文件选择、当前项）；`variant: 'queue'` 为播放队列，标题、计数单位与文案可用选项覆盖。列表样式与通用 `.ae-list` 分开，组件自带磨砂卡片。
+- `Aether.media.mountList(root, player, options)`：通用媒体列表（搜索、分组、文件选择、当前项）；`variant: 'queue'` 为播放队列，标题、计数单位与文案可用选项覆盖。列表样式与通用 `.ae-list` 分开，组件自带磨砂卡片；卡片遵循 `data-ae-container` 容器表面开关，默认 `off` 时无容器表面，可在根级启用。
 
-播放器、控制条、列表与时间同步文本都沿用当前主题、色卡、圆角、表面和透明档位，并遵循减少动效、减少透明度、高对比与强制颜色回退。媒体组件的完整组合示例与音乐流媒体示例见 [通用媒体组件与音乐流媒体示例](music.md)；发行包内的组件目录与最小用法见 [COMPONENTS.md](../platforms/web/COMPONENTS.md)。
+播放器、控制条、列表与时间同步文本都沿用当前主题、色卡、圆角、表面和透明档位（容器卡片同样遵循 `data-ae-container`，默认关闭），并遵循减少动效、减少透明度、高对比与强制颜色回退。媒体组件的完整组合示例与音乐流媒体示例见 [通用媒体组件与音乐流媒体示例](music.md)；发行包内的组件目录与最小用法见 [COMPONENTS.md](../platforms/web/COMPONENTS.md)。
 
 ### Canonical examples 索引
 
@@ -524,7 +545,7 @@
 <span class="ae-badge ae-danger">需要处理</span>
 <div class="ae-alert" role="status">偏好已保存。</div>
 <label>每周进度 <progress class="ae-progress" max="100" value="68">68%</progress> 68%</label>
-<table class="ae-table">
+<table class="ae-table" data-ae-container="on">
   <caption>本周专注记录</caption>
   <thead><tr><th scope="col">日期</th><th scope="col">时长</th></tr></thead>
   <tbody><tr><th scope="row">周一</th><td>45 分钟</td></tr></tbody>
@@ -537,7 +558,7 @@
 
 ```html
 <section class="ae-tabs">
-  <div role="tablist" aria-label="设置分组">
+  <div role="tablist" aria-label="设置分组" data-ae-container="on">
     <button type="button" class="ae-tab" role="tab" aria-selected="true" aria-controls="appearance" id="appearance-tab">外观</button>
     <button type="button" class="ae-tab" role="tab" aria-selected="false" aria-controls="focus" id="focus-tab" tabindex="-1">专注</button>
   </div>

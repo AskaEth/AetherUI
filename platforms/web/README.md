@@ -112,8 +112,18 @@ import '@askaeth/aether-ui/aether.js';
 | `data-ae-density` | `compact`、`comfortable`（默认）、`spacious` |
 | `data-ae-transparency` | `mica`（默认云母）、`frosted`（半透明磨砂）、`ultra`（超高透明磨砂）；`reduced` 为独立无障碍实色回退，优先于视觉档位与局部覆盖 |
 | `data-ae-surface` | `solid`、`mica`、`frosted`（默认磨砂玻璃）、`ultra`（高透玻璃）；局部可覆盖，嵌套表面自动柔色区分 |
+| `data-ae-container` | `off`（默认）、`on`；仅作用于容器型组件自身，局部设置优先且不从普通祖先继承 |
 
 - **表面**：`data-ae-surface` 决定控件和卡片的填充材质与背景模糊，嵌套最多三层并逐层提高背景不透明度。
+- **容器表面**：`data-ae-container` 默认 `off`，关闭 `.ae-card`、`.ae-content-panel`、`.ae-topbar`、`.ae-bottombar`、`.ae-sidebar`、`.ae-stat`、`.ae-list`、`.ae-path-editor`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary`、`.ae-table` 与 `.ae-tabs [role="tablist"]` 的背景、渐变、背景模糊与阴影（表格表头与行填充变透明，空间版 `.ae-spatial-panel.ae-card` 的背景伪元素同步透明）。`<html data-ae-container="on">` 全局启用；单元素可设 `on`/`off` 局部覆盖，且只作用于该元素自身、不向普通子元素继承。按钮、输入、选择、开关、滑块、徽标、提示条等控件与菜单、对话框、Toast 浮层保持表面。容器开关只决定是否绘制容器外壳，不改变 `data-ae-surface`、`data-ae-transparency`、`data-ae-radius` 与色卡的取值和回退；由脚本生成的图表、代码卡片与媒体卡片按根级开关决定。
+  ```html
+  <!-- 默认关闭：容器不绘制表面 -->
+  <article class="ae-card">…</article>
+  <!-- 局部开启结构卡片；内部列表等容器保持默认 off -->
+  <article class="ae-card" data-ae-container="on"><ul class="ae-list">…</ul></article>
+  <!-- 全局开启；单个容器可用 off 再关闭 -->
+  <html data-ae-container="on"><section class="ae-card" data-ae-container="off">…</section></html>
+  ```
 - **透明度**：`data-ae-transparency` 独立于表面档位；`reduced`、系统减少透明度或高对比偏好、强制颜色以及浏览器不支持背景模糊时，使用实色无模糊回退。
 - **色卡**：通过 `data-ae-palette` 切换五套柔彩色卡，与明暗主题独立；图表配色也随色卡和主题更新。
 - **圆角**：全局设置 `data-ae-radius`，单个控件、菜单、通知、列表、抽屉、表单与弹层可局部显式指定并自动跟随。
