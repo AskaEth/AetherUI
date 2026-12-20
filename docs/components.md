@@ -118,7 +118,7 @@
 
 容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-container` 控制，默认 `off`。关闭时下列容器不再绘制外壳表面：`.ae-card`、`.ae-content-panel`、`.ae-topbar`、`.ae-bottombar`、`.ae-sidebar`、`.ae-stat`、`.ae-list`、`.ae-path-editor`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary`、`.ae-table` 与 `.ae-tabs [role="tablist"]`；其中 `.ae-table` 的表头与行填充同时透明，空间版 `.ae-spatial-panel.ae-card` 的背景伪元素也透明。按钮、输入框、选择框、开关、滑块、徽标、提示条等控件，以及 `.ae-menu`、`.ae-dialog`、`.ae-toast` 浮层保持自身表面，不受开关影响。
 
-在 `<html>` 上设置 `data-ae-container="on"` 可全局启用；单元素上的 `data-ae-container="on"` / `off` 局部覆盖根级设置。该属性只作用于命中容器类或角色的元素自身，不从普通祖先继承：结构卡片可局部 `on`，其内部列表、表格、标签栏等仍保持默认 `off`。容器开关只决定是否绘制容器外壳；开启后，局部或全局的 `data-ae-surface`（材质与背景模糊）、`data-ae-transparency`（透明度档与实色回退）、`data-ae-radius`（圆角）与色卡继续生效，减少透明度、高对比与强制颜色回退也不变。由脚本生成的 `.ae-card`（图表卡片、代码卡片、媒体组件卡片）同样按根级开关决定；需要全局显示时启用根级 `on`，静态结构卡片则可在元素上局部开启。
+在 `<html>` 上设置 `data-ae-container="on"` 可全局启用；单元素上的 `data-ae-container="on"` / `off` 局部覆盖根级设置。该属性只作用于命中容器类或角色的元素自身，不从普通祖先继承：结构卡片可局部 `on`，其内部列表、表格、标签栏等仍保持默认 `off`。容器开关只决定是否绘制容器外壳；开启后，局部或全局的 `data-ae-surface`（材质与背景模糊）、`data-ae-transparency`（透明度档与实色回退）、`data-ae-radius`（圆角）与色卡继续生效，减少透明度、高对比与强制颜色回退也不变。由脚本生成的 `.ae-card`（图表卡片、代码卡片、媒体组件卡片）同样按根级开关决定；需要全局显示时启用根级 `on`，静态结构卡片则可在元素上局部开启。脚本生成的 Transport 卡片还支持通过 `mountTransport(..., { surface: 'none' })` 在根级开启时单独关闭自身容器表面（等价于在生成的根节点局部设置 `data-ae-container="off"`），不影响外层 `.ae-bottombar` 等宿主容器或内部控件、进度轨道与焦点样式。
 
 ```html
 <!-- 默认关闭：容器不绘制背景、模糊与阴影 -->
@@ -510,8 +510,18 @@
 
 ### Transport 变体、槽位与队列动作
 
-- `Aether.media.mountTransport(root, player, { variant?, compact?, onOpenTrack?, trackHref?, onOpenQueue?, queueLabel? })`：封面、进度、音量、上下一条、循环与随机；未提供导航选项时保持原非交互 DOM。
+- `Aether.media.mountTransport(root, player, { variant?, compact?, surface?, onOpenTrack?, trackHref?, onOpenQueue?, queueLabel? })`：封面、进度、音量、上下一条、循环与随机；未提供导航选项时保持原非交互 DOM。
 - **布局变体**：`variant` 支持 `'full'`（默认）、`'mini'`、`'dock'`，非法值回退 `'full'`；`compact: true` 保留为 `'mini'` 的兼容别名，同时提供时显式 `variant` 优先。`full` 为默认卡片，容器宽度 ≥520px 时封面居左、状态/信息/进度/控制/音量居右；`mini` 为单行迷你条（`cover info controls`，下方进度与状态，≥580px 时进度并入首行，≤245px 折行），不渲染随机、循环与音量，非错误/等待时隐藏状态；`dock` 为桌面停靠长条（左侧封面/标题/状态、中间控制与进度、右侧音量与队列），通过 CSS grid 区域与容器查询在 ≤759px、≤559px 自动折行重排。
+- **嵌入式表面**：`surface` 支持 `'card'`（默认）与 `'none'`，非法值回退 `'card'`；`full`、`mini`、`dock` 均支持。`'card'` 保持原有卡片容器表面；`'none'` 在生成的根节点 `.ae-card.ae-transport` 本地设置 `data-ae-container="off"` 并附加 `ae-transport-surface-none` 标记，即使根元素启用 `data-ae-container="on"` 也关闭自身容器的背景、背景模糊与阴影，保留内部控制填充、进度轨道、焦点轮廓与无障碍状态。根级 `data-ae-container` 只作用于容器型组件自身且不向普通子元素继承；脚本生成的 Transport 卡片可在挂载时用该选项局部关闭，无需查询或覆盖内部节点。
+  ```html
+  <footer class="ae-bottombar" data-ae-container="on">
+    <div id="dock"></div>
+  </footer>
+  <script>
+    Aether.media.mountTransport(document.getElementById('dock'), player, { variant: 'dock', surface: 'none' });
+  </script>
+  ```
+  此时只有外层 `.ae-bottombar` 绘制背景、模糊与阴影，内嵌 Transport 根节点透明、无模糊、无阴影；完整示例见 `showcase/examples/dock-bar.html`。
 - **稳定槽位**：生成节点带 `data-ae-slot`：`cover`、`info`、`status`（`role="status"`）、`progress`、`controls`、`sound`（非 mini）与 `queue`（仅在提供 `onOpenQueue` 且为 `mini`/`dock` 时渲染；mini 位于 `controls` 内，dock 位于 `sound` 内）。宿主优先使用这些槽位与公开选项，不要依赖其他内部 class。
 - **队列动作**：提供 `onOpenQueue(player)` 时在 `mini`（含 `compact`）与 `dock` 渲染语义 `<button type="button">` 队列按钮（键盘可达、焦点样式、`aria-label`/`title` 取 `queueLabel`，默认 `'播放队列'`），点击调用 `onOpenQueue(player)`；未提供时不渲染。`full` 不渲染队列按钮，相邻槽位组合仍可作为替代方案。
 - **导航钩子**：提供 `trackHref(track)` 时，封面与曲目信息渲染为语义 `<a href>`（优先于 `onOpenTrack`）；仅提供 `onOpenTrack(track)` 时渲染为 `<button type="button">`。两种模式均支持键盘激活与读屏，`aria-label` 含当前曲目名；无当前条目时按钮禁用、链接移除 `href` 并设 `aria-disabled="true"`。宿主无需在挂载后查询内部 class。
@@ -533,6 +543,7 @@
 | 设置表单：字段、开关、选择与保存操作 | <https://askaeth.github.io/AetherUI/showcase/examples/settings.html> | [settings.html](../showcase/examples/settings.html) |
 | 媒体播放器组合：听音室、队列与时间同步文本 | <https://askaeth.github.io/AetherUI/showcase/examples/music-streaming/index.html> | [music-streaming/index.html](../showcase/examples/music-streaming/index.html) |
 | 异步歌词：空状态、纯文本与 `updateTrack` 热更新 | <https://askaeth.github.io/AetherUI/showcase/examples/timed-text.html> | [timed-text.html](../showcase/examples/timed-text.html) |
+| 内嵌底栏 dock：`surface: 'none'` 与 `.ae-bottombar` 单层表面 | <https://askaeth.github.io/AetherUI/showcase/examples/dock-bar.html> | [dock-bar.html](../showcase/examples/dock-bar.html) |
 | 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/showcase/examples/landing.html> | [landing.html](../showcase/examples/landing.html) |
 
 示例仅保留在源码仓库 `showcase/examples/`，不随发行包分发；页面均为响应式，可在桌面与窄屏视口查看。

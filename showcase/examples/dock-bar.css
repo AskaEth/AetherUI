@@ -1,0 +1,31 @@
+body { padding-bottom: 150px; }
+.dock-demo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.dock-demo > * { min-width: 0; }
+.dock-panel { display: grid; gap: 10px; padding: 20px; }
+.dock-panel h2 { font-size: 18px; }
+.dock-panel p, .dock-panel li { font-size: 14px; color: var(--ae-muted); }
+.dock-panel ul { display: grid; gap: 6px; margin: 0; padding-left: 1.2em; }
+.dock-panel code, .note code { color: var(--ae-accent); font-size: .92em; }
+.dock-code {
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: var(--ae-radius-sm);
+  background: var(--ae-light), var(--ae-fill-glass);
+  color: var(--ae-text);
+  font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+#card-dock { margin-top: 4px; }
+.dock-bar { z-index: 30; }
+.dock-slot { flex: 1 1 0; min-width: 0; }
+@media (max-width: 860px) {
+  .dock-demo { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  body { padding-bottom: 300px; }
+}

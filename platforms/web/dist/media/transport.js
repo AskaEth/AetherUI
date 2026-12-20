@@ -105,13 +105,14 @@
     });
   }
 
-  function mountTransport(root, player, { compact = false, variant, onOpenTrack, trackHref, onOpenQueue, queueLabel } = {}) {
+  function mountTransport(root, player, { compact = false, variant, surface = 'card', onOpenTrack, trackHref, onOpenQueue, queueLabel } = {}) {
     const audio = player.audio;
     const mode = variant === undefined
       ? (compact ? 'mini' : 'full')
       : variant === 'full' || variant === 'mini' || variant === 'dock' ? variant : 'full';
     const mini = mode === 'mini';
     const dock = mode === 'dock';
+    const embedded = surface === 'none';
     const openAs = typeof trackHref === 'function' ? 'a' : typeof onOpenTrack === 'function' ? 'button' : '';
     const life = new AbortController();
     function listen(target, events, fn) {
@@ -134,9 +135,10 @@
       return node;
     }
 
-    const card = element('div', 'ae-card ae-transport' + (mini ? ' ae-transport-mini' : dock ? ' ae-transport-dock' : ''));
+    const card = element('div', 'ae-card ae-transport' + (mini ? ' ae-transport-mini' : dock ? ' ae-transport-dock' : '') + (embedded ? ' ae-transport-surface-none' : ''));
     card.setAttribute('role', 'group');
     card.setAttribute('aria-label', mini ? '迷你播放器' : dock ? '停靠播放器' : '媒体播放器');
+    if (embedded) card.setAttribute('data-ae-container', 'off');
     const deck = element('div', 'ae-transport-deck');
     const cover = element(openAs || 'div', 'ae-transport-cover ae-radius-control' + (openAs ? ' ae-transport-open' : ''));
     cover.setAttribute('data-ae-slot', 'cover');
