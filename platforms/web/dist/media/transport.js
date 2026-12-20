@@ -14,7 +14,8 @@
     shuffle: 'M3 6h2q2 0 4 2 M15 17q1 1 3 1h3m-3-3 3 3-3 3 M3 18h2C11 18 12 6 18 6h3m-3-3 3 3-3 3',
     repeat: 'M3 11V9a3 3 0 0 1 3-3h14m-3-3 3 3-3 3 M21 13v2a3 3 0 0 1-3 3H4m3-3-3 3 3 3',
     volume: 'M3 9h4l5-4v14l-5-4H3Z M16 9q2 3 0 6 M19 6q5 6 0 12',
-    muted: 'M3 9h4l5-4v14l-5-4H3Z M16 10l5 5m0-5-5 5'
+    muted: 'M3 9h4l5-4v14l-5-4H3Z M16 10l5 5m0-5-5 5',
+    queue: 'M4 6h12 M4 12h12 M4 18h7 M16 14v6l6-3Z'
   };
   paths.one = paths.repeat + ' M11 11l1.5-1.5v5';
   const modes = { off: '关闭循环', all: '列表循环', one: '单曲循环' };
@@ -104,8 +105,13 @@
     });
   }
 
-  function mountTransport(root, player, { compact = false, onOpenTrack, trackHref } = {}) {
+  function mountTransport(root, player, { compact = false, variant, onOpenTrack, trackHref, onOpenQueue, queueLabel } = {}) {
     const audio = player.audio;
+    const mode = variant === undefined
+      ? (compact ? 'mini' : 'full')
+      : variant === 'full' || variant === 'mini' || variant === 'dock' ? variant : 'full';
+    const mini = mode === 'mini';
+    const dock = mode === 'dock';
     const openAs = typeof trackHref === 'function' ? 'a' : typeof onOpenTrack === 'function' ? 'button' : '';
     const life = new AbortController();
     function listen(target, events, fn) {
@@ -128,11 +134,12 @@
       return node;
     }
 
-    const card = element('div', 'ae-card ae-transport' + (compact ? ' ae-transport-mini' : ''));
+    const card = element('div', 'ae-card ae-transport' + (mini ? ' ae-transport-mini' : dock ? ' ae-transport-dock' : ''));
     card.setAttribute('role', 'group');
-    card.setAttribute('aria-label', compact ? '迷你播放器' : '媒体播放器');
+    card.setAttribute('aria-label', mini ? '迷你播放器' : dock ? '停靠播放器' : '媒体播放器');
     const deck = element('div', 'ae-transport-deck');
     const cover = element(openAs || 'div', 'ae-transport-cover ae-radius-control' + (openAs ? ' ae-transport-open' : ''));
+    cover.setAttribute('data-ae-slot', 'cover');
     if (openAs === 'button') cover.type = 'button';
     if (!openAs) cover.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < 5; i++) cover.append(element('span', 'ae-transport-prism'));
@@ -144,6 +151,7 @@
     cover.append(image);
 
     const info = element(openAs || 'div', 'ae-transport-info' + (openAs ? ' ae-transport-open' : ''));
+    info.setAttribute('data-ae-slot', 'info');
     if (openAs === 'button') info.type = 'button';
     const title = element('strong', 'ae-transport-title');
     const artist = element('span', 'ae-transport-artist');
@@ -153,8 +161,10 @@
     info.append(title, artist);
     const status = element('div', 'ae-transport-status');
     status.setAttribute('role', 'status');
+    status.setAttribute('data-ae-slot', 'status');
 
     const timeline = element('div', 'ae-transport-time');
+    timeline.setAttribute('data-ae-slot', 'progress');
     const elapsed = element('span', 'ae-transport-elapsed');
     const total = element('span', 'ae-transport-total');
     const seek = range('播放进度', 1, 'any');
@@ -163,6 +173,7 @@
     timeline.append(elapsed, seek, total);
 
     const controls = element('div', 'ae-transport-controls');
+    controls.setAttribute('data-ae-slot', 'controls');
     const previous = button('previous', '上一首', () => player.previous());
     const toggle = button('play', '播放', () => player.toggle());
     const next = button('next', '下一首', () => player.next());
@@ -170,14 +181,15 @@
     deck.append(cover, status, info, timeline, controls);
     card.append(deck);
 
-    let shuffle, repeat;
-    if (!compact) {
+    let shuffle, repeat, sound;
+    if (!mini) {
       shuffle = button('shuffle', '随机播放', () => player.setShuffle(!player.shuffle));
       repeat = button('repeat', '循环模式', () => player.setRepeat(nextMode[player.repeat]));
       controls.prepend(shuffle);
       controls.append(repeat);
 
-      const sound = element('div', 'ae-transport-sound');
+      sound = element('div', 'ae-transport-sound');
+      sound.setAttribute('data-ae-slot', 'sound');
       const volume = range('音量', 100, 1);
       pointerRange(volume);
       const percent = element('span', 'ae-transport-percent');
@@ -214,6 +226,14 @@
       });
       listen(audio, 'volumechange', updateVolume);
       updateVolume();
+    }
+
+    if (typeof onOpenQueue === 'function' && (mini || dock)) {
+      const queue = button('queue', queueLabel || '播放队列', () => onOpenQueue(player));
+      queue.classList.add('ae-transport-queue');
+      queue.setAttribute('data-ae-slot', 'queue');
+      if (mini) controls.append(queue);
+      else sound.append(queue);
     }
 
     let track = null;
@@ -273,7 +293,7 @@
       const message = error || state;
       if (status.textContent !== message) status.textContent = message;
       status.classList.toggle('is-error', !!error);
-      status.hidden = compact && !error && !waiting;
+      status.hidden = mini && !error && !waiting;
       label(toggle, playing ? '暂停' : '播放', playing ? 'pause' : 'play');
       updateTime();
       updateBuffer();
@@ -319,7 +339,7 @@
         }
       }
       previous.disabled = toggle.disabled = next.disabled = !track;
-      if (!compact) {
+      if (!mini) {
         shuffle.setAttribute('aria-pressed', String(player.shuffle));
         const mode = player.repeat;
         label(repeat, `${modes[mode]}，切换为${modes[nextMode[mode]]}`, mode === 'one' ? 'one' : 'repeat');

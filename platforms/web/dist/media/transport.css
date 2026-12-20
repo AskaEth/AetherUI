@@ -181,8 +181,49 @@
 .ae-transport-mini .ae-btn-primary { --ae-size: 44px; }
 .ae-transport-mini .ae-transport-status { margin: 0; }
 
+.ae-transport-dock { padding: 12px min(20px, 3%); }
+.ae-transport-dock .ae-transport-deck {
+  grid-template-columns: 56px minmax(0, 1fr) minmax(240px, 1.8fr) minmax(190px, 230px);
+  grid-template-areas:
+    'cover info controls sound'
+    'cover status time sound';
+  column-gap: 16px;
+  row-gap: 2px;
+}
+.ae-transport-dock .ae-transport-cover { width: 56px; place-self: center; }
+.ae-transport-dock .ae-transport-info { text-align: start; }
+.ae-transport-dock .ae-transport-title { font-size: 1rem; }
+.ae-transport-dock .ae-transport-artist { font-size: .8125rem; }
+.ae-transport-dock .ae-transport-status {
+  margin: 0;
+  text-align: start;
+  font-size: .75rem;
+  letter-spacing: .04em;
+}
+.ae-transport-dock .ae-transport-controls {
+  justify-content: center;
+  gap: 2px min(2%, 8px);
+}
+.ae-transport-dock .ae-btn { --ae-size: 40px; }
+.ae-transport-dock .ae-btn-primary { --ae-size: 48px; }
+.ae-transport-dock .ae-btn svg { width: 19px; height: 19px; }
+.ae-transport-dock .ae-btn-primary svg { width: 22px; height: 22px; }
+.ae-transport-dock .ae-transport-time { gap: 8px; }
+.ae-transport-dock .ae-transport-sound {
+  width: 100%;
+  min-width: 0;
+  gap: 4px;
+}
+.ae-transport-dock .ae-transport-sound .ae-range { min-width: 48px; }
+.ae-transport-dock .ae-transport-percent { min-width: 4ch; }
+.ae-transport-queue:focus-visible {
+  outline: 2px dashed var(--ae-accent);
+  outline-offset: 2px;
+  box-shadow: var(--ae-focus-shadow);
+}
+
 @container ae-transport (min-width: 520px) {
-  .ae-transport:not(.ae-transport-mini) .ae-transport-deck {
+  .ae-transport:not(.ae-transport-mini, .ae-transport-dock) .ae-transport-deck {
     grid-template-columns: min(36%, 300px) minmax(0, 1fr);
     grid-template-areas: 'cover status' 'cover info' 'cover time' 'cover controls' 'cover sound';
     column-gap: var(--ae-card-padding);
@@ -208,6 +249,32 @@
     grid-template-columns: 44px minmax(0, 1fr);
     grid-template-areas: 'cover info' 'time time' 'controls controls' 'status status';
   }
+}
+@container ae-transport (max-width: 759px) {
+  .ae-transport-dock .ae-transport-deck {
+    grid-template-columns: 48px minmax(0, 1fr) minmax(160px, 210px);
+    grid-template-areas:
+      'cover info sound'
+      'time time time'
+      'controls controls controls'
+      'status status status';
+    column-gap: 12px;
+    row-gap: 4px;
+  }
+  .ae-transport-dock .ae-transport-cover { width: 48px; }
+}
+@container ae-transport (max-width: 559px) {
+  .ae-transport-dock .ae-transport-deck {
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-areas:
+      'cover info'
+      'time time'
+      'controls controls'
+      'sound sound'
+      'status status';
+    column-gap: 10px;
+  }
+  .ae-transport-dock .ae-transport-cover { width: 44px; }
 }
 @media (forced-colors: active) {
   .ae-transport-controls .ae-btn::after { forced-color-adjust: none; background: ButtonText; }
