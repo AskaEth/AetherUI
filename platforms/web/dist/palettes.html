@@ -50,6 +50,7 @@
     .legend .teal { --key: var(--ae-data-teal); }
     .legend .slate { --key: var(--ae-data-slate); }
     .status { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    .ae-contrast-probe.ae-btn.ae-btn-primary { --ae-action-opacity: 100%; background: var(--ae-action-ink); background-image: none; }
     .contrast { margin-top: .8rem; padding: .75rem 0 0; color: var(--ae-muted); font-size: .8rem; }
     .source-head { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: center; margin: 1.5rem 0 .6rem; }
     .source-head h2 { margin: 0; }
@@ -133,7 +134,7 @@
           <span class="blue">使用量</span><span class="rose">专注</span><span class="teal">成功</span><span class="slate">基线</span>
         </div>
         <div class="status" aria-label="预览操作与状态颜色">
-          <button type="button" class="ae-btn ae-btn-primary" id="sample-action">主操作预览</button>
+          <button type="button" class="ae-btn ae-btn-primary ae-contrast-probe" id="sample-action">主操作诊断（不透明）</button>
           <span class="ae-badge ae-success">已完成</span>
           <span class="ae-badge ae-warning">待确认</span>
           <span class="ae-badge ae-danger">需处理</span>

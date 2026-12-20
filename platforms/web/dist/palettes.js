@@ -87,7 +87,7 @@
         const action = getComputedStyle(document.getElementById('sample-action'));
         const actionRatio = ratio(action.color, action.backgroundColor);
         const chartRatio = ratio(currentColor('data-blue'), currentColor('surface'));
-        result.textContent = `正文 / 画布 ${textRatio?.toFixed(2)}:1 · 主操作按钮 computed color / background-color ${actionRatio?.toFixed(2)}:1 · 图表蓝 / 实色面 ${chartRatio?.toFixed(2)}:1。图表与透明控件仍需在真实合成背景上核验。`;
+        result.textContent = `正文 / 画布 ${textRatio?.toFixed(2)}:1 · 主操作诊断面（不透明、无背景图） computed color / background-color ${actionRatio?.toFixed(2)}:1 · 图表蓝 / 实色面 ${chartRatio?.toFixed(2)}:1。透明玻璃按钮的实际合成对比仍需在目标背景上核验。`;
       }, 220);
     });
     source.value = makeSnippet();
