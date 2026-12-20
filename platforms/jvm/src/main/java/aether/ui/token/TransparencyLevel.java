@@ -14,18 +14,22 @@ public enum TransparencyLevel {
     MICA("mica", "默认 · 云母", "Mica · Default",
             0.94, 0.94, 0.78, 0.84, 0.68, 0.76,
             0.84, 0.88, 0.86, 0.86, 0.84, 0.84,
+            0.76, 0.82, 0.72, 0.76, 0.12, 0.14,
             0.12, 0.05, 0.14, 0.42),
     FROSTED("frosted", "半透明磨砂", "Frosted",
             0.90, 0.92, 0.52, 0.62, 0.42, 0.54,
             0.65, 0.72, 0.64, 0.70, 0.62, 0.66,
+            0.58, 0.64, 0.48, 0.56, 0.08, 0.10,
             0.10, 0.04, 0.12, 0.34),
     ULTRA("ultra", "超高透明磨砂", "Ultra-clear frosted",
             0.82, 0.86, 0.28, 0.38, 0.20, 0.30,
             0.40, 0.46, 0.38, 0.44, 0.36, 0.42,
+            0.36, 0.42, 0.28, 0.34, 0.06, 0.07,
             0.08, 0.03, 0.10, 0.26),
     REDUCED("reduced", "降低透明", "Reduced transparency",
             1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
             1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+            1.0, 1.0, 1.0, 1.0, 0.12, 0.14,
             0.12, 0.05, 0.14, 0.42);
 
     private final String key;
@@ -43,6 +47,12 @@ public enum TransparencyLevel {
     private final double darkStatus;
     private final double lightTrack;
     private final double darkTrack;
+    private final double lightTableHead;
+    private final double darkTableHead;
+    private final double lightTableRow;
+    private final double darkTableRow;
+    private final double lightTableHover;
+    private final double darkTableHover;
     private final double washStart;
     private final double washMiddle;
     private final double washEnd;
@@ -55,6 +65,9 @@ public enum TransparencyLevel {
                       double lightAction, double darkAction,
                       double lightStatus, double darkStatus,
                       double lightTrack, double darkTrack,
+                      double lightTableHead, double darkTableHead,
+                      double lightTableRow, double darkTableRow,
+                      double lightTableHover, double darkTableHover,
                       double washStart, double washMiddle, double washEnd,
                       double dialogBackdrop) {
         this.key = key;
@@ -72,6 +85,12 @@ public enum TransparencyLevel {
         this.darkStatus = darkStatus;
         this.lightTrack = lightTrack;
         this.darkTrack = darkTrack;
+        this.lightTableHead = lightTableHead;
+        this.darkTableHead = darkTableHead;
+        this.lightTableRow = lightTableRow;
+        this.darkTableRow = darkTableRow;
+        this.lightTableHover = lightTableHover;
+        this.darkTableHover = darkTableHover;
         this.washStart = washStart;
         this.washMiddle = washMiddle;
         this.washEnd = washEnd;
@@ -120,6 +139,21 @@ public enum TransparencyLevel {
 
     public double trackOpacity(ThemeMode mode) {
         return mode == ThemeMode.DARK ? darkTrack : lightTrack;
+    }
+
+    /** tokens.transparencyLevels.levels.*.stateOpacity.tableHead */
+    public double tableHeadOpacity(ThemeMode mode) {
+        return mode == ThemeMode.DARK ? darkTableHead : lightTableHead;
+    }
+
+    /** tokens.transparencyLevels.levels.*.stateOpacity.tableRow */
+    public double tableRowOpacity(ThemeMode mode) {
+        return mode == ThemeMode.DARK ? darkTableRow : lightTableRow;
+    }
+
+    /** tokens.transparencyLevels.levels.*.stateOpacity.tableHover */
+    public double tableHoverOpacity(ThemeMode mode) {
+        return mode == ThemeMode.DARK ? darkTableHover : lightTableHover;
     }
 
     public double washStartOpacity() {

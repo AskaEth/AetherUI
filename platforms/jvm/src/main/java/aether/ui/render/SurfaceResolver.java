@@ -50,6 +50,9 @@ public final class SurfaceResolver {
                 : 1.0;
         double soft = translucent ? level.softOpacity(themeMode) : 1.0;
         double track = translucent ? level.trackOpacity(themeMode) : 1.0;
+        double tableHead = translucent ? level.tableHeadOpacity(themeMode) : 1.0;
+        double tableRow = translucent ? level.tableRowOpacity(themeMode) : 1.0;
+        double tableHover = translucent ? level.tableHoverOpacity(themeMode) : 1.0;
         double hover = mode.hoverOverlayOpacity(themeMode);
         int blur = translucent ? mode.blurRadius() : Tokens.REDUCED_BLUR;
 
@@ -64,6 +67,9 @@ public final class SurfaceResolver {
                 status,
                 soft,
                 track,
+                tableHead,
+                tableRow,
+                tableHover,
                 hover,
                 wash ? washLevel.washStartOpacity() : 0.0,
                 wash ? washLevel.washMiddleOpacity() : 0.0,
