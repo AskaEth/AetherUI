@@ -2,7 +2,7 @@
 
 简体中文 · [English](README.en.md)
 
-**设计语言 v0.1.0 · Web 组件库 v0.1.0**
+**设计语言 v0.1.0 · Web 组件库 v0.1.1**
 
 **Aether Mist** 以柔彩磨砂玻璃为多数组件的默认表面。近白画布两侧的雾蓝与浅粉透入玻璃，左上漫射光和外投影勾勒层次。各状态都保持平整，无内阴影和实线边框。Web 首版提供可直接复制的原生 HTML、CSS 和 JavaScript 组件。
 
@@ -25,7 +25,7 @@
 
 从 [platforms/web/dist](platforms/web/dist/) 复制 `aether.css` 和 `aether.js` 到新目录，将下面的代码保存为同目录下的 `demo.html`，双击后选择「查看说明」。
 
-也可以通过 npm 安装同一份 Web 运行时：`npm install @askaeth/aether-ui@0.1.0`。打包器项目中可直接导入样式与脚本：
+也可以通过 npm 安装同一份 Web 运行时：`npm install @askaeth/aether-ui@0.1.1`。打包器项目中可直接导入样式与脚本：
 
 ```js
 import '@askaeth/aether-ui/aether.css';
@@ -33,7 +33,7 @@ import '@askaeth/aether-ui/aether-palettes.css';
 import '@askaeth/aether-ui/aether.js';
 ```
 
-也可以从 `node_modules/@askaeth/aether-ui/dist/` 复制静态文件到页面目录，再用相对路径引用。npm 包与静态发行包是同一 Web 平台的两种分发通道，共用 `platforms/web/dist/` 运行时文件、版本同步（`web/v0.1.0`）；发行包只分发组件运行时、使用说明（`README.md`、`COMPONENTS.md`）与 `LICENSE`，不含展示页、示例或快速上手页。复制出的静态文件仍可在 `file://` 下直接打开。完整说明见 [Web 发行包说明](platforms/web/README.md)与 [组件目录](platforms/web/COMPONENTS.md)。
+也可以从 `node_modules/@askaeth/aether-ui/dist/` 复制静态文件到页面目录，再用相对路径引用。npm 包与静态发行包是同一 Web 平台的两种分发通道，共用 `platforms/web/dist/` 运行时文件、版本同步（`web/v0.1.1`）；发行包只分发组件运行时、使用说明（`README.md`、`COMPONENTS.md`）与 `LICENSE`，不含展示页、示例或快速上手页。复制出的静态文件仍可在 `file://` 下直接打开。完整说明见 [Web 发行包说明](platforms/web/README.md)与 [组件目录](platforms/web/COMPONENTS.md)。
 
 ```html
 <!doctype html>
@@ -109,15 +109,16 @@ import '@askaeth/aether-ui/aether.js';
 | [docs/design-language.md](docs/design-language.md) | 视觉品牌与构图、Pure / Mist / Prism、材质选择与降级 |
 | [docs/components.md](docs/components.md) | 组件用法、交互状态、键盘和无障碍规范 |
 | [docs/architecture.md](docs/architecture.md) | 原生映射、验证、独立发版、首版确认与 Studio 只读版说明 |
-| [docs/verification-web-v0.1.0.md](docs/verification-web-v0.1.0.md) | Web v0.1.0 首版确认门槛的逐项验证结论、环境与待确认事项 |
+| [docs/release-web-v0.1.1.md](docs/release-web-v0.1.1.md) | Web v0.1.1 发布说明：版本对应、新增内容、修复、已知限制、验证摘要与发行包内容 |
+| [docs/verification-web-v0.1.0.md](docs/verification-web-v0.1.0.md) | Web v0.1.0 首版确认门槛的逐项验证结论、环境与待确认事项（历史首版记录） |
 | [platforms/web/dist/](platforms/web/dist/) | 首个参考实现的静态运行时：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css` 与 `media/` 通用媒体组件；发行包仅取运行时、[组件目录](platforms/web/COMPONENTS.md)、使用说明与许可证 |
-| [platforms/web/README.md](platforms/web/README.md) | Web 发行包 `@askaeth/aether-ui@0.1.0` 的安装、加载顺序与静态复制用法；与静态发行包共用运行时且版本同步 |
+| [platforms/web/README.md](platforms/web/README.md) | Web 发行包 `@askaeth/aether-ui@0.1.1` 的安装、加载顺序与静态复制用法；与静态发行包共用运行时且版本同步 |
 | [platforms/web/COMPONENTS.md](platforms/web/COMPONENTS.md) | 随发行包分发的组件目录：中文通用名称、需求别名、CSS 类、`Aether.*` / `Aether.media` API 与最小用法 |
 | [platforms/jvm/README.md](platforms/jvm/README.md) | JVM / Java Swing 基础包说明：`aether.ui` 源码包、token 映射、组件、最小验证与已知差异 |
 | [studio/README.md](studio/README.md) | [Aether Studio 只读版](studio/index.html)说明：打开方式、四个视图、查看控制与只读边界 |
 | [showcase/](showcase/) | 离线展示中心、组件总览、色卡预览、产品示例与[中英文快速上手页](showcase/quickstart.html)；用于 GitHub Pages 展示和组合验证，不进入发行包 |
 
-单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web v0.1.0、JVM / Java Swing 基础包与 Aether Studio 只读版；Apple、Android、Windows、Flutter 等其余平台仍在规划中。Web 首版明确用户确认待完成；Aether Studio 的编辑、导出与平台预览属于后续规划。
+单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web v0.1.1、JVM / Java Swing 基础包与 Aether Studio 只读版；Apple、Android、Windows、Flutter 等其余平台仍在规划中。Web 首版明确用户确认待完成；Aether Studio 的编辑、导出与平台预览属于后续规划。
 
 ## 许可
 

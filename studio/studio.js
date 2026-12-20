@@ -108,7 +108,7 @@
 
     const versionRows = [
       ['设计语言', `<code>language/v${esc(T.version)}</code>`, '<span class="ae-badge ae-tint-mist">基线</span>', `<code>foundations/tokens.json</code>（${esc(T.name)}）与 <code>docs/</code> 语义契约`],
-      ['Web / HTML、CSS、JS', '<code>web/v0.1.0</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/web/dist/</code> 静态运行时（离线 file://）'],
+      ['Web / HTML、CSS、JS', '<code>web/v0.1.1</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/web/dist/</code> 静态运行时（离线 file://）'],
       ['Apple / Swift、SwiftUI', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
       ['Android / Kotlin、Compose', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
       ['Windows / C#、WinUI', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
@@ -136,13 +136,13 @@
       <div class="stat-grid">
         <div class="tile">
           <p class="stat-label">版本对应</p>
-          <p class="stat-value">language/v${esc(T.version)} → web/v0.1.0</p>
+          <p class="stat-value">language/v${esc(T.version)} → web/v0.1.1</p>
           <p class="stat-note">设计语言与平台库独立采用语义版本；Web 是首个已实现参考。</p>
         </div>
         <div class="tile">
           <p class="stat-label">已实现平台</p>
           <p class="stat-value">1 / 5</p>
-          <p class="stat-note">Web / HTML、CSS、JavaScript v0.1.0；其余四个平台规划中、未开发。</p>
+          <p class="stat-note">Web / HTML、CSS、JavaScript v0.1.1；其余四个平台规划中、未开发。</p>
         </div>
         <div class="tile">
           <p class="stat-label">嵌入快照内容</p>
@@ -158,7 +158,7 @@
 
       <section class="ae-card ae-tint-mist studio-section">
         <div class="section-heading"><h3>版本对应</h3><span class="ae-badge">language/v${esc(T.version)}</span></div>
-        <p class="section-intro">共享的设计语言版本与平台库版本分别声明，例如 <code>language/v${esc(T.version)}</code> 对应 <code>web/v0.1.0</code>；后续平台可按需采纳，不要求同时发布。</p>
+        <p class="section-intro">共享的设计语言版本与平台库版本分别声明，例如 <code>language/v${esc(T.version)}</code> 对应 <code>web/v0.1.1</code>；后续平台可按需采纳，不要求同时发布。</p>
         <div class="platform-status-list" aria-label="版本对应与平台状态">${versionRows}</div>
       </section>
 
@@ -512,7 +512,7 @@
   /* ---------- Platform mappings ---------- */
 
   const PLATFORM_SUMMARY = [
-    { name: 'Web / HTML、CSS、JavaScript', version: 'web/v0.1.0', status: 'implemented', note: 'platforms/web/dist/ 静态分发，可直接 file:// 打开' },
+    { name: 'Web / HTML、CSS、JavaScript', version: 'web/v0.1.1', status: 'implemented', note: 'platforms/web/dist/ 静态分发，可直接 file:// 打开' },
     { name: 'Apple / Swift、SwiftUI', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
     { name: 'Android / Kotlin、Compose', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
     { name: 'Windows / C#、WinUI', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
@@ -641,12 +641,12 @@
       <section class="ae-card ae-tint-mist studio-section">
         <div class="section-heading"><h3>平台状态总览</h3><span class="ae-badge ae-success">已实现 1 / ${PLATFORM_SUMMARY.length}</span></div>
         <div class="platform-status-list" aria-label="平台实现状态">${summaryRows}</div>
-        ${alertBox('只有 Web（HTML、CSS、JavaScript）已实现并实测为 <code>web/v0.1.0</code>。Apple、Android、Windows、Flutter 的条目是设计方向示例，不代表已开发、已发布或已选定交付顺序。', 'warning')}
+        ${alertBox('只有 Web（HTML、CSS、JavaScript）已实现并实测为 <code>web/v0.1.1</code>。Apple、Android、Windows、Flutter 的条目是设计方向示例，不代表已开发、已发布或已选定交付顺序。', 'warning')}
       </section>
       <section class="ae-card studio-section platform-section">
         <div class="platform-top">
           <h3>Web <span class="muted small">HTML · CSS · JavaScript</span></h3>
-          <span class="ae-badge ae-success">已实现 · web/v0.1.0</span>
+          <span class="ae-badge ae-success">已实现 · web/v0.1.1</span>
         </div>
         <p class="platform-meta">对应设计语言 <code>language/v${esc(T.version)}</code>；交付为静态分发文件 <code>platforms/web/dist/</code>：<code>aether.css</code>、<code>aether-palettes.css</code>、<code>aether-tokens.css</code>、<code>aether.js</code>。无需 Node、构建步骤、CDN、服务器或模块加载；<code>aether-palettes.css</code> 在 <code>aether.css</code> 之后加载。</p>
         <div class="table-wrap table-wrap--wide" role="region" aria-label="Web 映射表" tabindex="0">
@@ -769,7 +769,7 @@
       </section>
 
       <section class="ae-card ae-tint-peach studio-section">
-        <div class="section-heading"><h3>Web 属性与 CSS 变量映射</h3><span class="ae-badge">Web v0.1.0</span></div>
+        <div class="section-heading"><h3>Web 属性与 CSS 变量映射</h3><span class="ae-badge">Web v0.1.1</span></div>
         <p class="section-intro">Web 参考实现通过根级与局部 <code>data-ae-*</code> 属性暴露共享控制轴；颜色角色与设计值以 <code>--ae-*</code> CSS 自定义属性提供。变量名规则：角色驼峰转短横线并加 <code>--ae-</code> 前缀（<code>onPrimary</code> → <code>--ae-on-primary</code>）。</p>
         <div class="table-wrap table-wrap--wide" role="region" aria-label="Web data-ae 属性映射" tabindex="0">
           <table class="ae-table">
