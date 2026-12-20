@@ -20,6 +20,8 @@ WEB_TOKENS_REL = "platforms/web/dist/aether-tokens.css"
 WEB_PALETTES_REL = "platforms/web/dist/aether-palettes.css"
 JVM_TOKENS_REL = "platforms/jvm/src/main/java/aether/ui/token/Tokens.java"
 JVM_PALETTES_REL = "platforms/jvm/src/main/java/aether/ui/token/PaletteValues.java"
+GO_TOKENS_REL = "platforms/go/tokens.go"
+GO_PALETTES_REL = "platforms/go/palette_data.go"
 
 
 def camel_to_kebab(name):
@@ -1518,12 +1520,1218 @@ def check_jvm(root, tokens, platform):
 
 
 # ---------------------------------------------------------------------------
+# Go 平台校验
+# ---------------------------------------------------------------------------
+
+def strip_go_comments(text):
+    out = []
+    i = 0
+    n = len(text)
+    quote = None
+    while i < n:
+        ch = text[i]
+        if quote:
+            out.append(ch)
+            if quote == "`":
+                if ch == "`":
+                    quote = None
+            else:
+                if ch == "\\" and i + 1 < n:
+                    out.append(text[i + 1])
+                    i += 2
+                    continue
+                if ch == quote:
+                    quote = None
+            i += 1
+            continue
+        if ch in "\"`'":
+            quote = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            while i < n and text[i] != "\n":
+                out.append(" ")
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            i += 2
+            while i < n and not (text[i] == "*" and i + 1 < n and text[i + 1] == "/"):
+                out.append("\n" if text[i] == "\n" else " ")
+                i += 1
+            i += 2
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def find_go_unquoted(text, target):
+    quote = None
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if quote:
+            if quote != "`" and ch == "\\" and i + 1 < len(text):
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        else:
+            if ch in "\"`'":
+                quote = ch
+            elif ch == target:
+                return i
+        i += 1
+    return -1
+
+
+def go_composite_item(raw):
+    brace = find_go_unquoted(raw, "{")
+    if brace == -1:
+        return raw.strip()
+    result = scan_go_composite(raw, brace)
+    if result is None:
+        return None
+    items, end = result
+    if raw[end:].strip():
+        return None
+    return items
+
+
+def scan_go_composite(text, start):
+    items = []
+    i = start + 1
+    n = len(text)
+    while i < n:
+        while i < n and (text[i].isspace() or text[i] == ","):
+            i += 1
+        if i >= n:
+            return None
+        if text[i] == "}":
+            return items, i + 1
+        item_start = i
+        depth = 0
+        quote = None
+        while i < n:
+            ch = text[i]
+            if quote:
+                if quote != "`" and ch == "\\" and i + 1 < n:
+                    i += 2
+                    continue
+                if ch == quote:
+                    quote = None
+            else:
+                if ch in "\"`'":
+                    quote = ch
+                elif ch in "([{":
+                    depth += 1
+                elif ch in ")]}":
+                    if ch == "}" and depth == 0:
+                        break
+                    if depth > 0:
+                        depth -= 1
+                elif ch == "," and depth == 0:
+                    break
+            i += 1
+        raw = text[item_start:i].strip()
+        if not raw:
+            return None
+        parsed = go_composite_item(raw)
+        if parsed is None:
+            return None
+        items.append(parsed)
+    return None
+
+
+def go_composite(expr):
+    if expr is None:
+        return None
+    brace = find_go_unquoted(expr, "{")
+    if brace == -1:
+        return None
+    result = scan_go_composite(expr, brace)
+    if result is None:
+        return None
+    return result[0]
+
+
+def go_expr(text, name):
+    m = re.search(r"(?m)^\s*(?:(?:const|var)\s+)?" + re.escape(name) + r"\s*=\s*", text)
+    if not m:
+        return None
+    i = m.end()
+    start = i
+    depth = 0
+    quote = None
+    while i < len(text):
+        ch = text[i]
+        if quote:
+            if quote != "`" and ch == "\\" and i + 1 < len(text):
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        else:
+            if ch in "\"`'":
+                quote = ch
+            elif ch in "([{":
+                depth += 1
+            elif ch in ")]}":
+                depth -= 1
+            elif ch == "\n" and depth == 0:
+                break
+            elif ch == ";" and depth == 0:
+                break
+        i += 1
+    value = text[start:i].strip()
+    return value if value else None
+
+
+def go_func_body(text, name):
+    m = re.search(r"(?m)^func\s+" + re.escape(name) + r"\s*\([^)]*\)[^{]*\{", text)
+    if not m:
+        return None
+    open_index = text.index("{", m.start())
+    depth = 0
+    quote = None
+    i = open_index
+    while i < len(text):
+        ch = text[i]
+        if quote:
+            if quote != "`" and ch == "\\" and i + 1 < len(text):
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        else:
+            if ch in "\"`'":
+                quote = ch
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    return text[open_index + 1:i]
+        i += 1
+    return None
+
+
+def go_string(expr):
+    if not isinstance(expr, str):
+        return None
+    stripped = expr.strip()
+    if len(stripped) < 2 or not (stripped.startswith('"') and stripped.endswith('"')):
+        return None
+    try:
+        value = json.loads(stripped)
+        return value if isinstance(value, str) else None
+    except json.JSONDecodeError:
+        return stripped[1:-1]
+
+
+def go_int(expr):
+    if not isinstance(expr, str):
+        return None
+    stripped = expr.strip()
+    try:
+        return int(stripped, 0)
+    except ValueError:
+        return None
+
+
+def go_float(expr):
+    if not isinstance(expr, str):
+        return None
+    stripped = expr.strip()
+    try:
+        return float(stripped)
+    except ValueError:
+        return None
+
+
+def go_int_array(expr):
+    items = go_composite(expr)
+    if items is None or any(isinstance(item, list) for item in items):
+        return None
+    values = []
+    for item in items:
+        parsed = go_int(item)
+        if parsed is None:
+            return None
+        values.append(parsed)
+    return values
+
+
+def go_float_array(expr):
+    items = go_composite(expr)
+    if items is None or any(isinstance(item, list) for item in items):
+        return None
+    values = []
+    for item in items:
+        parsed = go_float(item)
+        if parsed is None:
+            return None
+        values.append(round(parsed, 6))
+    return values
+
+
+def go_float_list_node(node):
+    if isinstance(node, list):
+        if any(isinstance(item, list) for item in node):
+            return None
+        values = []
+        for item in node:
+            parsed = go_float(item)
+            if parsed is None:
+                return None
+            values.append(round(parsed, 6))
+        return values
+    if isinstance(node, str):
+        return go_float_array("{%s}" % node)
+    return None
+
+
+def go_string_array(expr):
+    items = go_composite(expr)
+    if items is None or any(isinstance(item, list) for item in items):
+        return None
+    values = []
+    for item in items:
+        parsed = go_string(item)
+        if parsed is None:
+            return None
+        values.append(parsed)
+    return values
+
+
+def go_ident_array(expr):
+    items = go_composite(expr)
+    if items is None or any(isinstance(item, list) for item in items):
+        return None
+    for item in items:
+        if not re.fullmatch(r"[A-Za-z_]\w*", item.strip()):
+            return None
+    return [item.strip() for item in items]
+
+
+def go_hex_from_color_expr(expr):
+    if expr is None:
+        return None
+    m = re.search(r"ParseHex\s*\(\s*(\"(?:[^\"\\]|\\.)*\")\s*\)", expr)
+    if m:
+        return go_string(m.group(1))
+    return None
+
+
+def go_nrgba_hex(node):
+    if not isinstance(node, list) or len(node) != 4:
+        return None
+    values = []
+    for item in node:
+        if isinstance(item, list):
+            return None
+        parsed = go_int(item)
+        if parsed is None or not 0 <= parsed <= 255:
+            return None
+        values.append(parsed)
+    if values[3] != 0xFF:
+        return "rgba(%d,%d,%d,%d)" % tuple(values)
+    return "#%02x%02x%02x" % (values[0], values[1], values[2])
+
+
+def go_shadow_specs(expr):
+    items = go_composite(expr)
+    if items is None:
+        return None
+    if items and isinstance(items[0], list):
+        raw_specs = items
+    else:
+        raw_specs = [items]
+    specs = []
+    for raw in raw_specs:
+        if not isinstance(raw, list) or len(raw) != 6:
+            return None
+        coords = [go_float(raw[i]) for i in range(4)]
+        opacity = go_float(raw[4])
+        color = go_hex_from_color_expr(raw[5]) if isinstance(raw[5], str) else None
+        if any(value is None for value in coords) or opacity is None or color is None:
+            return None
+        x, y, blur, spread = coords
+        specs.append((x, y, blur, spread, norm_hex(color), round(opacity, 6)))
+    return specs
+
+
+def parse_go_enum_names(text, type_name):
+    m = re.search(
+        r"const\s*\(([^)]*\b" + re.escape(type_name) + r"\s*=\s*iota\b[^)]*)\)",
+        text,
+        re.S,
+    )
+    if not m:
+        return None
+    names = []
+    for line in m.group(1).splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        first = re.match(r"([A-Za-z_]\w*)", stripped)
+        if first:
+            names.append(first.group(1))
+    return names or None
+
+
+def go_enum_key(ident, prefix):
+    if ident is None:
+        return None
+    if ident.startswith(prefix):
+        rest = ident[len(prefix):]
+        return rest[:1].lower() + rest[1:] if rest else ""
+    return ident[:1].lower() + ident[1:]
+
+
+def go_color_role_key(ident):
+    if ident is None or not ident.startswith("Color"):
+        return None
+    rest = ident[len("Color"):]
+    if rest == "BG":
+        return "bg"
+    return rest[:1].lower() + rest[1:] if rest else None
+
+
+def go_fallback_ident(body):
+    if body is None:
+        return None
+    matches = re.findall(r"\breturn\s+([A-Za-z_]\w*)\b", body)
+    return matches[-1] if matches else None
+
+
+def parse_go_tint_pairs(text):
+    body = go_func_body(text, "TintPair")
+    if body is None:
+        return None
+    pairs = {}
+    for m in re.finditer(r"case\s+(Color\w+)\s*:\s*return\s+(Color\w+)", body):
+        source = go_color_role_key(m.group(1))
+        target = go_color_role_key(m.group(2))
+        if source and target:
+            pairs[source] = target
+    return pairs or None
+
+
+def check_go_tokens_go(platform, tokens, text, rel_path):
+    text = strip_go_comments(text)
+
+    def record_string(key, expected, raw):
+        add_string_check(platform, key, expected, go_string(raw), rel_path)
+
+    def record_number(key, expected, raw, parser):
+        parsed = parser(raw) if isinstance(raw, str) else None
+        add_number_check(platform, key, expected, raw if isinstance(raw, str) else None, parsed, rel_path)
+
+    def record_color_check(key, expected_hex, expr):
+        actual = go_hex_from_color_expr(expr) if isinstance(expr, str) else None
+        add_color_check(
+            platform,
+            key,
+            expected_hex,
+            actual if actual is not None else expr,
+            rel_path,
+        )
+
+    record_string("tokens/NAME", tokens["name"], go_expr(text, "DesignLanguageName"))
+    record_string("tokens/VERSION", tokens["version"], go_expr(text, "DesignLanguageVersion"))
+    record_string("tokens/source", TOKENS_REL, go_expr(text, "TokensSource"))
+
+    defaults = tokens["defaults"]
+    default_specs = (
+        ("theme", "ThemeModeFromKey", "Theme"),
+        ("palette", "PaletteNameFromKey", "Palette"),
+        ("density", "DensityFromKey", "Density"),
+        ("surface", "SurfaceModeFromKey", "Surface"),
+        ("transparency", "TransparencyLevelFromKey", "Transparency"),
+        ("radius", "RadiusModeFromKey", "RadiusMode"),
+    )
+    palette_fallback = None
+    for key, func_name, prefix in default_specs:
+        body = go_func_body(text, func_name)
+        actual_key = go_enum_key(go_fallback_ident(body), prefix)
+        if key == "palette":
+            palette_fallback = actual_key
+        add_string_check(platform, "tokens/defaults.%s" % key, defaults[key], actual_key, rel_path)
+
+    palette_api = tokens["paletteApi"]
+    add_string_check(
+        platform,
+        "tokens/paletteApi.default",
+        palette_api["default"],
+        palette_fallback,
+        rel_path,
+    )
+    add_string_check(
+        platform,
+        "tokens/paletteApi.unknownValue",
+        palette_api["unknownValue"],
+        palette_fallback,
+        rel_path,
+    )
+
+    theme_names = parse_go_enum_names(text, "ThemeMode")
+    actual_themes = [go_enum_key(name, "Theme") for name in theme_names] if theme_names else None
+    add_value_check(
+        platform,
+        "tokens/themes.order",
+        list(palette_api["themes"]),
+        actual_themes,
+        "%s" % (list(palette_api["themes"]),),
+        "%s" % (actual_themes,) if actual_themes is not None else "(缺失)",
+        rel_path,
+    )
+
+    palette_keys = go_string_array(go_expr(text, "paletteKeys"))
+    expected_palette_values = list(palette_api["values"])
+    add_value_check(
+        platform,
+        "tokens/paletteApi.values",
+        expected_palette_values,
+        palette_keys,
+        "%s" % (expected_palette_values,),
+        "%s" % (palette_keys,) if palette_keys is not None else "(缺失)",
+        rel_path,
+    )
+    palette_labels = go_string_array(go_expr(text, "paletteLabels"))
+    expected_palette_labels = [
+        tokens["palettes"].get(name, {}).get("label") for name in expected_palette_values
+    ]
+    add_value_check(
+        platform,
+        "palettes/labels",
+        expected_palette_labels,
+        palette_labels,
+        "%s" % (expected_palette_labels,),
+        "%s" % (palette_labels,) if palette_labels is not None else "(缺失)",
+        rel_path,
+    )
+
+    role_names = parse_go_enum_names(text, "ColorRole")
+    if role_names and role_names[-1] == "ColorRoleCount":
+        role_names = role_names[:-1]
+    actual_role_order = [go_color_role_key(name) for name in role_names] if role_names else None
+    expected_roles = list(tokens["palettes"]["default"]["light"].keys())
+    add_value_check(
+        platform,
+        "tokens/colorRoles.order",
+        expected_roles,
+        actual_role_order,
+        "%s" % (expected_roles,),
+        "%s" % (actual_role_order,) if actual_role_order is not None else "(缺失)",
+        rel_path,
+    )
+    color_role_keys = go_string_array(go_expr(text, "colorRoleKeys"))
+    add_value_check(
+        platform,
+        "tokens/colorRoles.keys",
+        expected_roles,
+        color_role_keys,
+        "%s" % (expected_roles,),
+        "%s" % (color_role_keys,) if color_role_keys is not None else "(缺失)",
+        rel_path,
+    )
+
+    for name, const_name in (
+        ("sm", "RadiusSM"),
+        ("md", "RadiusMD"),
+        ("lg", "RadiusLG"),
+        ("xl", "RadiusXL"),
+    ):
+        record_number(
+            "tokens/radius.%s" % name,
+            tokens["radius"][name],
+            go_expr(text, const_name),
+            go_int,
+        )
+    subtle = tokens["radiusModes"]["subtle"]
+    for name, const_name in (
+        ("panel", "RadiusSubtlePanel"),
+        ("control", "RadiusSubtleControl"),
+        ("micro", "RadiusSubtleMicro"),
+    ):
+        record_number(
+            "tokens/radiusModes.subtle.%s" % name,
+            subtle[name],
+            go_expr(text, const_name),
+            go_int,
+        )
+    record_number(
+        "tokens/radiusModes.none",
+        tokens["radiusModes"]["none"],
+        go_expr(text, "RadiusNone"),
+        go_int,
+    )
+
+    spacing_actual = go_int_array(go_expr(text, "Spacing"))
+    add_value_check(
+        platform,
+        "tokens/spacing",
+        tokens["spacing"],
+        spacing_actual,
+        "%s" % (tokens["spacing"],),
+        "%s" % (spacing_actual,) if spacing_actual is not None else "(缺失)",
+        rel_path,
+    )
+
+    for theme in ("light", "dark"):
+        highlight = tokens["themes"][theme]["highlight"]
+        suffix = theme.capitalize()
+        record_color_check(
+            "tokens/themes.%s.highlight.color" % theme,
+            highlight["color"],
+            go_expr(text, "HighlightColor%s" % suffix),
+        )
+        record_number(
+            "tokens/themes.%s.highlight.opacity" % theme,
+            highlight["opacity"],
+            go_expr(text, "HighlightOpacity%s" % suffix),
+            go_float,
+        )
+
+    lighting = tokens["lighting"]
+    record_number(
+        "tokens/lighting.highlightEnd",
+        lighting["highlightEnd"],
+        go_expr(text, "HighlightEnd"),
+        go_float,
+    )
+    record_string(
+        "tokens/lighting.source",
+        lighting["source"],
+        go_expr(text, "LightingSource"),
+    )
+
+    ambient = tokens["ambient"]
+    record_number(
+        "tokens/ambient.blurReference",
+        ambient["blurReference"],
+        go_expr(text, "AmbientBlurReference"),
+        go_int,
+    )
+    for key, const_name in (
+        ("start", "AmbientWashStart"),
+        ("middle", "AmbientWashMiddle"),
+        ("end", "AmbientWashEnd"),
+    ):
+        record_number(
+            "tokens/ambient.tintOpacity.%s" % key,
+            ambient["tintOpacity"][key],
+            go_expr(text, const_name),
+            go_float,
+        )
+    tint_pairs = parse_go_tint_pairs(text)
+    for key, expected in ambient["tintPairs"].items():
+        actual = tint_pairs.get(key) if tint_pairs is not None else None
+        add_string_check(
+            platform,
+            "tokens/ambient.tintPairs.%s" % key,
+            expected,
+            actual,
+            rel_path,
+        )
+
+    control_glass = tokens["controlGlass"]
+    record_number(
+        "tokens/controlGlass.actionOpacity",
+        control_glass["actionOpacity"],
+        go_expr(text, "ControlGlassActionOpacity"),
+        go_float,
+    )
+    for theme in ("light", "dark"):
+        record_number(
+            "tokens/controlGlass.statusOpacity.%s" % theme,
+            control_glass["statusOpacity"][theme],
+            go_expr(text, "ControlGlassStatusOpacity"),
+            go_float,
+        )
+        record_number(
+            "tokens/controlGlass.trackOpacity.%s" % theme,
+            control_glass["trackOpacity"][theme],
+            go_expr(text, "ControlGlassTrackOpacity"),
+            go_float,
+        )
+    for theme in ("light", "dark"):
+        suffix = theme.capitalize()
+        for field in ("actionInk", "dangerInk", "trackInk"):
+            const_name = "ControlGlass%s%s" % (suffix, field[:1].upper() + field[1:])
+            record_color_check(
+                "tokens/controlGlass.%s.%s" % (theme, field),
+                control_glass[theme][field],
+                go_expr(text, const_name),
+            )
+
+    reduced = tokens["reducedTransparency"]
+    record_number(
+        "tokens/reducedTransparency.blur",
+        reduced["blur"],
+        go_expr(text, "ReducedBlur"),
+        go_int,
+    )
+    record_number(
+        "tokens/reducedTransparency.fillOpacity",
+        reduced["fillOpacity"],
+        go_expr(text, "ReducedFillOpacity"),
+        go_float,
+    )
+
+    nested = tokens["surfaceModes"]["nestedLayers"]
+    record_number(
+        "tokens/surfaceModes.nestedLayers.maxDepth",
+        nested["maxDepth"],
+        go_expr(text, "NestedMaxDepth"),
+        go_int,
+    )
+    nested_tints_ident = go_ident_array(go_expr(text, "NestedTints"))
+    actual_tints = (
+        [go_color_role_key(ident) for ident in nested_tints_ident]
+        if nested_tints_ident is not None
+        else None
+    )
+    expected_tints = [item["tint"] for item in nested["levels"]]
+    add_value_check(
+        platform,
+        "tokens/surfaceModes.nestedLayers.tints",
+        expected_tints,
+        actual_tints,
+        "%s" % (expected_tints,),
+        "%s" % (actual_tints,) if actual_tints is not None else "(缺失)",
+        rel_path,
+    )
+    actual_mixes = go_float_array(go_expr(text, "NestedMixes"))
+    expected_mixes = [round(float(item["mix"]), 6) for item in nested["levels"]]
+    add_value_check(
+        platform,
+        "tokens/surfaceModes.nestedLayers.mixes",
+        expected_mixes,
+        actual_mixes,
+        "%s" % (expected_mixes,),
+        "%s" % (actual_mixes,) if actual_mixes is not None else "(缺失)",
+        rel_path,
+    )
+
+    def row_field(row, index):
+        if isinstance(row, list) and len(row) > index:
+            return row[index]
+        return None
+
+    def row_label(row):
+        return go_string(row_field(row, 0))
+
+    def build_row_map(rows):
+        mapping = {}
+        keys = []
+        if not isinstance(rows, list):
+            return mapping, keys
+        for row in rows:
+            if not isinstance(row, list):
+                continue
+            key = row_label(row)
+            if key is None:
+                continue
+            keys.append(key)
+            mapping[key] = row
+        return mapping, keys
+
+    surface_rows = go_composite(go_expr(text, "surfaceModeInfos"))
+    surface_map, surface_keys = build_row_map(surface_rows)
+    expected_surface_values = list(tokens["surfaceModes"]["values"])
+    add_value_check(
+        platform,
+        "tokens/surfaceModes.values",
+        expected_surface_values,
+        surface_keys if isinstance(surface_rows, list) else None,
+        "%s" % (expected_surface_values,),
+        "%s" % (surface_keys,) if isinstance(surface_rows, list) else "(缺失)",
+        rel_path,
+    )
+    for mode, mode_tokens in tokens["surfaceModes"]["modes"].items():
+        row = surface_map.get(mode)
+        if row is None:
+            add_check(
+                platform,
+                "tokens/surfaceModes.modes.%s.row" % mode,
+                False,
+                "存在 %s 行" % mode,
+                "缺失",
+                rel_path,
+            )
+            continue
+        record_string(
+            "tokens/surfaceModes.modes.%s.label.zh" % mode,
+            mode_tokens["label"]["zh"],
+            row_field(row, 1),
+        )
+        record_string(
+            "tokens/surfaceModes.modes.%s.label.en" % mode,
+            mode_tokens["label"]["en"],
+            row_field(row, 2),
+        )
+        record_number(
+            "tokens/surfaceModes.modes.%s.blur" % mode,
+            mode_tokens["blur"],
+            row_field(row, 3),
+            go_int,
+        )
+        record_number(
+            "tokens/surfaceModes.modes.%s.opacity.light" % mode,
+            mode_tokens["opacity"]["light"],
+            row_field(row, 4),
+            go_float,
+        )
+        record_number(
+            "tokens/surfaceModes.modes.%s.opacity.dark" % mode,
+            mode_tokens["opacity"]["dark"],
+            row_field(row, 5),
+            go_float,
+        )
+        record_number(
+            "tokens/surfaceModes.modes.%s.controlOpacity.action" % mode,
+            mode_tokens["controlOpacity"]["action"],
+            row_field(row, 6),
+            go_float,
+        )
+        record_number(
+            "tokens/surfaceModes.modes.%s.controlOpacity.status" % mode,
+            mode_tokens["controlOpacity"]["status"],
+            row_field(row, 7),
+            go_float,
+        )
+        record_number(
+            "tokens/surfaceModes.nestedLayers.opacityStep.%s" % mode,
+            nested["opacityStep"][mode],
+            row_field(row, 8),
+            go_float,
+        )
+
+    transparency_rows = go_composite(go_expr(text, "transparencyInfos"))
+    transparency_map, _ = build_row_map(transparency_rows)
+    for level_name, level in tokens["transparencyLevels"]["levels"].items():
+        row = transparency_map.get(level_name)
+        if row is None:
+            add_check(
+                platform,
+                "tokens/transparencyLevels.%s.row" % level_name,
+                False,
+                "存在 %s 行" % level_name,
+                "缺失",
+                rel_path,
+            )
+            continue
+        record_string(
+            "tokens/transparencyLevels.%s.label.zh" % level_name,
+            level["label"]["zh"],
+            row_field(row, 1),
+        )
+        record_string(
+            "tokens/transparencyLevels.%s.label.en" % level_name,
+            level["label"]["en"],
+            row_field(row, 2),
+        )
+        for theme_index, theme in enumerate(("light", "dark")):
+            fill = level["fillOpacity"][theme]
+            for tier, column in (("soft", 3), ("frosted", 4), ("glass", 5)):
+                node = row_field(row, column)
+                values = go_float_list_node(node)
+                actual = values[theme_index] if values is not None and len(values) > theme_index else None
+                raw_scalar = (
+                    node[theme_index]
+                    if isinstance(node, list) and len(node) > theme_index
+                    else node
+                )
+                add_number_check(
+                    platform,
+                    "tokens/transparencyLevels.%s.fillOpacity.%s.%s" % (level_name, theme, tier),
+                    fill[tier],
+                    raw_scalar if raw_scalar is not None else None,
+                    actual,
+                    rel_path,
+                )
+            state = level["stateOpacity"][theme]
+            for state_name, column in (("action", 6), ("status", 7), ("track", 8)):
+                node = row_field(row, column)
+                values = go_float_list_node(node)
+                actual = values[theme_index] if values is not None and len(values) > theme_index else None
+                raw_scalar = (
+                    node[theme_index]
+                    if isinstance(node, list) and len(node) > theme_index
+                    else node
+                )
+                add_number_check(
+                    platform,
+                    "tokens/transparencyLevels.%s.stateOpacity.%s.%s" % (level_name, theme, state_name),
+                    state[state_name],
+                    raw_scalar if raw_scalar is not None else None,
+                    actual,
+                    rel_path,
+                )
+        for wash_key, column in (("start", 9), ("middle", 10), ("end", 11)):
+            record_number(
+                "tokens/transparencyLevels.%s.washOpacity.%s" % (level_name, wash_key),
+                level["washOpacity"][wash_key],
+                row_field(row, column),
+                go_float,
+            )
+        record_number(
+            "tokens/transparencyLevels.%s.dialogBackdropOpacity" % level_name,
+            level["dialogBackdropOpacity"],
+            row_field(row, 12),
+            go_float,
+        )
+
+    reduced_row = transparency_map.get("reduced")
+    if reduced_row is None:
+        add_check(
+            platform,
+            "tokens/reducedTransparency.row",
+            False,
+            "存在 reduced 行",
+            "缺失",
+            rel_path,
+        )
+    else:
+        fill_value = round(float(reduced["fillOpacity"]), 6)
+        expected_reduced = [fill_value, fill_value]
+        for field, column in (
+            ("soft", 3),
+            ("frosted", 4),
+            ("glass", 5),
+            ("action", 6),
+            ("status", 7),
+            ("track", 8),
+        ):
+            node = row_field(reduced_row, column)
+            parsed = go_float_list_node(node)
+            add_value_check(
+                platform,
+                "tokens/reducedTransparency.%s" % field,
+                expected_reduced,
+                parsed,
+                "%s" % (expected_reduced,),
+                "%s" % (parsed,) if parsed is not None else "(缺失)",
+                rel_path,
+            )
+        mica_wash = tokens["transparencyLevels"]["levels"].get("mica", {}).get("washOpacity", {})
+        for wash_key, column in (("start", 9), ("middle", 10), ("end", 11)):
+            if wash_key in mica_wash:
+                record_number(
+                    "tokens/reducedTransparency.washOpacity.%s" % wash_key,
+                    mica_wash[wash_key],
+                    row_field(reduced_row, column),
+                    go_float,
+                )
+
+    density_rows = go_composite(go_expr(text, "densityInfos"))
+    density_map, _ = build_row_map(density_rows)
+    for mode, mode_tokens in tokens["density"].items():
+        row = density_map.get(mode)
+        if row is None:
+            add_check(
+                platform,
+                "tokens/density.%s.row" % mode,
+                False,
+                "存在 %s 行" % mode,
+                "缺失",
+                rel_path,
+            )
+            continue
+        record_number(
+            "tokens/density.%s.controlHeight" % mode,
+            mode_tokens["controlHeight"],
+            row_field(row, 1),
+            go_int,
+        )
+        record_number(
+            "tokens/density.%s.cardPadding" % mode,
+            mode_tokens["cardPadding"],
+            row_field(row, 2),
+            go_int,
+        )
+
+    expected_fonts = list(tokens["typography"]["font"])
+    actual_fonts = go_string_array(go_expr(text, "FontCandidates"))
+    add_value_check(
+        platform,
+        "tokens/typography.font",
+        expected_fonts,
+        actual_fonts,
+        "%s" % (expected_fonts,),
+        "%s" % (actual_fonts,) if actual_fonts is not None else "(缺失)",
+        rel_path,
+    )
+    typography_rows = go_composite(go_expr(text, "typographyInfos"))
+    typography_map, _ = build_row_map(typography_rows)
+    for role, metrics in tokens["typography"]["roles"].items():
+        row = typography_map.get(role)
+        if row is None:
+            add_check(
+                platform,
+                "tokens/typography.roles.%s.row" % role,
+                False,
+                "存在 %s 行" % role,
+                "缺失",
+                rel_path,
+            )
+            continue
+        record_number(
+            "tokens/typography.roles.%s.size" % role,
+            metrics["size"],
+            row_field(row, 1),
+            go_int,
+        )
+        record_number(
+            "tokens/typography.roles.%s.lineHeight" % role,
+            metrics["lineHeight"],
+            row_field(row, 2),
+            go_int,
+        )
+        record_number(
+            "tokens/typography.roles.%s.weight" % role,
+            metrics["weight"],
+            row_field(row, 3),
+            go_int,
+        )
+
+    motion = tokens["motion"]
+    press = motion["press"]
+    record_number(
+        "tokens/motion.fast",
+        motion["fast"],
+        go_expr(text, "MotionFastMs"),
+        go_int,
+    )
+    record_number(
+        "tokens/motion.slow",
+        motion["slow"],
+        go_expr(text, "MotionSlowMs"),
+        go_int,
+    )
+    record_number(
+        "tokens/motion.reduced",
+        motion["reduced"],
+        go_expr(text, "MotionReducedMs"),
+        go_int,
+    )
+    expected_ease = [round(float(v), 6) for v in motion["ease"]]
+    actual_ease = go_float_array(go_expr(text, "MotionEase"))
+    add_value_check(
+        platform,
+        "tokens/motion.ease",
+        expected_ease,
+        actual_ease,
+        "%s" % (expected_ease,),
+        "%s" % (actual_ease,) if actual_ease is not None else "(缺失)",
+        rel_path,
+    )
+    record_number(
+        "tokens/motion.press.scale",
+        press["scale"],
+        go_expr(text, "MotionPressScale"),
+        go_float,
+    )
+    record_number(
+        "tokens/motion.press.duration",
+        press["duration"],
+        go_expr(text, "MotionPressDuration"),
+        go_int,
+    )
+    expected_release_ease = [round(float(v), 6) for v in press["releaseEase"]]
+    actual_release_ease = go_float_array(go_expr(text, "MotionReleaseEase"))
+    add_value_check(
+        platform,
+        "tokens/motion.press.releaseEase",
+        expected_release_ease,
+        actual_release_ease,
+        "%s" % (expected_release_ease,),
+        "%s" % (actual_release_ease,) if actual_release_ease is not None else "(缺失)",
+        rel_path,
+    )
+
+    shadow_specs = (
+        ("shadowLight", "tokens/themes.light.shadow", expected_shadows(tokens["themes"]["light"]["shadow"])),
+        ("shadowDark", "tokens/themes.dark.shadow", expected_shadows(tokens["themes"]["dark"]["shadow"])),
+        (
+            "shadowFloatLight",
+            "tokens/themes.light.shadowFloat",
+            expected_shadows(tokens["themes"]["light"]["shadowFloat"]),
+        ),
+        (
+            "shadowFloatDark",
+            "tokens/themes.dark.shadowFloat",
+            expected_shadows(tokens["themes"]["dark"]["shadowFloat"]),
+        ),
+        (
+            "shadowDirectionalLight",
+            "tokens/shadowDirectional.light",
+            [expected_shadow(tokens["shadowDirectional"]["light"])],
+        ),
+        (
+            "shadowDirectionalDark",
+            "tokens/shadowDirectional.dark",
+            [expected_shadow(tokens["shadowDirectional"]["dark"])],
+        ),
+    )
+    for const_name, key, expected_list in shadow_specs:
+        expr = go_expr(text, const_name)
+        actual_list = go_shadow_specs(expr)
+        add_value_check(
+            platform,
+            key,
+            expected_list,
+            actual_list,
+            format_shadow_list(expected_list),
+            format_shadow_list(actual_list) if actual_list is not None else "(缺失)",
+            rel_path,
+        )
+
+
+def parse_go_palette_values(text):
+    text = strip_go_comments(text)
+    m = re.search(
+        r"(?m)^\s*var\s+paletteValues\s*=\s*((?:\[\s*\d+\s*\])+)\s*[\w.]*\s*\{",
+        text,
+    )
+    if not m:
+        return None, None
+    dims = [int(value) for value in re.findall(r"\d+", m.group(1))]
+    brace = text.index("{", m.end() - 1)
+    result = scan_go_composite(text, brace)
+    if result is None:
+        return dims, None
+    return dims, result[0]
+
+
+def validate_go_palette_shape(blocks, palettes, themes, roles):
+    if not isinstance(blocks, list):
+        return "无法解析色值数组"
+    if len(blocks) != len(palettes):
+        return "色卡数=%d，期望=%d" % (len(blocks), len(palettes))
+    for palette_name, palette_block in zip(palettes, blocks):
+        if not isinstance(palette_block, list) or len(palette_block) != len(themes):
+            count = len(palette_block) if isinstance(palette_block, list) else "无法解析"
+            return "色卡 %s 主题数=%s，期望=%d" % (palette_name, count, len(themes))
+        for theme, theme_block in zip(themes, palette_block):
+            if not isinstance(theme_block, list) or len(theme_block) != len(roles):
+                count = len(theme_block) if isinstance(theme_block, list) else "无法解析"
+                return "色卡 %s/%s 颜色数=%s，期望=%d" % (
+                    palette_name,
+                    theme,
+                    count,
+                    len(roles),
+                )
+            for index, color_block in enumerate(theme_block):
+                if not isinstance(color_block, list) or len(color_block) != 4:
+                    count = len(color_block) if isinstance(color_block, list) else "无法解析"
+                    return "色卡 %s/%s 第 %d 项通道数=%s，期望=4" % (
+                        palette_name,
+                        theme,
+                        index,
+                        count,
+                    )
+    return None
+
+
+def check_go_palette_values_go(platform, tokens, text, rel_path):
+    palette_names = list(tokens["paletteApi"]["values"])
+    themes = list(tokens["paletteApi"]["themes"])
+    roles = list(tokens["palettes"]["default"]["light"].keys())
+
+    dims, blocks = parse_go_palette_values(text)
+    shape_error = validate_go_palette_shape(blocks, palette_names, themes, roles) if blocks is not None else "无法解析色值数组"
+    declared_ok = dims == [len(palette_names), len(themes), len(roles)]
+    expected_declared = "[%d][%d][%d]" % (len(palette_names), len(themes), len(roles))
+    expected_shape = "%s 且结构 %d×%d×%d×4" % (
+        expected_declared,
+        len(palette_names),
+        len(themes),
+        len(roles),
+    )
+    if dims is None and blocks is None:
+        actual_shape = "未找到 paletteValues 声明"
+    else:
+        declared_display = (
+            "[%s]" % "][".join(str(value) for value in dims) if dims is not None else "(缺失)"
+        )
+        actual_shape = "声明 %s；%s" % (
+            declared_display,
+            "结构 %d×%d×%d×4 一致" % (len(palette_names), len(themes), len(roles))
+            if shape_error is None
+            else shape_error,
+        )
+    add_check(
+        platform,
+        "palettes/values.shape",
+        declared_ok and shape_error is None,
+        expected_shape,
+        actual_shape,
+        rel_path,
+    )
+    if blocks is None or shape_error is not None:
+        return
+
+    for palette_index, palette_name in enumerate(palette_names):
+        if palette_name not in tokens["palettes"]:
+            continue
+        for theme_index, theme in enumerate(themes):
+            if theme not in tokens["palettes"][palette_name]:
+                continue
+            expected_palette = tokens["palettes"][palette_name][theme]
+            for role_index, role in enumerate(roles):
+                expected_hex = expected_palette.get(role)
+                if expected_hex is None:
+                    continue
+                node = blocks[palette_index][theme_index][role_index]
+                actual_hex = go_nrgba_hex(node)
+                actual_display = (
+                    actual_hex if actual_hex is not None else (str(node) if node is not None else None)
+                )
+                add_color_check(
+                    platform,
+                    "palettes/%s.%s.%s" % (palette_name, theme, role),
+                    expected_hex,
+                    actual_display,
+                    rel_path,
+                )
+
+
+def check_go(root, tokens, platform):
+    platform["files"] = [GO_TOKENS_REL, GO_PALETTES_REL]
+
+    tokens_go = root / GO_TOKENS_REL
+    if not tokens_go.is_file():
+        add_check(platform, "tokens/file", False, "存在", "缺失", GO_TOKENS_REL)
+    else:
+        try:
+            check_go_tokens_go(platform, tokens, tokens_go.read_text(encoding="utf-8"), GO_TOKENS_REL)
+        except Exception as exc:  # noqa: BLE001
+            add_check(platform, "tokens/parse", False, "可解析", "解析失败: %s" % exc, GO_TOKENS_REL)
+
+    palettes_go = root / GO_PALETTES_REL
+    if not palettes_go.is_file():
+        add_check(platform, "palettes/file", False, "存在", "缺失", GO_PALETTES_REL)
+    else:
+        try:
+            check_go_palette_values_go(
+                platform, tokens, palettes_go.read_text(encoding="utf-8"), GO_PALETTES_REL
+            )
+        except Exception as exc:  # noqa: BLE001
+            add_check(platform, "palettes/parse", False, "可解析", "解析失败: %s" % exc, GO_PALETTES_REL)
+
+
+# ---------------------------------------------------------------------------
 # 主流程与报告
 # ---------------------------------------------------------------------------
 
 PLATFORM_HANDLERS = {
     "web": check_web,
     "jvm": check_jvm,
+    "go": check_go,
 }
 
 
