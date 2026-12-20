@@ -7,7 +7,7 @@ Aether UI 的第三个语言/平台包：Go 1.27 + 仅标准库，**零外部依
 - 共享语义来自 `foundations/tokens.json` 与 `docs/design-language.md`；本包独立实现，不导入 Web/JVM 运行时。
 - 所有数值在 Go 常量中标注 token 来源路径；`tokens_test.go` 直接读取 `../../foundations/tokens.json` 逐项校验对齐（260 个色卡色值、双主题、阴影、表面、透明档、圆角、密度、排版、动效等）。
 - 视觉铁律：柔彩磨砂、无实线边框、无内阴影、单向柔影（右下偏移）、左上受光；表面四档 `solid/mica/frosted/ultra`，透明档 `mica/frosted/ultra` 及无障碍实色回退，圆角三档 `default/subtle/none`，密度三档，五套色卡双主题，状态过渡缓动。
-- 容器表面开关 `ContainerMode` 对齐 Web `data-ae-container`：默认 `ContainerOff`，只控制容器外壳（背景/洗色/模糊/阴影）是否绘制，不影响表面/透明/圆角取值与回退；浮层与控件保持自身表面。容器范围包括 `GlassCard`、`AetherTabs` 标签栏、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳与 `AetherTable`（表头与行填充同步透明）。
+- 容器表面开关 `ContainerMode` 对齐 Web `data-ae-container`：默认 `ContainerOff`，只控制容器外壳（背景/洗色/模糊/阴影）是否绘制，不影响表面/透明/圆角取值与回退；浮层与控件保持自身表面。容器范围包括 `GlassCard`、`AetherTabs` 标签栏、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳、`AetherTable`（表头与行填充同步透明）以及 `AetherCodeCard` / `AetherChart`（标题、徽标、复制、代码/图表内容保留）。
 
 ## 文件结构
 
@@ -31,15 +31,17 @@ platforms/go/
 │                          AetherTopbar / AetherBottombar / AetherSidebar
 ├── menu.go                浮层菜单：AetherMenu / MenuItem（最小宽/行高/最大高、悬停/焦点/选中/禁用，自身表面）
 ├── table.go               数据表格：AetherTable / TableColumn / TableRow（表头/斑马/悬停/选中/空状态/圆角）
+├── codecard.go            代码卡片：AetherCodeCard（标题/语言/元信息/行号/分隔线/条纹/换行与横向滚动/复制状态）
+├── chart.go               图表：AetherChart / ChartType / ChartSeries（line/area/bar/sparkline、最多 4 序列、缺测断线、网格/轴/图例/摘要）
 ├── controls.go            交互控件绘制与状态：AetherCheckbox / AetherCheck、AetherRadio
 │                          (+AetherRadioGroup)、AetherSlider、AetherProgress、AetherAlert、AetherTabs
 ├── inputs.go              输入控件绘制与状态：AetherTextField、AetherTextArea、AetherSelect
 │                          (+SelectOption，闭合框与 DrawMenu 浮层列表、键盘高亮辅助)
 ├── overlays.go            浮层控件绘制与状态：AetherDialog（遮罩/面板/操作区）、
 │                          AetherToast（四档语义、过渡与定时进度状态）
-├── tokens_test.go         tokens.json 对齐校验 + SurfaceResolver / 缓动 / 控件尺寸 token 校验
-├── render_test.go         颜色工具、渲染像素断言、控件状态、局部覆盖、布局外壳/Menu/Table 与半透明回退测试
-└── cmd/showcase/main.go   示例展示图导出（PNG 写到参数路径或 stdout，含交互控件、布局外壳、菜单与表格展示）
+├── tokens_test.go         tokens.json 对齐校验 + SurfaceResolver / 缓动 / 控件尺寸 token 校验（含代码卡片与图表指标）
+├── render_test.go         颜色工具、渲染像素断言、控件状态、局部覆盖、布局外壳/Menu/Table/CodeCard/Chart 与半透明回退测试
+└── cmd/showcase/main.go   示例展示图导出（PNG 写到参数路径或 stdout，含交互控件、布局外壳、菜单、表格、代码卡片与图表展示）
 ```
 
 ## 快速开始
@@ -149,6 +151,30 @@ table.SelectRow(1)
 tw, th = table.PreferredSize()
 table.Rect = aetherui.Rect{X: 0, Y: 0, W: tw, H: th}
 table.Draw(img)                  // 根表面/表头/行填充遵循 ContainerMode（默认 OFF）
+
+codeCard := aetherui.NewCodeCard(theme)
+codeCard.Title = "pulse.go"
+codeCard.SetLanguage("go")
+codeCard.Meta = "offline"
+codeCard.Code = "func main() {\n\tprintln(42)\n}"
+cw, ch := codeCard.PreferredSize()
+codeCard.Rect = aetherui.Rect{X: 0, Y: 0, W: cw, H: ch}
+codeCard.Draw(img)               // 卡片外壳遵循 ContainerMode（默认 OFF）；标题/代码/行号继续绘制
+codeCard.SetCopyAction(func() { /* 宿主写入剪贴板 */ })
+codeCard.PerformCopy()           // 置 Copied=true 并触发回调
+codeCard.Wrap = true             // 自动换行保留行号列；false 时可用 SetScrollX/ScrollBy 横向裁剪滚动
+
+chart := aetherui.NewChart(theme, aetherui.ChartLine)
+chart.Title = "Latency"
+chart.Unit = " ms"
+chart.SetLabels("09:00", "09:05", "09:10", "09:15")
+chart.AddSeries("Search", 120, 132, aetherui.ChartMissing, 144) // 最多 4 条；NaN/Inf 视为缺测
+chart.AddSeries("Auth", 88, 91, 95, 89)
+chart.SetSelectedIndex(2)        // 摘要读数选择第 3 个标签
+cw, ch = chart.PreferredSize()
+chart.Rect = aetherui.Rect{X: 0, Y: 0, W: cw, H: ch}
+chart.Draw(img)                  // 根表面遵循 ContainerMode；网格/轴/图例/摘要继续绘制
+chart.ToggleSeries(1)            // 图例显隐状态，至少保留一条可见序列
 ```
 
 ### 运行测试与静态检查
@@ -193,6 +219,8 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 | `themes.*.shadow`、`shadowFloat`、`shadowDirectional` | `ShadowSpec`、`Shadows`、`ShadowsFloat`、`ShadowDirectional` | 卡片双层次投影、浮起投影、按钮/控件单向柔影（`x/y` 右下偏移） |
 | `controlGlass` | `ControlGlass*`、`ActionInk`、`DangerInk`、`TrackInk` | 开关轨道/操作墨色与不透明度；复选框、单选、滑块、进度条复用 `trackInk` / `actionInk` 与透明度档 `track` / `action` 不透明度 |
 | `paletteApi` | `PaletteNameFromKey` | 未知值回退 `default`，主题与色卡独立 |
+| Web `.ae-code-card` 指标（spacing/字号/条纹/分隔线） | `codeFontSize`、`codeLineHeight`、`codeHeaderHeight`、`codeMinContentWidth`、`codeMaxCodeHeight`、`codePreferredWidth`、`codeStripe*`、`codeGutterLine*` | 14px 字号、20px 行高、32px 头部、8/16px 间距、384/480/384 尺寸；条纹浅色 `#4a587c` 3% / 深色 `#e6eaff` 4%，行号分隔线浅色 `#535a78` / 深色 `#e0e6ff` 18%，均对齐 Web CSS 变量且非实线边框 |
+| Web `.ae-chart` 指标（4 数据色/尺寸/样式） | `ChartType`、`ChartSeries`、`chartPreferredWidth`、`chartPlotHeight`、`chartSparklinePlotHeight`、`chartMaxSeries`、`chartAreaFillAlpha`、`chartGridAlpha`、`chartSeriesStroke` | 序列色取色卡 `ColorDataBlue/Rose/Teal/Slate`；线宽 2.5、面积填充 .12、网格 .20 虚线 3-4、柱形组宽上限 90、折线水平内缩 12；最多 4 序列，192px 图表 / 64px sparkline |
 | Web `data-ae-container`（共享容器语义） | `ContainerMode`、`Theme.ContainerMode`、`Component.SetContainerModeOverride`、`ResolveContainerMode` | `ContainerOff`（默认）/ `ContainerOn`（`off`/`on`）；局部覆盖优先于主题，`nil` 恢复跟随；容器开关不改变表面/透明/圆角解析与回退 |
 
 ## 表面解析规则（`ResolveSurface`）
@@ -206,10 +234,10 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 ## 容器表面语义（`ContainerMode`）
 
 - 全局默认 `ContainerOff`（对齐 Web `data-ae-container="off"`）；`Theme.WithContainerMode(ContainerOn)` 全局开启，`Theme.WithContainerOverride(&mode)` 可返回覆盖副本，`ResolveContainerMode(theme, override)` 解析“局部 override > 主题 > 默认 OFF”。
-- 容器控件 `GlassCard`、`AetherTabs` 标签栏、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳与 `AetherTable` 遵循容器开关；组件局部 `SetContainerModeOverride(&mode)` 优先于主题，置 `nil` 恢复跟随。
-- `ContainerOff`：不绘制容器背景、115° 洗色/高光、模糊与阴影，保留 `Rect`/`PreferredSize` 布局与全部内部状态；`AetherTabs` 仍绘制选中标签自身表面、主色下划线、标签文字、hover/pressed/focus 反馈；布局外壳仍绘制子项标签并保留 `ChildBounds()` 布局；`AetherTable` 仍绘制表头与单元格文字，但根表面、表头底色、斑马行、悬停/选中行填充同时透明（对齐 Web `.ae-table`）；`GlassCard` 不绘制外壳，内容由宿主独立绘制。
-- `ContainerOn`：恢复完整玻璃容器外壳（阴影 + 玻璃面 + 洗色 + 高光）；布局外壳与表格按 `Tint`/`Pair` 与表面/透明/圆角解析绘制，表格表头/斑马/悬停/选中填充按透明档位 `tableHead`/`tableRow`/`tableHover` 不透明度合成，实色回退时表头与斑马行为不透明，`ReducedTransparency` 或 `TransparencyReduced` 强制实色。开关只决定外壳/填充是否绘制，不改变内部状态字段与尺寸。
-- `AetherAlert`、`AetherButton`、`AetherCheckbox`、`AetherRadio`、`AetherSlider`、`AetherProgress`、`AetherBadge`、`AetherSwitch` 等控件，以及 `AetherSelect` 浮层菜单、`AetherMenu` 浮层菜单、`AetherDialog`、`AetherToast` 浮层保持自身表面，不受容器开关影响。
+- 容器控件 `GlassCard`、`AetherTabs` 标签栏、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳、`AetherTable`、`AetherCodeCard` 与 `AetherChart` 遵循容器开关；组件局部 `SetContainerModeOverride(&mode)` 优先于主题，置 `nil` 恢复跟随。
+- `ContainerOff`：不绘制容器背景、115° 洗色/高光、模糊与阴影，保留 `Rect`/`PreferredSize` 布局与全部内部状态；`AetherTabs` 仍绘制选中标签自身表面、主色下划线、标签文字、hover/pressed/focus 反馈；布局外壳仍绘制子项标签并保留 `ChildBounds()` 布局；`AetherTable` 仍绘制表头与单元格文字，但根表面、表头底色、斑马行、悬停/选中行填充同时透明（对齐 Web `.ae-table`）；`AetherCodeCard` 仍绘制标题、语言徽标自身表面、复制按钮自身表面、代码、行号、分隔线、条纹与换行/滚动裁剪；`AetherChart` 仍绘制标题、图例、网格/轴、折线/面积/柱形/sparkline 与数据摘要；`GlassCard` 不绘制外壳，内容由宿主独立绘制。
+- `ContainerOn`：恢复完整玻璃容器外壳（阴影 + 玻璃面 + 洗色 + 高光）；布局外壳、表格、代码卡片与图表按表面/透明/圆角解析绘制（代码卡片与图表使用 PANEL 圆角 24/10/0 与外向柔影），表格表头/斑马/悬停/选中填充按透明档位 `tableHead`/`tableRow`/`tableHover` 不透明度合成，实色回退时表头与斑马行为不透明，`ReducedTransparency` 或 `TransparencyReduced` 强制实色。开关只决定外壳/填充是否绘制，不改变内部状态字段与尺寸。
+- `AetherAlert`、`AetherButton`、`AetherCheckbox`、`AetherRadio`、`AetherSlider`、`AetherProgress`、`AetherBadge`、`AetherSwitch` 等控件，以及 `AetherSelect` 浮层菜单、`AetherMenu` 浮层菜单、`AetherDialog`、`AetherToast` 浮层保持自身表面，不受容器开关影响；代码卡片的徽标与复制胶囊、图表的图例/网格/数据线均属内容层，在容器关闭时继续绘制。
 
 ## 控件与状态
 
@@ -231,6 +259,8 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 - `AetherTopbar` / `AetherBottombar` / `AetherSidebar`：布局外壳，共用 `AetherLayoutShell` 底座与轻量 `LayoutChild` 子项（`Label`、`Width`、`Height`、计算后的 `Rect`）；默认值对齐 Web/JVM：12px 间距、顶/底栏 12px 纵向/16px 横向内边距与 56px 最小高、侧栏 16px 内边距与 264px 默认宽（`SidebarWidth` 可设），PANEL 圆角；`AddChild` / `ChildCount` / `ChildBounds` / `ChildBoundsAt`；`PreferredSize` 按子项默认尺寸（标签宽+24、最小 48，密度控件高）、自定义间距/内边距/最小高/侧栏宽动态计算；顶栏/底栏横向自动换行并逐行水平居中、行内纵向居中，侧栏纵向堆叠并将子项拉伸到内容宽；`Tint`/`Pair` 染色与 `SetTint`/`SetTintPair`/`SetGap`/`SetPadding`/`SetMinHeight`/`SetSidebarWidth`；外壳遵循 `ContainerMode`（默认 OFF，保留子项文字与布局），支持局部 surface/transparency/radius/container 覆盖；无边框、无内阴影、单向柔影。
 - `AetherMenu`：垂直浮层菜单（`MenuItem`：`Label`、`Disabled`；`AddItem`/`AddDisabledItem`/`ItemCount`/`ItemLabel`/`ItemDisabled`）；`MinWidth`（默认 192 = `spacing[6] × 4`）、`RowHeight`（默认 36）、`Padding`（6）、`MaxHeight`（320），超过最大高度时按焦点/选中项自动滚动可见窗口（`RowBounds`/`ItemIndexAt`）；状态 `SelectedIndex`、`HoverIndex`、`FocusIndex`、`ShowFocusRing`、`Disabled`、`Open`/`OpenProgress`；`Select`/`ClearSelection`/`SelectedLabel`/`SetHoveredIndex`/`SetFocusIndex`/`MoveFocus`（跳过禁用并循环）/`FocusFirst`/`FocusLast`/`SetOpen`/`ToggleOpen`/`Show`/`Hide`/`SetOpenProgress`；绘制 float 阴影 + CONTROL 圆角玻璃面（自身表面，不受 `ContainerMode` 影响）、选中行主色 10% 底 + 3×24 主色竖条 + 主色文字、悬停/焦点行 mist 叠层与 accent 文字、禁用项 60% muted 文字、焦点环、0.98→1 缩放与 -4px 位移过渡；支持局部 surface/transparency/radius 覆盖。
 - `AetherTable`：数据表格（`TableColumn`：`Title`、`Width`、`Align` 左/中/右；`TableRow`：`Cells []string`、可选 `Disabled` 行状态；`AddColumn`/`AddRow`/`AddRowWithDisabled`/`ColumnCount`/`RowCount`/`SetHoverRow`/`SelectRow`/`ClearSelectedRow`）；表头 CAPTION 加粗 muted、单元格 12×16 内边距与 CONTROL 字号、`ColumnWidths()` 在显式列宽与自动内容宽之间填充/收缩适配表宽、`RowBounds`/`CellBounds`/`RowAt` 命中布局；`ContainerMode`（默认 OFF：不绘制根表面、表头与行填充，保留文字与布局）ON 时绘制柔影 + 玻璃面（表头 mist + 斑马行 surface + 悬停/选中行主色叠层，透明档按 `tableHead`/`tableRow`/`tableHover` 取值，实色/减少透明回退为不透明）；空行时绘制 `EmptyText`（默认 `NO DATA`）居中空状态；圆角 default `RadiusLG`(16) / subtle `RadiusSubtlePanel`(10) / none 0 裁切表头与末行外角；支持局部 surface/transparency/radius/container 覆盖；无实线边框、无网格线、无内阴影。
+- `AetherCodeCard`：代码卡片（`NewCodeCard` / `NewCodeCardWithCode`），默认 `Title="CODE"`、`Language="text"`（`SetLanguage` 去首尾空白，空值归一 `text`）、`Meta=""`、`LineNumbers=true`、`Wrap=false`、`Copied=false`；使用内置 5×7 位图字体按 `codeFontSize`(14) 测量（等宽推进 `CharWidth()`=12px），固定 `LineHeight()`=20px 编辑器行高；行号列 `GutterWidth()` 按最大行号位数动态计算（`digits × 字符推进 + 8×2`）并右对齐，行号右侧绘制 1px 18% 低对比竖向分隔线；奇数行（0 基偶数行）叠加轻微条纹（浅色 3% / 深色 4%）；`Wrap=true` 按 `MeasureText` 在代码列内自动换行并保留行号与分隔线，`Wrap=false` 超宽行按视口裁剪，提供 `ScrollX` / `SetScrollX` / `ScrollBy` / `MaxScrollX` 横向滚动裁剪状态（换行时固定为 0）；`LineCount` / `VisualRowCount` / `PreferredSize` / `CodeBounds` / `CopyBounds` 辅助布局；复制胶囊在 `Copied` 时切换 `successSoft` 底色与 `success` 文字「COPIED」，提供 `PerformCopy()`（设置 `Copied=true` 并调用 `CopyAction`，禁用时返回 false，剪贴板由宿主回调完成）、`ResetCopied()`、`SetCopyAction`、`CopyHovered` / `CopyFocus` 悬停与焦点环状态、`Disabled`（55% 整体透明）；容器外壳遵循 `ContainerMode`（默认 OFF 不绘制卡片背景/洗色/阴影），支持局部 surface/transparency/radius/container 覆盖；无实线边框、无内阴影。
+- `AetherChart`：图表（`NewChart(theme, ChartType)`），`ChartLine` / `ChartArea` / `ChartBar` / `ChartSparkline`（`Key()` / `ChartTypeFromKey`，未知值回退 `line`），默认 `Title="TREND"`、`Unit=""`；`SetLabels` 配置标签，`AddSeries(name, values...)` 校验最多 4 条、名称非空唯一且**无条件**要求值数量与 `Labels` 长度一致（`Labels` 为空时只接受 0 个值，否则返回 -1），`SetSeriesValues` 同样无条件校验长度后更新数据；`ChartMissing` / `ChartValueMissing` 将 NaN、±Inf 视为缺测，折线/面积在缺测处断线，缺测点跳过柱形，摘要显示 `MISSING`；颜色取色卡语义色 `dataBlue`/`dataRose`/`dataTeal`/`dataSlate`，序列 1..3 使用不同虚线样式（`9-5`、`2-5`、`10-4-2-4`）；仅用 `image/draw` 等标准库栅格绘制抗锯齿圆盘描边折线、12% 面积填充、分组柱形、3 条 20% 虚线网格与零基线、左侧轴标签（max/mid/min，`formatChartNumber`）与底部首尾时间标签（`Labels[0]` 左对齐、`Labels[n-1]` 右对齐，裁剪在内容宽度内）、图例（≥2 序列，可换行，`Hidden`/`ToggleSeries`/`SetSeriesHidden` 至少保留一条可见序列，隐藏项弱化并加删除线）和 `SummaryText()` 数据摘要（`SelectedIndex` 选择标签，`-1` 表示最后一项；无有效数据时显示 `NO DATA`）；`Sparkline` 隐藏轴/网格/时间标签并使用 64px 图高与原始 min/max 缩放；容器外壳遵循 `ContainerMode`（默认 OFF），支持局部 surface/transparency/radius/container 覆盖；无实线边框、无内阴影。
 - `AetherToast`：浮层轻提示，`ToastInfo` / `ToastSuccess` / `ToastWarning` / `ToastDanger` 四档语义（info 用 surface/mist/peach + accent 圆点，其余用 `successSoft`/`warningSoft`/`dangerSoft` + 对应语义文字色与 8px 状态圆点）；默认宽 384（`spacing[6] × 8`，长文本按内容扩展）、最小高 48（`spacing[6]`）、12/16px 内边距、CONTROL 圆角、float 阴影、多行文本 `\n`；`Active`、`Leaving`、`Progress` 驱动慢速过渡（淡入淡出、8px 上移、0.98→1 缩放），`DurationMs` 默认 4000、`TimerProgress`（0..1）与 `RemainingFraction()` 暴露宿主驱动的定时进度状态；`Show`/`BeginDismiss`/`Dismiss`/`SetProgress`/`SetDuration`/`SetTimerProgress`；支持局部 surface/transparency/radius 覆盖，浮层保持自身表面。
 - 所有控件均内嵌 `Component`，`SetSurfaceModeOverride` / `SetTransparencyOverride` / `SetRadiusModeOverride` / `SetContainerModeOverride` 局部覆盖优先于主题，置 `nil` 恢复跟随；重复使用现有 painter/font/Palette/Density/Motion 值，不绘制实线边框与内阴影。
 
@@ -243,15 +273,17 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 
 ## 已知限制
 
-- **无事件循环与动画计时器**：Go 包是即时绘制库，不包含鼠标/键盘事件分发、焦点遍历或计时器。`AetherButton` 的 0.98 按压缩放，以及各控件的 `CheckProgress`、`SelectionProgress`、`DisplayedFraction`、`DisplayedValue`、`ThumbScale`、`OpenProgress`、`Progress`、`TimerProgress` 等均为可写状态；宿主可结合 `Ease` / `ReleaseEase` / `Motion*Ms` 与 `ReducedMotion` 自行驱动过渡。`Toggle` / `Select` / `Press` / `Release` / `MoveSelection` / `MoveHighlight` / `CommitHighlighted` / `Show` / `BeginDismiss` / `Dismiss` 等辅助方法只做确定性的状态切换。
+- **无事件循环与动画计时器**：Go 包是即时绘制库，不包含鼠标/键盘事件分发、焦点遍历或计时器。`AetherButton` 的 0.98 按压缩放，以及各控件的 `CheckProgress`、`SelectionProgress`、`DisplayedFraction`、`DisplayedValue`、`ThumbScale`、`OpenProgress`、`Progress`、`TimerProgress` 等均为可写状态；宿主可结合 `Ease` / `ReleaseEase` / `Motion*Ms` 与 `ReducedMotion` 自行驱动过渡。`Toggle` / `Select` / `Press` / `Release` / `MoveSelection` / `MoveHighlight` / `CommitHighlighted` / `Show` / `BeginDismiss` / `Dismiss` 等辅助方法只做确定性的状态切换；代码卡片的 `ScrollX`/`Copied`/`CopyHovered`/`CopyFocus` 与图表的 `Hidden`/`SelectedIndex` 同样由宿主推进或响应。
 - **输入控件为绘制层**：`AetherTextField` 与 `AetherTextArea` 负责表面、占位/值文本、焦点、非法与禁用视觉；不含原生输入框、光标闪烁、选区、IME 或滚动逻辑，宿主自行维护 `Text` 与光标/滚动，文本超宽/超行时被裁切。
 - **下拉列表独立绘制**：`AetherSelect` 的 `Draw` 只绘制闭合框，展开列表必须由宿主在合适的浮层层级调用 `DrawMenu` 并使用 `MenuRect` 定位；列表最多显示 8 行（320px 上限），自动保证当前高亮/选中行可见，但不提供自由滚动偏移或滚轮事件。
 - **对话框为即时绘制浮层**：`AetherDialog` 在自身 `Rect` 视口内绘制遮罩与居中面板，不提供模态焦点陷阱、原生窗口或事件拦截；操作区使用 `Actions []string` 绘制标签按钮，自定义内容需宿主在面板区域外自行布局/绘制。
 - **Toast 定时由宿主驱动**：`AetherToast` 不启动真实定时器，`DurationMs`、`TimerProgress` 与 `RemainingFraction()` 仅保存与计算定时进度状态；自动消失与离开过渡由宿主推进 `Progress` / `BeginDismiss` / `Dismiss`。
 - **标签页不内嵌内容面板**：`AetherTabs` 绘制标签栏，不持有子组件树；宿主读取 `SelectedIndex` / `SelectedLabel()` 后自行绘制对应内容面板与布局。容器关闭时标签栏外壳不绘制，宿主内容布局由宿主自行负责。
 - **提示条为静态状态横幅**：`AetherAlert` 不定义 `Disabled` / 焦点交互状态，仅提供四档语义色调、标题与多行文本。
-- **位图字体**：内置 5×7 字体仅覆盖 ASCII（小写映射为大写），非 ASCII 渲染为占位方框；文本宽度以 `MeasureText` 为准，未实现自动换行（`AetherAlert` 需显式使用 `\n`）。
+- **位图字体**：内置 5×7 字体仅覆盖 ASCII（小写映射为大写），非 ASCII 渲染为占位方框；文本宽度以 `MeasureText` 为准，普通控件未实现自动换行（`AetherAlert` 需显式使用 `\n`），`AetherCodeCard` 提供按 `MeasureText` 的代码列换行；位图字体没有真正的等宽下伸部/词法着色，代码行宽按 12px 字符推进计算。
 - **布局外壳子项为轻量项**：`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 持有 `LayoutChild`（标签与可设宽高），不内嵌任意 Go 组件树或事件分发；宿主可用 `ChildBounds` / `ChildBoundsAt` 取得布局矩形后自行绘制子控件（可覆盖在子项标签上）。不提供 Web 的 sticky/fixed 定位、安全区 `env()`、滚动或 720px 断点自动堆叠；顶栏/底栏宽度不足时换行，单个子项超宽时不收缩，由宿主选择自定义宽度或截断。
 - **菜单为即时绘制浮层**：`AetherMenu` 由宿主定位 `Rect` 与维护展开状态/索引，不包含真实滚动条、滚轮事件、子菜单或点击外部收起；条目超过 `MaxHeight` 时仅按焦点/选中/悬停项自动平移可见窗口，不做平滑滚动。开合过渡的缩放/位移与透明度由宿主驱动 `OpenProgress`。
+- **代码卡片为即时绘制视图**：`AetherCodeCard` 不提供文本选择、光标、独立滚动条交互或 Web 的 js/html/css 基础词法着色，所有内容按纯文本绘制；`Wrap=false` 时横向滚动只维护 `ScrollX` 裁剪偏移，宿主负责滚动条/滚轮/触控事件；`PerformCopy` 只切换 `Copied` 状态并调用 `CopyAction`，系统剪贴板与失败回退由宿主实现；`Code` 的 TAB 固定扩展为 4 空格，行号不随滚动改变。
+- **图表为即时绘制数据图**：`AetherChart` 不做指针悬停/键盘查值、不渲染可展开的完整数据表、不做动画淡入、不自动计算刻度间隔（固定 max/mid/min 三档轴标与三条网格），也不提供缩放/平移；序列最多 4 条并使用固定语义数据色，缺测只用 NaN/±Inf 表示（Go 切片无 null），通过 `AddSeries` / `SetSeriesValues` 写入时无条件要求值数量等于 `Labels` 长度（`Labels` 为空时只接受空值）；若直接修改 `Series` 字段导致长度不一致，超出标签的值忽略、不足处按缺测处理；`Bar` 与 `Line/Area` 均为静态栅格绘制，不保证与 Web SVG 逐像素一致；`SelectedIndex` 只影响摘要读数，不绘制十字参考线。
 - **表格为即时绘制数据表**：`AetherTable` 单元格为单行文本（超出列宽按位图字体截断），不支持多行换行、自定义单元格控件、排序、分页、列宽拖拽、表头固定或点击事件；`RowAt`/`CellBounds` 仅提供命中矩形辅助；行数超过 `Rect` 高度时内容按表格表面裁切，滚动由宿主承载。`Disabled` 仅改变该行文字色，选中/悬停行为由 `SelectedRow` / `HoverRow` 状态字段决定。
 - **无真实模糊与背景采样**：半透明档仅在宿主开启 `WithBackdropBlurAvailable(true)` 时近似静态透出；不是真实高斯模糊，也不保证与 Web/JVM 逐像素一致。

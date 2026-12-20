@@ -24,7 +24,7 @@ import (
 
 const (
 	showcaseWidth  = 980
-	showcaseHeight = 2820
+	showcaseHeight = 3440
 )
 
 func main() {
@@ -120,6 +120,7 @@ func renderShowcase(theme *aetherui.Theme) *image.NRGBA {
 	drawAdvancedCard(img, theme)
 	drawLayoutCard(img, theme)
 	drawDataCard(img, theme)
+	drawCodeChartCard(img, theme)
 	return img
 }
 
@@ -467,4 +468,42 @@ func drawDataCard(img *image.NRGBA, theme *aetherui.Theme) {
 	table.SetHoverRow(0)
 	table.Rect = aetherui.Rect{X: x + 248, Y: y + 64, W: 588, H: 250}
 	table.Draw(img)
+}
+
+func drawCodeChartCard(img *image.NRGBA, theme *aetherui.Theme) {
+	card := aetherui.NewGlassCard(theme)
+	card.Rect = aetherui.Rect{X: 32, Y: 2810, W: 916, H: 600}
+	card.Draw(img)
+
+	x, y := card.Rect.X+40, card.Rect.Y+40
+	label(img, theme, "Code card & chart", aetherui.RoleSectionTitle, aetherui.ColorText, x, y, false)
+	label(img, theme, "Gutter, stripes, copy pill, chart grid, legend and data colors.",
+		aetherui.RoleCaption, aetherui.ColorMuted, x, y+32, false)
+
+	codeCard := aetherui.NewCodeCard(theme)
+	codeCard.Title = "PULSE.GO"
+	codeCard.SetLanguage("GO")
+	codeCard.Meta = "OFFLINE"
+	codeCard.Code = "func draw() {\n  card := New()\n  card.Draw(img)\n}"
+	codeCard.Rect = aetherui.Rect{X: x, Y: y + 64, W: 400, H: 216}
+	codeCard.Draw(img)
+
+	spark := aetherui.NewChart(theme, aetherui.ChartSparkline)
+	spark.Title = "LATENCY"
+	spark.Unit = "MS"
+	spark.SetLabels("09:00", "09:05", "09:10", "09:15")
+	spark.AddSeries("P95", 120, 132, 128, 144)
+	spark.SelectedIndex = 3
+	spark.Rect = aetherui.Rect{X: x, Y: y + 294, W: 400, H: 216}
+	spark.Draw(img)
+
+	line := aetherui.NewChart(theme, aetherui.ChartLine)
+	line.Title = "LATENCY"
+	line.Unit = "MS"
+	line.SetLabels("09:00", "09:05", "09:10", "09:15")
+	line.AddSeries("SEARCH", 120, 132, aetherui.ChartMissing, 144)
+	line.AddSeries("AUTH", 88, 91, 95, 89)
+	line.SelectedIndex = 2
+	line.Rect = aetherui.Rect{X: x + 420, Y: y + 64, W: 416, H: 440}
+	line.Draw(img)
 }
