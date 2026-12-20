@@ -11,13 +11,18 @@ import aether.ui.component.AetherAlert;
 import aether.ui.component.AetherBadge;
 import aether.ui.component.AetherButton;
 import aether.ui.component.AetherCheckbox;
+import aether.ui.component.AetherDialog;
 import aether.ui.component.AetherLabel;
 import aether.ui.component.AetherProgress;
 import aether.ui.component.AetherRadio;
 import aether.ui.component.AetherRadioGroup;
+import aether.ui.component.AetherSelect;
 import aether.ui.component.AetherSlider;
 import aether.ui.component.AetherSwitch;
 import aether.ui.component.AetherTabs;
+import aether.ui.component.AetherTextArea;
+import aether.ui.component.AetherTextField;
+import aether.ui.component.AetherToast;
 import aether.ui.component.AetherTextField;
 import aether.ui.component.GlassCard;
 import aether.ui.demo.AetherDemo;
@@ -48,6 +53,7 @@ import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -94,6 +100,10 @@ public final class AetherUiVerification {
             verifySliderAndProgress();
             verifyAlerts();
             verifyTabs();
+            verifyTextArea();
+            verifySelect();
+            verifyDialog();
+            verifyToasts();
             if (outDir != null) {
                 saveSamples(outDir);
             }
@@ -1612,6 +1622,727 @@ public final class AetherUiVerification {
                             == density.controlHeight() + AetherPainter.CONTROL_CHROME * 2,
                     "tab bar height for density " + density.key());
         }
+    }
+
+
+    // ------------------------------------------------------------------ rendering: text area
+
+    private static void verifyTextArea() {
+        AetherTheme theme = AetherTheme.defaults();
+        AetherTextArea area = new AetherTextArea(theme, "写下备注");
+        Dimension pref = area.getPreferredSize();
+        int minHeight = (int) Math.round(theme.density().controlHeight() * 2.5)
+                + AetherPainter.CONTROL_CHROME * 2;
+        check(pref.height == minHeight, "text area height follows control height x2.5 + chrome");
+        check(area.textArea().isFocusable(), "text area inner editor is focusable");
+        check(area.textArea().getAccessibleContext().getAccessibleName().equals("写下备注"),
+                "text area accessible name follows placeholder");
+        check(area.effectiveRadius(RadiusShape.CONTROL) == 12, "text area default control radius 12");
+        check(area.textArea().getLineWrap() && area.textArea().getWrapStyleWord(),
+                "text area wraps lines");
+        check(area.scrollPane().getVerticalScrollBar().getUnitIncrement()
+                        == Typography.Role.CONTROL.lineHeight(),
+                "text area scroll unit follows line height");
+        check(!area.scrollPane().isOpaque() && !area.textArea().isOpaque(),
+                "text area editor and scroll pane are transparent");
+
+        BufferedImage placeholderImg = render(area);
+        check(nonEmpty(placeholderImg), "text area renders non-empty");
+        check(countNear(placeholderImg, theme.color(ColorRole.MUTED), 40, 120) > 3,
+                "empty text area draws muted placeholder");
+        check(!containsOpaqueColor(placeholderImg, theme.color(ColorRole.BORDER)),
+                "text area draws no border");
+
+        area.setText("第一行\n第二行");
+        check(area.text().equals("第一行\n第二行"), "text area exposes multi-line text");
+        BufferedImage textImg = render(area);
+        check(diffPixels(placeholderImg, textImg) > 20, "text replaces placeholder");
+        check(countNear(textImg, theme.color(ColorRole.TEXT), 55, 120) > 6,
+                "text area renders entered text in text colour");
+
+        area.setShowFocusRing(true);
+        check(area.isFocusRingVisible(), "showFocusRing marks text area focused");
+        BufferedImage focusImg = render(area);
+        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 45, 64) > 10,
+                "text area focus ring uses accent outline");
+        area.setShowFocusRing(false);
+
+        AetherTextArea invalid = new AetherTextArea(theme, "出错");
+        invalid.setInvalid(true);
+        invalid.setShowFocusRing(true);
+        BufferedImage invalidImg = render(invalid);
+        ShapeSample invalidPoint = new ShapeSample(invalid.getPreferredSize());
+        check(nearColor(invalidImg.getRGB(invalidPoint.rightInsideX, invalidPoint.centerY),
+                theme.color(ColorRole.DANGER_SOFT), 45), "invalid text area uses dangerSoft fill");
+        check(countNear(invalidImg, theme.color(ColorRole.DANGER), 45, 64) > 8,
+                "invalid text area focus ring uses danger colour");
+
+        AetherTextArea hovering = new AetherTextArea(theme, "悬停");
+        check(close(hovering.emphasisProgress(), 0.0), "text area starts at zero emphasis");
+        hovering.dispatchEvent(new MouseEvent(hovering, MouseEvent.MOUSE_ENTERED,
+                System.currentTimeMillis(), 0, 10, 10, 0, false));
+        check(hovering.isAnimating(), "text area hover starts emphasis transition");
+        boolean hoverDone = waitUntil(() -> !hovering.isAnimating()
+                && Math.abs(hovering.emphasisProgress() - 0.5) < 1e-3, 1500);
+        check(hoverDone, "text area hover emphasis reaches 0.5");
+        BufferedImage hoverImg = render(hovering);
+        check(diffPixels(placeholderImg, hoverImg) > 20, "text area hover changes render");
+        hovering.dispatchEvent(new MouseEvent(hovering, MouseEvent.MOUSE_EXITED,
+                System.currentTimeMillis(), 0, 10, 10, 0, false));
+        boolean restDone = waitUntil(() -> !hovering.isAnimating()
+                && hovering.emphasisProgress() <= 1e-3, 1500);
+        check(restDone, "text area emphasis returns to rest after exit");
+        hovering.setEmphasisProgress(0.75);
+        check(close(hovering.emphasisProgress(), 0.75),
+                "text area emphasis can be set deterministically");
+
+        area.setEditable(false);
+        check(!area.isEditable() && !area.textArea().isEditable(),
+                "setEditable toggles text area editing");
+        area.setEditable(true);
+        AetherTextArea disabled = new AetherTextArea(theme, "禁用");
+        disabled.setEnabled(false);
+        check(!disabled.textArea().isEnabled(), "disabled text area disables editor");
+        BufferedImage disabledImg = render(disabled);
+        check(maxAlpha(disabledImg) > 50 && maxAlpha(disabledImg) <= 150,
+                "disabled text area rendered at reduced alpha (" + maxAlpha(disabledImg) + ")");
+
+        AetherTextArea square = new AetherTextArea(theme, "圆角");
+        square.setRadiusModeOverride(RadiusMode.NONE);
+        check(square.effectiveRadius(RadiusShape.CONTROL) == 0, "text area radius none override");
+        BufferedImage roundedImg = render(area, pref.width, pref.height);
+        BufferedImage squareImg = render(square, pref.width, pref.height);
+        int bx = AetherPainter.CONTROL_CHROME;
+        int by = AetherPainter.CONTROL_CHROME;
+        check(alpha(squareImg.getRGB(bx + 2, by + 2)) > alpha(roundedImg.getRGB(bx + 2, by + 2)),
+                "text area radius none fills more of the corner than default");
+
+        for (Density density : Density.values()) {
+            AetherTextArea themed = new AetherTextArea(theme.withDensity(density), "密度");
+            int expected = (int) Math.round(density.controlHeight() * 2.5)
+                    + AetherPainter.CONTROL_CHROME * 2;
+            check(themed.getPreferredSize().height == expected,
+                    "text area height for density " + density.key());
+        }
+
+        AetherTextArea glass = new AetherTextArea(theme.withBackdropBlurAvailable(true), "玻璃");
+        glass.setSurfaceModeOverride(SurfaceMode.MICA);
+        BufferedImage glassImg = render(glass);
+        check(glass.resolveSurfaceStyle().translucent(), "text area resolves translucent surface");
+        check(alpha(glassImg.getRGB(invalidPoint.rightInsideX, invalidPoint.centerY)) < 255,
+                "translucent text area surface has alpha");
+    }
+
+    // ------------------------------------------------------------------ rendering: select
+
+    private static void verifySelect() {
+        AetherTheme theme = AetherTheme.defaults();
+        AetherSelect select = new AetherSelect(theme, "选择提示音");
+        check(select.addOption("风铃") == 0, "first select option index 0");
+        check(select.addOption("海浪") == 1, "second select option index 1");
+        check(select.addOption("静音", false) == 2, "third select option index 2 disabled");
+        check(select.optionCount() == 3 && select.isOptionEnabled(0) && !select.isOptionEnabled(2),
+                "select option metadata");
+        check(select.selectedIndex() == -1 && select.selectedValue().isEmpty(),
+                "select starts with placeholder");
+        Dimension pref = select.getPreferredSize();
+        check(pref.height == theme.density().controlHeight() + AetherPainter.CONTROL_CHROME * 2,
+                "select height follows density");
+        check(select.isFocusable(), "select is focusable");
+        check(select.getAccessibleContext().getAccessibleName().equals("选择提示音"),
+                "select accessible name follows placeholder");
+        check(select.effectiveRadius(RadiusShape.CONTROL) == 12, "select default control radius 12");
+
+        BufferedImage closedImg = render(select);
+        check(nonEmpty(closedImg), "select renders non-empty");
+        check(countNear(closedImg, theme.color(ColorRole.MUTED), 40, 120) > 3,
+                "empty select draws muted placeholder");
+        check(!containsOpaqueColor(closedImg, theme.color(ColorRole.BORDER)),
+                "select draws no border");
+
+        select.setShowFocusRing(true);
+        check(select.isFocusRingVisible(), "showFocusRing marks select focused");
+        BufferedImage focusImg = render(select);
+        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 45, 64) > 10,
+                "select focus ring uses accent outline");
+        select.setShowFocusRing(false);
+
+        AetherSelect hovering = new AetherSelect(theme, "悬停");
+        hovering.addOption("甲");
+        hovering.dispatchEvent(new MouseEvent(hovering, MouseEvent.MOUSE_ENTERED,
+                System.currentTimeMillis(), 0, 10, 10, 0, false));
+        check(hovering.isAnimating(), "select hover starts emphasis transition");
+        boolean hoverDone = waitUntil(() -> !hovering.isAnimating()
+                && Math.abs(hovering.emphasisProgress() - 0.5) < 1e-3, 1500);
+        check(hoverDone, "select hover emphasis reaches 0.5");
+        hovering.setEmphasisProgress(0.75);
+        check(close(hovering.emphasisProgress(), 0.75), "select emphasis can be set deterministically");
+
+        select.setOpenImmediate(true);
+        check(select.isOpen() && close(select.openProgress(), 1.0), "setOpenImmediate opens dropdown");
+        JComponent dropdown = select.dropdownComponent();
+        Dimension menuPref = dropdown.getPreferredSize();
+        check(menuPref.width >= AetherSelect.MENU_MIN_WIDTH + AetherPainter.CONTROL_CHROME * 2,
+                "dropdown width respects Web menu min-width");
+        BufferedImage menuImg = render(dropdown, menuPref.width, menuPref.height);
+        check(nonEmpty(menuImg), "dropdown renders non-empty");
+        check(countNearOpaque(menuImg, theme.color(ColorRole.TEXT), 55) > 6,
+                "dropdown renders option text");
+        select.setOpenImmediate(false);
+        check(!select.isOpen() && close(select.openProgress(), 0.0), "setOpenImmediate closes dropdown");
+
+        AetherSelect animated = new AetherSelect(theme, "动画");
+        animated.addOption("一");
+        animated.addOption("二");
+        animated.setOpen(true);
+        check(animated.isOpen() && animated.isAnimating(), "opening select animates");
+        boolean openDone = waitUntil(() -> !animated.isAnimating()
+                && animated.openProgress() >= 0.999, 1500);
+        check(openDone, "select open transition completes");
+        animated.setOpen(false);
+        check(!animated.isOpen(), "closing select updates state immediately");
+        boolean closeDone = waitUntil(() -> !animated.isAnimating()
+                && animated.openProgress() <= 1e-3, 1500);
+        check(closeDone, "select close transition returns to closed state");
+
+        AetherTheme reducedTheme = theme.withReducedMotion(true);
+        AetherSelect reduced = new AetherSelect(reducedTheme, "键盘");
+        reduced.addOption("甲");
+        reduced.addOption("乙");
+        reduced.addOption("丙", false);
+        reduced.addOption("丁");
+        AtomicInteger selectChanges = new AtomicInteger();
+        reduced.addChangeListener(e -> selectChanges.incrementAndGet());
+        reduced.getActionMap().get("aether-toggle").actionPerformed(null);
+        check(reduced.isOpen() && reduced.openProgress() == 1.0 && !reduced.isAnimating(),
+                "keyboard toggle opens select immediately with reduced motion");
+        check(reduced.highlightedIndex() == 0, "opening select highlights first enabled option");
+        reduced.getActionMap().get("aether-next").actionPerformed(null);
+        check(reduced.highlightedIndex() == 1, "keyboard down moves select highlight");
+        reduced.getActionMap().get("aether-next").actionPerformed(null);
+        check(reduced.highlightedIndex() == 3, "keyboard skips disabled select option");
+        reduced.getActionMap().get("aether-prev").actionPerformed(null);
+        check(reduced.highlightedIndex() == 1, "keyboard up moves select highlight back");
+        reduced.getActionMap().get("aether-first").actionPerformed(null);
+        check(reduced.highlightedIndex() == 0, "keyboard Home jumps to first enabled option");
+        reduced.getActionMap().get("aether-last").actionPerformed(null);
+        check(reduced.highlightedIndex() == 3, "keyboard End jumps to last enabled option");
+        reduced.getActionMap().get("aether-commit").actionPerformed(null);
+        check(reduced.selectedIndex() == 3 && reduced.selectedValue().equals("丁")
+                && !reduced.isOpen(), "keyboard commit selects option and closes");
+        check(selectChanges.get() == 1, "select fires one change listener on selection");
+        check(reduced.getAccessibleContext().getAccessibleDescription().equals("丁"),
+                "select accessible description follows selection");
+        reduced.setSelectedIndex(1);
+        check(selectChanges.get() == 2 && reduced.selectedValue().equals("乙"),
+                "setSelectedIndex updates value");
+        reduced.setSelectedIndex(1);
+        check(selectChanges.get() == 2, "selecting same option does not fire change");
+        reduced.getActionMap().get("aether-toggle").actionPerformed(null);
+        check(reduced.isOpen() && reduced.highlightedIndex() == 1,
+                "reopen highlights selected option");
+        reduced.getActionMap().get("aether-prev").actionPerformed(null);
+        check(reduced.highlightedIndex() == 0, "keyboard prev moves from selected");
+        reduced.getActionMap().get("aether-prev").actionPerformed(null);
+        check(reduced.highlightedIndex() == 3, "keyboard navigation wraps around");
+        reduced.getActionMap().get("aether-close").actionPerformed(null);
+        check(!reduced.isOpen() && reduced.selectedIndex() == 1,
+                "Escape closes select without changing value");
+        reduced.clearSelection();
+        check(reduced.selectedIndex() == -1 && reduced.selectedValue().isEmpty(),
+                "clearSelection restores placeholder");
+
+        AetherSelect mouse = new AetherSelect(reducedTheme, "鼠标");
+        mouse.addOption("甲");
+        mouse.addOption("乙");
+        mouse.addOption("丙", false);
+        Dimension mousePref = mouse.getPreferredSize();
+        mouse.setSize(mousePref);
+        int mouseX = mousePref.width / 2;
+        int mouseY = mousePref.height / 2;
+        mouse.dispatchEvent(new MouseEvent(mouse, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, mouseX, mouseY, 1,
+                false, MouseEvent.BUTTON1));
+        mouse.dispatchEvent(new MouseEvent(mouse, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, mouseX, mouseY, 1, false, MouseEvent.BUTTON1));
+        check(mouse.isOpen(), "mouse click opens select");
+        JComponent mouseMenu = mouse.dropdownComponent();
+        Dimension mouseMenuPref = mouseMenu.getPreferredSize();
+        mouseMenu.setSize(mouseMenuPref);
+        int rowLeft = AetherPainter.CONTROL_CHROME + 20;
+        int disabledRowY = AetherPainter.CONTROL_CHROME + AetherSelect.MENU_PADDING
+                + AetherSelect.ROW_HEIGHT * 2 + AetherSelect.ROW_HEIGHT / 2;
+        mouseMenu.dispatchEvent(new MouseEvent(mouseMenu, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, rowLeft, disabledRowY,
+                1, false, MouseEvent.BUTTON1));
+        mouseMenu.dispatchEvent(new MouseEvent(mouseMenu, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, rowLeft, disabledRowY, 1, false, MouseEvent.BUTTON1));
+        check(mouse.selectedIndex() == -1 && mouse.isOpen(),
+                "mouse click on disabled option does not select");
+        int optionRowY = AetherPainter.CONTROL_CHROME + AetherSelect.MENU_PADDING
+                + AetherSelect.ROW_HEIGHT + AetherSelect.ROW_HEIGHT / 2;
+        mouseMenu.dispatchEvent(new MouseEvent(mouseMenu, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, rowLeft, optionRowY,
+                1, false, MouseEvent.BUTTON1));
+        mouseMenu.dispatchEvent(new MouseEvent(mouseMenu, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, rowLeft, optionRowY, 1, false, MouseEvent.BUTTON1));
+        check(mouse.selectedIndex() == 1 && !mouse.isOpen(),
+                "mouse click selects option and closes");
+
+        AetherSelect disabled = new AetherSelect(reducedTheme, "禁用");
+        disabled.addOption("甲");
+        disabled.setEnabled(false);
+        BufferedImage disabledImg = render(disabled);
+        check(maxAlpha(disabledImg) > 50 && maxAlpha(disabledImg) <= 150,
+                "disabled select rendered at reduced alpha (" + maxAlpha(disabledImg) + ")");
+        disabled.getActionMap().get("aether-toggle").actionPerformed(null);
+        check(!disabled.isOpen(), "disabled select ignores keyboard open");
+        Dimension disabledPref = disabled.getPreferredSize();
+        disabled.setSize(disabledPref);
+        disabled.dispatchEvent(new MouseEvent(disabled, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK,
+                disabledPref.width / 2, disabledPref.height / 2, 1, false, MouseEvent.BUTTON1));
+        disabled.dispatchEvent(new MouseEvent(disabled, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, disabledPref.width / 2, disabledPref.height / 2,
+                1, false, MouseEvent.BUTTON1));
+        check(!disabled.isOpen(), "disabled select ignores mouse open");
+
+        AetherSelect square = new AetherSelect(theme, "圆角");
+        square.addOption("甲");
+        square.setRadiusModeOverride(RadiusMode.NONE);
+        check(square.effectiveRadius(RadiusShape.CONTROL) == 0, "select radius none override");
+        BufferedImage roundedImg = render(select, pref.width, pref.height);
+        BufferedImage squareImg = render(square, pref.width, pref.height);
+        check(alpha(squareImg.getRGB(AetherPainter.CONTROL_CHROME + 2,
+                        AetherPainter.CONTROL_CHROME + 2))
+                        > alpha(roundedImg.getRGB(AetherPainter.CONTROL_CHROME + 2,
+                        AetherPainter.CONTROL_CHROME + 2)),
+                "select radius none fills more of the corner than default");
+
+        AetherSelect glass = new AetherSelect(theme.withBackdropBlurAvailable(true), "玻璃");
+        glass.addOption("甲");
+        glass.setSurfaceModeOverride(SurfaceMode.MICA);
+        glass.setTransparencyOverride(TransparencyLevel.FROSTED);
+        BufferedImage glassImg = render(glass);
+        check(glass.resolveSurfaceStyle().translucent(), "select resolves translucent surface");
+        check(glass.effectiveTransparency() == TransparencyLevel.FROSTED,
+                "select local transparency override applies");
+        ShapeSample glassPoint = new ShapeSample(glass.getPreferredSize());
+        check(alpha(glassImg.getRGB(glassPoint.rightInsideX, glassPoint.centerY)) < 255,
+                "translucent select surface has alpha");
+        glass.setOpenImmediate(true);
+        JComponent glassMenu = glass.dropdownComponent();
+        Dimension glassMenuPref = glassMenu.getPreferredSize();
+        BufferedImage glassMenuImg = render(glassMenu, glassMenuPref.width, glassMenuPref.height);
+        check(nonEmpty(glassMenuImg), "translucent select dropdown renders");
+
+        for (Density density : Density.values()) {
+            AetherSelect themed = new AetherSelect(theme.withDensity(density), "密度");
+            check(themed.getPreferredSize().height
+                            == density.controlHeight() + AetherPainter.CONTROL_CHROME * 2,
+                    "select height for density " + density.key());
+        }
+        AetherSelect themedSelect = new AetherSelect(theme, "主题");
+        themedSelect.addOption("甲");
+        AetherTheme dark = theme.withThemeMode(ThemeMode.DARK);
+        Aether.applyTheme(themedSelect, dark);
+        check(themedSelect.theme().equals(dark), "Aether.applyTheme updates select");
+    }
+
+    // ------------------------------------------------------------------ rendering: dialog
+
+    private static void verifyDialog() {
+        AetherTheme theme = AetherTheme.defaults();
+        AetherDialog dialog = new AetherDialog(theme, "专注时长", "只统计已完成的轮次。");
+        AetherButton cancel = new AetherButton(theme, "取消", AetherButton.Variant.SECONDARY);
+        AetherButton confirm = new AetherButton(theme, "保存", AetherButton.Variant.PRIMARY);
+        AtomicInteger opened = new AtomicInteger();
+        AtomicInteger closed = new AtomicInteger();
+        dialog.addDialogListener(new AetherDialog.DialogListener() {
+            @Override
+            public void dialogOpened(AetherDialog d) {
+                opened.incrementAndGet();
+            }
+
+            @Override
+            public void dialogClosed(AetherDialog d) {
+                closed.incrementAndGet();
+            }
+        });
+        dialog.addAction(cancel);
+        dialog.addAction(confirm);
+        check(dialog.isFocusable(), "dialog is focusable");
+        check(dialog.actionCount() == 2, "dialog tracks actions");
+        check(dialog.getAccessibleContext().getAccessibleName().equals("专注时长"),
+                "dialog accessible name is title");
+        check(dialog.effectiveRadius(RadiusShape.PANEL) == 24, "dialog default panel radius 24");
+        check(close(dialog.backdropOpacity(), 0.42), "dialog default backdrop follows mica 0.42");
+        dialog.setBackdrop(AetherDialog.Backdrop.SUBTLE);
+        check(close(dialog.backdropOpacity(), 0.24), "dialog subtle backdrop 0.24");
+        dialog.setBackdrop(AetherDialog.Backdrop.STRONG);
+        check(close(dialog.backdropOpacity(), 0.62), "dialog strong backdrop 0.62");
+        dialog.setBackdrop(AetherDialog.Backdrop.NONE);
+        check(close(dialog.backdropOpacity(), 0.0), "dialog none backdrop disables scrim");
+        dialog.setBackdrop(AetherDialog.Backdrop.DEFAULT);
+        check(close(dialog.backdropOpacity(), 0.42), "dialog default backdrop restored");
+        dialog.setTransparencyOverride(TransparencyLevel.FROSTED);
+        check(close(dialog.backdropOpacity(), 0.34),
+                "dialog default backdrop follows local transparency override");
+        dialog.setBackdrop(AetherDialog.Backdrop.NONE);
+        check(close(dialog.backdropOpacity(), 0.0),
+                "dialog none backdrop overrides transparency level");
+        dialog.setBackdrop(AetherDialog.Backdrop.DEFAULT);
+        dialog.setTransparencyOverride(null);
+        dialog.setBackdropOpacity(0.5);
+        check(close(dialog.backdropOpacity(), 0.5), "dialog explicit backdrop opacity");
+        dialog.setBackdropOpacity(1.5);
+        check(close(dialog.backdropOpacity(), 1.0), "dialog backdrop opacity clamps high");
+        dialog.setBackdropOpacity(-0.5);
+        check(close(dialog.backdropOpacity(), 0.0), "dialog backdrop opacity clamps low");
+        dialog.setBackdropOpacity(0.5);
+
+        Dimension pref = dialog.getPreferredSize();
+        check(pref.width == 520 + Tokens.SPACING[3] * 2, "dialog preferred width 520 + margins");
+        check(pref.height > 100, "dialog preferred height fits content");
+
+        BufferedImage closedImg = render(dialog, 640, 480);
+        check(maxAlpha(closedImg) == 0, "closed dialog paints nothing");
+
+        dialog.setOpenImmediate(true);
+        check(dialog.isOpen() && close(dialog.transitionProgress(), 1.0),
+                "setOpenImmediate opens dialog");
+        BufferedImage openImg = render(dialog, 640, 480);
+        check(nonEmpty(openImg), "open dialog renders non-empty");
+        Rectangle card = dialog.cardBounds();
+        check(card.width <= 520 && card.width > 0, "dialog card width capped at 520");
+        check(Math.abs(card.x + card.width / 2 - 320) <= 1, "dialog card centered horizontally");
+        check(Math.abs(card.y + card.height / 2 - 240) <= 1, "dialog card centered vertically");
+        int cornerAlpha = alpha(openImg.getRGB(2, 2));
+        check(cornerAlpha >= 120 && cornerAlpha <= 136,
+                "dialog backdrop alpha follows configured 0.5 (" + cornerAlpha + ")");
+        check(nearColor(openImg.getRGB(2, 2), new Color(0x11152D), 12),
+                "dialog backdrop uses modal backdrop ink");
+        check(nearColor(openImg.getRGB(card.x + card.width - 12, card.y + 12),
+                theme.color(ColorRole.SURFACE), 45), "dialog card uses surface fill");
+        check(countNearOpaque(openImg, theme.color(ColorRole.TEXT), 55) > 6,
+                "dialog draws title and message text");
+        check(cancel.getWidth() > 0 && confirm.getWidth() > 0,
+                "dialog lays out action components");
+        check(card.contains(cancel.getBounds()) && card.contains(confirm.getBounds()),
+                "dialog actions stay inside card");
+        check(opened.get() == 1, "dialog fires opened listener");
+
+        int pad = theme.density().cardPadding();
+        int closeCenterX = card.x + card.width - pad - Tokens.SPACING[4] / 2;
+        int closeCenterY = card.y + pad + Tokens.SPACING[4] / 2;
+        dialog.dispatchEvent(new MouseEvent(dialog, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, closeCenterX,
+                closeCenterY, 1, false, MouseEvent.BUTTON1));
+        dialog.dispatchEvent(new MouseEvent(dialog, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, closeCenterX, closeCenterY, 1, false,
+                MouseEvent.BUTTON1));
+        check(dialog.isClosing() && dialog.isAnimating(), "close button starts close transition");
+        boolean closedDone = waitUntil(() -> !dialog.isOpen() && !dialog.isAnimating(), 1500);
+        check(closedDone, "dialog close transition completes");
+        check(opened.get() == 1 && closed.get() == 1, "dialog fires open and close listeners once");
+        BufferedImage afterCloseImg = render(dialog, 640, 480);
+        check(maxAlpha(afterCloseImg) == 0, "closed dialog hides content and backdrop");
+
+        AetherTheme reducedTheme = theme.withReducedMotion(true);
+        AetherDialog scrimless = new AetherDialog(reducedTheme, "预览");
+        scrimless.setBackdrop(AetherDialog.Backdrop.NONE);
+        scrimless.setOpenImmediate(true);
+        check(close(scrimless.backdropOpacity(), 0.0), "scrimless dialog backdrop 0");
+        BufferedImage scrimlessImg = render(scrimless, 640, 480);
+        Rectangle scrimlessCard = scrimless.cardBounds();
+        check(alpha(scrimlessImg.getRGB(2, 2)) == 0, "none backdrop leaves outside transparent");
+        check(nonEmpty(scrimlessImg), "none backdrop still paints dialog card");
+        check(nearColor(scrimlessImg.getRGB(scrimlessCard.x + 20,
+                        scrimlessCard.y + scrimlessCard.height - 20),
+                theme.color(ColorRole.SURFACE), 45), "scrimless card still uses surface fill");
+        int shadowX = scrimlessCard.x + scrimlessCard.width / 2;
+        int shadowY = scrimlessCard.y + scrimlessCard.height + 6;
+        check(alpha(scrimlessImg.getRGB(shadowX, shadowY)) > 0, "dialog card casts soft shadow");
+
+        int insideX = scrimlessCard.x + 6;
+        int insideY = scrimlessCard.y + 6;
+        scrimless.dispatchEvent(new MouseEvent(scrimless, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, insideX, insideY, 1,
+                false, MouseEvent.BUTTON1));
+        scrimless.dispatchEvent(new MouseEvent(scrimless, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, insideX, insideY, 1, false, MouseEvent.BUTTON1));
+        check(scrimless.isOpen(), "clicking inside dialog card does not dismiss");
+        scrimless.dispatchEvent(new MouseEvent(scrimless, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, 5, 5, 1, false,
+                MouseEvent.BUTTON1));
+        scrimless.dispatchEvent(new MouseEvent(scrimless, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, 5, 5, 1, false, MouseEvent.BUTTON1));
+        check(!scrimless.isOpen(), "clicking backdrop dismisses dialog");
+
+        AetherDialog noBackdropDismiss = new AetherDialog(reducedTheme, "不遮罩关闭");
+        noBackdropDismiss.setDismissOnBackdrop(false);
+        noBackdropDismiss.setOpenImmediate(true);
+        noBackdropDismiss.dispatchEvent(new MouseEvent(noBackdropDismiss, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, 5, 5, 1, false,
+                MouseEvent.BUTTON1));
+        noBackdropDismiss.dispatchEvent(new MouseEvent(noBackdropDismiss, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, 5, 5, 1, false, MouseEvent.BUTTON1));
+        check(noBackdropDismiss.isOpen(), "dismissOnBackdrop false keeps dialog open");
+        noBackdropDismiss.getActionMap().get("aether-close").actionPerformed(null);
+        check(!noBackdropDismiss.isOpen(), "Escape action closes dialog immediately with reduced motion");
+
+        AetherDialog noEscape = new AetherDialog(reducedTheme, "Escape 禁用");
+        noEscape.setDismissOnEscape(false);
+        noEscape.setOpenImmediate(true);
+        noEscape.getActionMap().get("aether-close").actionPerformed(null);
+        check(noEscape.isOpen(), "dismissOnEscape false ignores Escape");
+        noEscape.close();
+        check(!noEscape.isOpen(), "programmatic close works with reduced motion");
+
+        AetherDialog contentDialog = new AetherDialog(reducedTheme, "内容");
+        AetherLabel contentLabel = new AetherLabel(reducedTheme, "内容区组件");
+        contentDialog.setContent(contentLabel);
+        contentDialog.setOpenImmediate(true);
+        render(contentDialog, 640, 480);
+        check(contentLabel.isVisible() && contentLabel.getWidth() > 0,
+                "dialog content is laid out and visible");
+        check(contentDialog.cardBounds().contains(contentLabel.getBounds()),
+                "dialog content stays inside card");
+        contentDialog.close();
+        check(!contentDialog.isOpen() && !contentLabel.isVisible(),
+                "closing dialog hides content child");
+
+        AetherDialog anim = new AetherDialog(theme, "动画", "过渡");
+        anim.open();
+        check(anim.isOpen() && anim.isAnimating(), "open dialog animates by default");
+        boolean animDone = waitUntil(() -> !anim.isAnimating()
+                && anim.transitionProgress() >= 0.999, 1500);
+        check(animDone, "dialog open transition completes");
+        BufferedImage animEnd = render(anim, 640, 480);
+        anim.setTransitionProgress(0.5);
+        BufferedImage animMid = render(anim, 640, 480);
+        check(diffPixels(animEnd, animMid) > 50, "mid dialog transition differs from open state");
+        anim.setTransitionProgress(0.0);
+        BufferedImage animStart = render(anim, 640, 480);
+        check(nonEmpty(animStart), "dialog start frame still paints card");
+        anim.setTransitionProgress(0.5);
+        anim.close();
+        check(anim.isClosing() && anim.isAnimating(), "close dialog animates by default");
+        boolean animClosed = waitUntil(() -> !anim.isOpen() && !anim.isAnimating(), 1500);
+        check(animClosed && close(anim.transitionProgress(), 0.0),
+                "dialog close transition completes");
+
+        AetherDialog square = new AetherDialog(reducedTheme, "圆角");
+        square.setBackdrop(AetherDialog.Backdrop.NONE);
+        square.setRadiusModeOverride(RadiusMode.NONE);
+        square.setOpenImmediate(true);
+        BufferedImage squareImg = render(square, 640, 480);
+        Rectangle squareCard = square.cardBounds();
+        AetherDialog rounded = new AetherDialog(reducedTheme, "圆角");
+        rounded.setBackdrop(AetherDialog.Backdrop.NONE);
+        rounded.setOpenImmediate(true);
+        BufferedImage roundedImg = render(rounded, 640, 480);
+        Rectangle roundedCard = rounded.cardBounds();
+        check(square.effectiveRadius(RadiusShape.PANEL) == 0, "dialog radius none override");
+        check(nearColor(squareImg.getRGB(squareCard.x + 1, squareCard.y + 1),
+                theme.color(ColorRole.SURFACE), 45), "dialog radius none keeps card corner filled");
+        check(!nearColor(roundedImg.getRGB(roundedCard.x + 1, roundedCard.y + 1),
+                theme.color(ColorRole.SURFACE), 45), "dialog rounded corner is not surface");
+
+        AetherTheme glassTheme = theme.withBackdropBlurAvailable(true).withReducedMotion(true);
+        AetherDialog glass = new AetherDialog(glassTheme, "玻璃");
+        glass.setSurfaceModeOverride(SurfaceMode.MICA);
+        glass.setBackdrop(AetherDialog.Backdrop.NONE);
+        glass.setOpenImmediate(true);
+        BufferedImage glassImg = render(glass, 640, 480);
+        Rectangle glassCard = glass.cardBounds();
+        check(glass.resolveSurfaceStyle().translucent(), "dialog resolves translucent surface");
+        check(alpha(glassImg.getRGB(glassCard.x + glassCard.width - 20,
+                glassCard.y + glassCard.height - 20)) < 255,
+                "translucent dialog surface has alpha");
+    }
+
+    // ------------------------------------------------------------------ rendering: toasts
+
+    private static void verifyToasts() {
+        AetherTheme theme = AetherTheme.defaults();
+        AetherToast toast = new AetherToast(theme, "偏好已保存", AetherToast.Tone.SUCCESS);
+        Dimension pref = toast.getPreferredSize();
+        check(pref.width >= Tokens.SPACING[6] * 8 + AetherPainter.CONTROL_CHROME * 2,
+                "toast preferred width respects Web 384px");
+        check(pref.height >= Tokens.SPACING[6] + AetherPainter.CONTROL_CHROME * 2,
+                "toast keeps minimum 48px surface height");
+        check(toast.effectiveRadius(RadiusShape.CONTROL) == 12, "toast default control radius 12");
+        check(toast.duration() == 4000, "toast default duration 4000ms");
+        check(toast.getAccessibleContext().getAccessibleName().equals("偏好已保存"),
+                "toast accessible name is message");
+        check(toast.getAccessibleContext().getAccessibleDescription().equals("Aether success toast"),
+                "toast accessible description follows tone");
+        check(!toast.isActive(), "toast starts hidden");
+        BufferedImage hiddenImg = render(toast);
+        check(maxAlpha(hiddenImg) == 0, "hidden toast paints nothing");
+
+        toast.showImmediate();
+        check(toast.isActive() && close(toast.transitionProgress(), 1.0),
+                "showImmediate shows toast");
+        BufferedImage successImg = render(toast);
+        check(nonEmpty(successImg), "toast renders non-empty");
+        check(nearColor(successImg.getRGB(new ShapeSample(pref).rightInsideX, pref.height / 2),
+                theme.color(ColorRole.SUCCESS_SOFT), 45), "success toast uses successSoft fill");
+        check(countNearOpaque(successImg, theme.color(ColorRole.SUCCESS), 55) > 10,
+                "success toast uses success text and dot colour");
+        check(!containsOpaqueColor(successImg, theme.color(ColorRole.BORDER)),
+                "toast draws no border");
+
+        AetherToast info = new AetherToast(theme, "已同步到本地。", AetherToast.Tone.INFO);
+        AetherToast warning = new AetherToast(theme, "还有 5 分钟到期。", AetherToast.Tone.WARNING);
+        AetherToast danger = new AetherToast(theme, "同步失败，请重试。", AetherToast.Tone.DANGER);
+        info.showImmediate();
+        warning.showImmediate();
+        danger.showImmediate();
+        BufferedImage infoImg = render(info);
+        BufferedImage warningImg = render(warning);
+        BufferedImage dangerImg = render(danger);
+        check(nearColor(infoImg.getRGB(new ShapeSample(info.getPreferredSize()).rightInsideX,
+                info.getPreferredSize().height / 2), theme.color(ColorRole.SURFACE), 40),
+                "info toast uses surface fill");
+        check(nearColor(warningImg.getRGB(new ShapeSample(warning.getPreferredSize()).rightInsideX,
+                warning.getPreferredSize().height / 2), theme.color(ColorRole.WARNING_SOFT), 45),
+                "warning toast uses warningSoft fill");
+        check(nearColor(dangerImg.getRGB(new ShapeSample(danger.getPreferredSize()).rightInsideX,
+                danger.getPreferredSize().height / 2), theme.color(ColorRole.DANGER_SOFT), 45),
+                "danger toast uses dangerSoft fill");
+        check(countNearOpaque(infoImg, theme.color(ColorRole.ACCENT), 55) > 3,
+                "info toast dot uses accent colour");
+        check(countNearOpaque(warningImg, theme.color(ColorRole.WARNING), 55) > 3,
+                "warning toast uses warning colour");
+        check(countNearOpaque(dangerImg, theme.color(ColorRole.DANGER), 55) > 3,
+                "danger toast uses danger colour");
+        check(diffPixels(successImg, dangerImg) > 100 && diffPixels(infoImg, warningImg) > 100,
+                "toast tones render differently");
+
+        AetherToast animated = new AetherToast(theme, "已复制", AetherToast.Tone.INFO);
+        animated.setAutoDismiss(false);
+        AtomicInteger dismissed = new AtomicInteger();
+        animated.addDismissListener(t -> dismissed.incrementAndGet());
+        check(!animated.isAnimating(), "toast idle before show");
+        animated.showToast();
+        check(animated.isActive() && animated.isAnimating(), "toast show animates");
+        boolean showDone = waitUntil(() -> !animated.isAnimating()
+                && animated.transitionProgress() >= 0.999, 1500);
+        check(showDone, "toast enter transition completes");
+        BufferedImage endImg = render(animated);
+        animated.setTransitionProgress(0.5);
+        BufferedImage midImg = render(animated);
+        check(diffPixels(midImg, endImg) > 20, "mid toast transition differs from shown state");
+        check(nonEmpty(midImg), "mid toast transition still paints");
+        animated.setTransitionProgress(1.0);
+        animated.dismiss();
+        check(animated.isLeaving() && animated.isAnimating(), "toast dismiss animates");
+        boolean leaveDone = waitUntil(() -> !animated.isActive() && !animated.isAnimating(), 1500);
+        check(leaveDone && dismissed.get() == 1,
+                "toast leave transition completes and notifies once");
+        BufferedImage afterLeave = render(animated);
+        check(maxAlpha(afterLeave) == 0, "dismissed toast paints nothing");
+
+        AetherTheme reducedTheme = theme.withReducedMotion(true);
+        AetherToast reduced = new AetherToast(reducedTheme, "减少动效");
+        reduced.setAutoDismiss(false);
+        AtomicInteger reducedDismissed = new AtomicInteger();
+        reduced.addDismissListener(t -> reducedDismissed.incrementAndGet());
+        reduced.showToast();
+        check(reduced.isActive() && reduced.transitionProgress() == 1.0 && !reduced.isAnimating(),
+                "reduced motion shows toast immediately");
+        reduced.dismiss();
+        check(!reduced.isActive() && reducedDismissed.get() == 1,
+                "reduced motion dismisses toast immediately");
+
+        AetherToast timed = new AetherToast(reducedTheme, "自动消失");
+        timed.setDuration(80);
+        AtomicInteger timedDismissed = new AtomicInteger();
+        timed.addDismissListener(t -> timedDismissed.incrementAndGet());
+        timed.showToast();
+        check(timed.isActive(), "timed toast starts active");
+        boolean timedGone = waitUntil(() -> !timed.isActive() && timedDismissed.get() == 1, 1500);
+        check(timedGone, "auto dismiss timer hides toast after duration");
+        AetherToast sticky = new AetherToast(reducedTheme, "常驻");
+        sticky.setAutoDismiss(false);
+        sticky.setDuration(40);
+        sticky.showToast();
+        try {
+            Thread.sleep(150);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        check(sticky.isActive(), "autoDismiss false keeps toast visible");
+        sticky.dismiss();
+
+        AetherToast multiline = new AetherToast(theme, "第一行\n第二行");
+        check(multiline.getPreferredSize().height > toast.getPreferredSize().height,
+                "multi-line toast grows in height");
+        multiline.showImmediate();
+        BufferedImage multilineImg = render(multiline);
+        check(nonEmpty(multilineImg), "multi-line toast renders");
+        AetherToast squareToast = new AetherToast(theme, "圆角");
+        squareToast.setRadiusModeOverride(RadiusMode.NONE);
+        check(squareToast.effectiveRadius(RadiusShape.CONTROL) == 0, "toast radius none override");
+        AetherToast glassToast = new AetherToast(theme.withBackdropBlurAvailable(true), "玻璃");
+        glassToast.setSurfaceModeOverride(SurfaceMode.MICA);
+        glassToast.showImmediate();
+        BufferedImage glassToastImg = render(glassToast);
+        Dimension glassPref = glassToast.getPreferredSize();
+        check(glassToast.resolveSurfaceStyle().translucent(), "toast resolves translucent surface");
+        check(alpha(glassToastImg.getRGB(glassPref.width - AetherPainter.CONTROL_CHROME - 20,
+                glassPref.height / 2)) < 255, "translucent toast surface has alpha");
+
+        AetherToast.Queue queue = new AetherToast.Queue();
+        check(queue.maxVisible() == 3, "default toast queue shows at most 3");
+        AetherToast q1 = new AetherToast(reducedTheme, "一");
+        AetherToast q2 = new AetherToast(reducedTheme, "二");
+        AetherToast q3 = new AetherToast(reducedTheme, "三");
+        AetherToast q4 = new AetherToast(reducedTheme, "四");
+        q1.setAutoDismiss(false);
+        q2.setAutoDismiss(false);
+        q3.setAutoDismiss(false);
+        q4.setAutoDismiss(false);
+        queue.enqueue(q1);
+        queue.enqueue(q2);
+        queue.enqueue(q3);
+        queue.enqueue(q4);
+        check(queue.activeCount() == 3 && queue.pendingCount() == 1, "toast queue holds overflow");
+        check(q1.isActive() && q2.isActive() && q3.isActive() && !q4.isActive(),
+                "toast queue shows first three immediately");
+        check(queue.activeToasts().size() == 3 && queue.activeToasts().get(0) == q1,
+                "toast queue preserves active order");
+        q1.dismiss();
+        check(queue.activeCount() == 3 && queue.pendingCount() == 0,
+                "dismissing active toast promotes pending");
+        check(q4.isActive() && !q1.isActive(), "pending toast becomes active after promotion");
+        queue.dismissOldest();
+        check(!q2.isActive() && queue.activeCount() == 2,
+                "dismissOldest dismisses first active toast");
+        queue.clear();
+        check(queue.activeCount() == 0 && queue.pendingCount() == 0,
+                "queue clear drops remaining toasts");
+        check(!q3.isActive() && !q4.isActive(), "queue clear dismisses active toasts");
+
+        AetherToast.Queue two = new AetherToast.Queue(2);
+        AetherToast a = new AetherToast(reducedTheme, "A");
+        AetherToast b = new AetherToast(reducedTheme, "B");
+        AetherToast c = new AetherToast(reducedTheme, "C");
+        a.setAutoDismiss(false);
+        b.setAutoDismiss(false);
+        c.setAutoDismiss(false);
+        two.enqueue(a);
+        two.enqueue(b);
+        two.enqueue(c);
+        check(two.activeCount() == 2 && two.pendingCount() == 1, "custom toast queue cap");
+        a.dismiss();
+        check(c.isActive() && two.pendingCount() == 0,
+                "custom queue promotes pending toast");
+        two.enqueue(c);
+        check(two.activeCount() == 2 && two.pendingCount() == 0,
+                "queue ignores duplicate enqueue");
     }
 
     // ------------------------------------------------------------------ sample output & helpers
