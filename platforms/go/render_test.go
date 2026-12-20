@@ -646,6 +646,771 @@ func TestThemeOverridesAndComponents(t *testing.T) {
 	}
 }
 
+func TestCheckboxRendering(t *testing.T) {
+	theme := DefaultTheme()
+	cb := NewCheckbox(theme, "Remember", false)
+	w, h := cb.PreferredSize()
+	if h != maxInt(checkboxBoxSize, RoleControl.LineHeight())+ControlChrome*2 {
+		t.Fatalf("checkbox height = %d", h)
+	}
+	cb.Rect = Rect{0, 0, w, h}
+	off := newImage(w, h)
+	cb.Draw(off)
+	bx, by := ControlChrome, (h-checkboxBoxSize)/2
+	offSample := off.NRGBAAt(bx+5, by+checkboxBoxSize-5)
+	if offSample.A == 0 || !near(offSample, TrackInk(ThemeLight), 55) {
+		t.Fatalf("unchecked checkbox fill wrong: %+v", offSample)
+	}
+	if countNearOpaque(off, theme.Color(ColorText), 60) <= 2 {
+		t.Fatalf("checkbox label text must render")
+	}
+
+	// Check() sets checked state and paints primary fill with onPrimary check mark.
+	cb.Check()
+	if !cb.Checked || cb.Indeterminate || cb.CheckProgress != 1 {
+		t.Fatalf("Check() state wrong: %+v", cb)
+	}
+	checked := newImage(w, h)
+	cb.Draw(checked)
+	checkedSample := checked.NRGBAAt(bx+5, by+checkboxBoxSize-5)
+	if checkedSample.A != 255 || !near(checkedSample, theme.Color(ColorPrimary), 60) {
+		t.Fatalf("checked checkbox fill wrong: %+v", checkedSample)
+	}
+	if countNearOpaque(checked, theme.Color(ColorOnPrimary), 75) <= 2 {
+		t.Fatalf("checked checkbox must draw onPrimary check mark")
+	}
+	cb.SetCheckProgress(0.5)
+	mid := newImage(w, h)
+	cb.Draw(mid)
+	if diffPixels(checked, mid) <= 5 {
+		t.Fatalf("check progress must change the check mark")
+	}
+	cb.Uncheck()
+	if cb.Checked || cb.CheckProgress != 0 {
+		t.Fatalf("Uncheck() state wrong")
+	}
+
+	// Indeterminate dash.
+	ind := NewCheckbox(theme, "", false)
+	ind.SetIndeterminate(true)
+	iw, ih := ind.PreferredSize()
+	ind.Rect = Rect{0, 0, iw, ih}
+	indImg := newImage(iw, ih)
+	ind.Draw(indImg)
+	if countNearOpaque(indImg, theme.Color(ColorOnPrimary), 75) <= 2 {
+		t.Fatalf("indeterminate checkbox must draw onPrimary dash")
+	}
+	if ind.Toggle(); !ind.Checked || ind.Indeterminate {
+		t.Fatalf("Toggle from indeterminate must select checked")
+	}
+
+	// Hover, pressed, focus ring.
+	base := newImage(w, h)
+	cb.Draw(base)
+	cb.Hovered = true
+	hover := newImage(w, h)
+	cb.Draw(hover)
+	if diffPixels(base, hover) <= 20 {
+		t.Fatalf("checkbox hover must differ")
+	}
+	cb.Hovered = false
+	cb.Pressed = true
+	pressed := newImage(w, h)
+	cb.Draw(pressed)
+	if diffPixels(base, pressed) <= 20 {
+		t.Fatalf("checkbox pressed must differ")
+	}
+	cb.Pressed = false
+	cb.Press()
+	if !cb.Pressed {
+		t.Fatalf("Press must set pressed")
+	}
+	cb.Release()
+	if cb.Pressed {
+		t.Fatalf("Release must clear pressed")
+	}
+	cb.ShowFocusRing = true
+	focus := newImage(w, h)
+	cb.Draw(focus)
+	if countNear(focus, theme.Color(ColorAccent), 45, 64) <= 5 {
+		t.Fatalf("checkbox focus ring must use accent")
+	}
+	cb.ShowFocusRing = false
+
+	// Disabled alpha and interaction guards.
+	disabled := NewCheckbox(theme, "Disabled", true)
+	disabled.Disabled = true
+	dw, dh := disabled.PreferredSize()
+	disabled.Rect = Rect{0, 0, dw, dh}
+	di := newImage(dw, dh)
+	disabled.Draw(di)
+	if a := maxAlpha(di); a <= 50 || a > 150 {
+		t.Fatalf("disabled checkbox alpha out of range: %d", a)
+	}
+	disabled.Toggle()
+	if !disabled.Checked {
+		t.Fatalf("disabled checkbox must ignore Toggle")
+	}
+	disabled.Press()
+	if disabled.Pressed {
+		t.Fatalf("disabled checkbox must ignore Press")
+	}
+
+	// Radius override: MICRO bucket default 8 / subtle 3 / none 0.
+	subtle := RadiusModeSubtle
+	none := RadiusModeNone
+	cb.SetRadiusModeOverride(&subtle)
+	if cb.EffectiveRadius(ShapeMicro) != 3 {
+		t.Fatalf("subtle checkbox radius = %d, want 3", cb.EffectiveRadius(ShapeMicro))
+	}
+	cb.SetRadiusModeOverride(&none)
+	if cb.EffectiveRadius(ShapeMicro) != 0 {
+		t.Fatalf("none checkbox radius = %d, want 0", cb.EffectiveRadius(ShapeMicro))
+	}
+	cb.SetRadiusModeOverride(nil)
+	if cb.EffectiveRadius(ShapeMicro) != 8 {
+		t.Fatalf("default checkbox radius = %d, want 8", cb.EffectiveRadius(ShapeMicro))
+	}
+
+	rounded := NewCheckbox(theme, "", false)
+	rw, rh := rounded.PreferredSize()
+	rounded.Rect = Rect{0, 0, rw, rh}
+	ri := newImage(rw, rh)
+	rounded.Draw(ri)
+	rounded.SetRadiusModeOverride(&none)
+	si := newImage(rw, rh)
+	rounded.Draw(si)
+	rbx, rby := ControlChrome, (rh-checkboxBoxSize)/2
+	if int(si.NRGBAAt(rbx+1, rby+1).A) <= int(ri.NRGBAAt(rbx+1, rby+1).A) {
+		t.Fatalf("radius none checkbox corner must fill more than rounded")
+	}
+
+	// AetherCheck alias and NewCheck shorthand share the same component.
+	alias := NewCheck(theme, "", false)
+	if _, ok := interface{}(alias).(*AetherCheckbox); !ok {
+		t.Fatalf("NewCheck must return *AetherCheckbox")
+	}
+}
+
+func TestRadioRendering(t *testing.T) {
+	theme := DefaultTheme()
+	radio := NewRadio(theme, "5 MIN", true)
+	w, h := radio.PreferredSize()
+	if h != maxInt(radioBoxSize, RoleControl.LineHeight())+ControlChrome*2 {
+		t.Fatalf("radio height = %d", h)
+	}
+	radio.Rect = Rect{0, 0, w, h}
+	on := newImage(w, h)
+	radio.Draw(on)
+	bx, by := ControlChrome, (h-radioBoxSize)/2
+	if countNearOpaque(on, theme.Color(ColorPrimary), 65) <= 20 {
+		t.Fatalf("selected radio must use primary fill")
+	}
+	if countNearOpaque(on, theme.Color(ColorOnPrimary), 70) <= 2 {
+		t.Fatalf("selected radio must draw onPrimary dot")
+	}
+	dotSample := on.NRGBAAt(bx+radioBoxSize/2, by+radioBoxSize/2)
+	if dotSample.A != 255 || !near(dotSample, theme.Color(ColorOnPrimary), 20) {
+		t.Fatalf("radio inner dot pixel wrong: %+v", dotSample)
+	}
+
+	offRadio := NewRadio(theme, "10 MIN", false)
+	ow, oh := offRadio.PreferredSize()
+	offRadio.Rect = Rect{0, 0, ow, oh}
+	off := newImage(ow, oh)
+	offRadio.Draw(off)
+	offSample := off.NRGBAAt(ControlChrome+5, (oh-radioBoxSize)/2+radioBoxSize-5)
+	if offSample.A == 0 || !near(offSample, TrackInk(ThemeLight), 55) {
+		t.Fatalf("unselected radio fill wrong: %+v", offSample)
+	}
+	if countNearOpaque(off, theme.Color(ColorText), 60) <= 2 {
+		t.Fatalf("radio label must render")
+	}
+
+	radio.SetSelectionProgress(0.5)
+	mid := newImage(w, h)
+	radio.Draw(mid)
+	if diffPixels(on, mid) <= 5 {
+		t.Fatalf("radio selection progress must change inner dot")
+	}
+
+	base := newImage(ow, oh)
+	offRadio.Draw(base)
+	offRadio.Hovered = true
+	hover := newImage(ow, oh)
+	offRadio.Draw(hover)
+	if diffPixels(base, hover) <= 20 {
+		t.Fatalf("radio hover must differ")
+	}
+	offRadio.Hovered = false
+	offRadio.Pressed = true
+	pressed := newImage(ow, oh)
+	offRadio.Draw(pressed)
+	if diffPixels(base, pressed) <= 20 {
+		t.Fatalf("radio pressed must differ")
+	}
+	offRadio.Pressed = false
+	offRadio.Press()
+	if !offRadio.Pressed {
+		t.Fatalf("radio Press must set pressed")
+	}
+	offRadio.Release()
+	if offRadio.Pressed {
+		t.Fatalf("radio Release must clear pressed")
+	}
+
+	offRadio.ShowFocusRing = true
+	focus := newImage(ow, oh)
+	offRadio.Draw(focus)
+	if countNear(focus, theme.Color(ColorAccent), 45, 64) <= 5 {
+		t.Fatalf("radio focus ring must draw accent")
+	}
+	offRadio.ShowFocusRing = false
+
+	disabled := NewRadio(theme, "Disabled", false)
+	disabled.Disabled = true
+	dw, dh := disabled.PreferredSize()
+	disabled.Rect = Rect{0, 0, dw, dh}
+	di := newImage(dw, dh)
+	disabled.Draw(di)
+	if a := maxAlpha(di); a <= 50 || a > 150 {
+		t.Fatalf("disabled radio alpha out of range: %d", a)
+	}
+	disabled.Select()
+	if disabled.Selected {
+		t.Fatalf("disabled radio must ignore Select")
+	}
+
+	// Default/subtle are circular; radius none squares the corners.
+	circle := NewRadio(theme, "", false)
+	cw, ch := circle.PreferredSize()
+	circle.Rect = Rect{0, 0, cw, ch}
+	ci := newImage(cw, ch)
+	circle.Draw(ci)
+	none := RadiusModeNone
+	circle.SetRadiusModeOverride(&none)
+	sq := newImage(cw, ch)
+	circle.Draw(sq)
+	cbx, cby := ControlChrome, (ch-radioBoxSize)/2
+	if int(sq.NRGBAAt(cbx+1, cby+1).A) <= int(ci.NRGBAAt(cbx+1, cby+1).A) {
+		t.Fatalf("radius none radio corner must fill more than circle")
+	}
+	subtle := RadiusModeSubtle
+	circle.SetRadiusModeOverride(&subtle)
+	if circle.EffectiveRadius(ShapeMicro) != 3 {
+		t.Fatalf("subtle radio micro radius = %d, want 3", circle.EffectiveRadius(ShapeMicro))
+	}
+
+	// Radio group mutual exclusion.
+	group := NewRadioGroup()
+	a := NewRadio(theme, "A", true)
+	b := NewRadio(theme, "B", false)
+	group.Add(a)
+	group.Add(b)
+	if group.Selected() != a {
+		t.Fatalf("group initial selection wrong")
+	}
+	b.Select()
+	if !b.Selected || a.Selected || group.Selected() != b {
+		t.Fatalf("radio group must enforce single selection")
+	}
+	group.Select(a)
+	if !a.Selected || b.Selected || group.Selected() != a {
+		t.Fatalf("group Select must move selection")
+	}
+}
+
+func TestSliderRendering(t *testing.T) {
+	theme := DefaultTheme()
+	slider := NewSlider(theme, 0, 100, 70)
+	w, h := slider.PreferredSize()
+	if w != sliderPreferredWidth || h != theme.Density.ControlHeight()+ControlChrome*2 {
+		t.Fatalf("slider preferred size wrong: %dx%d", w, h)
+	}
+	slider.Rect = Rect{0, 0, w, h}
+	img := newImage(w, h)
+	slider.Draw(img)
+	if a := img.NRGBAAt(0, 0).A; a != 0 {
+		t.Fatalf("slider container must stay transparent, alpha=%d", a)
+	}
+	if countNearOpaque(img, theme.Color(ColorPrimary), 65) <= 30 {
+		t.Fatalf("slider played track and thumb must use primary")
+	}
+	trackSample := img.NRGBAAt(w-20, h/2)
+	if trackSample.A != 255 || !near(trackSample, TrackInk(ThemeLight), 70) {
+		t.Fatalf("slider unplayed track colour wrong: %+v", trackSample)
+	}
+
+	zero := NewSlider(theme, 0, 100, 0)
+	zero.Rect = Rect{0, 0, w, h}
+	zeroImg := newImage(w, h)
+	zero.Draw(zeroImg)
+	if diffPixels(img, zeroImg) <= 100 {
+		t.Fatalf("slider value must move played fill and thumb")
+	}
+
+	// Step snapping and clamping.
+	slider.SetStep(5)
+	slider.SetValue(73)
+	if slider.Value != 75 {
+		t.Fatalf("slider step snap = %v, want 75", slider.Value)
+	}
+	slider.SetValue(-20)
+	if slider.Value != 0 {
+		t.Fatalf("slider low clamp = %v, want 0", slider.Value)
+	}
+	slider.SetValue(240)
+	if slider.Value != 100 {
+		t.Fatalf("slider high clamp = %v, want 100", slider.Value)
+	}
+	slider.SetRange(0, 50)
+	if slider.Value != 50 || slider.Fraction() != 1 {
+		t.Fatalf("slider range clamp wrong: value=%v fraction=%v", slider.Value, slider.Fraction())
+	}
+	slider2 := NewSlider(theme, 0, 100, 50)
+	slider2.SetStep(10)
+	slider2.Increment()
+	if slider2.Value != 60 {
+		t.Fatalf("slider Increment = %v, want 60", slider2.Value)
+	}
+	slider2.Decrement()
+	if slider2.Value != 50 {
+		t.Fatalf("slider Decrement = %v, want 50", slider2.Value)
+	}
+	slider2.Adjust(15)
+	if slider2.Value != 70 {
+		t.Fatalf("slider Adjust snap = %v, want 70", slider2.Value)
+	}
+	slider2.PageUp()
+	if slider2.Value != 100 {
+		t.Fatalf("slider PageUp high clamp = %v, want 100", slider2.Value)
+	}
+	slider2.Home()
+	if slider2.Value != 0 {
+		t.Fatalf("slider Home = %v, want 0", slider2.Value)
+	}
+	slider2.End()
+	if slider2.Value != 100 {
+		t.Fatalf("slider End = %v, want 100", slider2.Value)
+	}
+
+	// Displayed fraction drives rendered transition independently of Value.
+	transition := NewSlider(theme, 0, 100, 80)
+	transition.Rect = Rect{0, 0, w, h}
+	tFull := newImage(w, h)
+	transition.Draw(tFull)
+	transition.SetDisplayedFraction(0.2)
+	tMid := newImage(w, h)
+	transition.Draw(tMid)
+	if diffPixels(tFull, tMid) <= 100 {
+		t.Fatalf("displayed fraction must change rendered slider")
+	}
+
+	// Press scales the thumb 1.1; reduced motion keeps 1; release resets.
+	slider3 := NewSlider(theme, 0, 100, 50)
+	slider3.Rect = Rect{0, 0, w, h}
+	base := newImage(w, h)
+	slider3.Draw(base)
+	slider3.Press()
+	if !slider3.Pressed || math.Abs(slider3.ThumbScale-sliderPressThumbScale) > 1e-9 {
+		t.Fatalf("slider Press thumb scale = %v", slider3.ThumbScale)
+	}
+	pressed := newImage(w, h)
+	slider3.Draw(pressed)
+	if diffPixels(base, pressed) <= 20 {
+		t.Fatalf("pressed slider must scale thumb")
+	}
+	slider3.Release()
+	if slider3.Pressed || slider3.ThumbScale != 1 {
+		t.Fatalf("slider Release must reset thumb scale")
+	}
+	reduced := NewSlider(theme.WithReducedMotion(true), 0, 100, 50)
+	reduced.Press()
+	if reduced.ThumbScale != 1 {
+		t.Fatalf("reduced motion slider press scale = %v, want 1", reduced.ThumbScale)
+	}
+
+	slider3.Hovered = true
+	hover := newImage(w, h)
+	slider3.Draw(hover)
+	if diffPixels(base, hover) <= 20 {
+		t.Fatalf("slider hover must differ")
+	}
+	slider3.Hovered = false
+	slider3.ShowFocusRing = true
+	focus := newImage(w, h)
+	slider3.Draw(focus)
+	if countNear(focus, theme.Color(ColorAccent), 45, 64) <= 5 {
+		t.Fatalf("slider focus ring must draw accent")
+	}
+	slider3.ShowFocusRing = false
+
+	disabled := NewSlider(theme, 0, 100, 50)
+	disabled.Disabled = true
+	disabled.Rect = Rect{0, 0, w, h}
+	di := newImage(w, h)
+	disabled.Draw(di)
+	if a := maxAlpha(di); a <= 50 || a > 150 {
+		t.Fatalf("disabled slider alpha out of range: %d", a)
+	}
+	disabled.Increment()
+	if disabled.Value != 50 {
+		t.Fatalf("disabled slider must ignore Increment")
+	}
+}
+
+func TestProgressRendering(t *testing.T) {
+	theme := DefaultTheme()
+	progress := NewProgress(theme, 0.4)
+	w, h := progress.PreferredSize()
+	if w != progressPreferredWidth || h != progressBarHeight+ControlChrome*2 {
+		t.Fatalf("progress preferred size wrong: %dx%d", w, h)
+	}
+	progress.Rect = Rect{0, 0, w, h}
+	img := newImage(w, h)
+	progress.Draw(img)
+	if a := img.NRGBAAt(0, 0).A; a != 0 {
+		t.Fatalf("progress chrome area must be transparent, alpha=%d", a)
+	}
+	if countNearOpaque(img, theme.Color(ColorPrimary), 65) <= 20 {
+		t.Fatalf("progress played fill must use primary")
+	}
+	trackSample := img.NRGBAAt(w-30, h/2)
+	if trackSample.A != 255 || !near(trackSample, TrackInk(ThemeLight), 70) {
+		t.Fatalf("progress track colour wrong: %+v", trackSample)
+	}
+
+	progress.SetValue(0.9)
+	ninety := newImage(w, h)
+	progress.Draw(ninety)
+	if diffPixels(img, ninety) <= 100 {
+		t.Fatalf("progress value must change fill width")
+	}
+	progress.SetValue(2)
+	if progress.Value != 1 {
+		t.Fatalf("progress must clamp above 1, got %v", progress.Value)
+	}
+	progress.SetValue(-1)
+	if progress.Value != 0 {
+		t.Fatalf("progress must clamp below 0, got %v", progress.Value)
+	}
+	progress.SetDisplayedValue(0.5)
+	mid := newImage(w, h)
+	progress.Draw(mid)
+	progress.SetDisplayedValue(1)
+	full := newImage(w, h)
+	progress.Draw(full)
+	if diffPixels(mid, full) <= 100 {
+		t.Fatalf("displayed progress value must drive fill width")
+	}
+
+	disabled := NewProgress(theme, 0.6)
+	disabled.Disabled = true
+	disabled.Rect = Rect{0, 0, w, h}
+	di := newImage(w, h)
+	disabled.Draw(di)
+	if a := maxAlpha(di); a <= 50 || a > 150 {
+		t.Fatalf("disabled progress alpha out of range: %d", a)
+	}
+
+	// Radius none squares the bar ends; default uses the MICRO bucket capped at half height.
+	none := RadiusModeNone
+	rounded := NewProgress(theme, 1)
+	rounded.Rect = Rect{0, 0, w, h}
+	ri := newImage(w, h)
+	rounded.Draw(ri)
+	rounded.SetRadiusModeOverride(&none)
+	si := newImage(w, h)
+	rounded.Draw(si)
+	barX := ControlChrome
+	barY := (h - progressBarHeight) / 2
+	if int(si.NRGBAAt(barX, barY).A) <= int(ri.NRGBAAt(barX, barY).A) {
+		t.Fatalf("radius none progress corner must fill more than rounded: none=%d rounded=%d",
+			si.NRGBAAt(barX, barY).A, ri.NRGBAAt(barX, barY).A)
+	}
+}
+
+func TestAlertRendering(t *testing.T) {
+	theme := DefaultTheme()
+	cases := []struct {
+		name     string
+		tone     AlertTone
+		wantText color.NRGBA
+		wantBase color.NRGBA
+		wantDot  color.NRGBA
+	}{
+		{"info", AlertInfo, theme.Color(ColorText), theme.Color(ColorSurface), theme.Color(ColorAccent)},
+		{"success", AlertSuccess, theme.Color(ColorSuccess), theme.Color(ColorSuccessSoft), theme.Color(ColorSuccess)},
+		{"warning", AlertWarning, theme.Color(ColorWarning), theme.Color(ColorWarningSoft), theme.Color(ColorWarning)},
+		{"danger", AlertDanger, theme.Color(ColorDanger), theme.Color(ColorDangerSoft), theme.Color(ColorDanger)},
+	}
+	for _, tc := range cases {
+		a := NewAlert(theme, "SYNC FAILED", tc.tone)
+		w, h := a.PreferredSize()
+		if h < alertMinHeight+ControlChrome*2 {
+			t.Fatalf("%s alert height %d below minimum", tc.name, h)
+		}
+		a.Rect = Rect{0, 0, w, h}
+		img := newImage(w, h)
+		a.Draw(img)
+		if countNearOpaque(img, tc.wantText, 50) <= 2 {
+			t.Fatalf("%s alert must draw semantic text colour", tc.name)
+		}
+		if countNearOpaque(img, tc.wantBase, 50) <= 20 {
+			t.Fatalf("%s alert must draw soft semantic fill", tc.name)
+		}
+		dotX := ControlChrome + alertPaddingH + alertDotSize/2
+		dotY := ControlChrome + alertPaddingV + (maxInt(alertMinHeight, RoleControl.LineHeight()+alertPaddingV*2)-alertPaddingV*2)/2
+		dot := img.NRGBAAt(dotX, dotY)
+		if dot.A != 255 || !near(dot, tc.wantDot, 20) {
+			t.Fatalf("%s alert status dot wrong: %+v", tc.name, dot)
+		}
+		assertNoBorder(t, img, (Rect{0, 0, w, h}).Inset(ControlChrome), theme.Color(ColorBorder))
+	}
+
+	// Multi-line message and optional title grow the banner height.
+	plain := NewAlert(theme, "ONE LINE", AlertInfo)
+	_, plainH := plain.PreferredSize()
+	rich := NewAlert(theme, "LINE ONE\nLINE TWO", AlertSuccess)
+	rich.Title = "NOTICE"
+	rw, rh := rich.PreferredSize()
+	if rh <= plainH {
+		t.Fatalf("titled multi-line alert height %d must exceed %d", rh, plainH)
+	}
+	rich.Rect = Rect{0, 0, rw, rh}
+	ri := newImage(rw, rh)
+	rich.Draw(ri)
+	if countNearOpaque(ri, theme.Color(ColorSuccess), 55) <= 5 {
+		t.Fatalf("titled multi-line alert must render title and lines")
+	}
+
+	// Dark theme uses dark palette semantic colours.
+	dark := DarkTheme()
+	danger := NewAlert(dark, "FAILED", AlertDanger)
+	dw, dh := danger.PreferredSize()
+	danger.Rect = Rect{0, 0, dw, dh}
+	di := newImage(dw, dh)
+	danger.Draw(di)
+	if countNearOpaque(di, dark.Color(ColorDangerSoft), 50) <= 20 {
+		t.Fatalf("dark alert must use dark dangerSoft fill")
+	}
+}
+
+func TestTabsRendering(t *testing.T) {
+	theme := DefaultTheme()
+	tabs := NewTabs(theme)
+	if tabs.SelectedIndex != -1 || tabs.SelectionProgress != 1 {
+		t.Fatalf("new tabs initial state wrong")
+	}
+	if i := tabs.AddTab("OVERVIEW"); i != 0 {
+		t.Fatalf("first AddTab index = %d", i)
+	}
+	tabs.AddTab("RECORDS")
+	tabs.AddTab("SETTINGS")
+	if tabs.TabCount() != 3 || tabs.SelectedIndex != 0 || tabs.SelectedLabel() != "OVERVIEW" {
+		t.Fatalf("tabs auto-selection wrong: count=%d selected=%d label=%q",
+			tabs.TabCount(), tabs.SelectedIndex, tabs.SelectedLabel())
+	}
+	w, h := tabs.PreferredSize()
+	if h != theme.Density.ControlHeight()+ControlChrome*2 {
+		t.Fatalf("tabs preferred height = %d", h)
+	}
+	tabs.Rect = Rect{0, 0, w, h}
+	img := newImage(w, h)
+	tabs.Draw(img)
+	if countNearOpaque(img, theme.Color(ColorPrimary), 60) <= 3 {
+		t.Fatalf("selected tab must draw primary underline")
+	}
+
+	tabs.SetSelectedIndex(2)
+	second := newImage(w, h)
+	tabs.Draw(second)
+	if tabs.SelectedLabel() != "SETTINGS" || diffPixels(img, second) <= 100 {
+		t.Fatalf("SetSelectedIndex must move selection and redraw")
+	}
+	tabs.SetSelectionProgress(0.4)
+	mid := newImage(w, h)
+	tabs.Draw(mid)
+	if diffPixels(second, mid) <= 10 {
+		t.Fatalf("tab selection progress must change selected tab chrome")
+	}
+	tabs.SetSelectionProgress(1)
+
+	tabs.HoverIndex = 1
+	hover := newImage(w, h)
+	tabs.Draw(hover)
+	if diffPixels(second, hover) <= 10 {
+		t.Fatalf("tab hover must differ")
+	}
+	tabs.HoverIndex = -1
+	tabs.PressedIndex = 1
+	pressed := newImage(w, h)
+	tabs.Draw(pressed)
+	if diffPixels(second, pressed) <= 10 {
+		t.Fatalf("tab pressed must differ")
+	}
+	tabs.PressedIndex = -1
+
+	tabs.ShowFocusRing = true
+	focus := newImage(w, h)
+	tabs.Draw(focus)
+	if countNear(focus, theme.Color(ColorAccent), 45, 64) <= 5 {
+		t.Fatalf("tabs focus ring must draw accent")
+	}
+	tabs.ShowFocusRing = false
+
+	// Keyboard-equivalent movement wraps and supports Home/End helpers.
+	tabs.SetSelectedIndex(0)
+	tabs.MoveSelection(-1)
+	if tabs.SelectedIndex != 2 {
+		t.Fatalf("MoveSelection wrap = %d, want 2", tabs.SelectedIndex)
+	}
+	tabs.SelectFirst()
+	if tabs.SelectedIndex != 0 {
+		t.Fatalf("SelectFirst = %d", tabs.SelectedIndex)
+	}
+	tabs.SelectLast()
+	if tabs.SelectedIndex != 2 {
+		t.Fatalf("SelectLast = %d", tabs.SelectedIndex)
+	}
+
+	// Hit testing matches tab rectangles.
+	widths, _ := tabs.tabWidths()
+	tr := tabs.tabRect(1, widths)
+	tr.H = theme.Density.ControlHeight() - tabsPadding*2
+	if idx := tabs.TabIndexAt(tr.X+tr.W/2, tr.Y+tr.H/2); idx != 1 {
+		t.Fatalf("TabIndexAt middle = %d, want 1", idx)
+	}
+	if idx := tabs.TabIndexAt(-5, -5); idx != -1 {
+		t.Fatalf("TabIndexAt outside = %d, want -1", idx)
+	}
+
+	disabled := NewTabs(theme)
+	disabled.AddTab("ONE")
+	disabled.AddTab("TWO")
+	dw, dh := disabled.PreferredSize()
+	disabled.Rect = Rect{0, 0, dw, dh}
+	disabled.Disabled = true
+	di := newImage(dw, dh)
+	disabled.Draw(di)
+	if a := maxAlpha(di); a <= 50 || a > 150 {
+		t.Fatalf("disabled tabs alpha out of range: %d", a)
+	}
+	disabled.MoveSelection(1)
+	if disabled.SelectedIndex != 0 {
+		t.Fatalf("disabled tabs must ignore MoveSelection")
+	}
+
+	// Radius none squares the tab list corners.
+	none := RadiusModeNone
+	rounded := NewTabs(theme)
+	rounded.AddTab("A")
+	roundW, roundH := rounded.PreferredSize()
+	rounded.Rect = Rect{0, 0, roundW, roundH}
+	ri := newImage(roundW, roundH)
+	rounded.Draw(ri)
+	rounded.SetRadiusModeOverride(&none)
+	si := newImage(roundW, roundH)
+	rounded.Draw(si)
+	lx, ly := ControlChrome, ControlChrome
+	if int(si.NRGBAAt(lx+1, ly+1).A) <= int(ri.NRGBAAt(lx+1, ly+1).A) {
+		t.Fatalf("radius none tabs corner must fill more than rounded")
+	}
+}
+
+func TestInteractiveControlOverrides(t *testing.T) {
+	theme := DefaultTheme().WithBackdropBlurAvailable(true)
+	solid := SurfaceSolid
+	frostedLevel := TransparencyFrosted
+	subtle := RadiusModeSubtle
+	components := []struct {
+		name string
+		c    *Component
+	}{
+		{"checkbox", &NewCheckbox(theme, "A", false).Component},
+		{"radio", &NewRadio(theme, "A", false).Component},
+		{"slider", &NewSlider(theme, 0, 100, 30).Component},
+		{"progress", &NewProgress(theme, 0.3).Component},
+		{"alert", &NewAlert(theme, "A", AlertInfo).Component},
+		{"tabs", &NewTabs(theme).Component},
+	}
+	for _, tc := range components {
+		c := tc.c
+		c.SetSurfaceModeOverride(&solid)
+		c.SetTransparencyOverride(&frostedLevel)
+		c.SetRadiusModeOverride(&subtle)
+		if c.EffectiveSurfaceMode() != SurfaceSolid ||
+			c.EffectiveTransparency() != TransparencyFrosted ||
+			c.EffectiveRadiusMode() != RadiusModeSubtle {
+			t.Fatalf("%s local overrides not effective", tc.name)
+		}
+		style := c.ResolveSurfaceStyle()
+		if style.Translucent || style.SurfaceMode != SurfaceSolid {
+			t.Fatalf("%s local solid surface override must win: %+v", tc.name, style)
+		}
+		if c.EffectiveRadius(ShapeMicro) != 3 || c.EffectiveRadius(ShapeControl) != 6 ||
+			c.EffectiveRadius(ShapePanel) != 10 {
+			t.Fatalf("%s local subtle radius mapping wrong", tc.name)
+		}
+		c.SetSurfaceModeOverride(nil)
+		c.SetTransparencyOverride(nil)
+		c.SetRadiusModeOverride(nil)
+		if c.EffectiveSurfaceMode() != theme.SurfaceMode ||
+			c.EffectiveTransparency() != theme.TransparencyLevel ||
+			c.EffectiveRadiusMode() != theme.RadiusMode {
+			t.Fatalf("%s clearing overrides must follow theme", tc.name)
+		}
+	}
+
+	// Translucent ordering for checkbox fill: solid > mica > frosted > ultra.
+	solidAlpha := checkboxBoxAlpha(theme, SurfaceSolid)
+	micaAlpha := checkboxBoxAlpha(theme, SurfaceMica)
+	frostedAlpha := checkboxBoxAlpha(theme, SurfaceFrosted)
+	ultraAlpha := checkboxBoxAlpha(theme, SurfaceUltra)
+	if solidAlpha != 255 {
+		t.Fatalf("solid checkbox must be opaque, alpha=%d", solidAlpha)
+	}
+	if !(solidAlpha > micaAlpha && micaAlpha > frostedAlpha && frostedAlpha > ultraAlpha) {
+		t.Fatalf("checkbox translucent ordering wrong: %d,%d,%d,%d",
+			solidAlpha, micaAlpha, frostedAlpha, ultraAlpha)
+	}
+	if ultraAlpha <= 0 || ultraAlpha >= 255 {
+		t.Fatalf("ultra checkbox must be translucent, alpha=%d", ultraAlpha)
+	}
+
+	// Local reduced transparency override forces opaque even when host offers translucency.
+	reduced := TransparencyReduced
+	cb := NewCheckbox(theme, "", false)
+	cb.SetTransparencyOverride(&reduced)
+	w, h := cb.PreferredSize()
+	cb.Rect = Rect{0, 0, w, h}
+	img := newImage(w, h)
+	cb.Draw(img)
+	boxY := (h - checkboxBoxSize) / 2
+	if a := img.NRGBAAt(ControlChrome+checkboxBoxSize-4, boxY+checkboxBoxSize-4).A; a != 255 {
+		t.Fatalf("reduced transparency override must render opaque, alpha=%d", a)
+	}
+	// Theme reducedTransparency flag also forces opaque.
+	thin := NewCheckbox(theme.WithReducedTransparency(true), "", false)
+	thin.Rect = Rect{0, 0, w, h}
+	ti := newImage(w, h)
+	thin.Draw(ti)
+	if a := ti.NRGBAAt(ControlChrome+checkboxBoxSize-4, boxY+checkboxBoxSize-4).A; a != 255 {
+		t.Fatalf("reducedTransparency theme must render opaque, alpha=%d", a)
+	}
+}
+
+func checkboxBoxAlpha(base *Theme, mode SurfaceMode) int {
+	cb := NewCheckbox(base, "", true)
+	cb.SetSurfaceModeOverride(&mode)
+	w, h := cb.PreferredSize()
+	cb.Rect = Rect{0, 0, w, h}
+	img := newImage(w, h)
+	cb.Draw(img)
+	boxY := (h - checkboxBoxSize) / 2
+	return int(img.NRGBAAt(ControlChrome+checkboxBoxSize-4, boxY+checkboxBoxSize-4).A)
+}
+
 // ---------- rendering helpers ----------
 
 func renderCardWithMode(base *Theme, mode SurfaceMode) *image.NRGBA {

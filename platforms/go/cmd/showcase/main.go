@@ -24,7 +24,7 @@ import (
 
 const (
 	showcaseWidth  = 980
-	showcaseHeight = 760
+	showcaseHeight = 1180
 )
 
 func main() {
@@ -115,6 +115,7 @@ func renderShowcase(theme *aetherui.Theme) *image.NRGBA {
 	drawFocusCard(img, theme)
 	drawSurfaceCard(img, theme)
 	drawStateCard(img, theme)
+	drawControlsCard(img, theme)
 	return img
 }
 
@@ -249,6 +250,68 @@ func drawStateCard(img *image.NRGBA, theme *aetherui.Theme) {
 	sw := aetherui.NewSwitch(theme, theme.ReducedTransparency)
 	sw.Rect = aetherui.Rect{X: x + 776, Y: y + 130, W: 60, H: 40}
 	sw.Draw(img)
+}
+
+func drawControlsCard(img *image.NRGBA, theme *aetherui.Theme) {
+	card := aetherui.NewGlassCard(theme)
+	card.Rect = aetherui.Rect{X: 32, Y: 756, W: 916, H: 392}
+	card.Draw(img)
+
+	x, y := card.Rect.X+40, card.Rect.Y+40
+	label(img, theme, "Interactive controls", aetherui.RoleSectionTitle, aetherui.ColorText, x, y, false)
+	label(img, theme, "Checkbox, radio, slider, progress, alert and tabs.",
+		aetherui.RoleCaption, aetherui.ColorMuted, x, y+32, false)
+
+	checks := []*aetherui.AetherCheckbox{
+		aetherui.NewCheckbox(theme, "Remember", true),
+		aetherui.NewCheckbox(theme, "Notify", false),
+		aetherui.NewCheckbox(theme, "Mixed", false),
+	}
+	checks[2].SetIndeterminate(true)
+	bx := x
+	for _, c := range checks {
+		cw, ch := c.PreferredSize()
+		c.Rect = aetherui.Rect{X: bx, Y: y + 64, W: cw, H: ch}
+		c.Draw(img)
+		bx += cw + 8
+	}
+
+	rx := x + 430
+	for _, r := range []*aetherui.AetherRadio{
+		aetherui.NewRadio(theme, "5 MIN", true),
+		aetherui.NewRadio(theme, "10 MIN", false),
+	} {
+		rw, rh := r.PreferredSize()
+		r.Rect = aetherui.Rect{X: rx, Y: y + 64, W: rw, H: rh}
+		r.Draw(img)
+		rx += rw + 8
+	}
+
+	slider := aetherui.NewSlider(theme, 0, 100, 70)
+	sw, sh := slider.PreferredSize()
+	slider.Rect = aetherui.Rect{X: x, Y: y + 108, W: sw, H: sh}
+	slider.Draw(img)
+
+	label(img, theme, "Progress 60%", aetherui.RoleCaption, aetherui.ColorMuted, x+300, y+100, false)
+	progress := aetherui.NewProgress(theme, 0.6)
+	pw, ph := progress.PreferredSize()
+	progress.Rect = aetherui.Rect{X: x + 300, Y: y + 122, W: pw, H: ph}
+	progress.Draw(img)
+
+	alert := aetherui.NewAlert(theme, "Sync failed. Please retry.", aetherui.AlertDanger)
+	alert.Title = "Sync notice"
+	aw, ah := alert.PreferredSize()
+	alert.Rect = aetherui.Rect{X: x, Y: y + 176, W: aw, H: ah}
+	alert.Draw(img)
+
+	tabs := aetherui.NewTabs(theme)
+	tabs.AddTab("Overview")
+	tabs.AddTab("Records")
+	tabs.AddTab("Settings")
+	tabs.SetSelectedIndex(1)
+	tw, th := tabs.PreferredSize()
+	tabs.Rect = aetherui.Rect{X: x + 400, Y: y + 176, W: tw, H: th}
+	tabs.Draw(img)
 }
 
 func label(img *image.NRGBA, theme *aetherui.Theme, text string, role aetherui.TypographyRole,
