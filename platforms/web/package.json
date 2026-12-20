@@ -1,0 +1,39 @@
+{
+  "name": "@askaeth/aether-ui",
+  "version": "0.1.0",
+  "description": "Aether UI Web 0.1.0 static runtime: design tokens, components, palettes and interaction script.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AskaEth/AetherUI.git"
+  },
+  "homepage": "https://askaeth.github.io/AetherUI/",
+  "bugs": {
+    "url": "https://github.com/AskaEth/AetherUI/issues"
+  },
+  "files": [
+    "dist/aether.css",
+    "dist/aether-tokens.css",
+    "dist/aether-palettes.css",
+    "dist/aether.js",
+    "dist/quickstart.html",
+    "dist/quickstart.en.html",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    "./aether.css": "./dist/aether.css",
+    "./aether-tokens.css": "./dist/aether-tokens.css",
+    "./aether-palettes.css": "./dist/aether-palettes.css",
+    "./aether.js": "./dist/aether.js",
+    "./quickstart.html": "./dist/quickstart.html",
+    "./quickstart.en.html": "./dist/quickstart.en.html",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "./dist/aether.css",
+    "./dist/aether-tokens.css",
+    "./dist/aether-palettes.css",
+    "./dist/aether.js"
+  ]
+}
