@@ -40,6 +40,9 @@ platforms/python/
 │   │                      AetherStat / SummaryItem / AetherSummary / DetailHeaderAction /
 │   │                      CoverImage / AetherDetailHeader（图标装饰、趋势状态、封面棱镜/
 │   │                      图像、折行与 ContainerMode 局部覆盖）
+│   ├── contentpanel.py    ContentAlign / ContentPanelAction / AetherContentPanel（标题、
+│   │                      自动折行正文、左/中/右对齐操作按钮行、Disabled、可访问辅助、
+│   │                      ContainerMode 默认 OFF 与局部覆盖）
 │   ├── patheditor.py      AetherPathListEditor（新增/行内编辑/移除状态与进度、空状态、
 │   │                      错误提示、行与按钮边界、内部行平面填充无模糊）
 │   ├── menu.py            MenuItem / AetherMenu（浮层菜单、禁用/选中/悬停/焦点、键盘高亮辅助、
@@ -59,7 +62,8 @@ platforms/python/
 │   │                      ReducedMotion 平面回退、局部 surface/transparency/radius 覆盖）
 │   ├── spinner.py         SpinnerVariant / AetherSpinner（orbit/prism/fold/echo、Size 描边推导、
 │   │                      Angle/Progress 状态、ReducedMotion 静态轮廓、局部覆盖）
-│   └── showcase.py        示例展示图导出入口（等效 Go cmd/showcase，含布局/抽屉/骨架/加载指示器卡片）
+│   └── showcase.py        示例展示图导出入口（等效 Go cmd/showcase，含布局/抽屉/骨架/加载指示器/
+│                          内容面板卡片）
 └── tests/
     ├── test_tokens.py     tokens.json 对齐、表面解析、缓动、ContainerMode、SPDX 头与零第三方依赖检查
     ├── test_render.py     颜色工具、组件像素/状态/局部覆盖/回退、环境背景、PNG 编码器与 showcase 参数
@@ -67,6 +71,8 @@ platforms/python/
     ├── test_inputs.py     文本输入/多行折行/下拉选择像素、布局、键盘辅助、局部覆盖与浮层表面
     ├── test_overlays.py   对话框遮罩档与面板、Toast 四档语义/定时字段、过渡进度、局部覆盖与浮层表面
     ├── test_content.py    内容组件布局/像素/状态/语义色调/局部覆盖/ContainerMode/reduced 回退/token 尺寸
+    ├── test_contentpanel.py 内容面板布局/对齐/折行/按钮排布/禁用/可访问辅助/局部覆盖/
+    │                        ContainerMode/reduced 回退/token 尺寸
     ├── test_patheditor.py 路径列表编辑器状态机/布局/按钮边界/平面行/过渡进度/禁用/局部覆盖/回退
     ├── test_data.py       数据展示组件（Menu/Table/CodeCard/Chart）布局/像素/状态/局部覆盖/
     │                      ContainerMode/reduced 回退/token 尺寸
@@ -146,7 +152,7 @@ cd platforms/python
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 ```
 
-测试要求工作树内存在 `../../foundations/tokens.json`（即仓库根目录的 `foundations/tokens.json`），并包含零第三方依赖 / SPDX 头检查。
+测试要求工作树内存在 `../../foundations/tokens.json`（即仓库根目录的 `foundations/tokens.json`），并包含零第三方依赖 / SPDX 头检查。当前共 124 项测试（`tests/` 下 10 个文件，含 `test_contentpanel.py` 12 项）。
 
 ### 导出展示 PNG
 
@@ -196,6 +202,7 @@ python3 -m aether_ui.showcase --dark --palette ice --fallback build/showcase-dar
 - 全局默认 `ContainerMode.OFF`（对齐 Web `data-ae-container="off"`）；`Theme.with_container_mode(ContainerMode.ON)` 全局开启，`Theme.with_container_override(...)` 返回覆盖副本，`resolve_container_mode(theme, override)` 解析“局部 override > 主题 > 默认 OFF”。
 - `GlassCard` 遵循容器开关：`OFF` 时不绘制外壳（阴影/填充/洗色/高光），但仍按 `preferred_size()` 分配 `Rect` 并保留节点状态；`ON` 时恢复完整玻璃容器外壳。
 - 布局外壳 `AetherTopbar` / `AetherBottombar` / `AetherSidebar` 与 `AetherDrawer` 遵循容器开关：`OFF` 时不绘制外壳/阴影，但保留子项布局与标签、抽屉标题/正文/关闭按钮/页脚操作；`ON` 时恢复完整玻璃容器外壳（布局外壳用双层次柔影，抽屉用 float 柔影）。
+- `AetherContentPanel` 遵循容器开关：`OFF` 时不绘制外壳/阴影，但保留标题、折行正文与对齐操作按钮；`ON` 时恢复 PANEL 圆角玻璃外壳与双层次柔影。
 - `AetherSkeleton` 与 `AetherSpinner` 是平面加载元素，不绘制容器外壳，仅响应局部 surface / transparency / radius 覆盖。
 - 局部 `set_container_mode_override(ContainerMode.ON/OFF)` 优先于主题，置 `None` 恢复跟随。
 - `AetherButton` / `AetherBadge` / `AetherSwitch` / `AetherLabel` 等控件保持自身表面，不受容器开关影响；无实线边框、无内阴影。
@@ -246,6 +253,15 @@ python3 -m aether_ui.showcase --dark --palette ice --fallback build/showcase-dar
 - 复用辅助：`wrap_text_width`（保留 `\n`、优先在空格折行、长 token 按字符硬折行，供详情头/装饰文本使用）、`draw_text_right`、`paint_glass_button_shape`（空态/详情头/添加按钮共用的紧凑玻璃按钮形状，单向柔影 + 玻璃底 + 居中截断文本）、`paint_ring` / `paint_polygon`（空态搜索圆环与详情封面棱镜抗锯齿装饰）；`CoverImage` 为标准库友好的 RGBA 像素载体（`width` / `height` / `pixels`，`pixel(x, y)` 越界返回透明）。
 - 新增 token 派生常量：`EMPTY_STATE_PREFERRED_WIDTH = SPACING[6] * 8`、`EMPTY_STATE_ICON_SIZE = SPACING[6]`、`EMPTY_STATE_GAP = SPACING[2]`、`EMPTY_STATE_ACTION_GAP = SPACING[1]`、`EMPTY_STATE_MIN_ACTION_WIDTH = SPACING[6]`、`EMPTY_STATE_ACTION_PADDING_H = SPACING[3]`、`STAT_PREFERRED_WIDTH = SPACING[6] * 5`、`STAT_TREND_HEIGHT = SPACING[4]`、`STAT_TREND_PADDING_H` / `STAT_HEADER_GAP = SPACING[1]`、`STAT_GAP = SPACING[0]`、`SUMMARY_PREFERRED_WIDTH = SPACING[6] * 7`、`SUMMARY_HEADER_GAP` / `SUMMARY_KEY_GAP` / `SUMMARY_ITEM_PADDING_H = SPACING[2]`、`SUMMARY_ITEM_GAP` / `SUMMARY_ITEM_PADDING_V = SPACING[1]`、`SUMMARY_META_GAP` / `SUMMARY_HEADER_WRAP_GAP = SPACING[0]`、`DETAIL_MIN_CONTENT_WIDTH = SPACING[6] * 5 + SPACING[3]`、`DETAIL_PREFERRED_INNER_WIDTH = SPACING[6] * 10`、`DETAIL_DESCRIPTION_MAX_WIDTH = SPACING[6] * 16`、`DETAIL_META_COLUMN_GAP = SPACING[2]`、`DETAIL_CONTENT_BLOCK_GAP` / `DETAIL_ACTIONS_GAP = SPACING[1]`、`DETAIL_ACTIONS_EXTRA_TOP = SPACING[0]`、`DETAIL_ACTION_PADDING_H = SPACING[3]`、`DETAIL_MIN_ACTION_WIDTH = SPACING[6]`，字体尺寸/行高取 `TypographyRole`（`DETAIL_EYEBROW_*` caption、`DETAIL_TITLE_*` pageTitle、`DETAIL_DESCRIPTION_*` body、`DETAIL_META_*` control，`DETAIL_COVER_SIZE = 160`、`DETAIL_COVER_SIZE_SMALL = 112`、`DETAIL_CONTENT_GAP = 20`、`DETAIL_META_ROW_GAP = 6`、`DETAIL_PLACEHOLDER_HALF = 0.28` 对齐 Web/JVM/Go）；`PATH_EDITOR_MIN_WIDTH = SPACING[6] * 10`、`PATH_EDITOR_SECTION_GAP`、`PATH_EDITOR_ROW_INLINE_GAP`、`PATH_EDITOR_INPUT_PADDING_H`、`PATH_EDITOR_ROW_BUTTON_PAD_H` 取 `SPACING[2]`，`PATH_EDITOR_ADDER_GAP`、`PATH_EDITOR_ROW_PADDING_RIGHT` 取 `SPACING[1]`，`PATH_EDITOR_ROW_GAP` / `PATH_EDITOR_ACTION_GAP` / `PATH_EDITOR_EMPTY_GAP` / `PATH_EDITOR_ROW_TRANSLATE` / `PATH_EDITOR_ERROR_TRANSLATE` 取 `SPACING[0]`，`PATH_EDITOR_HEADER_HEIGHT` / `PATH_EDITOR_INDEX_HEIGHT` / `PATH_EDITOR_INDEX_MIN_WIDTH` / `PATH_EDITOR_ROW_BUTTON_MIN_H` 取 `SPACING[4]`，`PATH_EDITOR_EMPTY_PADDING_H` 取 `SPACING[3]`，`PATH_EDITOR_MIN_BUTTON_WIDTH = SPACING[6]`，`PATH_EDITOR_BUTTON_FONT_SIZE` / `PATH_EDITOR_VALUE_FONT_SIZE = 13`，`PATH_EDITOR_DISABLED_OPACITY = DISABLED_ALPHA`（0.55）。
 
+### 内容面板（`contentpanel.py`）
+
+以下组件对齐 Go 参考实现（`platforms/go/contentpanel.go`）与 Web `.ae-content-panel` 规则，内嵌 `Component`，状态由宿主驱动，不包含事件循环或动画计时器。根容器外壳遵循 `ContainerMode`（默认 `OFF`：不绘制背景/洗色/模糊/阴影，但标题、正文与操作按钮仍绘制；`ON` 时恢复完整玻璃容器外壳并采用 PANEL 圆角与双层次单向柔影），局部 surface / transparency / radius / container 覆盖优先于主题，置 `None` 恢复跟随。无实线边框、无内阴影、单向柔影（右下偏移）。
+
+- `ContentAlign`：`LEFT`（默认）/ `CENTER` / `RIGHT`（`key` 与 `from_key`；`content_align_from_key` 忽略大小写与空白，未知值回退 `left`）。`set_align(...)` 接受枚举、`left|center|right` 字符串或整数，非法输入回退 `LEFT`。
+- `ContentPanelAction(label, variant)`：操作按钮形状；`add_action(label, variant=ButtonVariant.PRIMARY)` 返回索引，`clear_actions()`、`action_count()`。
+- `AetherContentPanel`：字段 `title` / `body`（支持 `\n` 多行并自动折行）/ `align` / `actions` / `disabled` / `rect`。方法 `set_align` / `effective_align` / `accessible_name`（标题去空白，空时回退 `Content panel`）/ `accessible_description`（`Aether content panel - left|center|right`）/ `action_width` / `action_height` / `action_rows` / `preferred_content_width` / `block_height` / `preferred_size` / `compute_layout` / `effective_size` / 边界查询 `container_bounds`（容器外壳形状）/ `content_bounds`（内边距内容区）/ `title_bounds` / `body_bounds` / `action_bounds(index)`（越界返回空 `Rect`）/ `draw`。标题走 17px 粗体折行（行高 24，token 来源 Web `.ae-content-panel-title` 1.0625rem / 1.4），正文走 16px 折行（行高 25，Web `.ae-content-panel-body` 1rem / 1.55）；二者与操作按钮行均按 `align` 左/中/右对齐，操作按钮行间距 8、额外上边距 4，单行放不下自动换行并逐行对齐；按钮最小宽 48、水平内边距 16、高度取 `density.control_height`，主/次/危险玻璃按钮形状复用 `paint_glass_button_shape`（控件圆角）。首选内容宽 384（`SPACING[6] * 8`），长标题/正文/操作行会加宽首选尺寸；`disabled` 整体按 55% 透明度绘制并保持布局。
+- 新增 token 派生常量：`CONTENT_PANEL_PREFERRED_WIDTH = SPACING[6] * 8`、`CONTENT_PANEL_GAP` / `CONTENT_PANEL_ACTIONS_GAP` = `SPACING[1]`、`CONTENT_PANEL_ACTIONS_EXTRA_TOP = SPACING[0]`、`CONTENT_PANEL_ACTION_PADDING_H = SPACING[3]`、`CONTENT_PANEL_MIN_ACTION_WIDTH = SPACING[6]`、`CONTENT_PANEL_TITLE_FONT_SIZE = 17` / `CONTENT_PANEL_TITLE_LINE_HEIGHT = 24`、`CONTENT_PANEL_BODY_FONT_SIZE = 16` / `CONTENT_PANEL_BODY_LINE_HEIGHT = 25`、`CONTENT_PANEL_DISABLED_OPACITY = DISABLED_ALPHA`（0.55）。
+
 ### 数据展示组件（`menu.py` / `table.py` / `codecard.py` / `chart.py`）
 
 以下组件对齐 Go 参考实现（`platforms/go/menu.go`、`platforms/go/table.go`、`platforms/go/codecard.go`、`platforms/go/chart.go`），全部内嵌 `Component`，状态与过渡进度由宿主驱动，不包含事件循环或动画计时器。无实线边框、无内阴影；阴影为单向柔影（右下偏移）。
@@ -279,8 +295,8 @@ python3 -m aether_ui.showcase --dark --palette ice --fallback build/showcase-dar
 ## 已知限制
 
 - **无事件循环与动画计时器**：Python 包是即时绘制库，不包含鼠标/键盘事件分发、焦点遍历或计时器。`AetherButton.press_scale`、`AetherSwitch.knob_progress`、`AetherSelect.open_progress`、`AetherDialog.progress`、`AetherToast.progress` / `timer_progress` / `duration_ms`、`AetherDrawer.open_progress`、`AetherSkeleton.shimmer_progress`、`AetherSpinner.angle` / `progress` 等均为可写状态；宿主可结合 `ease` / `release_ease` / `MOTION_*` 与 `reduced_motion` 自行驱动过渡和自动关闭计时。`press()` / `release()` / `set_checked()` / `toggle()` / `set_knob_progress()` / `move_highlight()` / `commit_highlighted()` / `show()` / `hide()` / `begin_dismiss()` / `dismiss()` / `set_open()` / `start_open()` / `start_close()` / `set_shimmer_progress()` / `set_size()` 只做确定性的状态切换。`AetherPathListEditor` 的 `adding` / `editing` / `removing` 与 `enter_progress` / `edit_progress` / `remove_progress` / `error_progress`，以及 `AetherDetailHeader.cover_progress`，同样由宿主驱动时间曲线；Enter/Escape 等键盘事件由宿主映射为 `submit_add()` / `commit_edit()` / `cancel_edit()` / `start_edit()` / `remove()` 调用，组件不内嵌事件循环或焦点遍历。`AetherMenu` 的 `open_progress`、`AetherChart` 的 `hidden` / `selected_index` 与 `AetherCodeCard` 的 `copied` / `scroll_x` 均为宿主可写状态，辅助方法仅做确定性切换（如 `move_focus()` / `toggle_series()` / `perform_copy()` / `set_scroll_x()`）。`AetherPathListEditor.remove` 默认把进度设为 1（立即结算），宿主需在调用后先把 `remove_progress` 调低再按 `ease` 驱动到 1 才能看到离场行。`AetherDetailHeader` 的 `CoverImage` 只接收原始 RGBA 像素数据（`width` / `height` / `pixels`），标准库不含图片文件解码器，宿主需自行解码后传入。
-- **位图字体**：内置 5×7 字体仅覆盖 ASCII（小写映射为大写），非 ASCII 渲染为占位方框；文本宽度以 `measure_text` 为准。`AetherTextArea` 对超宽行按位图字宽硬折行，`AetherDetailHeader` / `wrap_text_width` 优先在空格折行并对长 token 逐字符折行（无 CJK 断行规则），其余控件超宽文本按 `fit_text_width` 截断；位图字体没有真正的等宽下伸部/词法着色。`AetherDetailHeader`、`AetherSummary`、`AetherAlert` 等按位图字宽截断或折行（`fit_text_width` / `wrap_text_width`），不包含 CJK 断行规则。
-- **组件子集**：本包实现 tokens/主题/色卡/表面解析/ContainerMode/缓动/绘制核心、五个基础组件（`GlassCard` / `AetherButton` / `AetherBadge` / `AetherSwitch` / `AetherLabel`）、六个交互控件（`AetherCheckbox` / `AetherRadio` + `AetherRadioGroup` / `AetherSlider` / `AetherProgress` / `AetherAlert` / `AetherTabs`）、五个高级输入/浮层控件（`AetherTextField` / `AetherTextArea` / `AetherSelect` / `AetherDialog` / `AetherToast`）、五个内容/路径组件（`AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader` / `AetherPathListEditor`）、四个数据展示组件（`AetherMenu` / `AetherTable` / `AetherCodeCard` / `AetherChart`）与布局/加载组件（`AetherTopbar` / `AetherBottombar` / `AetherSidebar` / `AetherDrawer` / `AetherSkeleton` / `AetherSpinner`）；Go 包中的内容面板（content panel）不在本包范围内。
+- **位图字体**：内置 5×7 字体仅覆盖 ASCII（小写映射为大写），非 ASCII 渲染为占位方框；文本宽度以 `measure_text` 为准。`AetherTextArea` 对超宽行按位图字宽硬折行，`AetherDetailHeader` / `AetherContentPanel` / `wrap_text_width` 优先在空格折行并对长 token 逐字符折行（无 CJK 断行规则），其余控件超宽文本按 `fit_text_width` 截断；位图字体没有真正的等宽下伸部/词法着色。`AetherDetailHeader`、`AetherSummary`、`AetherAlert` 等按位图字宽截断或折行（`fit_text_width` / `wrap_text_width`），不包含 CJK 断行规则。`AetherContentPanel` 为即时绘制（不内嵌子组件树或点击事件，标题/正文/操作按钮仅绘制形状与可访问辅助字符串，点击由宿主通过 `action_bounds(index)` 命中测试后自行处理）。
+- **组件子集**：本包实现 tokens/主题/色卡/表面解析/ContainerMode/缓动/绘制核心、五个基础组件（`GlassCard` / `AetherButton` / `AetherBadge` / `AetherSwitch` / `AetherLabel`）、六个交互控件（`AetherCheckbox` / `AetherRadio` + `AetherRadioGroup` / `AetherSlider` / `AetherProgress` / `AetherAlert` / `AetherTabs`）、五个高级输入/浮层控件（`AetherTextField` / `AetherTextArea` / `AetherSelect` / `AetherDialog` / `AetherToast`）、六个内容/路径组件（`AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader` / `AetherContentPanel` / `AetherPathListEditor`）、四个数据展示组件（`AetherMenu` / `AetherTable` / `AetherCodeCard` / `AetherChart`）与布局/加载组件（`AetherTopbar` / `AetherBottombar` / `AetherSidebar` / `AetherDrawer` / `AetherSkeleton` / `AetherSpinner`）。
 - **交互状态由宿主驱动**：控件提供确定性状态辅助（`toggle` / `move_selection` / `increment` / `set_value` / `move_highlight` / `commit_highlighted` 等），但不含鼠标/键盘事件分发、焦点遍历、拖拽或计时器；`check_progress` / `selection_progress` / `displayed_fraction` / `displayed_value` / `thumb_scale` / `open_progress` / `progress` / `timer_progress` / `shimmer_progress` / `angle` 需宿主按 `ease` / `MOTION_*` / `reduced_motion` 驱动。`AetherTabs.tab_index_at` 使用控件局部坐标，命中测试不包含滚动；`AetherSelect` 的菜单默认绘制在 `menu_bounds()`，超过 8 行时仅通过高亮/选中索引自动滚动，不处理滚轮事件。
 - **布局外壳与抽屉为轻量即时绘制**：`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 只持有 `LayoutChild` 标签与可设宽高，不内嵌任意组件树；宿主可通过 `child_bounds()` / `child_bounds_at()` 取布局矩形后自行绘制子控件。不提供 sticky/fixed 定位、安全区或断点自动堆叠；顶/底栏宽度不足时换行，单个子项超宽时不收缩。`AetherDrawer` 的 `body` 是位图字体折行文本而非子组件树，超出可用高度时只绘制完整可见行，内部滚动/裁剪与自定义子控件由宿主在 `body_bounds()` 内承担；关闭按钮与页脚操作只绘制形状与可访问辅助字符串，点击由宿主通过 `close_bounds()` / `footer_action_bounds(index)` 命中后调用 `hide()` 等状态方法；`disabled` 仅使整体 55% 透明并抑制关闭按钮悬停/按压反馈，不阻止宿主调用状态方法。
 - **骨架与加载指示器为静态即时绘制**：`AetherSkeleton` 与 `AetherSpinner` 不启动动画或计时器，`shimmer_progress` / `angle` / `progress` 仅保存宿主写入的状态并在每次 `draw` 按当前值渲染快照；`ReducedMotion` 忽略进度/角度并保留静态轮廓（骨架为平面 soft 填充，指示器为可辨几何形状）。Spinner 的 prism 色带、fold 折板投影与 echo 同心环用 2D 栅格近似 Web CSS conic-gradient / 3D rotateY / perspective 效果，不保证与 Web 或 JVM 逐像素一致。
