@@ -2,13 +2,13 @@
 
 [设计语言](design-language.md) · [Web 接入](../README.md) · [JVM 说明](../platforms/jvm/README.md) · [Go 说明](../platforms/go/README.md) · [交互展示](../showcase/index.html#components)
 
-跨平台共享的是组件的用途、状态变化与可感知结果。以下用 Web v0.1.2 说明如何实现。先写语义完整的静态 HTML，再加载 `aether.css` 与 `defer` 经典脚本 `aether.js`。脚本在文档就绪时识别现有结构；页面处理业务事件、提交、数据和主题选择。复制多组代码时同步替换所有 ID 和关联属性。
+跨平台共享的是组件的用途、状态变化与可感知结果。以下用 Web v0.1.2_b 说明如何实现。先写语义完整的静态 HTML，再加载 `aether.css` 与 `defer` 经典脚本 `aether.js`。脚本在文档就绪时识别现有结构；页面处理业务事件、提交、数据和主题选择。复制多组代码时同步替换所有 ID 和关联属性。
 
 ## 跨平台实现范围
 
-本页其余章节以 Web v0.1.2 说明行为与用法。当前已交付的跨平台实现为 [JVM / Java Swing 包 0.1.0](../platforms/jvm/README.md) 与 [Go 标准库零依赖包 0.1.0](../platforms/go/README.md)，各端 token 对齐由 [token-check](../tools/token-check/README.md) 校验（Web 474、JVM 323、Go 450，共 1247 项通过）。共享的是用途、状态与结果，像素形状由各端按原生能力实现。
+本页其余章节以 Web v0.1.2_b 说明行为与用法。当前已交付的跨平台实现为 [JVM / Java Swing 包 0.1.0](../platforms/jvm/README.md) 与 [Go 标准库零依赖包 0.1.0](../platforms/go/README.md)，各端 token 对齐由 [token-check](../tools/token-check/README.md) 校验（Web 474、JVM 323、Go 450，共 1247 项通过）。共享的是用途、状态与结果，像素形状由各端按原生能力实现。
 
-| 组件族 | Web v0.1.2 | JVM / Java Swing 0.1.0 | Go 0.1.0 |
+| 组件族 | Web v0.1.2_b | JVM / Java Swing 0.1.0 | Go 0.1.0 |
 | --- | --- | --- | --- |
 | 卡片/面板 | `.ae-card` 等 | `GlassCard`（染色、浮起、嵌套层） | `GlassCard`（染色、浮起、嵌套层） |
 | 操作 | 按钮、链接按钮、图标按钮 | `AetherButton`（主/次/危险，鼠标/键盘/焦点/禁用） | `AetherButton`（主/次/危险，状态属性与 `Press`/`Release`） |

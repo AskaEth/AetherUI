@@ -74,7 +74,7 @@ tools/
   token-check/               Python 3 零依赖只读跨端令牌对齐校验（Web / JVM / Go）
 ```
 
-每个平台拥有独立的源码、原生映射、测试、包元数据、发布说明和版本号。共享的设计语言版本与平台库版本分别声明，例如 `language/v0.1.0` 对应 `web/v0.1.2`；后续平台可按需采纳，不要求同时发布。
+每个平台拥有独立的源码、原生映射、测试、包元数据、发布说明和版本号。共享的设计语言版本与平台库版本分别声明，例如 `language/v0.1.0` 对应 `web/v0.1.2_b`；后续平台可按需采纳，不要求同时发布。
 
 Web 首版坚持无需 Node、构建步骤、CDN 或服务器的静态分发；npm 包 `@askaeth/aether-ui` 只分发同一份静态文件，运行时不依赖 Node。`platforms/web/dist/` 组件库独立于 `showcase/` 展示和示例；展示页用于验证组件组合并支撑 GitHub Pages，不作为第二套 Web 库，也不进入发行包。
 
@@ -174,7 +174,7 @@ Surface 只控制填充/背景滤镜等表面处理，不控制业务状态、�
 
 ## 9. 版本、演进与 Aether Studio
 
-- 设计语言和每个平台库独立采用语义版本，并在发行说明中声明对应关系，例如 `language/v0.1.0` 与 `web/v0.1.2`。
+- 设计语言和每个平台库独立采用语义版本，并在发行说明中声明对应关系，例如 `language/v0.1.0` 与 `web/v0.1.2_b`。
 - 语义不变的修复升级补丁；新增兼容角色/组件升级次版本；含义、默认值、优先级或行为的破坏性变化必须给出迁移说明，并按当前主版本阶段适当升级。
 - 修改共享契约前列出受影响平台；适配层可独立采纳，但不得悄悄重定义共享语义。未更新平台继续声明其所实现的语言版本。
 - Aether Studio 以 Web 首版得到用户确认作为启动门槛。先只读展示跨端语义、平台映射和差异；之后再评估编辑、对比、导出 token 与平台预览。Studio 本身不成为运行时依赖，也不替代各原生库的发布和验证。
@@ -182,7 +182,7 @@ Surface 只控制填充/背景滤镜等表面处理，不控制业务状态、�
 ## 10. 当前实现状态
 
 - **已交付平台与工具**：
-  - **Web v0.1.2**：Web 组件库与离线画廊；多主题/色卡、三档 transparency、四档 surface、radius、状态动效、图表、CodeCard、音乐示例等具体实现以各自文档/代码为准；npm 包 `@askaeth/aether-ui@0.1.2` 与静态发行包是同一 Web 平台的两种分发通道，共用 `platforms/web/dist/` 运行时且版本同步，见 [platforms/web/README.md](../platforms/web/README.md)。
+  - **Web v0.1.2_b**：Web 组件库与离线画廊；多主题/色卡、三档 transparency、四档 surface、radius、状态动效、图表、CodeCard、音乐示例等具体实现以各自文档/代码为准；npm 包 `@askaeth/aether-ui@0.1.2_b` 与静态发行包是同一 Web 平台的两种分发通道，共用 `platforms/web/dist/` 运行时且版本同步，见 [platforms/web/README.md](../platforms/web/README.md)。
   - **JVM / Java Swing 包 v0.1.0**：位于 [platforms/jvm/](../platforms/jvm/README.md)，Java 17 + Swing，零外部依赖，包名 `aether.ui`，对应 `language/v0.1.0` 与本包版本 `0.1.0`。覆盖 token 映射、表面合成与卡片/面板、按钮、徽标、开关、标签、单行输入框、多行文本域、下拉选择器、复选框、单选（含互斥组）、滑块、进度条、提示条、标签页、模态对话框叠层与轻提示（含 3 条队列），通过 headless `BufferedImage` 渲染验证（1471 项）。已知差异：无真实背景模糊/采样（仅 `withBackdropBlurAvailable(true)` 静态近似）、字体映射到 `SansSerif` 且未实现系统字号缩放、无障碍/系统偏好需宿主设置且未做完整读屏遍历、`AetherDialog` 为组件叠层而非原生 `JDialog`、`AetherToast` 无全局定位容器、未提供 Maven/Gradle 或 JAR 打包，独立菜单、表格、图表、代码卡片与 Spatial 2D 尚未实现；详见 [platforms/jvm/README.md](../platforms/jvm/README.md)。
   - **Go 标准库零依赖包 v0.1.0**：位于 [platforms/go/](../platforms/go/README.md)，Go 1.27 + 仅标准库，模块 `github.com/AskaEth/AetherUI/platforms/go`、包名 `aetherui`，对应 `language/v0.1.0` 与本包版本 `0.1.0`。包含共享 token/色卡/主题与 `ResolveSurface` 表面解析（表面四档 × 透明档 × 无障碍回退、局部覆盖）、基于 `image/draw` 的玻璃绘制核心（圆角 SDF 蒙版、单向柔影、115° 洗色、左上高光、焦点环与环境背景）、内置 5×7 位图字体，以及 `GlassCard`、`AetherButton`、`AetherBadge`、`AetherSwitch`、`AetherLabel`、`AetherCheckbox`/`AetherCheck`、`AetherRadio`/`AetherRadioGroup`、`AetherSlider`、`AetherProgress`、`AetherAlert`、`AetherTabs` 控件集合。验证方式为 `go vet ./...` 与 `go test ./...`：`tokens_test.go` 直接读取 `foundations/tokens.json` 校验 260 个色卡色值、双主题、阴影、表面、透明、圆角、密度、排版与动效，`render_test.go` 做颜色、渲染像素与控件状态断言；另可运行 `cmd/showcase` 导出展示 PNG。`tools/token-check` 校验 Go 450 项。已知限制：无事件循环与动画计时器，过渡进度均为宿主可写状态；无文本输入框、文本域、选择器、对话框、轻提示、菜单、表格、图表、代码卡片与 Spatial 2D；`AetherTabs` 不内嵌内容面板；`AetherAlert` 为静态提示条；位图字体仅覆盖 ASCII（非 ASCII 显示占位方框，未实现自动换行）；无真实背景模糊与背景采样，半透明仅在宿主开启 `WithBackdropBlurAvailable(true)` 时静态近似；详见 [platforms/go/README.md](../platforms/go/README.md)。
   - **token-check 工具 v0.1.0**：位于 [tools/token-check/](../tools/token-check/README.md)，仅 Python 3 标准库、只读、无网络、不在仓库生成临时文件。读取 `foundations/tokens.json` 校验 Web（`aether-tokens.css` / `aether-palettes.css`，474 项）、JVM（`Tokens.java` / `PaletteValues.java`，323 项）与 Go（`tokens.go` / `palette_data.go`，450 项），共 1247 项全部通过（退出码 0）；动态发现 `platforms/` 子目录，缺少校验器的平台跳过并报告。
