@@ -4,6 +4,21 @@
 
   const enabled = element => !element.matches(':disabled, [hidden], [aria-disabled="true"]');
 
+  function cssMilliseconds(node, property, fallback) {
+    const raw = getComputedStyle(node).getPropertyValue(property).trim();
+    const value = Number.parseFloat(raw);
+    if (!Number.isFinite(value)) return fallback;
+    return raw.endsWith('ms') ? value : value * 1000;
+  }
+
+  function nextFrame(callback) {
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(() => window.requestAnimationFrame(callback));
+    } else {
+      window.setTimeout(callback, 0);
+    }
+  }
+
   function navigationTarget(event, items, vertical) {
     if (event.altKey || event.ctrlKey || event.metaKey || !items.length) return;
     const index = items.indexOf(event.target);
@@ -19,6 +34,7 @@
   function setupTabs(list) {
     const tabs = list.closest('.ae-tabs');
     const panels = new Map();
+    const panelTimers = new Map();
     list.querySelectorAll(':scope > button.ae-tab[role="tab"][aria-controls]').forEach(tab => {
       const panel = document.getElementById(tab.getAttribute('aria-controls'));
       if (!panel || !panel.matches('[role="tabpanel"]') || panel.closest('.ae-tabs') !== tabs) return;
@@ -34,12 +50,63 @@
       panels.set(tab, panel);
     });
     const buttons = Array.from(panels.keys());
+    function clearPanelTimer(panel) {
+      const timer = panelTimers.get(panel);
+      if (timer) window.clearTimeout(timer);
+      panelTimers.delete(panel);
+    }
+    function transitionPanel(panel, selected) {
+      clearPanelTimer(panel);
+      const duration = cssMilliseconds(panel, '--ae-slow', 220);
+      if (selected) {
+        const wasHidden = panel.hidden;
+        panel.hidden = false;
+        panel.setAttribute('aria-hidden', 'false');
+        panel.classList.remove('ae-tabpanel-leaving');
+        panel.style.removeProperty('top');
+        if (!wasHidden) {
+          panel.classList.remove('ae-tabpanel-entering');
+          return;
+        }
+        if (duration <= 0) {
+          panel.classList.remove('ae-tabpanel-entering');
+          return;
+        }
+        panel.classList.add('ae-tabpanel-entering');
+        nextFrame(() => panel.classList.remove('ae-tabpanel-entering'));
+        return;
+      }
+      panel.setAttribute('aria-hidden', 'true');
+      if (panel.hidden) {
+        panel.classList.remove('ae-tabpanel-entering', 'ae-tabpanel-leaving');
+        panel.style.removeProperty('top');
+        return;
+      }
+      if (duration <= 0) {
+        panel.hidden = true;
+        panel.classList.remove('ae-tabpanel-entering', 'ae-tabpanel-leaving');
+        panel.style.removeProperty('top');
+        return;
+      }
+      const top = panel.offsetTop;
+      panel.style.top = top + 'px';
+      panel.classList.remove('ae-tabpanel-entering');
+      panel.classList.add('ae-tabpanel-leaving');
+      panelTimers.set(panel, window.setTimeout(() => {
+        if (panel.classList.contains('ae-tabpanel-leaving')) {
+          panel.hidden = true;
+          panel.classList.remove('ae-tabpanel-leaving');
+          panel.style.removeProperty('top');
+        }
+        panelTimers.delete(panel);
+      }, duration));
+    }
     function activate(target) {
       panels.forEach((panel, tab) => {
         const selected = target === tab;
         tab.setAttribute('aria-selected', String(selected));
         tab.tabIndex = selected ? 0 : -1;
-        panel.hidden = !selected;
+        transitionPanel(panel, selected);
       });
     }
     const first = buttons.find(tab => enabled(tab) && tab.getAttribute('aria-selected') === 'true') || buttons.find(enabled);
@@ -58,6 +125,40 @@
           target.focus();
         }
       });
+    });
+  }
+
+  function animateDialogClose(dialog) {
+    if (!dialog.open || dialog.dataset.aeClosing === 'true') return;
+    const duration = cssMilliseconds(dialog, '--ae-slow', 220);
+    if (duration <= 0) {
+      dialog.close();
+      return;
+    }
+    dialog.dataset.aeClosing = 'true';
+    dialog.classList.add('ae-dialog-closing');
+    window.setTimeout(() => {
+      if (dialog.open) dialog.close();
+      dialog.classList.remove('ae-dialog-closing');
+      delete dialog.dataset.aeClosing;
+    }, duration);
+  }
+
+  function setupRangePressFeedback() {
+    function clear(event) {
+      document.querySelectorAll('.ae-range[data-ae-pressed]').forEach(range => {
+        if (range.dataset.aePressed === String(event.pointerId)) delete range.dataset.aePressed;
+      });
+    }
+    document.addEventListener('pointerdown', event => {
+      const range = event.target instanceof Element ? event.target.closest('.ae-range[type="range"]') : null;
+      if (!range || !enabled(range) || event.isPrimary === false) return;
+      range.dataset.aePressed = String(event.pointerId);
+    }, true);
+    document.addEventListener('pointerup', clear, true);
+    document.addEventListener('pointercancel', clear, true);
+    window.addEventListener('blur', () => {
+      document.querySelectorAll('.ae-range[data-ae-pressed]').forEach(range => delete range.dataset.aePressed);
     });
   }
 
@@ -82,12 +183,20 @@
         const close = event.target.closest('[data-ae-close]');
         if (close && close.closest('dialog') === dialog && enabled(close)) {
           event.preventDefault();
-          dialog.close();
+          animateDialogClose(dialog);
         } else if (event.target === dialog && event.detail) {
           const box = dialog.getBoundingClientRect();
           if (event.clientX < box.left || event.clientX > box.right ||
-              event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+              event.clientY < box.top || event.clientY > box.bottom) animateDialogClose(dialog);
         }
+      });
+      dialog.addEventListener('cancel', event => {
+        event.preventDefault();
+        animateDialogClose(dialog);
+      });
+      dialog.addEventListener('close', () => {
+        dialog.classList.remove('ae-dialog-closing');
+        delete dialog.dataset.aeClosing;
       });
     });
   }
@@ -96,6 +205,7 @@
     const summary = dropdown.querySelector(':scope > summary');
     const menu = dropdown.querySelector(':scope > .ae-menu');
     if (!summary || !menu) return;
+    let closeTimer = 0;
 
     function position() {
       const box = dropdown.getBoundingClientRect();
@@ -109,9 +219,6 @@
       const overflow = box.left + menu.offsetWidth + 8 - viewport.clientWidth;
       menu.style.left = Math.max(8 - box.left, -Math.max(0, overflow)) + 'px';
     }
-    function outside(event) {
-      if (!dropdown.contains(event.target)) dropdown.open = false;
-    }
     function sync() {
       if (dropdown.open) {
         position();
@@ -124,19 +231,57 @@
         document.removeEventListener('focusin', outside);
       }
     }
-    dropdown.addEventListener('toggle', sync);
+    function openDropdown() {
+      if (closeTimer) {
+        window.clearTimeout(closeTimer);
+        closeTimer = 0;
+      }
+      dropdown.classList.remove('ae-dropdown-closing');
+      if (!dropdown.open) dropdown.open = true;
+      sync();
+    }
+    function finishClose() {
+      closeTimer = 0;
+      dropdown.classList.remove('ae-dropdown-closing');
+      dropdown.open = false;
+      sync();
+    }
+    function closeDropdown() {
+      if (!dropdown.open) return;
+      const duration = cssMilliseconds(dropdown, '--ae-slow', 220);
+      if (duration <= 0) {
+        finishClose();
+        return;
+      }
+      if (closeTimer) window.clearTimeout(closeTimer);
+      dropdown.classList.add('ae-dropdown-closing');
+      closeTimer = window.setTimeout(finishClose, duration);
+    }
+    function outside(event) {
+      if (!dropdown.contains(event.target)) closeDropdown();
+    }
+    summary.addEventListener('click', event => {
+      if (!enabled(summary)) return;
+      event.preventDefault();
+      if (dropdown.open && !dropdown.classList.contains('ae-dropdown-closing')) closeDropdown();
+      else openDropdown();
+    });
+    dropdown.addEventListener('toggle', () => {
+      if (!dropdown.open) dropdown.classList.remove('ae-dropdown-closing');
+      sync();
+    });
     if (dropdown.open) sync();
     menu.addEventListener('click', event => {
       const button = event.target.closest('button');
       if (button && enabled(button)) {
-        dropdown.open = false;
+        closeDropdown();
         if (dropdown.contains(document.activeElement)) summary.focus();
       }
     });
     dropdown.addEventListener('keydown', event => {
       if (event.key === 'Escape' && dropdown.open) {
         event.preventDefault();
-        dropdown.open = false;
+        closeDropdown();
         summary.focus();
         return;
       }
@@ -144,7 +289,7 @@
       const target = navigationTarget(event, Array.from(menu.querySelectorAll('button')).filter(enabled), true);
       if (target) {
         event.preventDefault();
-        dropdown.open = true;
+        openDropdown();
         position();
         target.focus();
       }
@@ -156,13 +301,30 @@
   region.setAttribute('role', 'status');
   region.setAttribute('aria-live', 'polite');
   region.setAttribute('aria-atomic', 'false');
+  function dismissToast(item) {
+    if (!item || !item.isConnected) return 0;
+    const duration = cssMilliseconds(item, '--ae-slow', 220);
+    if (item.dataset.aeLeaving === 'true') return duration;
+    item.dataset.aeLeaving = 'true';
+    item.classList.add('ae-toast-leaving');
+    window.setTimeout(() => item.remove(), duration);
+    return duration;
+  }
+
   function toast(message) {
     const item = document.createElement('div');
     item.className = 'ae-toast';
     item.textContent = String(message);
-    if (region.childElementCount >= 3) region.firstElementChild.remove();
-    region.append(item);
-    window.setTimeout(() => item.remove(), 4000);
+    function append() {
+      if (region.childElementCount >= 3) {
+        const wait = dismissToast(region.firstElementChild);
+        window.setTimeout(append, wait);
+        return;
+      }
+      region.append(item);
+      window.setTimeout(() => dismissToast(item), 4000);
+    }
+    append();
   }
 
   function init() {
@@ -170,6 +332,7 @@
     document.querySelectorAll('.ae-tabs [role="tablist"]').forEach(setupTabs);
     document.querySelectorAll('details.ae-dropdown').forEach(setupDropdown);
     document.querySelectorAll('input.ae-switch[type="checkbox"]:not([role])').forEach(input => input.setAttribute('role', 'switch'));
+    setupRangePressFeedback();
     setupDialogs();
   }
   window.Aether = window.Aether || {};
@@ -291,7 +454,14 @@
     scroll.tabIndex = 0;
     scroll.setAttribute('role', 'region');
     scroll.append(table);
-    details.append(element('summary', '', t('查看全部数据', 'All data')), scroll);
+    details.append(element('summary', 'ae-chart-data-toggle', t('查看全部数据', 'All data')), scroll);
+    details.addEventListener('keydown', event => {
+      if (event.target !== details.firstElementChild || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        details.firstElementChild.click();
+      }
+    });
 
     function select(i) {
       selected = Math.max(0, Math.min(data.labels.length - 1, i));
@@ -493,19 +663,21 @@
   function renderCode(source, language, numbered) {
     const tokens = language === 'javascript' ? syntax.js : Object.hasOwn(syntax, language) && syntax[language];
     const fragment = document.createDocumentFragment();
-    let line, count = 0;
+    let line, content, count = 0;
     function newLine() {
       line = element('span', 'ae-code-line');
       if (numbered) line.dataset.line = ++count;
+      content = element('span', 'ae-code-content');
+      line.append(content);
       fragment.append(line);
     }
     function append(text, type) {
       for (const part of text.split(/(\r\n?|\n)/)) {
         if (!part) continue;
         if (/^[\r\n]/.test(part)) {
-          fragment.append(part);
+          content.append('\n');
           newLine();
-        } else line.append(type ? element('span', 'ae-code-' + type, part) : part);
+        } else content.append(type ? element('span', 'ae-code-' + type, part) : part);
       }
     }
     newLine();
@@ -544,6 +716,13 @@
     status.setAttribute('role', 'status');
     let data = { title: t('代码', 'Code'), language: 'text', meta: '',
       code: host.textContent, lineNumbers: true, wrap: false };
+    for (const node of [pre, code]) {
+      Object.defineProperty(node, 'innerText', {
+        configurable: true,
+        get: () => data.code,
+        set: value => update({ code: String(value) })
+      });
+    }
 
     copy.addEventListener('click', async () => {
       const request = data;
