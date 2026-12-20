@@ -1,6 +1,6 @@
 {
   "name": "Aether Soft Palettes",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "defaults": { "theme": "light", "palette": "default" },
   "units": { "color": "sRGB", "contrast": "WCAG 2.2 relative luminance" },
   "themes": {

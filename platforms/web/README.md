@@ -1,6 +1,6 @@
 # Aether UI Web · 发行包使用说明
 
-`@askaeth/aether-ui` 是 Aether UI Web 平台的发行包，版本 `0.1.0` 对应 `web/v0.1.0` 与设计语言 `v0.1.0`。发行包只包含组件运行时、使用说明与许可证：`platforms/web/dist/` 的四份核心运行时文件、`dist/media/` 的通用媒体组件、本说明（`README.md`）、组件目录（`COMPONENTS.md`）和 `LICENSE`。可直接用于静态站点，不需要 Node.js 运行时、服务器、框架或构建步骤，无第三方依赖。
+`@askaeth/aether-ui` 是 Aether UI Web 平台的发行包，版本 `0.1.1` 对应 `web/v0.1.1` 与设计语言 `v0.1.0`。发行包只包含组件运行时、使用说明与许可证：`platforms/web/dist/` 的四份核心运行时文件、`dist/media/` 的通用媒体组件、本说明（`README.md`）、组件目录（`COMPONENTS.md`）和 `LICENSE`。可直接用于静态站点，不需要 Node.js 运行时、服务器、框架或构建步骤，无第三方依赖。
 
 npm 与静态 H5 发行包是同一 Web 平台的两种分发通道，共用同一份 `platforms/web/dist/` 运行时文件，版本同步，不单独引入新的平台版本。展示页、组件画廊、产品示例与快速上手页只保留在源码仓库的 `showcase/` 中，不随 npm 包或静态发行包分发。
 
@@ -90,7 +90,7 @@ import '@askaeth/aether-ui/aether.js';
 
 - 源码仓库：<https://github.com/AskaEth/AetherUI>
 - GitHub Pages 展示：<https://askaeth.github.io/AetherUI/>
-- npm 包 `@askaeth/aether-ui@0.1.0` 与静态发行包 `web/v0.1.0` 同步，文件内容取自同一 `platforms/web/dist/`；回退时请整套切换到上一已验证版本，避免混用不同版本的 CSS 与脚本。
+- npm 包 `@askaeth/aether-ui@0.1.1` 与静态发行包 `web/v0.1.1` 同步，文件内容取自同一 `platforms/web/dist/`；回退时请整套切换到上一已验证版本，避免混用不同版本的 CSS 与脚本。
 - 展示中心、组件画廊、快速上手页与产品示例仅保留在源码仓库的 `showcase/` 中，不随 npm 包或静态发行包分发。
 
 ## 许可

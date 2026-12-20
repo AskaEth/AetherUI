@@ -1,4 +1,4 @@
-/* Aether Web 0.1.0 · 经典脚本，使用 defer 加载 */
+/* Aether Web 0.1.1 · 经典脚本，使用 defer 加载 */
 (function () {
   'use strict';
 
