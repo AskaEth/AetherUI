@@ -1,3 +1,5 @@
+@import "../dist/aether-palettes.css";
+
 * { box-sizing: border-box; }
 html { color-scheme: var(--ae-scheme); }
 body {
@@ -25,16 +27,16 @@ a:focus-visible { outline: none; box-shadow: var(--ae-focus-shadow); }
   padding: 12px 18px;
 }
 .bar.ae-glass {
-  --ae-elevation: 0 4px 18px rgb(28 54 101 / 6%);
+  --ae-elevation: var(--ae-shadow-directional);
 }
 .bar, .bar nav a, .link, .field, :where(#list) label, .dial, .scene .terrace, .ae-spatial-panel { border: 0; }
 .brand { border-radius: var(--ae-radius-md); justify-self: start; gap: 8px; font-size: 19px; font-weight: 750; letter-spacing: -.04em; }
 .bar .actions { justify-self: end; gap: 6px; }
 .bar nav { gap: 4px; }
-.bar nav a { padding: 8px 16px; font-size: 14px; border-radius: var(--ae-radius-md); }
+.bar nav a { padding: 8px 22px; font-size: 14px; border-radius: var(--ae-radius-md); }
 .bar nav a:hover, .bar nav [aria-current] { color: var(--ae-accent); background: var(--ae-light), var(--ae-fill-frosted); }
 .bar nav [aria-current] { font-weight: 650; }
-.bar nav [aria-current]:not(:focus-visible) { box-shadow: 1px 3px 12px rgb(39 52 95 / 10%); }
+.bar nav [aria-current]:not(:focus-visible) { box-shadow: var(--ae-shadow-directional); }
 .link, output { color: var(--ae-accent); font-size: 14px; font-weight: 600; }
 .link { border-radius: var(--ae-radius-sm); }
 .link:hover { text-decoration: underline; }
@@ -60,7 +62,7 @@ a:focus-visible { outline: none; box-shadow: var(--ae-focus-shadow); }
   border-radius: 50%;
   margin: 24px auto;
   background: radial-gradient(closest-side, var(--ae-surface) 87%, transparent 88%),
-    conic-gradient(var(--ae-primary), #97b5ff var(--remaining, 75%), var(--ae-soft) var(--remaining, 75%));
+    conic-gradient(var(--ae-primary), var(--ae-data-blue) var(--remaining, 75%), var(--ae-soft) var(--remaining, 75%));
   box-shadow: var(--ae-shadow);
 }
 .dial b { font-size: clamp(24px, 3vw, 36px); line-height: 1.2; letter-spacing: -.04em; }
