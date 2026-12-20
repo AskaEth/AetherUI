@@ -1,0 +1,94 @@
+# Aether UI token-check
+
+跨平台令牌对齐校验工具：读取 `foundations/tokens.json`，检查 `platforms/` 下各平台实现文件中的关键令牌、角色色值与共享令牌一致。仅使用 Python 3 标准库，零第三方依赖，无需网络，只读校验，不会修改任何被检查文件，也不在仓库内生成临时文件。
+
+## 用法
+
+在仓库根目录运行：
+
+```sh
+python3 tools/token-check/check.py
+```
+
+常用参数：
+
+- `--json`：输出完整 JSON 报告，便于接入脚本或 CI。
+- `--root PATH`：指定仓库根目录；默认根据脚本位置自动定位到 `tools/token-check` 的上两级目录。
+
+退出码：
+
+- `0`：所有已检查项一致（被跳过的平台不影响退出码）。
+- `1`：发现不一致、目标文件缺失，或 `foundations/tokens.json` 无法解析。
+
+## 平台发现与跳过规则
+
+脚本会动态发现 `platforms/` 下的所有子目录：
+
+- 已有校验器实现的平台（当前为 `web`、`jvm`）会执行逐项校验。
+- 目录存在但尚未实现校验器的平台，会在报告中输出“平台目录存在，但尚未实现校验器，跳过”。
+- 已知平台目录缺失时，会输出“未发现平台目录 platforms/<name>，跳过”。
+
+因此后续新增平台时无需修改调用方式；实现对应校验器后加入 `PLATFORM_HANDLERS` 即可接入。
+
+## 检查范围
+
+### Web
+
+- `platforms/web/dist/aether-tokens.css`
+  - 明暗主题的基础色角色与 `themes.{light,dark}.color` 对齐，`--ae-scheme` 与主题一致。
+  - 圆角（`radius`、`radiusModes.subtle`、`radiusModes.none`）。
+  - 空间参数（`spatial.perspective`、姿态旋转、深度、呼吸动效）。
+  - 动效（`motion.fast/slow/ease`、按压缩放、时长与释放曲线）。
+  - 密度（`comfortable`、`compact`、`spacious` 控件高度与卡片内边距）。
+  - 高光颜色/透明度、光照渐变终点与光源、环境染色透明度。
+  - 控件玻璃动作着色/轨道墨水以及动作/危险墨水的变量映射。
+  - 减少透明度回退模糊值与材质模糊值。
+  - 透明度档位 `mica` / `frosted` / `ultra` 的明暗填充与状态透明度，以及浅色洗色与弹层背景透明度。
+  - 表面模式 `solid` / `mica` / `frosted` / `ultra` 的透明度、模糊、控件透明度、默认模式引用，以及嵌套层染色/混合/步进透明度。
+- `platforms/web/dist/aether-palettes.css`
+  - 五套色卡（`default`、`ice`、`blush`、`twilight`、`midnight`）在明暗主题下的全部 26 个角色色值，按 CSS 级联回退逐项比较。
+  - 非默认色卡的 light/dark 选择器存在性。
+  - 明暗定向阴影 `shadowDirectional`。
+
+### JVM
+
+- `platforms/jvm/src/main/java/aether/ui/token/Tokens.java`
+  - `NAME`、`VERSION`、默认选项常量、圆角、间距数组、高光、光照、环境染色、控件玻璃、减少透明度、嵌套层参数。
+  - 明暗阴影、浮动阴影与定向阴影的位移/模糊/扩散/颜色/透明度。
+- `platforms/jvm/src/main/java/aether/ui/token/PaletteValues.java`
+  - `ROLES` 顺序与 `tokens.json` 色卡字段一致。
+  - `RAW` 色值块覆盖 `paletteApi.values × paletteApi.themes`，无缺失、多余或重复。
+  - 每个色卡/主题块的键顺序与 26 个角色色值逐项对齐。
+
+JVM 校验以当前仓库基线文件为准，仅读取上述两个文件，不依赖其他并发任务新增文件。
+
+## 报告
+
+默认输出中文逐项报告，每项一行：`[通过]` 或 `[失败]`（失败项同时给出期望值与实际值），并在每个平台后输出小计、末尾输出总计与最终结果。
+
+`--json` 输出结构示例：
+
+```json
+{
+  "tool": "aether-ui-token-check",
+  "version": "0.1.0",
+  "tokensFile": "foundations/tokens.json",
+  "tokensVersion": "0.1.0",
+  "ok": true,
+  "summary": {"checks": 797, "passed": 797, "failed": 0, "skippedPlatforms": 0},
+  "platforms": [
+    {
+      "name": "jvm",
+      "status": "checked",
+      "files": ["..."],
+      "checks": [
+        {"key": "tokens/NAME", "ok": true, "expected": "Aether Mist", "actual": "Aether Mist", "file": "..."}
+      ]
+    }
+  ]
+}
+```
+
+## 验证
+
+在仓库根运行 `python3 tools/token-check/check.py` 应返回退出码 `0`。可复制到临时目录并修改某个色值或 CSS 变量，使用 `--root` 指向临时副本验证返回退出码 `1` 且报告定位到具体项。
