@@ -1,8 +1,27 @@
 # Aether 组件行为 · v0.1.0
 
-[设计语言](design-language.md) · [Web 接入](../README.md) · [交互展示](../showcase/index.html#components)
+[设计语言](design-language.md) · [Web 接入](../README.md) · [JVM 说明](../platforms/jvm/README.md) · [Go 说明](../platforms/go/README.md) · [交互展示](../showcase/index.html#components)
 
 跨平台共享的是组件的用途、状态变化与可感知结果。以下用 Web v0.1.2 说明如何实现。先写语义完整的静态 HTML，再加载 `aether.css` 与 `defer` 经典脚本 `aether.js`。脚本在文档就绪时识别现有结构；页面处理业务事件、提交、数据和主题选择。复制多组代码时同步替换所有 ID 和关联属性。
+
+## 跨平台实现范围
+
+本页其余章节以 Web v0.1.2 说明行为与用法。当前已交付的跨平台实现为 [JVM / Java Swing 包 0.1.0](../platforms/jvm/README.md) 与 [Go 标准库零依赖包 0.1.0](../platforms/go/README.md)，各端 token 对齐由 [token-check](../tools/token-check/README.md) 校验（Web 474、JVM 323、Go 450，共 1247 项通过）。共享的是用途、状态与结果，像素形状由各端按原生能力实现。
+
+| 组件族 | Web v0.1.2 | JVM / Java Swing 0.1.0 | Go 0.1.0 |
+| --- | --- | --- | --- |
+| 卡片/面板 | `.ae-card` 等 | `GlassCard`（染色、浮起、嵌套层） | `GlassCard`（染色、浮起、嵌套层） |
+| 操作 | 按钮、链接按钮、图标按钮 | `AetherButton`（主/次/危险，鼠标/键盘/焦点/禁用） | `AetherButton`（主/次/危险，状态属性与 `Press`/`Release`） |
+| 状态与信息 | 徽标、提示条、进度、Toast | `AetherBadge`、`AetherAlert`、`AetherProgress`、`AetherToast`（含队列） | `AetherBadge`、`AetherAlert`、`AetherProgress`（无 Toast） |
+| 文本标签 | 排版与文本类 | `AetherLabel` | `AetherLabel` |
+| 输入与选择 | 输入框、文本域、选择器、开关、复选框、单选、滑块 | `AetherSwitch`、`AetherTextField`、`AetherTextArea`、`AetherSelect`、`AetherCheckbox`、`AetherRadio` / `AetherRadioGroup`、`AetherSlider` | `AetherSwitch`、`AetherCheckbox` / `AetherCheck`、`AetherRadio` / `AetherRadioGroup`、`AetherSlider`（文本输入与选择器未实现） |
+| 结构 | 标签页、对话框/抽屉、列表、表格、菜单、布局外壳 | `AetherTabs`（可选内容面板）、`AetherDialog`（宿主叠层组件） | `AetherTabs`（仅标签栏，不内嵌内容面板） |
+| 展示 | 图表、代码卡片、通用媒体组件 | 未实现 | 未实现 |
+| Spatial 2D / 折射 | 可选展示与实验 | 未实现 | 未实现 |
+
+- **JVM / Java Swing 0.1.0**：Java 17 + Swing 零外部依赖；支持鼠标/键盘、焦点环、禁用与过渡，headless `BufferedImage` 验证 1471 项。已知差异：无真实背景模糊（仅静态近似）、字体映射 `SansSerif` 且未实现系统字号缩放、无障碍/系统偏好需宿主设置、`AetherDialog` 不是原生 `JDialog`、`AetherToast` 需宿主定位、未提供 Maven/Gradle 或 JAR 打包；独立菜单、表格、图表、代码卡片与 Spatial 2D 尚未实现。详见 [platforms/jvm/README.md](../platforms/jvm/README.md)。
+- **Go 0.1.0**：Go 1.27 仅标准库的即时绘制库，不是完整交互运行时；`CheckProgress`、`SelectionProgress`、`DisplayedFraction`、`DisplayedValue`、`ThumbScale` 等过渡状态由宿主驱动，无事件循环与动画计时器；内置 5×7 位图字体仅覆盖 ASCII（非 ASCII 显示占位方框，未实现自动换行）；无真实背景模糊与背景采样；未实现文本输入/文本域、选择器、对话框、轻提示、菜单、表格、图表、代码卡片与 Spatial 2D。验证为 `go vet ./...` 与 `go test ./...`，详见 [platforms/go/README.md](../platforms/go/README.md)。
+- 各端未实现范围与平台特有差异以对应平台 README 为准；共享语义和降级原则见[跨平台设计基础](cross-platform-design-foundation.md)。
 
 ## 依赖与初始化
 
