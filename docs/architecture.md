@@ -15,7 +15,7 @@
 | [platforms/jvm/](../platforms/jvm/) | Java Swing 包源码：`aether.ui` 包（token、表面合成与绘制、`ContainerMode` 容器表面开关、卡片/按钮/徽标/开关/标签、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳、单行输入框、多行文本域、下拉选择器、复选框、单选/互斥组、滑块、进度条、提示条、标签页、模态对话框叠层与轻提示队列）、示例与无头验证程序，零外部依赖；Java 源文件顶部带统一 SPDX 版权头（`Aether UI · JVM 0.1.0` / `Copyright 2026 AskaEth` / `Apache-2.0`）；headless 验证 1562 项；详见 [说明](../platforms/jvm/README.md) | JVM 应用接入者、平台验证 |
 | [platforms/go/](../platforms/go/) | Go 1.27 标准库零外部依赖包：模块 `github.com/AskaEth/AetherUI/platforms/go`，包 `aetherui`，提供 token/色卡/主题、表面解析、`ContainerMode` 容器表面开关、基于 `image/draw` 的绘制核心与控件（卡片、按钮、徽标、开关、标签、复选框、单选/互斥组、滑块、进度条、提示条、标签页、单行输入框、多行文本域、选择器、对话框、轻提示）、`cmd/showcase` PNG 导出示例及 `tokens_test.go` / `render_test.go`；`go vet ./...` 与 `go test ./...` 通过（tokens/表面/容器开关对齐与渲染断言），详见 [说明](../platforms/go/README.md) | Go 应用接入者、平台验证 |
 | [tools/token-check/](../tools/token-check/) | Python 3 标准库零外部依赖只读令牌对齐校验脚本 `check.py`：读取 `foundations/tokens.json` 校验 Web / JVM / Go，当前共 1247 项通过（Web 474、JVM 323、Go 450）；动态发现 `platforms/` 目录，未实现校验器的平台跳过并报告；详见 [说明](../tools/token-check/README.md) | 发布前校验、CI 接入 |
-| [studio/](../studio/) | Aether Studio 只读版静态应用（`index.html`、`studio.css`、`studio.js`、`studio-tokens.js`）与 [说明](../studio/README.md)：四个视图浏览跨端语义与边界 | 设计评审、开发与接入者；不进入平台发行包 |
+| [studio/](../studio/) | Aether Studio 只读版静态应用（`index.html`、`studio.css`、`studio.js`、`studio-tokens.js`）与 [说明](../studio/README.md)：四个视图浏览跨端语义、平台映射与边界 | 设计评审、开发与接入者；不进入平台发行包 |
 | [showcase/index.html](../showcase/index.html) 和 [showcase/gallery/](../showcase/gallery/) | 离线展示、组件用法、基础对照 | 设计评审与接入者 |
 | [showcase/quickstart.html](../showcase/quickstart.html) 与 [showcase/quickstart.en.html](../showcase/quickstart.en.html) | 中英文离线快速上手页，引用 `platforms/web/dist/` 运行时；保留在源码仓库展示页中，不进入发行包 | 首次接入者、设计评审 |
 | [showcase/palettes/](../showcase/palettes/) | 色卡、主题、透明度与圆角预览页 | 设计评审与接入者 |
@@ -83,6 +83,6 @@
 
 已交付[只读版 Aether Studio](../studio/index.html)（[使用说明](../studio/README.md)）：纯静态文件，可直接用浏览器通过 `file://` 打开，无需服务器、Node.js、构建步骤或网络，也没有 CDN、模块加载或 `fetch` 依赖。Studio 是独立的查看器，不进入任何平台运行时依赖，也不随 Web、JVM 或 Go 发行包分发。
 
-- **四个视图**：概览（版本对应、平台状态、默认值、独立外观控制轴与只读边界）、令牌（颜色、色卡、材质、表面模式与嵌套/回退、透明度、圆角、密度、排版、间距与动效）、平台映射（Web v0.1.2_b 映射与验证；Apple / Android / Windows / Flutter 标注规划中；JVM 与 Go 尚未纳入 Studio 视图，以各平台 README 为准）、差异与边界（共享语义与平台适配层、局部覆盖优先级、未实现平台边界、无障碍与降级差异、Spatial 与折射实验边界）。
-- **查看状态**：顶部预览控制与色卡预览只改变根级 `data-ae-*` 查看状态，映射到 Aether Web 支持的属性；数据来自 `studio/studio-tokens.js` 的只读快照，不修改 `foundations/tokens.json`。
+- **四个视图**：概览（版本对应 `language/v0.1.0` → `web/v0.1.2_b` 与 JVM / Go `0.1.0`、平台状态、默认值与单位、独立外观控制轴与容器表面开关、阅读方式与只读边界）、令牌（颜色语义与主题扩展值、五套色卡、材质与光照、表面模式与嵌套/回退、透明度与 `reduced` 回退、圆角、密度、排版、间距与动效）、平台映射（平台状态总览与各实现详情；Web v0.1.2_b、JVM v0.1.0、Go v0.1.0 的映射、容器表面开关、组件覆盖、验证方式与已知限制，以及 tools/token-check v0.1.0 的检查文件、项目数与范围；Apple / Android / Windows / Flutter 标注「规划中 · 未开发」并仅列映射方向示例）、差异与边界（共享语义契约与平台适配层、独立控制轴与优先级、容器表面开关三端语义、Web `data-ae-*` 与 CSS 变量映射、未实现平台边界、无障碍与降级差异、Spatial 与透明折砖折射实验边界、只读阶段范围）。
+- **查看状态**：顶部预览控制与色卡预览只改变根级 `data-ae-*` 查看状态，映射到 Aether Web 支持的属性；数据来自 `studio/studio-tokens.js` 的只读快照，不修改 `foundations/tokens.json`。页面根级另设置 `data-ae-container="on"`，仅用于保持 Studio 自身结构卡片、表格与表面预览可见，不改变 Web 容器表面开关默认 `off` 的共享语义，也不写入快照或共享 token。
 - **只读边界**：不提供编辑、对比度编辑、导出或 token 转换。编辑、导出与平台预览仍属后续规划，需在 Web 首版明确用户确认后按共享规范评审推进；变更通过评审后进入共享层，各端仍走各自发布流程。Studio 与各平台运行时保持独立。
