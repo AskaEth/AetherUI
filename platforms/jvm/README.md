@@ -6,7 +6,7 @@ Aether UI 的第二个语言/平台包：Java 17 + Swing，**零外部依赖**�
 - 共享语义来自 `foundations/tokens.json` 与 `docs/design-language.md`；本包独立实现，不导入 Web 运行时。
 - 所有数值在 Java 常量中标注 token 来源路径；`src/verify` 会解析 `foundations/tokens.json` 逐项校验对齐。
 - 无内阴影、无实线边框；柔彩磨砂通过面内雾蓝/浅粉洗色、左上受光和单向柔影表达。
-- 容器表面开关 `ContainerMode` 对齐 Web `data-ae-container`：**默认 OFF**，只有容器型组件（`GlassCard`、`AetherTabs` 标签栏、`AetherTopbar` / `AetherBottombar` / `AetherSidebar`、`AetherTable`、`AetherCodeCard`、`AetherChart`、`AetherPathListEditor`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`）在 ON 时绘制容器背景/渐变/模糊/阴影（表格 OFF 时表头与行填充同为透明）；控件与菜单/对话框/Toast 浮层保持自身表面。配套 `AetherTopbar`、`AetherBottombar`、`AetherSidebar` 布局外壳。
+- 容器表面开关 `ContainerMode` 对齐 Web `data-ae-container`：**默认 OFF**，只有容器型组件（`GlassCard`、`AetherTabs` 标签栏、`AetherTopbar` / `AetherBottombar` / `AetherSidebar`、`AetherTable`、`AetherCodeCard`、`AetherChart`、`AetherPathListEditor`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`、`AetherDrawer`）在 ON 时绘制容器背景/渐变/模糊/阴影（表格 OFF 时表头与行填充同为透明）；控件与菜单/对话框/Toast 浮层保持自身表面。配套 `AetherTopbar`、`AetherBottombar`、`AetherSidebar` 布局外壳。
 
 ## 文件结构
 
@@ -72,7 +72,11 @@ platforms/jvm/
     │   │   ├── AetherEmptyState.java       空状态/错误状态（图标/装饰、标题、描述、操作区）
     │   │   ├── AetherStat.java             统计卡（标签、趋势语义状态、数值、元信息、底部说明）
     │   │   ├── AetherSummary.java          摘要面板（标题、说明、状态、键值条目/多行、语义色调）
-    │   │   └── AetherDetailHeader.java     详情页头（封面占位/图像、眉标、标题、描述、元信息、操作区）
+    │   │   ├── AetherDetailHeader.java     详情页头（封面占位/图像、眉标、标题、描述、元信息、操作区）
+    │   │   ├── AetherContentPanel.java     内容面板（标题/正文/操作区、左中右对齐、ContainerMode）
+    │   │   ├── AetherDrawer.java          抽屉面板（header/body/footer、开合位移淡入淡出、内部滚动）
+    │   │   ├── AetherSkeleton.java        加载骨架（text/block/circle、shimmer/静态、减少动效回退）
+    │   │   └── AetherSpinner.java         加载指示器（orbit/prism/fold/echo 变体、角度/进度状态）
     │   └── demo/AetherDemo.java            可运行示例（窗口 + 无头导出）
     └── verify/java/aether/ui/verify/
         └── AetherUiVerification.java       最小验证：token 对齐 + 无头渲染断言
@@ -313,6 +317,28 @@ detail.addAction(new AetherButton(theme, "播放全部", AetherButton.Variant.PR
 // 可选：detail.setCoverImage(coverArt) 传入宿主 BufferedImage（新图 fast 140ms 淡入，null 恢复折面占位）
 detail.setContainerModeOverride(ContainerMode.ON);
 
+AetherContentPanel contentPanel = new AetherContentPanel(theme, "山路变得柔软",
+        "雨落在松针上，沿溪寻一盏灯。", AetherContentPanel.Align.CENTER);
+contentPanel.addAction(new AetherButton(theme, "收藏", AetherButton.Variant.PRIMARY));
+contentPanel.setAlign(AetherContentPanel.Align.LEFT); // 省略时默认 LEFT
+contentPanel.setContainerModeOverride(ContainerMode.ON);
+
+AetherDrawer drawer = new AetherDrawer(theme, "播放队列");
+drawer.setContent(new AetherLabel(theme, "曲目一"));  // 内容放入内部滚动区
+drawer.addFooterAction(new AetherButton(theme, "完成"));
+drawer.setSide(AetherDrawer.Side.RIGHT);             // 或 LEFT，控制滑入方向
+drawer.open();                                       // slow 220ms 位移+淡入；减少动效直达
+// drawer.closeButton().doClick();                    // 可访问 PUSH_BUTTON 关闭按钮
+// drawer.setOpenImmediate(true); / drawer.setTransitionProgress(0.5) 供确定性渲染
+
+AetherSkeleton skeleton = new AetherSkeleton(theme, AetherSkeleton.Shape.TEXT); // TEXT/BLOCK/CIRCLE
+skeleton.setShimmer(true);                           // false 切换静态；减少动效自动静态
+skeleton.setShimmerProgress(0.4);                    // 确定性渲染相位
+
+AetherSpinner spinner = new AetherSpinner(theme, AetherSpinner.Variant.ORBIT); // ORBIT/PRISM/FOLD/ECHO
+spinner.setSizePreset(AetherSpinner.Size.MEDIUM);    // SMALL 16 / MEDIUM 24 / LARGE 32
+spinner.setProgress(0.25);                           // 或 setAngle(90)；减少动效保留静态图形
+
 // 局部覆盖：null 恢复跟随全局
 primary.setSurfaceModeOverride(SurfaceMode.MICA);
 primary.setTransparencyOverride(TransparencyLevel.FROSTED);
@@ -353,10 +379,15 @@ Aether.applyTheme(card, theme.withThemeMode(ThemeMode.DARK).withPaletteName(Pale
 - **AetherSummary**：键值摘要面板，容器型组件遵循 `ContainerMode`（默认 OFF）：OFF 时不绘制根表面/渐变/模糊/阴影，但标题、说明、状态与条目继续渲染；ON 时使用 PANEL 圆角（24/10/0）玻璃表面与外向柔影，支持局部 surface/transparency/radius/container 覆盖、禁用（55% 不透明度）、无实线边框/内阴影。头部含 `title`（16px 加粗）、`note`（12px muted 换行）、可选 `status` 胶囊（`setStatus(text, tone)` / `setStatusTone` / `setStatusImmediate`，12px 加粗、MICRO 圆角、语义柔色底，出现淡入与 tone 按 fast 140ms 过渡，减少动效直接终态）；条目通过 `addItem(key, value[, tone][, meta])` / `addItem(Item)` 追加，`items()` 返回不可变副本，`Item` 携带 `key/value/meta/tone`（`NEUTRAL`/`SUCCESS`/`WARNING`/`DANGER`，用于数值语义色）。`Mode.GRID`（默认，`minmax(8.5rem/136px, 1fr)` 自适应列网格、gap 10px、条目 10×12 内边距、CONTROL 圆角柔软平面填充、键 12px muted / 值 17px 加粗 / 可选 meta 12px）、`Mode.ROWS`（逐行键值左右对齐、间距 2px、行内边距 8×12、奇数行柔色底、meta 位于键下方）；条目区域与头部间距 12px。无背景模糊叠加；`statusProgress()`/`setStatusProgress`/`isAnimating()`/`itemBounds(index)`/`statusBounds()` 供宿主与确定性渲染；`setTheme` 重绘，`setEnabled(false)` 整层 55% 变淡。
 - **AetherDetailHeader**：详情页头，容器型组件遵循 `ContainerMode`（默认 OFF）：OFF 时不绘制根表面/渐变/模糊/阴影，但封面、眉标、标题、描述、元信息与操作按钮继续渲染；ON 时使用 PANEL 圆角（24/10/0）玻璃表面与外向柔影，支持局部 surface/transparency/radius/container 覆盖、禁用（55% 不透明度）、无实线边框/内阴影。封面默认 160px 正方形（PANEL 圆角、柔软填充 + 浅色洗色/高光 + 单向柔影），无图时绘制原创折面棱镜占位装饰（muted 低透明度多面填充）；`setCoverImage(BufferedImage)` 设置可选图像并按 cover-fit 裁切绘制，新图按 fast 140ms 淡入覆盖占位，`setCoverImage(null)` 立即恢复占位；`coverProgress()`/`setCoverProgress`/`isAnimating()`/`coverImage()` 供宿主与确定性渲染。内容列含 `eyebrow`（12px 加粗 muted、绘制时转大写）、`title`（28px 加粗，按内容列宽换行）、`description`（15px/23px 行高 muted 换行，最大宽 48rem/768px）、`meta`（`setMeta`/`addMeta`/`clearMeta`，14px/20px muted 行内流式换行，列距 12px、行距 6px）与 `addAction(AetherButton)` 操作区（gap 8、额外上距 4px、换行）；块间 8px 间距。宽布局封面与内容列底部对齐（间距 20px），内容列宽度小于 436px 时自动叠排（封面缩至 112px 位于内容上方，间距 20px，对齐 Web 窄屏折排）；`isStackedLayout()`/`coverBounds()`/`contentBounds()` 供宿主与测试定位。`setTheme` 向操作按钮传播，`setEnabled(false)` 禁用按钮并整层 55% 变淡；根无障碍名称取标题（缺省「详情头」）。
 
+- **AetherContentPanel**：通用内容/文本面板，容器型组件遵循 `ContainerMode`（默认 OFF）：OFF 时不绘制根表面/渐变/模糊/阴影，但标题、正文与操作按钮继续渲染；ON 时使用 PANEL 圆角（24/10/0）玻璃表面与外向柔影，支持局部 surface/transparency/radius/container 覆盖、禁用（55% 不透明度）、无实线边框/内阴影。`Align` 支持 `LEFT`（默认）/`CENTER`/`RIGHT`，标题（17px 加粗、行高 24）、正文（14px/22px 行高 muted 自动换行）与操作行（gap 8、额外上距 4、自动换行并按对齐方式起点/居中/末尾排布）同步跟随；块间 8px 间距，内边距走 `density.cardPadding`；`addAction`/`removeAction`/`clearActions`/`actions` 管理操作按钮并随 `setTheme` 传播；根无障碍名称取标题（缺省「内容面板」），描述标注当前对齐。
+- **AetherDrawer**：侧边抽屉面板，容器型组件遵循 `ContainerMode`（默认 OFF）：OFF 时不绘制根表面/渐变/模糊/阴影，但标题、关闭按钮、内部滚动正文与页脚操作继续渲染；ON 时使用 PANEL 圆角（24/10/0）玻璃表面与浮起柔影，支持局部 surface/transparency/radius/container 覆盖、禁用（55% 不透明度）、无实线边框/内阴影。默认宽 380px（`DRAWER_WIDTH`，含内边距）、头/身/脚间距 16px、标题 18px 加粗（按可用宽度换行）、右上角 24px 关闭按钮（`closeButton()`，角色 `PUSH_BUTTON`，无障碍名称「关闭」+标题或「关闭抽屉」，点击/Space/Enter 触发关闭）；`setContent(Component)` 放入内部透明 `JScrollPane`（`scrollPane()`），正文超出可用高度时垂直滚动（自绘无箭头滚动条，单位增量 16）；`addFooterAction`/`removeFooterAction`/`clearFooterActions`/`footerActions` 管理右对齐换行页脚按钮（gap 8）。`Side` 支持 `RIGHT`（默认，从右滑入）/`LEFT`（从左滑入）；`open()`/`close()` 按 slow 220ms（`Motion.EASE`/`releaseEase`）过渡整体位移与透明度，`isOpen()`/`isClosing()`/`transitionProgress()`/`setTransitionProgress`/`isAnimating()`/`setOpenImmediate` 供宿主与确定性渲染，减少动效直接到达终态；关闭时隐藏子控件；根无障碍名称取标题（缺省「抽屉」）。
+- **AetherSkeleton**：加载骨架占位，`Shape` 支持 `TEXT`（默认，高 12px、MICRO 圆角桶 8/3/0）、`BLOCK`（高 120px、PANEL 圆角桶 24/10/0）与 `CIRCLE`（40px，任何圆角档均保持圆形）；`setSkeletonWidth`/`setSkeletonHeight`/`setCircleSize` 覆盖尺寸（0 恢复默认）。底色取 `soft` 并按透明档/局部 surface、transparency 覆盖应用 `softOpacity`，高光为 text 9% 斜向扫过条带；`setShimmer(boolean)`（默认开启）切换扫光/静态，`shimmerProgress()`/`setShimmerProgress` 供确定性渲染，`isShimmerActive()`/`isAnimating()` 暴露状态；减少动效（`reducedMotion`）停止动画并回退为静态占位，减少透明回退保持占位不透明；不使用容器表面（忽略 `ContainerMode`），无边框/内阴影，无障碍名称「加载骨架」并标注形态。
+- **AetherSpinner**：几何加载指示器，`Variant` 支持 `ORBIT`（默认，轨道+中心点+环绕卫星）、`PRISM`（六边形折面棱镜）、`FOLD`（双折板折叠）与 `ECHO`（同心回声环），`Size` 支持 `SMALL`（16px/2px 线宽）、`MEDIUM`（默认 24px/3px）与 `LARGE`（32px/4px）。墨色取 `primary` 并按透明档/局部 surface、transparency 覆盖应用 `actionOpacity`；`isSpinning()`/`setSpinning(boolean)` 控制自转（各变体周期对齐 Web：ORBIT 1.3s、PRISM 1.7s、FOLD 1.25s、ECHO 1.6s），`angle()`/`setAngle`（度，归一到 [0,360)）与 `progress()`/`setProgress`（0..1）提供角度/进度状态与确定性渲染，`isAnimating()` 暴露动画状态；减少动效停止旋转并重置为静态角度，仍保留可辨几何图形；不使用容器表面（忽略 `ContainerMode`），无实线边框/内阴影，无障碍名称「加载中」并标注变体。
+
 ## 表面合成、圆角与回退
 
 - **独立轴**：主题、色卡、表面模式、透明度档、圆角、密度、容器表面开关互不覆盖；局部 `setSurfaceModeOverride` / `setTransparencyOverride` / `setRadiusModeOverride` / `setContainerModeOverride` 优先于全局，传 `null` 恢复跟随。
-- **容器表面开关**：`AetherTheme.withContainerMode(ContainerMode.ON)` 全局开启，`AetherComponent.setContainerModeOverride(OFF/ON)` 局部覆盖；默认 `OFF` 与 Web `data-ae-container` 默认关闭一致。该开关只决定容器型组件（`GlassCard`、`AetherTabs` 标签栏、三个布局外壳、`AetherTable`、`AetherCodeCard`、`AetherChart`、`AetherPathListEditor`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`）是否绘制容器外壳（`AetherTable` 关闭时表头与斑马行填充同步透明，悬停/选中反馈保留），不改变 surface/transparency/radius 轴与色卡的取值和回退，也不向普通子组件继承；按钮、输入、选择、开关、滑块、徽标、提示条等控件与 `AetherMenu` / 对话框 / Toast 浮层保持自身表面。
+- **容器表面开关**：`AetherTheme.withContainerMode(ContainerMode.ON)` 全局开启，`AetherComponent.setContainerModeOverride(OFF/ON)` 局部覆盖；默认 `OFF` 与 Web `data-ae-container` 默认关闭一致。该开关只决定容器型组件（`GlassCard`、`AetherTabs` 标签栏、三个布局外壳、`AetherTable`、`AetherCodeCard`、`AetherChart`、`AetherPathListEditor`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`、`AetherDrawer`）是否绘制容器外壳（`AetherTable` 关闭时表头与斑马行填充同步透明，悬停/选中反馈保留），不改变 surface/transparency/radius 轴与色卡的取值和回退，也不向普通子组件继承；按钮、输入、选择、开关、滑块、徽标、提示条等控件与 `AetherMenu` / 对话框 / Toast 浮层保持自身表面。
 - **表面与透明合成**：
   - 可半透明条件：`backdropBlurAvailable && !reducedTransparency && transparencyLevel != REDUCED && surfaceMode != SOLID`。
   - 面填充使用 `surfaceModes.modes[mode].opacity[theme]`；语义操作/状态面使用 `max(surfaceMode.controlOpacity, transparencyLevel.stateOpacity[action/status])`（“可读性最低填充”原则），并保持当前色卡语义色；开关轨道使用透明度档的 track/action 不透明度与 `controlGlass` 墨色。
@@ -376,7 +407,7 @@ mkdir -p build/classes build/verify-classes
 javac -encoding UTF-8 -Xlint:all -d build/classes $(find src/main/java -name '*.java')
 javac -encoding UTF-8 -Xlint:all -cp build/classes -d build/verify-classes $(find src/verify/java -name '*.java')
 java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.verify.AetherUiVerification
-# 结果：Aether UI JVM verification PASSED (2091 checks)
+# 结果：Aether UI JVM verification PASSED (2229 checks)
 ```
 
 验证内容：
@@ -403,6 +434,7 @@ java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.v
    - 图表：默认类型/标题/unit/空图表交互与无障碍名称、类型键解析与非法类型拒收、数据色角色与四系列着色、Series 构造与 labels/series 校验（最多 4 条、重复/空名称、长度不匹配拒绝并保留旧数据）、null/NaN/无穷大缺测归一与表格「缺测」、读数与 accessibleValueText、键盘与鼠标选值/首尾/边界、线/面积/柱/迷你图切换与渲染差异、缺测断线/单点段、sparkline 64px 绘图区、图例 44px/点击切换/至少保留一条可见/按名称保持隐藏与重加默认可见、数据切换按钮点击与键盘/展开高度/箭头进度/完整表投影（含隐藏列）、刷新淡入与减少动效、容器 OFF 透明与 ON 表面/柔影、局部容器/表面/透明/圆角覆盖与清除回退、半透明 alpha 与减少透明实色回退、半径 none 外角、焦点环、禁用 alpha 与忽略键鼠、无边框。
    - 路径列表编辑器：默认文案与空状态、根/输入/添加按钮可访问名称、输入 Enter 与按钮添加/去空白/空值错误与危险色/输入修改清除错误与非法态、错误与行进入/编辑/移除过渡状态字段及完成时机、行按钮 PUSH_BUTTON 与含路径无障碍名称/键盘激活、行内编辑保存（Enter）/取消（Escape）/空白拒绝/未改值不通知、行移除 leaving 保留与空状态等待、removeItem/add/setItems/onChange/防御性副本/非字符串拒绝、行边界与行间距无行柔影或模糊、容器 OFF 透明与 ON 表面/柔影/局部覆盖与清除回退、局部 surface/transparency/radius 覆盖、半透明 alpha 与减少透明实色回退、半径 none 外角、禁用取消编辑/禁用控件/忽略请求与恢复、减少动效立即终态、文案 setter 与主题传播、无边框。
    - 内容表面组件（空状态/统计卡/摘要/详情头）：四组件默认值与无障碍名称、布局（空状态居中图标与操作按钮行/几何棱镜装饰、统计卡头部趋势胶囊+数值+元信息+底部说明堆叠高度、摘要标题/说明/状态胶囊+GRID 3 列条目与 ROWS 全宽行及 meta 高度、详情头封面 160px 与内容列底部对齐/操作按钮行/窄宽 112px 叠排）、状态过渡（tone/trend tone/status 胶囊/封面图像 fast 140ms 过渡与中间态/确定性 progress 设置/减少动效立即终态、摘要状态淡入）、局部 surface/transparency/radius 覆盖与清除回退、容器 OFF 根表面透明但内容保留、全局 ON 表面/单向柔影且布局与子按钮边界不变、局部 ON/OFF 覆盖与清除恢复、半透明 alpha、减少透明回退（实色、模糊 0、fill 1）、半径 none 外角差异、禁用 55% 变淡与按钮禁用/恢复、`setTheme` 传播与重绘、无实线边框。
+   - 内容面板/抽屉/骨架/加载指示器：内容面板默认 LEFT 对齐与无障碍名称、标题/正文换行增高、LEFT/CENTER/RIGHT 操作行对齐与渲染差异、局部 surface/transparency/radius 覆盖、容器 OFF 透明与 ON 表面/柔影/子按钮边界不变、局部容器 ON/OFF/清除、半透明 alpha 与减少透明回退、PANEL 圆角档、禁用变淡与按钮禁用/恢复、`setTheme` 传播与动作增删去重；抽屉默认关闭/RIGHT/无障碍名称、header 关闭按钮（`PUSH_BUTTON` 名称与点击）、body 滚动区与 footer 右对齐布局、内部滚动与单位增量、打开/关闭 slow 过渡与中间帧位移/淡入、确定性进度与 0..1 裁剪、减少动效直达、LEFT/RIGHT 滑入方向、容器 OFF/ON 与局部覆盖、局部 surface/transparency/radius、减少透明与 PANEL 圆角档、禁用与主题传播、页脚动作增删；骨架 TEXT/BLOCK/CIRCLE 首选尺寸、MICRO/PANEL 圆角桶与圆形恒定、静态填充、shimmer 相位差异与动画推进、静态/减少动效回退、局部 surface/transparency 及减少透明回退、尺寸覆盖、忽略容器模式；加载指示器四变体几何互异与无障碍描述、SMALL/MEDIUM/LARGE 尺寸、动画推进与停止、角度/进度归一与裁剪、各变体角度渲染差异、减少动效静态保留且与静态图形一致、局部 surface/transparency 与减少透明回退、忽略容器模式、变体切换与主题重绘。
    - 主题/色卡：5×2 组合主按钮渲染、色卡不改变表面参数、全部语义文字/底色对比 ≥ 4.5:1、`Aether.applyTheme` 递归生效。
 3. 另在 `--out` 下导出浅色、深色/ice 展示 PNG 供人工查看（`build/` 已忽略并清理，不提交）。
 
@@ -413,8 +445,8 @@ java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.v
 - **无真实背景模糊/采样**：Java Swing 无 backdrop blur API；半透明档仅在显式 `withBackdropBlurAvailable(true)` 时做静态 alpha 透出近似，柔影用多层圆角矩形近似高斯投影，不追求与 Web 逐像素一致。
 - **字体**：`typography.font` 候选链映射到 JVM 逻辑字体 `SansSerif`，中文由宿主字体回退；Java 逻辑字体只有常规/粗体，字重 ≥600 取 BOLD、其余取 PLAIN。未实现系统字号缩放与动态字体。
 - **无障碍/系统偏好**：`reducedTransparency`、`reducedMotion`、`highContrast` 需由宿主设置；未接入操作系统高对比/强制颜色、减少动态/透明度的自动探测。组件已提供可访问名称、键盘焦点和触发支持，但未做完整读屏遍历验证。
-- **布局外壳定位与响应式**：`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 是流式 Swing 容器（顶栏/底栏横向换行、侧栏纵向拉伸），不内置 Web 的 `sticky/fixed` 定位、安全区或 720px 断点自动堆叠，需由宿主布局与窗口尺寸策略处理；内边距默认对齐 Web（顶/底栏 12/16、侧栏 16），半径统一走 PANEL 桶（24/10/0）而非独立外壳圆角变量。表格、代码卡片、图表、路径列表编辑器、空状态、统计卡、摘要与详情头同样走 PANEL 桶（Web 默认表格/详情头半径 `radius-lg` 16px，本包按三档圆角桶归并为 24/10/0）；摘要条目按 Web `radius-md` 走 CONTROL 桶（12/6/0）。`AetherDetailHeader` 的窄宽叠排按组件可用宽度（内容宽 < 436px）触发，Swing 布局管理器通常给出首选宽度，宿主若在更窄容器中放置应在宽度变化后重新校验首选高度。
-- **组件范围**：已实现卡片/面板、顶栏/底栏/侧栏布局外壳、按钮、徽标、开关、单行输入框、多行文本域、下拉选择器、复选框、单选（含互斥组）、滑块、进度条、提示条、标签页、模态对话框叠层、轻提示（含队列）、菜单、数据表、代码卡片、图表、路径列表编辑器、空状态、统计卡、摘要、详情页头与标签；Spatial 2D 尚未实现，`spatial` token 暂未映射。输入框/文本域未实现输入校验规则与表单辅助描述绑定；选择器为单值列表，未实现多选、分组与输入搜索过滤；菜单为扁平操作列表，未实现分组标题语义、子菜单与分隔线；表格未实现排序、分页、列固定与行内编辑；代码卡片为纯文本绘制，未实现 Web 的 js/html/css 词法着色与手动复制文本域回退，复制到系统剪贴板需宿主在 `setCopyAction` 回调中写入；图表为 Java2D 自绘，数据表投影随展开纵向增长（未做独立最大高度滚动区），未实现 Web 的 SVG 布局细节、触控缩放与完整读屏遍历；路径列表编辑器使用 Swing 行组件与紧凑按钮，默认文案固定中文（可用 setter 覆盖），未提供 `destroy()` 生命周期方法（宿主移除组件即释放）与按页面语言自动切换文案，编辑/查看切换会重建行内控件，宿主应通过 `editButton`/`removeButton`/`editInput` 等方法重新获取；空状态/统计卡/摘要/详情头为 Java2D 自绘文本与装饰（字形与 wrap 精度对齐逻辑字体，未实现 Web 的 SVG 占位与 `letter-spacing`/`clamp()` 视口缩放），详情头封面图像由宿主以 `BufferedImage` 提供，摘要条目文本在网格/行内单行省略而不自动换行，状态胶囊与趋势胶囊使用固定 12px 字号而非响应式缩放。
+- **布局外壳定位与响应式**：`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 是流式 Swing 容器（顶栏/底栏横向换行、侧栏纵向拉伸），不内置 Web 的 `sticky/fixed` 定位、安全区或 720px 断点自动堆叠，需由宿主布局与窗口尺寸策略处理；内边距默认对齐 Web（顶/底栏 12/16、侧栏 16），半径统一走 PANEL 桶（24/10/0）而非独立外壳圆角变量。表格、代码卡片、图表、路径列表编辑器、空状态、统计卡、摘要、详情头、内容面板与抽屉同样走 PANEL 桶（Web 默认表格/详情头半径 `radius-lg` 16px，本包按三档圆角桶归并为 24/10/0）；摘要条目按 Web `radius-md` 走 CONTROL 桶（12/6/0）。`AetherDetailHeader` 的窄宽叠排按组件可用宽度（内容宽 < 436px）触发，Swing 布局管理器通常给出首选宽度，宿主若在更窄容器中放置应在宽度变化后重新校验首选高度。
+- **组件范围**：已实现卡片/面板、顶栏/底栏/侧栏布局外壳、按钮、徽标、开关、单行输入框、多行文本域、下拉选择器、复选框、单选（含互斥组）、滑块、进度条、提示条、标签页、模态对话框叠层、轻提示（含队列）、菜单、数据表、代码卡片、图表、路径列表编辑器、空状态、统计卡、摘要、详情页头、内容面板、抽屉面板、加载骨架、加载指示器与标签；Spatial 2D 尚未实现，`spatial` token 暂未映射。输入框/文本域未实现输入校验规则与表单辅助描述绑定；选择器为单值列表，未实现多选、分组与输入搜索过滤；菜单为扁平操作列表，未实现分组标题语义、子菜单与分隔线；表格未实现排序、分页、列固定与行内编辑；代码卡片为纯文本绘制，未实现 Web 的 js/html/css 词法着色与手动复制文本域回退，复制到系统剪贴板需宿主在 `setCopyAction` 回调中写入；图表为 Java2D 自绘，数据表投影随展开纵向增长（未做独立最大高度滚动区），未实现 Web 的 SVG 布局细节、触控缩放与完整读屏遍历；路径列表编辑器使用 Swing 行组件与紧凑按钮，默认文案固定中文（可用 setter 覆盖），未提供 `destroy()` 生命周期方法（宿主移除组件即释放）与按页面语言自动切换文案，编辑/查看切换会重建行内控件，宿主应通过 `editButton`/`removeButton`/`editInput` 等方法重新获取；空状态/统计卡/摘要/详情头为 Java2D 自绘文本与装饰（字形与 wrap 精度对齐逻辑字体，未实现 Web 的 SVG 占位与 `letter-spacing`/`clamp()` 视口缩放），详情头封面图像由宿主以 `BufferedImage` 提供，摘要条目文本在网格/行内单行省略而不自动换行，状态胶囊与趋势胶囊使用固定 12px 字号而非响应式缩放；内容面板的标题/正文为 Java2D 自绘换行与对齐，`Align` 无过渡动画；抽屉为内联 Swing 面板（可嵌入宿主布局或叠层），不是原生 `JDialog`，不接管系统窗口层级/焦点陷阱，默认完整 PANEL 圆角而非 Web 贴边单侧圆角，正文滚动使用透明 `JScrollPane` + 自绘无箭头滚动条，关闭按钮与页脚按钮为真实 Swing 按钮；加载骨架与加载指示器均为 Java2D 自绘近似（骨架扫光为线性渐变条带，非 CSS background-position；指示器变体不读取 CSS perspective/3D 变换，折叠变体以水平缩放与透明度近似 rotateY），减少动效需由宿主设置 `withReducedMotion(true)`。
 - **对话框与 Toast 承载方式**：`AetherDialog` 是覆盖全区域的 Swing 叠层组件（宿主放入 `JLayeredPane` 等），不是原生 `JDialog/JWindow`，不会接管系统窗口层级或跨窗口模态；其模态行为限于组件边界内的指针拦截与 Escape 处理。`AetherSelect` 在真实窗口中使用 Swing 轻量 `JPopupMenu` 展开下拉列表，headless 下只维护状态、不创建弹窗，需要单独渲染 `dropdownComponent()` 或由宿主自行挂载。`AetherToast` 仅提供单条提示与 FIFO 队列状态管理，未内置屏幕角落的定位容器或全局静态入口，宿主需按右下 16px 间距（tokens.spacing[3]）自行摆放。
 - **构建/打包**：仅提供 `javac` 直接编译与验证命令，未提供 Maven/Gradle 构建或 JAR 发布元数据；无外部依赖。
 - **色值参考**：严格以 `foundations/tokens.json` 为准；若与 Web 分发 CSS 中个别历史值不同，本包保持 token 同步并由验证程序校验。
