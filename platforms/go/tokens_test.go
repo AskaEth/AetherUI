@@ -870,3 +870,267 @@ func checkCurve(t *testing.T, label string, got []float64, raw []any) {
 		checkClose(t, label, got[i], num(t, raw[i]))
 	}
 }
+
+func TestCodeCardChartTokens(t *testing.T) {
+	// Code card metrics derive from tokens.spacing and shared Web/JVM values.
+	metricChecks := []struct {
+		name      string
+		got, want int
+	}{
+		{"codeFontSize", codeFontSize, 14},
+		{"codeLineHeight", codeLineHeight, 20},
+		{"codeHorizontalPadding", codeHorizontalPadding, Spacing[1]},
+		{"codeGutterNumberPadding", codeGutterNumberPadding, Spacing[1]},
+		{"codeHeaderHeight", codeHeaderHeight, Spacing[4] + Spacing[1]},
+		{"codeTopGap", codeTopGap, Spacing[3]},
+		{"codeHeaderGap", codeHeaderGap, Spacing[1]},
+		{"codeBadgeHeight", codeBadgeHeight, 24},
+		{"codeCopyHeight", codeCopyHeight, 24},
+		{"codeCopyPaddingH", codeCopyPaddingH, Spacing[2]},
+		{"codeMinContentWidth", codeMinContentWidth, Spacing[6] * 8},
+		{"codeMaxCodeHeight", codeMaxCodeHeight, Spacing[6] * 8},
+		{"codePreferredWidth", codePreferredWidth, Spacing[6] * 10},
+		{"codeTabSize", codeTabSize, 4},
+		{"chartPreferredWidth", chartPreferredWidth, Spacing[6] * 10},
+		{"chartPlotHeight", chartPlotHeight, 192},
+		{"chartSparklinePlotHeight", chartSparklinePlotHeight, 64},
+		{"chartMaxSeries", chartMaxSeries, 4},
+		{"chartFrameGap", chartFrameGap, Spacing[3]},
+		{"chartSparklineFrameGap", chartSparklineFrameGap, Spacing[1]},
+		{"chartLegendTopGap", chartLegendTopGap, Spacing[2]},
+		{"chartSummaryGap", chartSummaryGap, Spacing[2]},
+		{"chartLegendItemGap", chartLegendItemGap, Spacing[3]},
+		{"chartLegendRowGap", chartLegendRowGap, Spacing[0]},
+		{"chartTimesGap", chartTimesGap, Spacing[0]},
+		{"chartAxisGap", chartAxisGap, Spacing[1]},
+		{"chartSwatchWidth", chartSwatchWidth, Spacing[4]},
+		{"chartAreaFillAlphaMillis", int(math.Round(chartAreaFillAlpha * 1000)), 120},
+		{"chartGridAlphaMillis", int(math.Round(chartGridAlpha * 1000)), 200},
+		{"chartSeriesStrokeMillis", int(math.Round(chartSeriesStroke * 10)), 25},
+	}
+	for _, mc := range metricChecks {
+		if mc.got != mc.want {
+			t.Fatalf("%s metric drift: got %d, want %d", mc.name, mc.got, mc.want)
+		}
+	}
+	if codeStripeLightRGB != ParseHex("#4a587c") || codeStripeDarkRGB != ParseHex("#e6eaff") ||
+		codeGutterLineLight != ParseHex("#535a78") || codeGutterLineDark != ParseHex("#e0e6ff") {
+		t.Fatalf("code card stripe/gutter colours drifted from Web CSS variables")
+	}
+	if math.Abs(codeStripeLightAlpha-0.03) > 1e-9 || math.Abs(codeStripeDarkAlpha-0.04) > 1e-9 ||
+		math.Abs(codeGutterLineAlpha-0.18) > 1e-9 {
+		t.Fatalf("code card stripe/gutter alphas drifted")
+	}
+
+	theme := DefaultTheme()
+	card := NewCodeCard(theme)
+	if card.Title != codeDefaultTitle || card.Language != codeDefaultLanguage ||
+		!card.LineNumbers || card.Wrap || card.Copied || card.Disabled {
+		t.Fatalf("code card defaults wrong: %+v", card)
+	}
+	if card.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("code card container default must be ContainerOff")
+	}
+	if card.EffectiveRadius(ShapePanel) != RadiusXL ||
+		card.GutterWidth() != card.CharWidth()+codeGutterNumberPadding*2 ||
+		card.LineHeight() != codeLineHeight {
+		t.Fatalf("code card default metrics wrong: radius=%d gutter=%d lineHeight=%d",
+			card.EffectiveRadius(ShapePanel), card.GutterWidth(), card.LineHeight())
+	}
+	if card.LineCount() != 1 || card.VisualRowCount() != 1 || card.MaxScrollX() != 0 {
+		t.Fatalf("empty code card layout defaults wrong")
+	}
+	card.SetLanguage("  ")
+	if card.Language != codeDefaultLanguage {
+		t.Fatalf("blank language must normalise to %q, got %q", codeDefaultLanguage, card.Language)
+	}
+	calls := 0
+	card.SetCopyAction(func() { calls++ })
+	if !card.PerformCopy() || !card.Copied || calls != 1 {
+		t.Fatalf("code card copy helper wrong: copied=%v calls=%d", card.Copied, calls)
+	}
+	card.Disabled = true
+	if card.PerformCopy() || calls != 1 {
+		t.Fatalf("disabled code card must not invoke copy callback")
+	}
+	card.Disabled = false
+	card.ResetCopied()
+	if card.Copied {
+		t.Fatalf("ResetCopied failed")
+	}
+
+	chart := NewChart(theme, ChartLine)
+	if chart.Type != ChartLine || chart.Title != "TREND" || chart.Unit != "" ||
+		chart.SelectedIndex != -1 || chart.SeriesCount() != 0 {
+		t.Fatalf("chart defaults wrong: %+v", chart)
+	}
+	if chart.EffectiveContainerMode() != ContainerOff || chart.EffectiveRadius(ShapePanel) != RadiusXL {
+		t.Fatalf("chart container/radius defaults wrong: container=%v radius=%d",
+			chart.EffectiveContainerMode(), chart.EffectiveRadius(ShapePanel))
+	}
+	if chart.SummaryText() != "NO DATA" || chart.EffectiveSelectedIndex() != -1 || chart.SelectedLabel() != "" {
+		t.Fatalf("empty chart summary defaults wrong")
+	}
+	typeKeys := []struct {
+		typ  ChartType
+		key  string
+		back ChartType
+	}{
+		{ChartLine, "line", ChartLine},
+		{ChartArea, "area", ChartArea},
+		{ChartBar, "bar", ChartBar},
+		{ChartSparkline, "sparkline", ChartSparkline},
+	}
+	for _, tc := range typeKeys {
+		if tc.typ.Key() != tc.key || ChartTypeFromKey(tc.key) != tc.back {
+			t.Fatalf("chart type key mapping wrong for %q", tc.key)
+		}
+	}
+	if ChartTypeFromKey("unknown") != ChartLine {
+		t.Fatalf("unknown chart type must fall back to line")
+	}
+
+	chart.SetLabels("A", "B", "C")
+	if idx := chart.AddSeries(" ", 1, 2, 3); idx != -1 {
+		t.Fatalf("blank series name must be rejected")
+	}
+	if idx := chart.AddSeries("S", 1, 2); idx != -1 {
+		t.Fatalf("label length mismatch must be rejected")
+	}
+	for i, name := range []string{"S0", "S1", "S2", "S3"} {
+		if idx := chart.AddSeries(name, float64(i), float64(i+1), ChartMissing); idx != i {
+			t.Fatalf("AddSeries(%s) index = %d, want %d", name, idx, i)
+		}
+	}
+	if chart.SeriesCount() != chartMaxSeries {
+		t.Fatalf("chart series count = %d, want %d", chart.SeriesCount(), chartMaxSeries)
+	}
+	if idx := chart.AddSeries("S4", 1, 2, 3); idx != -1 {
+		t.Fatalf("fifth series must be rejected")
+	}
+	if idx := chart.AddSeries("S0", 1, 2, 3); idx != -1 {
+		t.Fatalf("duplicate series name must be rejected")
+	}
+	if v, ok := chart.ValueAt(0, 0); !ok || v != 0 {
+		t.Fatalf("ValueAt(0,0) = %v,%v", v, ok)
+	}
+	if _, ok := chart.ValueAt(0, 2); ok {
+		t.Fatalf("missing sample must report not ok")
+	}
+	if chart.SetSeriesValues(0, 1, 2) {
+		t.Fatalf("SetSeriesValues must reject wrong length")
+	}
+	if !chart.SetSeriesValues(0, 7, 8, 9) || !chart.ToggleSeries(0) || !chart.IsSeriesHidden(0) {
+		t.Fatalf("chart series mutation helpers wrong")
+	}
+	for i := 1; i < chart.SeriesCount(); i++ {
+		chart.SetSeriesHidden(i, true)
+	}
+	if chart.SetSeriesHidden(3, true) {
+		t.Fatalf("last visible series must stay visible")
+	}
+	chart.SetSelectedIndex(1)
+	if chart.SelectedLabel() != "B" || chart.EffectiveSelectedIndex() != 1 {
+		t.Fatalf("SetSelectedIndex wrong")
+	}
+	if summary := chart.SummaryText(); summary == "" || summary == "NO DATA" {
+		t.Fatalf("summary should include visible series: %q", summary)
+	}
+
+	// Container-mode inheritance and local overrides for both components.
+	onTheme := theme.WithContainerMode(ContainerOn)
+	off := ContainerOff
+	holders := []struct {
+		name string
+		c    *Component
+	}{
+		{"codecard", &NewCodeCard(onTheme).Component},
+		{"chart", &NewChart(onTheme, ChartLine).Component},
+	}
+	for _, tc := range holders {
+		if tc.c.EffectiveContainerMode() != ContainerOn {
+			t.Fatalf("%s must inherit theme container on", tc.name)
+		}
+		tc.c.SetContainerModeOverride(&off)
+		if tc.c.EffectiveContainerMode() != ContainerOff {
+			t.Fatalf("%s local container off override wrong", tc.name)
+		}
+		tc.c.SetContainerModeOverride(nil)
+		if tc.c.EffectiveContainerMode() != ContainerOn {
+			t.Fatalf("%s clearing container override must follow theme", tc.name)
+		}
+	}
+
+	// Local surface/transparency/radius overrides and reduced transparency fallback.
+	blurTheme := DefaultTheme().WithBackdropBlurAvailable(true)
+	codeThin := NewCodeCard(blurTheme)
+	chartThin := NewChart(blurTheme, ChartLine)
+	thinComponents := []struct {
+		name string
+		c    *Component
+	}{
+		{"codecard", &codeThin.Component},
+		{"chart", &chartThin.Component},
+	}
+	for _, tc := range thinComponents {
+		if style := tc.c.ResolveSurfaceStyle(); !style.Translucent {
+			t.Fatalf("%s should resolve translucent with backdrop available", tc.name)
+		}
+		mica := SurfaceMica
+		tc.c.SetSurfaceModeOverride(&mica)
+		if tc.c.EffectiveSurfaceMode() != SurfaceMica {
+			t.Fatalf("%s local surface override wrong", tc.name)
+		}
+		tc.c.SetSurfaceModeOverride(nil)
+		if tc.c.EffectiveSurfaceMode() != SurfaceFrosted {
+			t.Fatalf("%s clearing surface override must follow theme", tc.name)
+		}
+		tr := TransparencyReduced
+		tc.c.SetTransparencyOverride(&tr)
+		if tc.c.EffectiveTransparency() != TransparencyReduced {
+			t.Fatalf("%s local transparency override wrong", tc.name)
+		}
+		if style := tc.c.ResolveSurfaceStyle(); style.Translucent || style.FillOpacity != 1 || style.BlurRadius != 0 {
+			t.Fatalf("%s reduced transparency must force opaque fallback: %+v", tc.name, style)
+		}
+		tc.c.SetTransparencyOverride(nil)
+
+		subtle := RadiusModeSubtle
+		tc.c.SetRadiusModeOverride(&subtle)
+		if tc.c.EffectiveRadius(ShapePanel) != RadiusSubtlePanel {
+			t.Fatalf("%s subtle radius override wrong: %d", tc.name, tc.c.EffectiveRadius(ShapePanel))
+		}
+		none := RadiusModeNone
+		tc.c.SetRadiusModeOverride(&none)
+		if tc.c.EffectiveRadius(ShapePanel) != RadiusNone {
+			t.Fatalf("%s none radius override wrong: %d", tc.name, tc.c.EffectiveRadius(ShapePanel))
+		}
+		tc.c.SetRadiusModeOverride(nil)
+		if tc.c.EffectiveRadius(ShapePanel) != RadiusXL {
+			t.Fatalf("%s clearing radius override must follow theme", tc.name)
+		}
+	}
+	reducedTheme := blurTheme.WithReducedTransparency(true)
+	if style := NewCodeCard(reducedTheme).ResolveSurfaceStyle(); style.Translucent || style.FillOpacity != 1 {
+		t.Fatalf("code card ReducedTransparency theme fallback wrong: %+v", style)
+	}
+	if style := NewChart(reducedTheme, ChartLine).ResolveSurfaceStyle(); style.Translucent || style.FillOpacity != 1 {
+		t.Fatalf("chart ReducedTransparency theme fallback wrong: %+v", style)
+	}
+
+	// Chart legend wraps within width and reports its height.
+	legendChart := NewChart(theme, ChartLine)
+	legendChart.SetLabels("A")
+	for _, name := range []string{"ALPHA SERIES", "BETA SERIES", "GAMMA SERIES", "DELTA SERIES"} {
+		legendChart.AddSeries(name, 1)
+	}
+	if items, lh := legendChart.legendItems(120); len(items) != 4 || lh <= RoleCaption.LineHeight() {
+		t.Fatalf("legend wrapping wrong: items=%d height=%d", len(items), lh)
+	}
+	if items, lh := legendChart.legendItems(1000); len(items) != 4 || lh != RoleCaption.LineHeight() {
+		t.Fatalf("legend single-row layout wrong: items=%d height=%d", len(items), lh)
+	}
+	if items, lh := NewChart(theme, ChartLine).legendItems(chartPreferredWidth); len(items) != 0 || lh != 0 {
+		t.Fatalf("single/zero-series chart must not reserve legend")
+	}
+}

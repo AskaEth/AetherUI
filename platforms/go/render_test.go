@@ -8,6 +8,7 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -3414,5 +3415,668 @@ func TestTableRendering(t *testing.T) {
 	thinTable.Draw(solidImg)
 	if a := solidImg.NRGBAAt(tShape.X+tShape.W-6, tShape.Y+headerH+rowH/2).A; a != 255 {
 		t.Fatalf("table solid surface override must be opaque, alpha=%d", a)
+	}
+}
+
+func TestCodeCardRendering(t *testing.T) {
+	theme := DefaultTheme()
+	card := NewCodeCard(theme)
+	if card.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("code card container default must be ContainerOff")
+	}
+	if card.Title != "CODE" || card.Language != "text" || !card.LineNumbers || card.Wrap || card.Copied {
+		t.Fatalf("code card defaults wrong: %+v", card)
+	}
+	if card.LineCount() != 1 || card.GutterWidth() != card.CharWidth()+codeGutterNumberPadding*2 {
+		t.Fatalf("empty code card line count/gutter wrong: lines=%d gutter=%d", card.LineCount(), card.GutterWidth())
+	}
+	card.SetLanguage("  go  ")
+	if card.Language != "go" {
+		t.Fatalf("language trim failed: %q", card.Language)
+	}
+	card.SetLanguage("   ")
+	if card.Language != "text" {
+		t.Fatalf("blank language must normalise to text, got %q", card.Language)
+	}
+
+	code := "const value = 42;\nconsole.log(value);\n"
+	card = NewCodeCardWithCode(theme, "PULSE.JS", "js", code)
+	if card.LineCount() != 3 {
+		t.Fatalf("trailing newline must keep empty line, lines=%d", card.LineCount())
+	}
+	inset := CardChrome + theme.Density.CardPadding()
+	maxText := 0
+	for _, line := range card.lines() {
+		tw, _ := MeasureText(card.expandTabs(line), codeFontSize)
+		if tw > maxText {
+			maxText = tw
+		}
+	}
+	wantContentW := maxInt(codeMinContentWidth, card.headerRequiredWidth())
+	wantContentW = maxInt(wantContentW, card.GutterWidth()+codeHorizontalPadding*2+maxText)
+	wantCodeH := minInt(codeMaxCodeHeight, maxInt(codeLineHeight, card.LineCount()*codeLineHeight))
+	wantW := wantContentW + inset*2
+	wantH := inset*2 + codeHeaderHeight + codeTopGap + wantCodeH
+	w, h := card.PreferredSize()
+	if w != wantW || h != wantH {
+		t.Fatalf("code card preferred size = %dx%d, want %dx%d", w, h, wantW, wantH)
+	}
+	card.Rect = Rect{0, 0, w, h}
+	codeBounds := card.CodeBounds()
+	copyBounds := card.CopyBounds()
+	if codeBounds.W <= 0 || codeBounds.H != wantCodeH {
+		t.Fatalf("code bounds wrong: %+v", codeBounds)
+	}
+	if copyBounds.W <= 0 || copyBounds.X+copyBounds.W > w-inset ||
+		copyBounds.Y < inset || copyBounds.Y+copyBounds.H > inset+codeHeaderHeight {
+		t.Fatalf("copy bounds outside header: %+v", copyBounds)
+	}
+
+	// ContainerOff draws text, stripes, gutter divider and pills without card surface.
+	offImg := newImage(w, h)
+	card.Draw(offImg)
+	shape := (Rect{0, 0, w, h}).Inset(CardChrome)
+	paddingX := shape.X + (inset-CardChrome)/2
+	if a := offImg.NRGBAAt(paddingX, shape.Y+shape.H/2).A; a != 0 {
+		t.Fatalf("container-off code card must omit card surface, alpha=%d", a)
+	}
+	if countNear(offImg, theme.Color(ColorText), 40, 64) <= 5 ||
+		countNear(offImg, theme.Color(ColorMuted), 10, 64) <= 5 {
+		t.Fatalf("container-off code card must keep header/code and line-number text")
+	}
+	gutter := card.GutterWidth()
+	dividerX := codeBounds.X + gutter
+	dividerY := codeBounds.Y + codeLineHeight/2
+	if a := offImg.NRGBAAt(dividerX, dividerY).A; a < 20 {
+		t.Fatalf("gutter divider missing at (%d,%d): alpha=%d", dividerX, dividerY, a)
+	}
+	row0Sample := alphaOf(offImg, codeBounds.X+codeBounds.W-2, codeBounds.Y+codeLineHeight/2)
+	row1Sample := alphaOf(offImg, codeBounds.X+codeBounds.W-2, codeBounds.Y+codeLineHeight+codeLineHeight/2)
+	if row0Sample <= 0 || row1Sample != 0 {
+		t.Fatalf("odd/even row stripe wrong: row0=%d row1=%d", row0Sample, row1Sample)
+	}
+	if row0Sample >= 40 {
+		t.Fatalf("row stripe must stay subtle, alpha=%d", row0Sample)
+	}
+
+	// Line numbers false removes the gutter and divider and narrows long unwrapped code.
+	longLine := strings.Repeat("A", 40)
+	numberedLong := NewCodeCardWithCode(theme, "LONG", "go", longLine)
+	numberedW, numberedH := numberedLong.PreferredSize()
+	noNums := NewCodeCardWithCode(theme, "LONG", "go", longLine)
+	noNums.LineNumbers = false
+	nw, nh := noNums.PreferredSize()
+	if nw != numberedW-noNums.GutterWidth() {
+		t.Fatalf("disabling line numbers must narrow the card by the gutter: %d vs %d (gutter %d)",
+			nw, numberedW, noNums.GutterWidth())
+	}
+	numberedLong.Rect = Rect{0, 0, numberedW, numberedH}
+	numberedImg := newImage(numberedW, numberedH)
+	numberedLong.Draw(numberedImg)
+	numberedCode := numberedLong.CodeBounds()
+	numberedDividerX := numberedCode.X + numberedLong.GutterWidth()
+	numberedDividerY := numberedCode.Y + codeLineHeight/2
+	if a := numberedImg.NRGBAAt(numberedDividerX, numberedDividerY).A; a < 20 {
+		t.Fatalf("numbered long card must draw gutter divider, alpha=%d", a)
+	}
+	noNums.Rect = Rect{0, 0, nw, nh}
+	noNumsImg := newImage(nw, nh)
+	noNums.Draw(noNumsImg)
+	noNumsCode := noNums.CodeBounds()
+	if a := noNumsImg.NRGBAAt(noNumsCode.X+codeHorizontalPadding/2, noNumsCode.Y+codeLineHeight+codeLineHeight/2).A; a != 0 {
+		t.Fatalf("line numbers off must start code after inline padding only, alpha=%d", a)
+	}
+	if countNear(numberedImg, theme.Color(ColorMuted), 10, 64) <= 2 {
+		t.Fatalf("numbered card must draw muted gutter numbers")
+	}
+	if countNear(noNumsImg, theme.Color(ColorMuted), 10, 64) != 0 {
+		t.Fatalf("line numbers off must omit muted gutter numbers")
+	}
+
+	// Wrap reflows long lines while keeping the gutter; scroll shifts unwrapped text.
+	longCard := NewCodeCardWithCode(theme, "LONG.LINE", "go", "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+	longCard.Rect = Rect{0, 0, 280, 260}
+	if longCard.Wrap {
+		t.Fatalf("wrap must default off")
+	}
+	if longCard.VisualRowCount() != 1 {
+		t.Fatalf("unwrapped single line must have one visual row, got %d", longCard.VisualRowCount())
+	}
+	if maxScroll := longCard.MaxScrollX(); maxScroll <= 0 {
+		t.Fatalf("long unwrapped line must expose horizontal scroll, max=%d", maxScroll)
+	}
+	longCard.SetScrollX(10000)
+	if longCard.ScrollX != longCard.MaxScrollX() {
+		t.Fatalf("scroll must clamp to MaxScrollX: got %d want %d", longCard.ScrollX, longCard.MaxScrollX())
+	}
+	longCard.SetScrollX(0)
+	scroll0 := newImage(280, 260)
+	longCard.Draw(scroll0)
+	longCard.SetScrollX(longCard.MaxScrollX())
+	scrollMax := newImage(280, 260)
+	longCard.Draw(scrollMax)
+	if diffPixels(scroll0, scrollMax) <= 20 {
+		t.Fatalf("horizontal scroll offset must change clipped code rendering")
+	}
+	longCard.ScrollX = 0
+	longCard.Wrap = true
+	wrappedRows := longCard.VisualRowCount()
+	if wrappedRows <= 1 {
+		t.Fatalf("wrapped long line must use multiple visual rows, got %d", wrappedRows)
+	}
+	longCard.SetScrollX(40)
+	if longCard.ScrollX != 0 || longCard.MaxScrollX() != 0 {
+		t.Fatalf("wrap mode must pin scroll to zero: scroll=%d max=%d", longCard.ScrollX, longCard.MaxScrollX())
+	}
+	wrap0 := newImage(280, 260)
+	longCard.Draw(wrap0)
+	if diffPixels(scroll0, wrap0) <= 20 {
+		t.Fatalf("wrap toggle must change code layout")
+	}
+	wrapCard := NewCodeCardWithCode(theme, "LONG.LINE", "go", "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+	wrapCard.Wrap = true
+	ww, wh := wrapCard.PreferredSize()
+	if ww < codePreferredWidth+inset*2 {
+		t.Fatalf("wrapped preferred width too small: %d", ww)
+	}
+	wantWrappedCodeH := minInt(codeMaxCodeHeight, maxInt(codeLineHeight, wrapCard.VisualRowCount()*codeLineHeight))
+	if wh != inset*2+codeHeaderHeight+codeTopGap+wantWrappedCodeH {
+		t.Fatalf("wrapped preferred height = %d, want %d", wh, inset*2+codeHeaderHeight+codeTopGap+wantWrappedCodeH)
+	}
+	manyLines := NewCodeCardWithCode(theme, "MANY", "text", "A\nB\nC\nD\nE\nF\nG\nH\nI\nJ\nK\nL\nM\nN\nO\nP\nQ\nR\nS\nT\nU\nV\nW\nX\nY")
+	if _, mh := manyLines.PreferredSize(); mh != inset*2+codeHeaderHeight+codeTopGap+codeMaxCodeHeight {
+		t.Fatalf("code viewport height must cap at %d, got %d", codeMaxCodeHeight, mh-inset*2-codeHeaderHeight-codeTopGap)
+	}
+
+	// Copy state, callback helper, hover/focus and disabled rendering.
+	card = NewCodeCardWithCode(theme, "PULSE.JS", "js", code)
+	w, h = card.PreferredSize()
+	card.Rect = Rect{0, 0, w, h}
+	called := 0
+	card.SetCopyAction(func() { called++ })
+	if !card.PerformCopy() || !card.Copied || called != 1 {
+		t.Fatalf("PerformCopy must set copied and invoke callback: copied=%v called=%d", card.Copied, called)
+	}
+	copiedImg := newImage(w, h)
+	card.Draw(copiedImg)
+	plainCard := NewCodeCardWithCode(theme, "PULSE.JS", "js", code)
+	plainCard.Rect = card.Rect
+	plainImg := newImage(w, h)
+	plainCard.Draw(plainImg)
+	if diffPixels(plainImg, copiedImg) <= 20 {
+		t.Fatalf("copied state must change copy pill rendering")
+	}
+	card.CopyHovered = true
+	hoverImg := newImage(w, h)
+	card.Draw(hoverImg)
+	if diffPixels(copiedImg, hoverImg) <= 10 {
+		t.Fatalf("copy hover state must change rendering")
+	}
+	card.CopyHovered = false
+	card.ResetCopied()
+	if card.Copied {
+		t.Fatalf("ResetCopied must clear copied state")
+	}
+	card.CopyFocus = true
+	focusImg := newImage(w, h)
+	card.Draw(focusImg)
+	if diffPixels(plainImg, focusImg) <= 10 {
+		t.Fatalf("copy focus state must change rendering")
+	}
+	card.CopyFocus = false
+	card.Disabled = true
+	called = 0
+	if card.PerformCopy() || called != 0 {
+		t.Fatalf("disabled code card must ignore PerformCopy")
+	}
+	disabledImg := newImage(w, h)
+	card.Draw(disabledImg)
+	if diffPixels(plainImg, disabledImg) <= 20 {
+		t.Fatalf("disabled code card must render faded")
+	}
+	if maxAlpha(disabledImg) >= 240 {
+		t.Fatalf("disabled code card must fade content, max alpha=%d", maxAlpha(disabledImg))
+	}
+
+	// ContainerOn paints glass surface, directional shadow and panel radius; no border.
+	onTheme := theme.WithContainerMode(ContainerOn)
+	onCard := NewCodeCardWithCode(onTheme, "PULSE.JS", "js", code)
+	onCard.Rect = Rect{0, 0, w, h}
+	onImg := newImage(w, h)
+	onCard.Draw(onImg)
+	marginSample := onImg.NRGBAAt(paddingX, shape.Y+shape.H/2)
+	if marginSample.A != 255 {
+		t.Fatalf("container-on code card surface must be opaque in fallback, alpha=%d", marginSample.A)
+	}
+	shadowBR := alphaOf(onImg, shape.X+shape.W-4, shape.Y+shape.H+5)
+	shadowTL := alphaOf(onImg, shape.X-6, shape.Y-6)
+	if shadowBR <= 0 || shadowBR <= shadowTL {
+		t.Fatalf("code card shadow must be outward directional: br=%d tl=%d", shadowBR, shadowTL)
+	}
+	assertNoBorder(t, onImg, shape, theme.Color(ColorBorder))
+
+	// Local container override wins over theme in both directions.
+	offMode := ContainerOff
+	onCard.SetContainerModeOverride(&offMode)
+	overriddenOff := newImage(w, h)
+	onCard.Draw(overriddenOff)
+	if a := overriddenOff.NRGBAAt(paddingX, shape.Y+shape.H/2).A; a != 0 {
+		t.Fatalf("local container off override must omit surface, alpha=%d", a)
+	}
+	onCard.SetContainerModeOverride(nil)
+	offCard := NewCodeCardWithCode(theme, "PULSE.JS", "js", code)
+	offCard.Rect = Rect{0, 0, w, h}
+	onMode := ContainerOn
+	offCard.SetContainerModeOverride(&onMode)
+	overriddenOn := newImage(w, h)
+	offCard.Draw(overriddenOn)
+	if a := overriddenOn.NRGBAAt(paddingX, shape.Y+shape.H/2).A; a != 255 {
+		t.Fatalf("local container on override must draw surface, alpha=%d", a)
+	}
+
+	// Radius mapping across default/subtle/none and local radius override.
+	rounded := NewCodeCardWithCode(onTheme, "PULSE.JS", "js", code)
+	rounded.Rect = Rect{0, 0, w, h}
+	roundedImg := newImage(w, h)
+	rounded.Draw(roundedImg)
+	subtle := RadiusModeSubtle
+	rounded.SetRadiusModeOverride(&subtle)
+	subtleImg := newImage(w, h)
+	rounded.Draw(subtleImg)
+	none := RadiusModeNone
+	rounded.SetRadiusModeOverride(&none)
+	squareImg := newImage(w, h)
+	rounded.Draw(squareImg)
+	corner := func(im *image.NRGBA) int { return alphaOf(im, shape.X+2, shape.Y+2) }
+	if !(corner(squareImg) > corner(subtleImg) && corner(subtleImg) > corner(roundedImg)) {
+		t.Fatalf("code card radius corners wrong: default=%d subtle=%d none=%d",
+			corner(roundedImg), corner(subtleImg), corner(squareImg))
+	}
+
+	// Surface/transparency overrides and reduced transparency fallback.
+	translucent := DefaultTheme().WithBackdropBlurAvailable(true).
+		WithSurfaceMode(SurfaceFrosted).WithContainerMode(ContainerOn)
+	thin := NewCodeCardWithCode(translucent, "PULSE.JS", "js", code)
+	thin.Rect = Rect{0, 0, w, h}
+	thinImg := newImage(w, h)
+	thin.Draw(thinImg)
+	baseAlpha := thinImg.NRGBAAt(paddingX, shape.Y+shape.H/2).A
+	if baseAlpha >= 255 {
+		t.Fatalf("translucent code card should be see-through, alpha=%d", baseAlpha)
+	}
+	solid := SurfaceSolid
+	thin.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(w, h)
+	thin.Draw(solidImg)
+	if a := solidImg.NRGBAAt(paddingX, shape.Y+shape.H/2).A; a != 255 {
+		t.Fatalf("solid surface override must be opaque, alpha=%d", a)
+	}
+	thin.SetSurfaceModeOverride(nil)
+	reduced := TransparencyReduced
+	thin.SetTransparencyOverride(&reduced)
+	reducedImg := newImage(w, h)
+	thin.Draw(reducedImg)
+	if a := reducedImg.NRGBAAt(paddingX, shape.Y+shape.H/2).A; a != 255 {
+		t.Fatalf("reduced transparency override must be opaque, alpha=%d", a)
+	}
+	reducedThemeCard := NewCodeCardWithCode(translucent.WithReducedTransparency(true), "PULSE.JS", "js", code)
+	reducedThemeCard.Rect = Rect{0, 0, w, h}
+	reducedThemeImg := newImage(w, h)
+	reducedThemeCard.Draw(reducedThemeImg)
+	if a := reducedThemeImg.NRGBAAt(paddingX, shape.Y+shape.H/2).A; a != 255 {
+		t.Fatalf("WithReducedTransparency must force opaque code card, alpha=%d", a)
+	}
+}
+
+func TestChartRendering(t *testing.T) {
+	theme := DefaultTheme()
+	chart := NewChart(theme, ChartLine)
+	if chart.EffectiveContainerMode() != ContainerOff {
+		t.Fatalf("chart container default must be ContainerOff")
+	}
+	if chart.Title != "TREND" || chart.SelectedIndex != -1 || chart.SeriesCount() != 0 {
+		t.Fatalf("chart defaults wrong: %+v", chart)
+	}
+	if chart.SummaryText() != "NO DATA" || chart.SelectedLabel() != "" || chart.EffectiveSelectedIndex() != -1 {
+		t.Fatalf("empty chart summary wrong: %q label=%q", chart.SummaryText(), chart.SelectedLabel())
+	}
+	if ChartTypeFromKey("area") != ChartArea || ChartTypeFromKey(" BAR ") != ChartBar ||
+		ChartTypeFromKey("sparkline") != ChartSparkline || ChartTypeFromKey("bogus") != ChartLine {
+		t.Fatalf("ChartTypeFromKey mapping wrong")
+	}
+	if ChartLine.Key() != "line" || ChartArea.Key() != "area" || ChartBar.Key() != "bar" ||
+		ChartSparkline.Key() != "sparkline" {
+		t.Fatalf("ChartType.Key mapping wrong")
+	}
+	if !ChartValueMissing(ChartMissing) || !ChartValueMissing(math.NaN()) ||
+		!ChartValueMissing(math.Inf(1)) || ChartValueMissing(1.5) {
+		t.Fatalf("ChartValueMissing predicate wrong")
+	}
+
+	labels := []string{"09:00", "09:05", "09:10", "09:15"}
+	chart.SetLabels(labels...)
+	if idx := chart.AddSeries("", 1, 2, 3, 4); idx != -1 {
+		t.Fatalf("blank series name must be rejected")
+	}
+	if idx := chart.AddSeries("SEARCH", 1, 2, 3); idx != -1 {
+		t.Fatalf("length-mismatched series must be rejected")
+	}
+	if idx := chart.AddSeries("SEARCH", 120, 132, ChartMissing, 144); idx != 0 {
+		t.Fatalf("first series index = %d, want 0", idx)
+	}
+	if idx := chart.AddSeries("SEARCH", 1, 2, 3, 4); idx != -1 {
+		t.Fatalf("duplicate series name must be rejected")
+	}
+	if idx := chart.AddSeries("AUTH", 88, 91, 95, 89); idx != 1 {
+		t.Fatalf("second series index = %d", idx)
+	}
+	if idx := chart.AddSeries("CACHE", 10, math.NaN(), 12, 14); idx != 2 {
+		t.Fatalf("third series index = %d", idx)
+	}
+	if idx := chart.AddSeries("EDGE", 1, 2, 3, math.Inf(1)); idx != 3 {
+		t.Fatalf("fourth series index = %d", idx)
+	}
+	if idx := chart.AddSeries("EXTRA", 1, 2, 3, 4); idx != -1 {
+		t.Fatalf("fifth series must be rejected (max 4)")
+	}
+	if chart.SeriesCount() != 4 {
+		t.Fatalf("series count = %d, want 4", chart.SeriesCount())
+	}
+	if v, ok := chart.ValueAt(0, 0); !ok || v != 120 {
+		t.Fatalf("ValueAt(0,0) = %v,%v", v, ok)
+	}
+	if _, ok := chart.ValueAt(0, 2); ok {
+		t.Fatalf("NaN sample must report missing")
+	}
+	if _, ok := chart.ValueAt(3, 3); ok {
+		t.Fatalf("infinite sample must report missing")
+	}
+	if _, ok := chart.ValueAt(9, 0); ok {
+		t.Fatalf("out-of-range series must report missing")
+	}
+
+	chart.SetSelectedIndex(2)
+	if chart.SelectedLabel() != "09:10" || chart.EffectiveSelectedIndex() != 2 {
+		t.Fatalf("SetSelectedIndex(2) wrong: %q", chart.SelectedLabel())
+	}
+	summary := chart.SummaryText()
+	for _, want := range []string{"09:10", "SEARCH: MISSING", "AUTH: 95", "CACHE: 12", "EDGE: 3"} {
+		if !strings.Contains(summary, want) {
+			t.Fatalf("summary %q missing %q", summary, want)
+		}
+	}
+	chart.SetSelectedIndex(3)
+	tailSummary := chart.SummaryText()
+	if !strings.Contains(tailSummary, "09:15") || !strings.Contains(tailSummary, "SEARCH: 144") ||
+		!strings.Contains(tailSummary, "EDGE: MISSING") {
+		t.Fatalf("tail summary wrong: %q", tailSummary)
+	}
+	chart.SetSelectedIndex(99)
+	if chart.SelectedIndex != 3 {
+		t.Fatalf("SetSelectedIndex must clamp: got %d", chart.SelectedIndex)
+	}
+	chart.SetSelectedIndex(-1)
+	if chart.EffectiveSelectedIndex() != 3 || chart.SelectedLabel() != "09:15" {
+		t.Fatalf("SelectedIndex -1 must select last label")
+	}
+
+	// Series visibility keeps at least one visible and updates legend/summary.
+	if !chart.ToggleSeries(0) || !chart.IsSeriesHidden(0) {
+		t.Fatalf("ToggleSeries(0) failed")
+	}
+	hiddenSummary := chart.SummaryText()
+	if strings.Contains(hiddenSummary, "SEARCH") || !strings.Contains(hiddenSummary, "AUTH") {
+		t.Fatalf("hidden series must leave summary: %q", hiddenSummary)
+	}
+	if chart.SetSeriesHidden(9, true) {
+		t.Fatalf("out-of-range series hide must fail")
+	}
+	chart.SetSeriesHidden(0, false)
+	chart.SetSeriesHidden(1, true)
+	chart.SetSeriesHidden(2, true)
+	chart.SetSeriesHidden(0, true)
+	if chart.SetSeriesHidden(3, true) {
+		t.Fatalf("last visible series must not be hidden")
+	}
+	chart.Hidden = nil
+	if chart.IsSeriesHidden(0) {
+		t.Fatalf("nil hidden slice must mean visible")
+	}
+
+	// Preferred size formulas for line vs sparkline and legend presence.
+	inset := CardChrome + theme.Density.CardPadding()
+	chart.Title = "LATENCY"
+	chart.Unit = "MS"
+	w, h := chart.PreferredSize()
+	wantH := inset*2 + RoleBody.LineHeight() + chartLegendTopGap + RoleCaption.LineHeight() +
+		chartFrameGap + chartPlotHeight + chartTimesGap + RoleCaption.LineHeight() +
+		chartSummaryGap + RoleControl.LineHeight()
+	if w != chartPreferredWidth+inset*2 || h != wantH {
+		t.Fatalf("line chart preferred size = %dx%d, want %dx%d", w, h, chartPreferredWidth+inset*2, wantH)
+	}
+	single := NewChart(theme, ChartSparkline)
+	single.Title = "LATENCY"
+	single.SetLabels("A", "B", "C")
+	single.AddSeries("P95", 10, 20, 15)
+	sw, sh := single.PreferredSize()
+	wantSparkH := inset*2 + RoleBody.LineHeight() + chartSparklineFrameGap + chartSparklinePlotHeight +
+		chartSummaryGap + RoleControl.LineHeight()
+	if sw != chartPreferredWidth+inset*2 || sh != wantSparkH {
+		t.Fatalf("sparkline preferred size = %dx%d, want %dx%d", sw, sh, chartPreferredWidth+inset*2, wantSparkH)
+	}
+	if sh >= h {
+		t.Fatalf("sparkline must be shorter than a line chart: spark=%d line=%d", sh, h)
+	}
+	twoSeries := NewChart(theme, ChartLine)
+	twoSeries.SetLabels("A", "B")
+	twoSeries.AddSeries("ONE", 1, 2)
+	if _, twoH := twoSeries.PreferredSize(); twoH >= h-10 {
+		t.Fatalf("chart legend space expected for multi-series, got %d vs %d", twoH, h)
+	}
+
+	// Draw line chart container-off: no surface, series colours, legend and summary text.
+	chart.Hidden = nil
+	chart.SelectedIndex = 1
+	chart.Rect = Rect{0, 0, w, h}
+	lineImg := newImage(w, h)
+	chart.Draw(lineImg)
+	shape := (Rect{0, 0, w, h}).Inset(CardChrome)
+	paddingX := shape.X + (inset-CardChrome)/2
+	if a := lineImg.NRGBAAt(paddingX, shape.Y+shape.H/2).A; a != 0 {
+		t.Fatalf("container-off chart must omit card surface, alpha=%d", a)
+	}
+	dataRoles := []ColorRole{ColorDataBlue, ColorDataRose, ColorDataTeal, ColorDataSlate}
+	for i, role := range dataRoles {
+		if countNear(lineImg, theme.Color(role), 45, 100) <= 0 {
+			t.Fatalf("chart series %d colour missing", i)
+		}
+	}
+	if countNear(lineImg, theme.Color(ColorText), 40, 64) <= 5 ||
+		countNear(lineImg, theme.Color(ColorMuted), 10, 64) <= 5 {
+		t.Fatalf("chart must draw title/axis/legend/summary text")
+	}
+
+	// Hiding a series changes rendering and selection changes the summary.
+	chart.SetSeriesHidden(1, true)
+	hiddenImg := newImage(w, h)
+	chart.Draw(hiddenImg)
+	if diffPixels(lineImg, hiddenImg) <= 20 {
+		t.Fatalf("hiding series must change rendering")
+	}
+	chart.SetSeriesHidden(1, false)
+	chart.SelectedIndex = 0
+	selectedImg := newImage(w, h)
+	chart.Draw(selectedImg)
+	if diffPixels(lineImg, selectedImg) <= 5 {
+		t.Fatalf("changing selected label must change summary rendering")
+	}
+
+	// Missing NaN breaks the line; continuous line has more trace pixels.
+	broken := NewChart(theme, ChartLine)
+	broken.Title = "GAP"
+	broken.SetLabels("A", "B", "C")
+	broken.AddSeries("SERIES", 100, ChartMissing, 100)
+	broken.Rect = Rect{0, 0, 360, 360}
+	brokenImg := newImage(360, 360)
+	broken.Draw(brokenImg)
+	continuous := NewChart(theme, ChartLine)
+	continuous.Title = "GAP"
+	continuous.SetLabels("A", "B", "C")
+	continuous.AddSeries("SERIES", 100, 100, 100)
+	continuous.Rect = broken.Rect
+	continuousImg := newImage(360, 360)
+	continuous.Draw(continuousImg)
+	brokenCount := countNear(brokenImg, theme.Color(ColorDataBlue), 45, 100)
+	continuousCount := countNear(continuousImg, theme.Color(ColorDataBlue), 45, 100)
+	if brokenCount <= 0 || brokenCount >= continuousCount {
+		t.Fatalf("NaN must break the trace: broken=%d continuous=%d", brokenCount, continuousCount)
+	}
+	broken.SetSelectedIndex(1)
+	if !strings.Contains(broken.SummaryText(), "MISSING") {
+		t.Fatalf("missing sample summary wrong: %q", broken.SummaryText())
+	}
+
+	// Chart types: area adds fill, bar changes plot, sparkline drops axis/times.
+	typeChart := NewChart(theme, ChartLine)
+	typeChart.Title = "TYPES"
+	typeChart.SetLabels("A", "B", "C", "D")
+	typeChart.AddSeries("ONE", 40, 80, 30, 90)
+	typeChart.AddSeries("TWO", 20, 50, 60, 35)
+	typeChart.Rect = Rect{0, 0, 420, 400}
+	typeLine := newImage(420, 400)
+	typeChart.Draw(typeLine)
+	typeChart.Type = ChartArea
+	typeArea := newImage(420, 400)
+	typeChart.Draw(typeArea)
+	if diffPixels(typeLine, typeArea) <= 20 {
+		t.Fatalf("area chart must add fill over line chart")
+	}
+	if countNear(typeArea, theme.Color(ColorDataBlue), 45, 20) <= countNear(typeLine, theme.Color(ColorDataBlue), 45, 20) {
+		t.Fatalf("area fill must not reduce series pixels")
+	}
+	typeChart.Type = ChartBar
+	typeBar := newImage(420, 400)
+	typeChart.Draw(typeBar)
+	if diffPixels(typeLine, typeBar) <= 50 {
+		t.Fatalf("bar chart must differ from line chart")
+	}
+	if countNear(typeBar, theme.Color(ColorDataBlue), 45, 100) <= countNear(typeLine, theme.Color(ColorDataBlue), 45, 100) {
+		t.Fatalf("bar chart should paint wider series bars")
+	}
+	typeChart.Type = ChartSparkline
+	typeSpark := newImage(420, 400)
+	typeChart.Draw(typeSpark)
+	if diffPixels(typeLine, typeSpark) <= 20 {
+		t.Fatalf("sparkline must differ from line chart")
+	}
+
+	// Empty/all-missing data still draws title and NO DATA state.
+	empty := NewChart(theme, ChartLine)
+	empty.SetLabels("A", "B")
+	empty.AddSeries("SERIES", ChartMissing, math.Inf(1))
+	empty.Rect = Rect{0, 0, 360, 320}
+	emptyImg := newImage(360, 320)
+	empty.Draw(emptyImg)
+	if empty.SummaryText() != "NO DATA" {
+		t.Fatalf("all-missing summary = %q", empty.SummaryText())
+	}
+	if countNear(emptyImg, theme.Color(ColorMuted), 10, 64) <= 3 {
+		t.Fatalf("empty chart must draw NO DATA text")
+	}
+	zero := NewChart(theme, ChartLine)
+	zero.Draw(newImage(10, 10))
+	if zero.Rect.W == 0 || zero.Rect.H == 0 {
+		t.Fatalf("chart Draw must allocate PreferredSize when Rect is empty")
+	}
+
+	// ContainerOn surface, directional shadow, radius, overrides and reduced fallback.
+	onTheme := theme.WithContainerMode(ContainerOn)
+	onChart := NewChart(onTheme, ChartLine)
+	onChart.Title = "LATENCY"
+	onChart.SetLabels(labels...)
+	onChart.AddSeries("SEARCH", 120, 132, 140, 144)
+	onChart.AddSeries("AUTH", 88, 91, 95, 89)
+	onChart.Rect = Rect{0, 0, w, h}
+	onImg := newImage(w, h)
+	onChart.Draw(onImg)
+	if a := onImg.NRGBAAt(paddingX, shape.Y+shape.H/2).A; a != 255 {
+		t.Fatalf("container-on chart surface must be opaque in fallback, alpha=%d", a)
+	}
+	shadowBR := alphaOf(onImg, shape.X+shape.W-4, shape.Y+shape.H+5)
+	shadowTL := alphaOf(onImg, shape.X-6, shape.Y-6)
+	if shadowBR <= 0 || shadowBR <= shadowTL {
+		t.Fatalf("chart shadow must be outward directional: br=%d tl=%d", shadowBR, shadowTL)
+	}
+	assertNoBorder(t, onImg, shape, theme.Color(ColorBorder))
+
+	offMode := ContainerOff
+	onChart.SetContainerModeOverride(&offMode)
+	offImg := newImage(w, h)
+	onChart.Draw(offImg)
+	if a := offImg.NRGBAAt(paddingX, shape.Y+shape.H/2).A; a != 0 {
+		t.Fatalf("local container off override must omit chart surface, alpha=%d", a)
+	}
+	onChart.SetContainerModeOverride(nil)
+
+	rounded := NewChart(onTheme, ChartLine)
+	rounded.SetLabels("A", "B")
+	rounded.AddSeries("S", 1, 2)
+	rounded.Rect = Rect{0, 0, 420, 360}
+	rShape := (Rect{0, 0, 420, 360}).Inset(CardChrome)
+	roundedImg := newImage(420, 360)
+	rounded.Draw(roundedImg)
+	subtle := RadiusModeSubtle
+	rounded.SetRadiusModeOverride(&subtle)
+	subtleImg := newImage(420, 360)
+	rounded.Draw(subtleImg)
+	none := RadiusModeNone
+	rounded.SetRadiusModeOverride(&none)
+	squareImg := newImage(420, 360)
+	rounded.Draw(squareImg)
+	corner := func(im *image.NRGBA) int { return alphaOf(im, rShape.X+2, rShape.Y+2) }
+	if !(corner(squareImg) > corner(subtleImg) && corner(subtleImg) > corner(roundedImg)) {
+		t.Fatalf("chart radius corners wrong: default=%d subtle=%d none=%d",
+			corner(roundedImg), corner(subtleImg), corner(squareImg))
+	}
+
+	translucent := DefaultTheme().WithBackdropBlurAvailable(true).
+		WithSurfaceMode(SurfaceFrosted).WithContainerMode(ContainerOn)
+	thin := NewChart(translucent, ChartLine)
+	thin.Title = "LATENCY"
+	thin.SetLabels("A", "B")
+	thin.AddSeries("S", 1, 2)
+	thin.Rect = Rect{0, 0, 420, 360}
+	thinShape := (Rect{0, 0, 420, 360}).Inset(CardChrome)
+	thinPaddingX := thinShape.X + (inset-CardChrome)/2
+	thinImg := newImage(420, 360)
+	thin.Draw(thinImg)
+	baseAlpha := thinImg.NRGBAAt(thinPaddingX, thinShape.Y+thinShape.H/2).A
+	if baseAlpha >= 255 {
+		t.Fatalf("translucent chart should be see-through, alpha=%d", baseAlpha)
+	}
+	solid := SurfaceSolid
+	thin.SetSurfaceModeOverride(&solid)
+	solidImg := newImage(420, 360)
+	thin.Draw(solidImg)
+	if a := solidImg.NRGBAAt(thinPaddingX, thinShape.Y+thinShape.H/2).A; a != 255 {
+		t.Fatalf("chart solid surface override must be opaque, alpha=%d", a)
+	}
+	thin.SetSurfaceModeOverride(nil)
+	reduced := TransparencyReduced
+	thin.SetTransparencyOverride(&reduced)
+	reducedImg := newImage(420, 360)
+	thin.Draw(reducedImg)
+	if a := reducedImg.NRGBAAt(thinPaddingX, thinShape.Y+thinShape.H/2).A; a != 255 {
+		t.Fatalf("chart reduced transparency override must be opaque, alpha=%d", a)
+	}
+	reducedTheme := NewChart(translucent.WithReducedTransparency(true), ChartLine)
+	reducedTheme.Title = "LATENCY"
+	reducedTheme.SetLabels("A", "B")
+	reducedTheme.AddSeries("S", 1, 2)
+	reducedTheme.Rect = Rect{0, 0, 420, 360}
+	reducedThemeImg := newImage(420, 360)
+	reducedTheme.Draw(reducedThemeImg)
+	if a := reducedThemeImg.NRGBAAt(thinPaddingX, thinShape.Y+thinShape.H/2).A; a != 255 {
+		t.Fatalf("WithReducedTransparency must force opaque chart, alpha=%d", a)
 	}
 }
