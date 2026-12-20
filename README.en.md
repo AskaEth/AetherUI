@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · English
 
-**Design language v0.1.0 · Web component library v0.1.2 · JVM 0.1.0 · Go 0.1.0**
+**Design language v0.1.0 · Web component library v0.1.2_b · JVM 0.1.0 · Go 0.1.0**
 
 **Aether Mist** uses softly tinted frosted glass as the default surface for most components. Soft blue and pink light from the sides of a near-white canvas shows through the glass. Diffuse light from the upper left and soft outer shadows give depth without inset shadows or hard borders, across all states. The first Web release ships native HTML, CSS and JavaScript components you can copy into your project. Cross-platform deliveries additionally include the JVM / Java Swing and Go standard-library zero-dependency packages listed in the repository table below.
 
@@ -26,7 +26,7 @@ Open the [Chinese component quickstart](showcase/quickstart.html) or the [Englis
 
 Copy `aether.css` and `aether.js` from [platforms/web/dist](platforms/web/dist/) into a new folder. Save the code below as `demo.html` in that same folder. Double-click the file and select “View details”.
 
-You can also install the same Web runtime from npm: `npm install @askaeth/aether-ui@0.1.2`. In bundler-based projects, import the styles and script directly:
+You can also install the same Web runtime from npm: `npm install @askaeth/aether-ui@0.1.2_b`. In bundler-based projects, import the styles and script directly:
 
 ```js
 import '@askaeth/aether-ui/aether.css';
@@ -34,7 +34,7 @@ import '@askaeth/aether-ui/aether-palettes.css';
 import '@askaeth/aether-ui/aether.js';
 ```
 
-Or copy the static files from `node_modules/@askaeth/aether-ui/dist/` into your page folder and reference them with relative paths. The npm package and the static release package are two distribution channels of the same Web platform: they share the `platforms/web/dist/` runtime files and stay on the same version (`web/v0.1.2`). Release packages distribute only the component runtime, usage instructions (`README.md`, `COMPONENTS.md`), `LICENSE` and `NOTICE`; every CSS/JS file under `dist/` starts with a preserved SPDX copyright header (`Aether UI · Web 0.1.2` / `Copyright 2026 AskaEth` / `Apache-2.0`). Showcase pages, examples and quickstarts are not included. Copied files still work directly over `file://`. See the [Web distribution guide](platforms/web/README.md) and [component catalog](platforms/web/COMPONENTS.md) for details.
+Or copy the static files from `node_modules/@askaeth/aether-ui/dist/` into your page folder and reference them with relative paths. The npm package and the static release package are two distribution channels of the same Web platform: they share the `platforms/web/dist/` runtime files and stay on the same version (`web/v0.1.2_b`). Release packages distribute only the component runtime, usage instructions (`README.md`, `COMPONENTS.md`), `LICENSE` and `NOTICE`; every CSS/JS file under `dist/` starts with a preserved SPDX copyright header (`Aether UI · Web 0.1.2_b` / `Copyright 2026 AskaEth` / `Apache-2.0`). Showcase pages, examples and quickstarts are not included. Copied files still work directly over `file://`. See the [Web distribution guide](platforms/web/README.md) and [component catalog](platforms/web/COMPONENTS.md) for details.
 
 ```html
 <!doctype html>
@@ -123,10 +123,10 @@ Open the [English offline quickstart](showcase/quickstart.en.html) or [Chinese q
 | [docs/design-language.md](docs/design-language.md) | Visual brand and composition, Pure / Mist / Prism, material selection and fallbacks |
 | [docs/components.md](docs/components.md) | Component usage, interaction states, keyboard behavior and accessibility |
 | [docs/architecture.md](docs/architecture.md) | Native mappings, verification, independent releases, first-version approval and read-only Studio notes |
-| [docs/release-web-v0.1.2.md](docs/release-web-v0.1.2.md) | Web v0.1.2 release notes: version mapping, changes, fixes, known limitations, verification summary and package contents |
+| [docs/release-web-v0.1.2_b.md](docs/release-web-v0.1.2_b.md) | Web v0.1.2_b release notes: version mapping, changes, fixes, known limitations, verification summary and package contents |
 | [docs/verification-web-v0.1.0.md](docs/verification-web-v0.1.0.md) | Per-item Web v0.1.0 first-version gate verification results, environment and open confirmations (historical first-version record) |
 | [platforms/web/dist/](platforms/web/dist/) | Static runtime of the first reference implementation: `aether.css`, `aether.js`, `aether-tokens.css`, `aether-palettes.css` and the generic `media/` components (all with SPDX copyright headers); release packages take only the runtime, [component catalog](platforms/web/COMPONENTS.md), usage instructions, license and [NOTICE](NOTICE) |
-| [platforms/web/README.md](platforms/web/README.md) | Web distribution `@askaeth/aether-ui@0.1.2`: install, load order and static-copy usage; shares runtime files with the static release package |
+| [platforms/web/README.md](platforms/web/README.md) | Web distribution `@askaeth/aether-ui@0.1.2_b`: install, load order and static-copy usage; shares runtime files with the static release package |
 | [platforms/web/COMPONENTS.md](platforms/web/COMPONENTS.md) | Shipped component catalog: generic names, demand aliases, CSS classes, `Aether.*` / `Aether.media` APIs and minimal usage |
 | [platforms/jvm/README.md](platforms/jvm/README.md) | JVM / Java Swing package guide (0.1.0): `aether.ui` source package, token mapping, base and interactive controls (text field, text area, select, checkbox, radio, slider, progress, alert, tabs, dialog, toast), headless verification (1471 checks) and known differences |
 | [platforms/go/README.md](platforms/go/README.md) | Go standard-library zero-dependency package guide (0.1.0): module `github.com/AskaEth/AetherUI/platforms/go`, package `aetherui`, tokens/palettes/theme, surface resolution, `image/draw` rendering core and controls, `go vet` / `go test` verification and known limitations (no event loop or animation timers, ASCII-only bitmap font, no real blur) |
@@ -134,7 +134,7 @@ Open the [English offline quickstart](showcase/quickstart.en.html) or [Chinese q
 | [studio/README.md](studio/README.md) | [Aether Studio read-only version](studio/index.html) guide: how to open it, four views, view controls and read-only boundaries |
 | [showcase/](showcase/) | Offline showcase, component gallery, palette preview, example pages and [Chinese/English quickstarts](showcase/quickstart.html) for GitHub Pages and composition checks; not included in release packages |
 
-The gallery, examples and detailed specifications are in Chinese. One monorepo holds the shared design language. Each platform implements, tests and releases its own library and declares the design language version it targets. Current deliveries are Web v0.1.2, the JVM / Java Swing package v0.1.0, the Go standard-library zero-dependency package v0.1.0, the Aether Studio read-only version and the token-check alignment tool (1247 checks passing across Web / JVM / Go); Apple, Android, Windows, Flutter and other platforms remain planned. Explicit user approval of the first Web version is still pending; Studio editing, export and platform previews are future work.
+The gallery, examples and detailed specifications are in Chinese. One monorepo holds the shared design language. Each platform implements, tests and releases its own library and declares the design language version it targets. Current deliveries are Web v0.1.2_b, the JVM / Java Swing package v0.1.0, the Go standard-library zero-dependency package v0.1.0, the Aether Studio read-only version and the token-check alignment tool (1247 checks passing across Web / JVM / Go); Apple, Android, Windows, Flutter and other platforms remain planned. Explicit user approval of the first Web version is still pending; Studio editing, export and platform previews are future work.
 
 ## License
 

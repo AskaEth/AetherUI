@@ -2,7 +2,7 @@
 
 **跨平台设计原则、共享语义契约与各端映射边界以[《Aether 跨平台设计基础》](cross-platform-design-foundation.md)为权威基线；**本页补充仓库目录、工程交付、版本和首版流程，不以 Web 的 CSS/DOM API 定义跨平台规范。
 
-**版本对应关系：Aether 设计语言 v0.1.0 → Aether Web v0.1.2、JVM 0.1.0、Go 0.1.0、tools 0.1.0。** 一个仓库维护共享决策；各平台选择原生工具链、验证方式、版本号和发布时间。Web 是第一个可运行的参考实现。
+**版本对应关系：Aether 设计语言 v0.1.0 → Aether Web v0.1.2_b、JVM 0.1.0、Go 0.1.0、tools 0.1.0。** 一个仓库维护共享决策；各平台选择原生工具链、验证方式、版本号和发布时间。Web 是第一个可运行的参考实现。
 
 ## 文件与依赖方向
 
@@ -10,8 +10,8 @@
 | --- | --- | --- |
 | [foundations/tokens.json](../foundations/tokens.json) | 可转换的语义设计值及语言版本 | 各平台适配者、设计评审 |
 | [设计语言](design-language.md) / [组件行为](components.md) | 用量、组合、状态、可访问性和退化策略 | 设计与开发共同维护 |
-| [platforms/web/dist/](../platforms/web/dist/) | 手写静态分发文件：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css` 与 `media/` 通用媒体组件；所有 CSS/JS 文件顶部带保留式 SPDX 版权头（`Aether UI · Web 0.1.2` / `Copyright 2026 AskaEth` / `Apache-2.0`） | Web 页面直接引用、发行包与 npm 包 |
-| [platforms/web/package.json](../platforms/web/package.json)、[platforms/web/README.md](../platforms/web/README.md) 与 [platforms/web/COMPONENTS.md](../platforms/web/COMPONENTS.md) | 发行包封装、使用说明与组件目录（`@askaeth/aether-ui@0.1.2`）；复用 `platforms/web/dist/` 运行时文件，不另设实现；[NOTICE](../platforms/web/NOTICE) 与根 [NOTICE](../NOTICE) 内容一致 | npm 接入者、发布维护者 |
+| [platforms/web/dist/](../platforms/web/dist/) | 手写静态分发文件：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css` 与 `media/` 通用媒体组件；所有 CSS/JS 文件顶部带保留式 SPDX 版权头（`Aether UI · Web 0.1.2_b` / `Copyright 2026 AskaEth` / `Apache-2.0`） | Web 页面直接引用、发行包与 npm 包 |
+| [platforms/web/package.json](../platforms/web/package.json)、[platforms/web/README.md](../platforms/web/README.md) 与 [platforms/web/COMPONENTS.md](../platforms/web/COMPONENTS.md) | 发行包封装、使用说明与组件目录（`@askaeth/aether-ui@0.1.2_b`）；复用 `platforms/web/dist/` 运行时文件，不另设实现；[NOTICE](../platforms/web/NOTICE) 与根 [NOTICE](../NOTICE) 内容一致 | npm 接入者、发布维护者 |
 | [platforms/jvm/](../platforms/jvm/) | Java Swing 包源码：`aether.ui` 包（token、表面合成与绘制、卡片/按钮/徽标/开关/标签、单行输入框、多行文本域、下拉选择器、复选框、单选/互斥组、滑块、进度条、提示条、标签页、模态对话框叠层与轻提示队列）、示例与无头验证程序，零外部依赖；Java 源文件顶部带统一 SPDX 版权头（`Aether UI · JVM 0.1.0` / `Copyright 2026 AskaEth` / `Apache-2.0`）；headless 验证 1471 项；详见 [说明](../platforms/jvm/README.md) | JVM 应用接入者、平台验证 |
 | [platforms/go/](../platforms/go/) | Go 1.27 标准库零外部依赖包：模块 `github.com/AskaEth/AetherUI/platforms/go`，包 `aetherui`，提供 token/色卡/主题、表面解析、基于 `image/draw` 的绘制核心与控件（卡片、按钮、徽标、开关、标签、复选框、单选/互斥组、滑块、进度条、提示条、标签页）、`cmd/showcase` PNG 导出示例及 `tokens_test.go` / `render_test.go`；`go vet ./...` 与 `go test ./...` 通过，详见 [说明](../platforms/go/README.md) | Go 应用接入者、平台验证 |
 | [tools/token-check/](../tools/token-check/) | Python 3 标准库零外部依赖只读令牌对齐校验脚本 `check.py`：读取 `foundations/tokens.json` 校验 Web / JVM / Go，当前共 1247 项通过（Web 474、JVM 323、Go 450）；动态发现 `platforms/` 目录，未实现校验器的平台跳过并报告；详见 [说明](../tools/token-check/README.md) | 发布前校验、CI 接入 |
@@ -22,7 +22,7 @@
 | [showcase/examples/](../showcase/examples/)（包括 [music-streaming](../showcase/examples/music-streaming/index.html)） | 使用公共库的独立产品场景；所有 Web 页面继续共用 `platforms/web/dist/` | 组合验证与应用参考 |
 | [根入口](../index.html)（样式 [showcase/home.css](../showcase/home.css)）和 [README](../README.md) | 产品首页：品牌与柔彩磨砂主视觉、核心能力概览（表面、色卡、圆角、跨平台状态、组件概览）；链接展示中心、Aether Studio、快速上手、柔彩色卡、示例场景与 GitHub 入口；README 提供离线接入说明 | 首次使用者 |
 | [Web 0.1.0 验证记录](verification-web-v0.1.0.md) | 记录 Web v0.1.0 首版门槛逐项验证的日期、环境、结论与待确认事项（历史首版记录） | 评审、发布与接入者 |
-| [Web 0.1.2 发布说明](release-web-v0.1.2.md) | Web v0.1.2 版本对应、变更、修复、已知限制、验证摘要与发行包内容 | 评审、发布与接入者 |
+| [Web 0.1.2_b 发布说明](release-web-v0.1.2_b.md) | Web v0.1.2_b 版本对应、变更、修复、已知限制、验证摘要与发行包内容 | 评审、发布与接入者 |
 
 ## 源码仓库与发行包边界
 
@@ -47,7 +47,7 @@
 
 | 平台 / 语言 | 原生映射与交付示例 | 平台专项验证 |
 | --- | --- | --- |
-| Web / HTML、CSS、JS | CSS px 与可缩放字号、原生 `button` / `dialog` / `details`，分发静态文件与 npm 包 `@askaeth/aether-ui@0.1.2` | Chrome 断网双击、键盘与读屏、缩放、强制颜色、无背景模糊 |
+| Web / HTML、CSS、JS | CSS px 与可缩放字号、原生 `button` / `dialog` / `details`，分发静态文件与 npm 包 `@askaeth/aether-ui@0.1.2_b` | Chrome 断网双击、键盘与读屏、缩放、强制颜色、无背景模糊 |
 | JVM / Java | JDK 17、Swing 零外部依赖；`platforms/jvm/` 源码包提供 `aether.ui` 的 token、表面合成与卡片/按钮/徽标/开关/标签、输入框/文本域/选择器、复选框/单选/滑块/进度条/提示条/标签页、模态对话框叠层与轻提示 | headless `BufferedImage` 渲染验证（1471 项）与 token 对齐；无真实背景模糊、字体缩放、完整无障碍探测及对话框/Toast 宿主承载等已知差异见 [platforms/jvm/README.md](../platforms/jvm/README.md) |
 | Go / Go 1.27 标准库 | 零外部依赖模块 `github.com/AskaEth/AetherUI/platforms/go`（包 `aetherui`）：token/色卡/主题、`ResolveSurface` 表面解析、`image/draw` 玻璃绘制核心与控件（卡片/按钮/徽标/开关/标签/复选框/单选/滑块/进度条/提示条/标签页），另有 `cmd/showcase` PNG 导出示例 | `go vet ./...` 与 `go test ./...`（`tokens.json` 逐项校验与渲染断言）；无事件循环与动画计时器、位图字体仅 ASCII、无真实背景模糊等已知限制见 [platforms/go/README.md](../platforms/go/README.md) |
 | Apple / Swift | SwiftUI `Color`、点、动态字体、`Button` / `Toggle` / `sheet`，Swift Package | VoiceOver、动态字体、减少透明度、键盘焦点、安全区 |
@@ -61,9 +61,9 @@
 
 ## 独立版本与发布
 
-- 共享语言与各平台分别使用 `主.次.修订` 版本号。当前版本：设计语言 `0.1.0`、Web `0.1.2`、JVM `0.1.0`、Go `0.1.0`、tools `0.1.0`；仓库已打标签 `language/v0.1.0`、`web/v0.1.2`，标签按交付单元区分。每次平台发布明确记录平台版本、对应设计语言版本、变更、支持环境、已知差异与迁移步骤。
+- 共享语言与各平台分别使用 `主.次.修订` 版本号。当前版本：设计语言 `0.1.0`、Web `0.1.2_b`、JVM `0.1.0`、Go `0.1.0`、tools `0.1.0`；仓库已打标签 `language/v0.1.0`、`web/v0.1.2_b`，标签按交付单元区分。每次平台发布明确记录平台版本、对应设计语言版本、变更、支持环境、已知差异与迁移步骤。
 - 语义不变的修复升修订号；新增兼容角色或组件升次版本。删除、重命名、改变含义或默认行为需给出旧新对照与迁移期，稳定版升主版本；在 `0.x` 阶段至少升次版本并标明破坏性变更。
-- 共享变更先审查规范和 token，再列出受影响平台，各端按自己的计划采纳。未升级的平台继续声明原有语言版本。比如只修复 Web 菜单定位可发布 `web/v0.1.2`，仍对应 `language/v0.1.0`，其他端无需跟发。
+- 共享变更先审查规范和 token，再列出受影响平台，各端按自己的计划采纳。未升级的平台继续声明原有语言版本。比如只修复 Web 菜单定位可发布 `web/v0.1.2_b`，仍对应 `language/v0.1.0`，其他端无需跟发。
 - 发包前从对应版本检查独立接入、回归结果与[许可证](../LICENSE)。Web 发行包仅原样交付 `platforms/web/dist/` 运行时文件（含 `media/`，文件顶部保留 SPDX 版权头）、使用说明（`README.md`、`COMPONENTS.md`）、`LICENSE`、`NOTICE` 与版本说明，不包含 `showcase/` 展示、快速上手页与示例；若另行分发完整源码仓库预览，则保留展示和示例的目录关系。回退时整套恢复上一已验证版本，避免混用不同版本的 CSS 与脚本。JVM 与 Go 目前以仓库源码包交付与验证：JVM 使用 JDK 17 `javac` 直接编译，未提供 JAR/Maven/Gradle 构建产物；Go 使用模块 `github.com/AskaEth/AetherUI/platforms/go`（`go 1.27`，仅标准库）。
 
 ## Web 首版确认门槛
@@ -76,12 +76,12 @@
 - [x] 对照 Pure / Mist / Prism 场景确认品牌构图、主色、高光、材质边界、留白、字级与状态反馈，复测实际合成色对比度。
 - [ ] 核对语言版本、Web 版本、共享值、组件文档和双语接入示例；把实物与待定差异交给用户，**取得首版明确确认**。文档与共享值核对通过；首版明确用户确认待完成。
 
-验证环境与逐项结论见[Web 0.1.0 首版确认验证记录](verification-web-v0.1.0.md)（历史首版记录）；Web v0.1.2 的发布说明见[Web 0.1.2 发布说明](release-web-v0.1.2.md)。
+验证环境与逐项结论见[Web 0.1.0 首版确认验证记录](verification-web-v0.1.0.md)（历史首版记录）；Web v0.1.2_b 的发布说明见[Web 0.1.2_b 发布说明](release-web-v0.1.2_b.md)。
 
 ## Aether Studio · 只读版
 
 已交付[只读版 Aether Studio](../studio/index.html)（[使用说明](../studio/README.md)）：纯静态文件，可直接用浏览器通过 `file://` 打开，无需服务器、Node.js、构建步骤或网络，也没有 CDN、模块加载或 `fetch` 依赖。Studio 是独立的查看器，不进入任何平台运行时依赖，也不随 Web、JVM 或 Go 发行包分发。
 
-- **四个视图**：概览（版本对应、平台状态、默认值、独立外观控制轴与只读边界）、令牌（颜色、色卡、材质、表面模式与嵌套/回退、透明度、圆角、密度、排版、间距与动效）、平台映射（Web v0.1.2 映射与验证；Apple / Android / Windows / Flutter 标注规划中；JVM 与 Go 尚未纳入 Studio 视图，以各平台 README 为准）、差异与边界（共享语义与平台适配层、局部覆盖优先级、未实现平台边界、无障碍与降级差异、Spatial 与折射实验边界）。
+- **四个视图**：概览（版本对应、平台状态、默认值、独立外观控制轴与只读边界）、令牌（颜色、色卡、材质、表面模式与嵌套/回退、透明度、圆角、密度、排版、间距与动效）、平台映射（Web v0.1.2_b 映射与验证；Apple / Android / Windows / Flutter 标注规划中；JVM 与 Go 尚未纳入 Studio 视图，以各平台 README 为准）、差异与边界（共享语义与平台适配层、局部覆盖优先级、未实现平台边界、无障碍与降级差异、Spatial 与折射实验边界）。
 - **查看状态**：顶部预览控制与色卡预览只改变根级 `data-ae-*` 查看状态，映射到 Aether Web 支持的属性；数据来自 `studio/studio-tokens.js` 的只读快照，不修改 `foundations/tokens.json`。
 - **只读边界**：不提供编辑、对比度编辑、导出或 token 转换。编辑、导出与平台预览仍属后续规划，需在 Web 首版明确用户确认后按共享规范评审推进；变更通过评审后进入共享层，各端仍走各自发布流程。Studio 与各平台运行时保持独立。
