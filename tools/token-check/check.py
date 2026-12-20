@@ -8,6 +8,7 @@
 """
 
 import argparse
+import ast
 import json
 import re
 import sys
@@ -22,6 +23,8 @@ JVM_TOKENS_REL = "platforms/jvm/src/main/java/aether/ui/token/Tokens.java"
 JVM_PALETTES_REL = "platforms/jvm/src/main/java/aether/ui/token/PaletteValues.java"
 GO_TOKENS_REL = "platforms/go/tokens.go"
 GO_PALETTES_REL = "platforms/go/palette_data.go"
+PYTHON_TOKENS_REL = "platforms/python/aether_ui/tokens.py"
+PYTHON_THEME_REL = "platforms/python/aether_ui/theme.py"
 
 
 def camel_to_kebab(name):
@@ -2750,6 +2753,1348 @@ def check_go(root, tokens, platform):
 
 
 # ---------------------------------------------------------------------------
+# Python 平台校验（基于 ast 静态解析，不执行被校验代码）
+# ---------------------------------------------------------------------------
+
+MISSING = object()
+
+PY_SURFACE_INFO_FIELDS = (
+    "key",
+    "label_zh",
+    "label_en",
+    "blur",
+    "light_opacity",
+    "dark_opacity",
+    "action_opacity",
+    "status_opacity",
+    "layer_opacity_step",
+    "light_hover",
+    "dark_hover",
+)
+PY_TRANSPARENCY_INFO_FIELDS = (
+    "key",
+    "label_zh",
+    "label_en",
+    "soft",
+    "frosted",
+    "glass",
+    "action",
+    "status",
+    "track",
+    "table_head",
+    "table_row",
+    "table_hover",
+    "wash_start",
+    "wash_middle",
+    "wash_end",
+    "dialog_backdrop",
+)
+PY_DENSITY_INFO_FIELDS = ("key", "control_height", "card_padding")
+PY_TYPOGRAPHY_INFO_FIELDS = ("key", "size", "line_height", "weight")
+
+
+def py_module_index(tree):
+    consts = {}
+    classes = {}
+    funcs = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    consts[target.id] = node.value
+        elif isinstance(node, ast.AnnAssign):
+            if isinstance(node.target, ast.Name) and node.value is not None:
+                consts[node.target.id] = node.value
+        elif isinstance(node, ast.ClassDef):
+            classes[node.name] = node
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            funcs[node.name] = node
+    return {"consts": consts, "classes": classes, "funcs": funcs}
+
+
+def py_value(node, module, depth=0):
+    if node is None or depth > 20:
+        return MISSING
+    if isinstance(node, ast.Constant):
+        return node.value
+    if isinstance(node, ast.Name):
+        expr = module["consts"].get(node.id)
+        if expr is None:
+            return MISSING
+        return py_value(expr, module, depth + 1)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        operand = py_value(node.operand, module, depth + 1)
+        if isinstance(operand, bool) or not isinstance(operand, (int, float)):
+            return MISSING
+        return -operand
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and not node.keywords:
+        if node.func.id in ("parse_hex", "ParseHex") and len(node.args) == 1:
+            value = py_value(node.args[0], module, depth + 1)
+            return value if isinstance(value, str) else MISSING
+        if node.func.id == "len" and len(node.args) == 1:
+            value = py_value(node.args[0], module, depth + 1)
+            return len(value) if isinstance(value, (tuple, list, dict, str)) else MISSING
+    if isinstance(node, (ast.Tuple, ast.List)):
+        values = []
+        for elt in node.elts:
+            if isinstance(elt, ast.Starred):
+                return MISSING
+            value = py_value(elt, module, depth + 1)
+            if value is MISSING:
+                return MISSING
+            values.append(value)
+        return tuple(values) if isinstance(node, ast.Tuple) else values
+    return MISSING
+
+
+def py_const_value(module, name):
+    expr = module["consts"].get(name)
+    if expr is None:
+        return MISSING
+    return py_value(expr, module)
+
+
+def py_norm_sequence(value, round_floats=False):
+    if not isinstance(value, (tuple, list)):
+        return None
+    out = []
+    for item in value:
+        if isinstance(item, bool):
+            out.append(item)
+        elif isinstance(item, float):
+            out.append(round(item, 6) if round_floats else item)
+        elif isinstance(item, (int, str)):
+            out.append(item)
+        else:
+            return None
+    return out
+
+
+def py_enum_members(module, class_name):
+    cls = module["classes"].get(class_name)
+    if cls is None:
+        return None
+    members = []
+    for stmt in cls.body:
+        if not isinstance(stmt, ast.Assign):
+            continue
+        targets = [target for target in stmt.targets if isinstance(target, ast.Name)]
+        if len(targets) != 1:
+            continue
+        value = py_value(stmt.value, module)
+        if isinstance(value, int) and not isinstance(value, bool):
+            members.append((targets[0].id, value))
+    if not members:
+        return None
+    members.sort(key=lambda item: item[1])
+    return members
+
+
+def py_class_method(module, class_name, method_name):
+    cls = module["classes"].get(class_name)
+    if cls is None:
+        return None
+    for stmt in cls.body:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)) and stmt.name == method_name:
+            return stmt
+    return None
+
+
+def py_last_return(func_node):
+    returns = [node for node in ast.walk(func_node) if isinstance(node, ast.Return)]
+    if not returns:
+        return None
+    returns.sort(key=lambda node: (node.lineno, node.col_offset))
+    return returns[-1]
+
+
+def parse_call_infos(module, const_name, call_name, fields):
+    expr = module["consts"].get(const_name)
+    if not isinstance(expr, (ast.Tuple, ast.List)):
+        return None
+    infos = []
+    for elt in expr.elts:
+        if not isinstance(elt, ast.Call) or elt.keywords:
+            return None
+        if not isinstance(elt.func, ast.Name) or elt.func.id != call_name:
+            return None
+        if len(elt.args) != len(fields):
+            return None
+        values = [py_value(arg, module) for arg in elt.args]
+        if any(value is MISSING for value in values):
+            return None
+        infos.append(dict(zip(fields, values)))
+    return infos
+
+
+def parse_python_surface_infos(module):
+    return parse_call_infos(
+        module, "_SURFACE_MODE_INFOS", "_SurfaceModeInfo", PY_SURFACE_INFO_FIELDS
+    )
+
+
+def parse_python_transparency_infos(module):
+    return parse_call_infos(
+        module, "_TRANSPARENCY_INFOS", "_TransparencyInfo", PY_TRANSPARENCY_INFO_FIELDS
+    )
+
+
+def parse_python_density_infos(module):
+    return parse_call_infos(module, "_DENSITY_INFOS", "_DensityInfo", PY_DENSITY_INFO_FIELDS)
+
+
+def parse_python_typography_infos(module):
+    return parse_call_infos(
+        module, "_TYPOGRAPHY_INFOS", "_TypographyInfo", PY_TYPOGRAPHY_INFO_FIELDS
+    )
+
+
+def py_enum_member_key(module, class_name, member_name):
+    members = py_enum_members(module, class_name)
+    if members is None:
+        return None
+    names = [name for name, _ in members]
+    if member_name not in names:
+        return None
+    index = names.index(member_name)
+    if class_name == "ColorRole":
+        keys = py_const_value(module, "COLOR_ROLE_KEYS")
+        return keys[index] if isinstance(keys, (tuple, list)) and index < len(keys) else None
+    if class_name == "PaletteName":
+        keys = py_const_value(module, "PALETTE_KEYS")
+        return keys[index] if isinstance(keys, (tuple, list)) and index < len(keys) else None
+    if class_name == "SurfaceMode":
+        infos = parse_python_surface_infos(module)
+        return infos[index]["key"] if infos is not None and index < len(infos) else None
+    if class_name == "TransparencyLevel":
+        infos = parse_python_transparency_infos(module)
+        return infos[index]["key"] if infos is not None and index < len(infos) else None
+    if class_name == "Density":
+        infos = parse_python_density_infos(module)
+        return infos[index]["key"] if infos is not None and index < len(infos) else None
+    if class_name == "TypographyRole":
+        infos = parse_python_typography_infos(module)
+        return infos[index]["key"] if infos is not None and index < len(infos) else None
+    return member_name.lower()
+
+
+def py_expr_fallback_key(module, node, depth=0, class_context=None):
+    if node is None or depth > 8:
+        return None
+    if isinstance(node, ast.IfExp):
+        return py_expr_fallback_key(module, node.orelse, depth + 1, class_context)
+    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+        class_name = class_context if node.value.id == "cls" else node.value.id
+        if class_name in module["classes"]:
+            return py_enum_member_key(module, class_name, node.attr)
+        return None
+    if isinstance(node, ast.Call):
+        func = node.func
+        if (
+            isinstance(func, ast.Attribute)
+            and isinstance(func.value, ast.Name)
+            and func.attr == "from_key"
+        ):
+            class_name = class_context if func.value.id == "cls" else func.value.id
+            method = py_class_method(module, class_name, "from_key")
+            if method is not None:
+                last_return = py_last_return(method)
+                if last_return is not None:
+                    return py_expr_fallback_key(
+                        module, last_return.value, depth + 1, class_name
+                    )
+    return None
+
+
+def py_function_fallback_key(module, func_name):
+    func = module["funcs"].get(func_name)
+    if func is None:
+        return None
+    last_return = py_last_return(func)
+    if last_return is None:
+        return None
+    return py_expr_fallback_key(module, last_return.value)
+
+
+def py_enum_dict(module, const_name, enum_class):
+    expr = module["consts"].get(const_name)
+    if not isinstance(expr, ast.Dict):
+        return None
+    result = {}
+    for key_node, value_node in zip(expr.keys, expr.values):
+        if not (
+            isinstance(key_node, ast.Attribute)
+            and isinstance(key_node.value, ast.Name)
+            and key_node.value.id == enum_class
+        ):
+            return None
+        if not (
+            isinstance(value_node, ast.Attribute)
+            and isinstance(value_node.value, ast.Name)
+            and value_node.value.id == enum_class
+        ):
+            return None
+        key = py_enum_member_key(module, enum_class, key_node.attr)
+        value = py_enum_member_key(module, enum_class, value_node.attr)
+        if key is None or value is None:
+            return None
+        result[key] = value
+    return result
+
+
+def py_enum_sequence(module, const_name, enum_class):
+    expr = module["consts"].get(const_name)
+    if not isinstance(expr, (ast.Tuple, ast.List)):
+        return None
+    out = []
+    for elt in expr.elts:
+        if not (
+            isinstance(elt, ast.Attribute)
+            and isinstance(elt.value, ast.Name)
+            and elt.value.id == enum_class
+        ):
+            return None
+        key = py_enum_member_key(module, enum_class, elt.attr)
+        if key is None:
+            return None
+        out.append(key)
+    return out
+
+
+def py_ifexp_key_map(module, class_name):
+    method = py_class_method(module, class_name, "key")
+    if method is None:
+        return None
+    last_return = py_last_return(method)
+    if last_return is None or not isinstance(last_return.value, ast.IfExp):
+        return None
+    node = last_return.value
+    if not isinstance(node.body, ast.Constant) or not isinstance(node.body.value, str):
+        return None
+    if not isinstance(node.orelse, ast.Constant) or not isinstance(node.orelse.value, str):
+        return None
+    test = node.test
+    member = None
+    if (
+        isinstance(test, ast.Compare)
+        and len(test.ops) == 1
+        and isinstance(test.ops[0], ast.Eq)
+    ):
+        for side in [test.left] + list(test.comparators):
+            if (
+                isinstance(side, ast.Attribute)
+                and isinstance(side.value, ast.Name)
+                and side.value.id == class_name
+            ):
+                member = side.attr
+    if member is None:
+        return None
+    return {member: node.body.value, "__else__": node.orelse.value}
+
+
+def parse_python_shadow_spec(module, node):
+    if not isinstance(node, ast.Call) or node.keywords:
+        return None
+    if not isinstance(node.func, ast.Name) or node.func.id != "ShadowSpec":
+        return None
+    if len(node.args) != 6:
+        return None
+    values = [py_value(arg, module) for arg in node.args]
+    if any(value is MISSING for value in values):
+        return None
+    x, y, blur, spread, opacity, color = values
+    for num in (x, y, blur, spread, opacity):
+        if isinstance(num, bool) or not isinstance(num, (int, float)):
+            return None
+    if not isinstance(color, str):
+        return None
+    return (
+        float(x),
+        float(y),
+        float(blur),
+        float(spread),
+        norm_hex(color),
+        round(float(opacity), 6),
+    )
+
+
+def parse_python_shadow_list(module, const_name):
+    expr = module["consts"].get(const_name)
+    if expr is None:
+        return None
+    if isinstance(expr, ast.Call):
+        spec = parse_python_shadow_spec(module, expr)
+        return [spec] if spec is not None else None
+    if isinstance(expr, (ast.Tuple, ast.List)):
+        specs = []
+        for elt in expr.elts:
+            spec = parse_python_shadow_spec(module, elt)
+            if spec is None:
+                return None
+            specs.append(spec)
+        return specs
+    return None
+
+
+def check_python_tokens_py(platform, tokens, module, rel_path):
+    def const(name):
+        return py_const_value(module, name)
+
+    def const_display(name):
+        value = const(name)
+        return None if value is MISSING else value
+
+    def record_string(key, expected, name):
+        add_string_check(platform, key, expected, const_display(name), rel_path)
+
+    def record_number(key, expected, name):
+        value = const(name)
+        if value is MISSING or isinstance(value, bool) or not isinstance(value, (int, float)):
+            raw = None if value is MISSING else repr(value)
+            parsed = None
+        else:
+            raw = fmt_num(value)
+            parsed = float(value)
+        add_number_check(platform, key, expected, raw, parsed, rel_path)
+
+    def record_number_value(key, expected, value):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raw = None
+            parsed = None
+        else:
+            raw = fmt_num(value)
+            parsed = float(value)
+        add_number_check(platform, key, expected, raw, parsed, rel_path)
+
+    def record_color(key, expected_hex, name):
+        value = const(name)
+        add_color_check(
+            platform, key, expected_hex, None if value is MISSING else value, rel_path
+        )
+
+    def record_sequence(key, expected, name, round_floats=False):
+        value = const(name)
+        actual = py_norm_sequence(value, round_floats)
+        expected_norm = py_norm_sequence(expected, round_floats)
+        add_value_check(
+            platform,
+            key,
+            expected_norm,
+            actual,
+            "%s" % (expected_norm,),
+            "%s" % (actual,) if actual is not None else "(缺失)",
+            rel_path,
+        )
+
+    record_string("tokens/NAME", tokens["name"], "DESIGN_LANGUAGE_NAME")
+    record_string("tokens/VERSION", tokens["version"], "DESIGN_LANGUAGE_VERSION")
+    record_string("tokens/source", TOKENS_REL, "TOKENS_SOURCE")
+
+    for key, func_name in (
+        ("theme", "theme_mode_from_key"),
+        ("palette", "palette_name_from_key"),
+        ("density", "density_from_key"),
+        ("surface", "surface_mode_from_key"),
+        ("transparency", "transparency_level_from_key"),
+        ("radius", "radius_mode_from_key"),
+    ):
+        actual = py_function_fallback_key(module, func_name)
+        add_string_check(
+            platform,
+            "tokens/fallback.%s" % key,
+            tokens["defaults"][key],
+            actual,
+            rel_path,
+        )
+    add_string_check(
+        platform,
+        "tokens/fallback.containerMode",
+        "off",
+        py_function_fallback_key(module, "container_mode_from_key"),
+        rel_path,
+    )
+
+    for name, const_name in (
+        ("sm", "RADIUS_SM"),
+        ("md", "RADIUS_MD"),
+        ("lg", "RADIUS_LG"),
+        ("xl", "RADIUS_XL"),
+    ):
+        record_number("tokens/radius.%s" % name, tokens["radius"][name], const_name)
+    subtle = tokens["radiusModes"]["subtle"]
+    for name, const_name in (
+        ("panel", "RADIUS_SUBTLE_PANEL"),
+        ("control", "RADIUS_SUBTLE_CONTROL"),
+        ("micro", "RADIUS_SUBTLE_MICRO"),
+    ):
+        record_number(
+            "tokens/radiusModes.subtle.%s" % name, subtle[name], const_name
+        )
+    record_number(
+        "tokens/radiusModes.none", tokens["radiusModes"]["none"], "RADIUS_NONE"
+    )
+
+    record_sequence("tokens/spacing", tokens["spacing"], "SPACING")
+
+    for theme in ("light", "dark"):
+        highlight = tokens["themes"][theme]["highlight"]
+        suffix = theme.upper()
+        record_color(
+            "tokens/themes.%s.highlight.color" % theme,
+            highlight["color"],
+            "HIGHLIGHT_COLOR_%s" % suffix,
+        )
+        record_number(
+            "tokens/themes.%s.highlight.opacity" % theme,
+            highlight["opacity"],
+            "HIGHLIGHT_OPACITY_%s" % suffix,
+        )
+
+    lighting = tokens["lighting"]
+    record_number(
+        "tokens/lighting.highlightEnd", lighting["highlightEnd"], "HIGHLIGHT_END"
+    )
+    record_string("tokens/lighting.source", lighting["source"], "LIGHTING_SOURCE")
+
+    ambient = tokens["ambient"]
+    record_number(
+        "tokens/ambient.blurReference",
+        ambient["blurReference"],
+        "AMBIENT_BLUR_REFERENCE",
+    )
+    for key, const_name in (
+        ("start", "AMBIENT_WASH_START"),
+        ("middle", "AMBIENT_WASH_MIDDLE"),
+        ("end", "AMBIENT_WASH_END"),
+    ):
+        record_number(
+            "tokens/ambient.tintOpacity.%s" % key,
+            ambient["tintOpacity"][key],
+            const_name,
+        )
+    tint_pairs = py_enum_dict(module, "_TINT_PAIRS", "ColorRole")
+    for key, expected in ambient["tintPairs"].items():
+        actual = tint_pairs.get(key) if tint_pairs is not None else None
+        add_string_check(
+            platform,
+            "tokens/ambient.tintPairs.%s" % key,
+            expected,
+            actual,
+            rel_path,
+        )
+
+    control_glass = tokens["controlGlass"]
+    record_number(
+        "tokens/controlGlass.actionOpacity",
+        control_glass["actionOpacity"],
+        "CONTROL_GLASS_ACTION_OPACITY",
+    )
+    for theme in ("light", "dark"):
+        record_number(
+            "tokens/controlGlass.statusOpacity.%s" % theme,
+            control_glass["statusOpacity"][theme],
+            "CONTROL_GLASS_STATUS_OPACITY",
+        )
+        record_number(
+            "tokens/controlGlass.trackOpacity.%s" % theme,
+            control_glass["trackOpacity"][theme],
+            "CONTROL_GLASS_TRACK_OPACITY",
+        )
+    for theme in ("light", "dark"):
+        suffix = theme.upper()
+        for field, const_suffix in (
+            ("actionInk", "ACTION_INK"),
+            ("dangerInk", "DANGER_INK"),
+            ("trackInk", "TRACK_INK"),
+        ):
+            record_color(
+                "tokens/controlGlass.%s.%s" % (theme, field),
+                control_glass[theme][field],
+                "CONTROL_GLASS_%s_%s" % (suffix, const_suffix),
+            )
+
+    reduced = tokens["reducedTransparency"]
+    record_number(
+        "tokens/reducedTransparency.blur", reduced["blur"], "REDUCED_BLUR"
+    )
+    record_number(
+        "tokens/reducedTransparency.fillOpacity",
+        reduced["fillOpacity"],
+        "REDUCED_FILL_OPACITY",
+    )
+
+    palette_api = tokens["paletteApi"]
+    palette_names = list(palette_api["values"])
+    themes = list(palette_api["themes"])
+    palette_keys_actual = py_norm_sequence(const("PALETTE_KEYS"))
+    add_value_check(
+        platform,
+        "tokens/paletteApi.values",
+        palette_names,
+        palette_keys_actual,
+        "%s" % (palette_names,),
+        "%s" % (palette_keys_actual,) if palette_keys_actual is not None else "(缺失)",
+        rel_path,
+    )
+    expected_labels = [
+        tokens["palettes"].get(name, {}).get("label") for name in palette_names
+    ]
+    palette_labels_actual = py_norm_sequence(const("PALETTE_LABELS"))
+    add_value_check(
+        platform,
+        "palettes/labels",
+        expected_labels,
+        palette_labels_actual,
+        "%s" % (expected_labels,),
+        "%s" % (palette_labels_actual,)
+        if palette_labels_actual is not None
+        else "(缺失)",
+        rel_path,
+    )
+    add_string_check(
+        platform,
+        "tokens/paletteApi.default",
+        palette_api["default"],
+        py_function_fallback_key(module, "palette_name_from_key"),
+        rel_path,
+    )
+    add_string_check(
+        platform,
+        "tokens/paletteApi.unknownValue",
+        palette_api["unknownValue"],
+        py_function_fallback_key(module, "palette_name_from_key"),
+        rel_path,
+    )
+
+    palette_members = py_enum_members(module, "PaletteName")
+    actual_palette_order = (
+        [py_enum_member_key(module, "PaletteName", name) for name, _ in palette_members]
+        if palette_members
+        else None
+    )
+    add_value_check(
+        platform,
+        "tokens/paletteApi.order",
+        palette_names,
+        actual_palette_order,
+        "%s" % (palette_names,),
+        "%s" % (actual_palette_order,) if actual_palette_order is not None else "(缺失)",
+        rel_path,
+    )
+
+    theme_members = py_enum_members(module, "ThemeMode")
+    actual_themes = (
+        [py_enum_member_key(module, "ThemeMode", name) for name, _ in theme_members]
+        if theme_members
+        else None
+    )
+    add_value_check(
+        platform,
+        "tokens/paletteApi.themes",
+        themes,
+        actual_themes,
+        "%s" % (themes,),
+        "%s" % (actual_themes,) if actual_themes is not None else "(缺失)",
+        rel_path,
+    )
+
+    expected_roles = list(tokens["palettes"]["default"]["light"].keys())
+    role_members = py_enum_members(module, "ColorRole")
+    actual_role_order = (
+        [py_enum_member_key(module, "ColorRole", name) for name, _ in role_members]
+        if role_members
+        else None
+    )
+    add_value_check(
+        platform,
+        "tokens/colorRoles.order",
+        expected_roles,
+        actual_role_order,
+        "%s" % (expected_roles,),
+        "%s" % (actual_role_order,) if actual_role_order is not None else "(缺失)",
+        rel_path,
+    )
+    actual_role_keys = py_norm_sequence(const("COLOR_ROLE_KEYS"))
+    add_value_check(
+        platform,
+        "tokens/colorRoles.keys",
+        expected_roles,
+        actual_role_keys,
+        "%s" % (expected_roles,),
+        "%s" % (actual_role_keys,) if actual_role_keys is not None else "(缺失)",
+        rel_path,
+    )
+    record_number_value("tokens/colorRoles.count", len(expected_roles), const("COLOR_ROLE_COUNT"))
+
+    palette_hex = const("PALETTE_HEX")
+    def palette_shape(value):
+        if not isinstance(value, (tuple, list)):
+            return None
+        dims = []
+        node = value
+        while isinstance(node, (tuple, list)):
+            dims.append(len(node))
+            node = node[0] if node else None
+        return dims
+
+    actual_shape = palette_shape(palette_hex)
+    expected_shape = [len(palette_names), len(themes), len(expected_roles)]
+    shape_ok = actual_shape == expected_shape
+    add_check(
+        platform,
+        "palettes/shape",
+        shape_ok,
+        "%d×%d×%d" % tuple(expected_shape),
+        "%d×%d×%d" % tuple(actual_shape) if actual_shape is not None else "(缺失)",
+        rel_path,
+    )
+    if shape_ok:
+        default_index = palette_names.index("default") if "default" in palette_names else 0
+        for theme_index, theme in enumerate(themes):
+            expected_color = tokens["themes"].get(theme, {}).get("color", {})
+            for role_index, role in enumerate(expected_roles):
+                expected_hex = expected_color.get(role)
+                if expected_hex is None:
+                    continue
+                add_color_check(
+                    platform,
+                    "tokens/themes.%s.color.%s" % (theme, role),
+                    expected_hex,
+                    palette_hex[default_index][theme_index][role_index],
+                    rel_path,
+                )
+        for palette_index, palette_name in enumerate(palette_names):
+            if palette_name not in tokens["palettes"]:
+                continue
+            for theme_index, theme in enumerate(themes):
+                if theme not in tokens["palettes"][palette_name]:
+                    continue
+                expected_palette = tokens["palettes"][palette_name][theme]
+                for role_index, role in enumerate(expected_roles):
+                    expected_hex = expected_palette.get(role)
+                    if expected_hex is None:
+                        continue
+                    add_color_check(
+                        platform,
+                        "palettes/%s.%s.%s" % (palette_name, theme, role),
+                        expected_hex,
+                        palette_hex[palette_index][theme_index][role_index],
+                        rel_path,
+                    )
+
+    surface_modes = tokens["surfaceModes"]
+    expected_surface_values = list(surface_modes["values"])
+    surface_members = py_enum_members(module, "SurfaceMode")
+    actual_surface_order = (
+        [py_enum_member_key(module, "SurfaceMode", name) for name, _ in surface_members]
+        if surface_members
+        else None
+    )
+    add_value_check(
+        platform,
+        "tokens/surfaceModes.values",
+        expected_surface_values,
+        actual_surface_order,
+        "%s" % (expected_surface_values,),
+        "%s" % (actual_surface_order,)
+        if actual_surface_order is not None
+        else "(缺失)",
+        rel_path,
+    )
+
+    nested = surface_modes["nestedLayers"]
+    record_number(
+        "tokens/surfaceModes.nestedLayers.maxDepth",
+        nested["maxDepth"],
+        "NESTED_MAX_DEPTH",
+    )
+    expected_tints = [item["tint"] for item in nested["levels"]]
+    actual_tints = py_enum_sequence(module, "NESTED_TINTS", "ColorRole")
+    add_value_check(
+        platform,
+        "tokens/surfaceModes.nestedLayers.tints",
+        expected_tints,
+        actual_tints,
+        "%s" % (expected_tints,),
+        "%s" % (actual_tints,) if actual_tints is not None else "(缺失)",
+        rel_path,
+    )
+    expected_mixes = [round(float(item["mix"]), 6) for item in nested["levels"]]
+    actual_mixes = py_norm_sequence(const("NESTED_MIXES"), round_floats=True)
+    add_value_check(
+        platform,
+        "tokens/surfaceModes.nestedLayers.mixes",
+        expected_mixes,
+        actual_mixes,
+        "%s" % (expected_mixes,),
+        "%s" % (actual_mixes,) if actual_mixes is not None else "(缺失)",
+        rel_path,
+    )
+
+    surface_infos = parse_python_surface_infos(module)
+    if surface_infos is None:
+        add_check(
+            platform,
+            "surfaceModes/parse",
+            False,
+            "可解析 _SURFACE_MODE_INFOS",
+            "缺失或解析失败",
+            rel_path,
+        )
+    else:
+        surface_map = {item["key"]: item for item in surface_infos}
+        transparency_levels = tokens["transparencyLevels"]["levels"]
+        default_hover_level = transparency_levels.get(
+            tokens["transparencyLevels"]["default"], {}
+        )
+        for mode, mode_tokens in surface_modes["modes"].items():
+            info = surface_map.get(mode)
+            if info is None:
+                add_check(
+                    platform,
+                    "tokens/surfaceModes.modes.%s.row" % mode,
+                    False,
+                    "存在 %s 行" % mode,
+                    "缺失",
+                    rel_path,
+                )
+                continue
+            add_string_check(
+                platform,
+                "tokens/surfaceModes.modes.%s.label.zh" % mode,
+                mode_tokens["label"]["zh"],
+                info.get("label_zh"),
+                rel_path,
+            )
+            add_string_check(
+                platform,
+                "tokens/surfaceModes.modes.%s.label.en" % mode,
+                mode_tokens["label"]["en"],
+                info.get("label_en"),
+                rel_path,
+            )
+            record_number_value(
+                "tokens/surfaceModes.modes.%s.blur" % mode,
+                mode_tokens["blur"],
+                info.get("blur"),
+            )
+            for theme, field in (("light", "light_opacity"), ("dark", "dark_opacity")):
+                record_number_value(
+                    "tokens/surfaceModes.modes.%s.opacity.%s" % (mode, theme),
+                    mode_tokens["opacity"][theme],
+                    info.get(field),
+                )
+            for action_key, field in (
+                ("action", "action_opacity"),
+                ("status", "status_opacity"),
+            ):
+                record_number_value(
+                    "tokens/surfaceModes.modes.%s.controlOpacity.%s"
+                    % (mode, action_key),
+                    mode_tokens["controlOpacity"][action_key],
+                    info.get(field),
+                )
+            record_number_value(
+                "tokens/surfaceModes.nestedLayers.opacityStep.%s" % mode,
+                nested["opacityStep"][mode],
+                info.get("layer_opacity_step"),
+            )
+            hover_source = transparency_levels.get(mode, default_hover_level)
+            for theme, field in (("light", "light_hover"), ("dark", "dark_hover")):
+                expected_hover = hover_source.get("stateOpacity", {}).get(theme, {}).get(
+                    "tableHover"
+                )
+                if expected_hover is not None:
+                    record_number_value(
+                        "tokens/surfaceModes.modes.%s.hover.%s" % (mode, theme),
+                        expected_hover,
+                        info.get(field),
+                    )
+
+    levels = tokens["transparencyLevels"]["levels"]
+    transparency_members = py_enum_members(module, "TransparencyLevel")
+    actual_level_keys = (
+        [
+            py_enum_member_key(module, "TransparencyLevel", name)
+            for name, _ in transparency_members
+        ]
+        if transparency_members
+        else None
+    )
+    expected_level_keys = list(levels.keys()) + [reduced["attributeValue"]]
+    add_value_check(
+        platform,
+        "tokens/transparencyLevels.values",
+        expected_level_keys,
+        actual_level_keys,
+        "%s" % (expected_level_keys,),
+        "%s" % (actual_level_keys,) if actual_level_keys is not None else "(缺失)",
+        rel_path,
+    )
+    add_string_check(
+        platform,
+        "tokens/transparencyLevels.default",
+        tokens["transparencyLevels"]["default"],
+        py_function_fallback_key(module, "transparency_level_from_key"),
+        rel_path,
+    )
+
+    transparency_infos = parse_python_transparency_infos(module)
+    if transparency_infos is None:
+        add_check(
+            platform,
+            "transparencyLevels/parse",
+            False,
+            "可解析 _TRANSPARENCY_INFOS",
+            "缺失或解析失败",
+            rel_path,
+        )
+    else:
+        transparency_map = {item["key"]: item for item in transparency_infos}
+        pair_specs = (
+            ("soft", "fillOpacity", "soft"),
+            ("frosted", "fillOpacity", "frosted"),
+            ("glass", "fillOpacity", "glass"),
+            ("action", "stateOpacity", "action"),
+            ("status", "stateOpacity", "status"),
+            ("track", "stateOpacity", "track"),
+            ("table_head", "stateOpacity", "tableHead"),
+            ("table_row", "stateOpacity", "tableRow"),
+            ("table_hover", "stateOpacity", "tableHover"),
+        )
+        for level_name, level in levels.items():
+            info = transparency_map.get(level_name)
+            if info is None:
+                add_check(
+                    platform,
+                    "tokens/transparencyLevels.%s.row" % level_name,
+                    False,
+                    "存在 %s 行" % level_name,
+                    "缺失",
+                    rel_path,
+                )
+                continue
+            add_string_check(
+                platform,
+                "tokens/transparencyLevels.%s.label.zh" % level_name,
+                level["label"]["zh"],
+                info.get("label_zh"),
+                rel_path,
+            )
+            add_string_check(
+                platform,
+                "tokens/transparencyLevels.%s.label.en" % level_name,
+                level["label"]["en"],
+                info.get("label_en"),
+                rel_path,
+            )
+            for info_field, group, json_key in pair_specs:
+                pair = info.get(info_field)
+                for theme_index, theme in enumerate(("light", "dark")):
+                    expected = level[group][theme][json_key]
+                    actual = (
+                        pair[theme_index]
+                        if isinstance(pair, (tuple, list)) and len(pair) == 2
+                        else None
+                    )
+                    record_number_value(
+                        "tokens/transparencyLevels.%s.%s.%s.%s"
+                        % (level_name, group, theme, json_key),
+                        expected,
+                        actual,
+                    )
+            for wash_key, field in (
+                ("start", "wash_start"),
+                ("middle", "wash_middle"),
+                ("end", "wash_end"),
+            ):
+                record_number_value(
+                    "tokens/transparencyLevels.%s.washOpacity.%s"
+                    % (level_name, wash_key),
+                    level["washOpacity"][wash_key],
+                    info.get(field),
+                )
+            record_number_value(
+                "tokens/transparencyLevels.%s.dialogBackdropOpacity" % level_name,
+                level["dialogBackdropOpacity"],
+                info.get("dialog_backdrop"),
+            )
+
+        reduced_key = reduced["attributeValue"]
+        reduced_info = transparency_map.get(reduced_key)
+        if reduced_info is None:
+            add_check(
+                platform,
+                "tokens/reducedTransparency.row",
+                False,
+                "存在 %s 行" % reduced_key,
+                "缺失",
+                rel_path,
+            )
+        else:
+            fill_value = round(float(reduced["fillOpacity"]), 6)
+            expected_pair = [fill_value, fill_value]
+            for field, report in (
+                ("soft", "soft"),
+                ("frosted", "frosted"),
+                ("glass", "glass"),
+                ("action", "action"),
+                ("status", "status"),
+                ("track", "track"),
+                ("table_head", "tableHead"),
+                ("table_row", "tableRow"),
+            ):
+                actual_pair = py_norm_sequence(reduced_info.get(field), round_floats=True)
+                add_value_check(
+                    platform,
+                    "tokens/reducedTransparency.%s" % report,
+                    expected_pair,
+                    actual_pair,
+                    "%s" % (expected_pair,),
+                    "%s" % (actual_pair,) if actual_pair is not None else "(缺失)",
+                    rel_path,
+                )
+            default_level = levels.get(tokens["transparencyLevels"]["default"], {})
+            default_state = default_level.get("stateOpacity", {})
+            hover_light = default_state.get("light", {}).get("tableHover")
+            hover_dark = default_state.get("dark", {}).get("tableHover")
+            if hover_light is not None and hover_dark is not None:
+                expected_hover_pair = [round(float(hover_light), 6), round(float(hover_dark), 6)]
+                actual_hover_pair = py_norm_sequence(
+                    reduced_info.get("table_hover"), round_floats=True
+                )
+                add_value_check(
+                    platform,
+                    "tokens/reducedTransparency.tableHover",
+                    expected_hover_pair,
+                    actual_hover_pair,
+                    "%s" % (expected_hover_pair,),
+                    "%s" % (actual_hover_pair,)
+                    if actual_hover_pair is not None
+                    else "(缺失)",
+                    rel_path,
+                )
+            default_wash = default_level.get("washOpacity", {})
+            for wash_key, field in (
+                ("start", "wash_start"),
+                ("middle", "wash_middle"),
+                ("end", "wash_end"),
+            ):
+                if wash_key in default_wash:
+                    record_number_value(
+                        "tokens/reducedTransparency.washOpacity.%s" % wash_key,
+                        default_wash[wash_key],
+                        reduced_info.get(field),
+                    )
+            if "dialogBackdropOpacity" in default_level:
+                record_number_value(
+                    "tokens/reducedTransparency.dialogBackdropOpacity",
+                    default_level["dialogBackdropOpacity"],
+                    reduced_info.get("dialog_backdrop"),
+                )
+
+    density_infos = parse_python_density_infos(module)
+    if density_infos is None:
+        add_check(
+            platform,
+            "density/parse",
+            False,
+            "可解析 _DENSITY_INFOS",
+            "缺失或解析失败",
+            rel_path,
+        )
+    else:
+        density_map = {item["key"]: item for item in density_infos}
+        for mode, mode_tokens in tokens["density"].items():
+            info = density_map.get(mode)
+            if info is None:
+                add_check(
+                    platform,
+                    "tokens/density.%s.row" % mode,
+                    False,
+                    "存在 %s 行" % mode,
+                    "缺失",
+                    rel_path,
+                )
+                continue
+            record_number_value(
+                "tokens/density.%s.controlHeight" % mode,
+                mode_tokens["controlHeight"],
+                info.get("control_height"),
+            )
+            record_number_value(
+                "tokens/density.%s.cardPadding" % mode,
+                mode_tokens["cardPadding"],
+                info.get("card_padding"),
+            )
+
+    record_sequence("tokens/typography.font", tokens["typography"]["font"], "FONT_CANDIDATES")
+    typography_members = py_enum_members(module, "TypographyRole")
+    actual_typography_order = (
+        [
+            py_enum_member_key(module, "TypographyRole", name)
+            for name, _ in typography_members
+        ]
+        if typography_members
+        else None
+    )
+    expected_typography_order = list(tokens["typography"]["roles"].keys())
+    add_value_check(
+        platform,
+        "tokens/typography.roles.order",
+        expected_typography_order,
+        actual_typography_order,
+        "%s" % (expected_typography_order,),
+        "%s" % (actual_typography_order,)
+        if actual_typography_order is not None
+        else "(缺失)",
+        rel_path,
+    )
+    typography_infos = parse_python_typography_infos(module)
+    if typography_infos is None:
+        add_check(
+            platform,
+            "typography/parse",
+            False,
+            "可解析 _TYPOGRAPHY_INFOS",
+            "缺失或解析失败",
+            rel_path,
+        )
+    else:
+        typography_map = {item["key"]: item for item in typography_infos}
+        for role, metrics in tokens["typography"]["roles"].items():
+            info = typography_map.get(role)
+            if info is None:
+                add_check(
+                    platform,
+                    "tokens/typography.roles.%s.row" % role,
+                    False,
+                    "存在 %s 行" % role,
+                    "缺失",
+                    rel_path,
+                )
+                continue
+            record_number_value(
+                "tokens/typography.roles.%s.size" % role,
+                metrics["size"],
+                info.get("size"),
+            )
+            record_number_value(
+                "tokens/typography.roles.%s.lineHeight" % role,
+                metrics["lineHeight"],
+                info.get("line_height"),
+            )
+            record_number_value(
+                "tokens/typography.roles.%s.weight" % role,
+                metrics["weight"],
+                info.get("weight"),
+            )
+
+    motion = tokens["motion"]
+    press = motion["press"]
+    record_number("tokens/motion.fast", motion["fast"], "MOTION_FAST_MS")
+    record_number("tokens/motion.slow", motion["slow"], "MOTION_SLOW_MS")
+    record_number("tokens/motion.reduced", motion["reduced"], "MOTION_REDUCED_MS")
+    record_sequence(
+        "tokens/motion.ease", list(motion["ease"]), "MOTION_EASE", round_floats=True
+    )
+    record_number(
+        "tokens/motion.press.scale", press["scale"], "MOTION_PRESS_SCALE"
+    )
+    record_number(
+        "tokens/motion.press.duration",
+        press["duration"],
+        "MOTION_PRESS_DURATION",
+    )
+    record_sequence(
+        "tokens/motion.press.releaseEase",
+        list(press["releaseEase"]),
+        "MOTION_RELEASE_EASE",
+        round_floats=True,
+    )
+
+    shadow_specs = (
+        ("SHADOWS_LIGHT", "tokens/themes.light.shadow", expected_shadows(tokens["themes"]["light"]["shadow"])),
+        ("SHADOWS_DARK", "tokens/themes.dark.shadow", expected_shadows(tokens["themes"]["dark"]["shadow"])),
+        (
+            "SHADOWS_FLOAT_LIGHT",
+            "tokens/themes.light.shadowFloat",
+            expected_shadows(tokens["themes"]["light"]["shadowFloat"]),
+        ),
+        (
+            "SHADOWS_FLOAT_DARK",
+            "tokens/themes.dark.shadowFloat",
+            expected_shadows(tokens["themes"]["dark"]["shadowFloat"]),
+        ),
+        (
+            "SHADOW_DIRECTIONAL_LIGHT",
+            "tokens/shadowDirectional.light",
+            [expected_shadow(tokens["shadowDirectional"]["light"])],
+        ),
+        (
+            "SHADOW_DIRECTIONAL_DARK",
+            "tokens/shadowDirectional.dark",
+            [expected_shadow(tokens["shadowDirectional"]["dark"])],
+        ),
+    )
+    for const_name, key, expected_list in shadow_specs:
+        actual_list = parse_python_shadow_list(module, const_name)
+        add_value_check(
+            platform,
+            key,
+            expected_list,
+            actual_list,
+            format_shadow_list(expected_list),
+            format_shadow_list(actual_list) if actual_list is not None else "(缺失)",
+            rel_path,
+        )
+
+    container_members = py_enum_members(module, "ContainerMode")
+    actual_container_values = (
+        [name.lower() for name, _ in container_members] if container_members else None
+    )
+    add_value_check(
+        platform,
+        "tokens/containerMode.values",
+        ["off", "on"],
+        actual_container_values,
+        "%s" % (["off", "on"],),
+        "%s" % (actual_container_values,)
+        if actual_container_values is not None
+        else "(缺失)",
+        rel_path,
+    )
+    container_key_map = py_ifexp_key_map(module, "ContainerMode")
+    add_string_check(
+        platform,
+        "tokens/containerMode.ON.key",
+        "on",
+        container_key_map.get("ON") if container_key_map is not None else None,
+        rel_path,
+    )
+    add_string_check(
+        platform,
+        "tokens/containerMode.OFF.key",
+        "off",
+        container_key_map.get("__else__") if container_key_map is not None else None,
+        rel_path,
+    )
+
+
+def check_python_theme_py(platform, tokens, tokens_module, theme_module, rel_path):
+    cls = theme_module["classes"].get("Theme")
+    if cls is None:
+        add_check(
+            platform, "theme/Theme", False, "存在 Theme 配置类", "缺失", rel_path
+        )
+        return
+    field_nodes = {}
+    for stmt in cls.body:
+        if (
+            isinstance(stmt, ast.AnnAssign)
+            and isinstance(stmt.target, ast.Name)
+            and stmt.value is not None
+        ):
+            field_nodes[stmt.target.id] = stmt.value
+
+    for key, field, enum_class in (
+        ("theme", "theme_mode", "ThemeMode"),
+        ("palette", "palette_name", "PaletteName"),
+        ("density", "density", "Density"),
+        ("surface", "surface_mode", "SurfaceMode"),
+        ("transparency", "transparency_level", "TransparencyLevel"),
+        ("radius", "radius_mode", "RadiusMode"),
+    ):
+        node = field_nodes.get(field)
+        actual = None
+        if (
+            isinstance(node, ast.Attribute)
+            and isinstance(node.value, ast.Name)
+            and node.value.id == enum_class
+        ):
+            actual = py_enum_member_key(tokens_module, enum_class, node.attr)
+        add_string_check(
+            platform,
+            "tokens/defaults.%s" % key,
+            tokens["defaults"][key],
+            actual,
+            rel_path,
+        )
+
+    container_node = field_nodes.get("container_mode")
+    container_actual = None
+    if (
+        isinstance(container_node, ast.Attribute)
+        and isinstance(container_node.value, ast.Name)
+        and container_node.value.id == "ContainerMode"
+    ):
+        container_actual = py_enum_member_key(
+            tokens_module, "ContainerMode", container_node.attr
+        )
+    add_string_check(
+        platform,
+        "theme/defaults.containerMode",
+        "off",
+        container_actual,
+        rel_path,
+    )
+
+
+def check_python(root, tokens, platform):
+    platform["files"] = [PYTHON_TOKENS_REL, PYTHON_THEME_REL]
+
+    tokens_py = root / PYTHON_TOKENS_REL
+    tokens_module = None
+    if not tokens_py.is_file():
+        add_check(platform, "tokens/file", False, "存在", "缺失", PYTHON_TOKENS_REL)
+    else:
+        try:
+            tokens_module = py_module_index(
+                ast.parse(tokens_py.read_text(encoding="utf-8"))
+            )
+            check_python_tokens_py(platform, tokens, tokens_module, PYTHON_TOKENS_REL)
+        except Exception as exc:  # noqa: BLE001
+            add_check(
+                platform,
+                "tokens/parse",
+                False,
+                "可解析",
+                "解析失败: %s" % exc,
+                PYTHON_TOKENS_REL,
+            )
+
+    theme_py = root / PYTHON_THEME_REL
+    if not theme_py.is_file():
+        add_check(platform, "theme/file", False, "存在", "缺失", PYTHON_THEME_REL)
+    elif tokens_module is None:
+        add_check(
+            platform,
+            "theme/parse",
+            False,
+            "可解析",
+            "tokens.py 无法解析",
+            PYTHON_THEME_REL,
+        )
+    else:
+        try:
+            theme_module = py_module_index(
+                ast.parse(theme_py.read_text(encoding="utf-8"))
+            )
+            check_python_theme_py(
+                platform, tokens, tokens_module, theme_module, PYTHON_THEME_REL
+            )
+        except Exception as exc:  # noqa: BLE001
+            add_check(
+                platform,
+                "theme/parse",
+                False,
+                "可解析",
+                "解析失败: %s" % exc,
+                PYTHON_THEME_REL,
+            )
+
+
+# ---------------------------------------------------------------------------
 # 主流程与报告
 # ---------------------------------------------------------------------------
 
@@ -2757,6 +4102,7 @@ PLATFORM_HANDLERS = {
     "web": check_web,
     "jvm": check_jvm,
     "go": check_go,
+    "python": check_python,
 }
 
 

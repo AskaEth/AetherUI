@@ -24,7 +24,7 @@ python3 tools/token-check/check.py
 
 脚本会动态发现 `platforms/` 下的所有子目录：
 
-- 已有校验器实现的平台（当前为 `web`、`jvm`、`go`）会执行逐项校验。
+- 已有校验器实现的平台（当前为 `web`、`jvm`、`go`、`python`）会执行逐项校验。
 - 目录存在但尚未实现校验器的平台，会在报告中输出“平台目录存在，但尚未实现校验器，跳过”。
 - 已知平台目录缺失时，会输出“未发现平台目录 platforms/<name>，跳过”。
 
@@ -79,6 +79,26 @@ JVM 校验以当前仓库基线文件为准，仅读取上述两个文件，不�
 
 Go 校验仅读取上述两个文件，零第三方依赖、只读、无网络。
 
+### Python
+
+- `platforms/python/aether_ui/tokens.py`
+  - 基于 Python 标准库 `ast` 静态解析常量、枚举、数据类实例与字面量，不导入或执行被校验代码。
+  - `DESIGN_LANGUAGE_NAME`、`DESIGN_LANGUAGE_VERSION`（及 `TOKENS_SOURCE`）与 `tokens.json` 对齐。
+  - `ThemeMode`、`PaletteName`、`ColorRole`、`SurfaceMode`、`TransparencyLevel`、`Density`、`TypographyRole` 的枚举顺序/键名与 `tokens.json` 对齐；`PALETTE_KEYS`、`PALETTE_LABELS`、`COLOR_ROLE_KEYS`、`COLOR_ROLE_COUNT` 与色卡 API 对齐。
+  - 各 `*_from_key` 回退值与主题默认值对齐（`paletteApi.default` / `unknownValue` 复用色卡回退值）。
+  - 圆角（`radius`、`radiusModes.subtle`、`radiusModes.none`）、间距、明暗高光颜色/透明度、光照终点与光源、环境染色透明度与 `_TINT_PAIRS` 映射。
+  - 控件玻璃动作/状态/轨道不透明度与明暗墨水色、减少透明度模糊与填充不透明度。
+  - 表面模式 `solid` / `mica` / `frosted` / `ultra` 的标签、模糊、明暗填充、控件透明度、嵌套步进、悬停透明度与嵌套层深度/染色/混合。
+  - 透明度档位 `mica` / `frosted` / `ultra` 的标签、明暗填充与动作/状态/轨道/表格（`tableHead` / `tableRow` / `tableHover`）透明度、洗色与弹层背景透明度；`reduced` 行的实色回退、默认档位悬停/洗色/弹层参数。
+  - 密度三档的控件高度与卡片内边距；排版字体栈与六种角色字号/行高/字重；动效时长、缓动曲线、按压参数。
+  - 明暗阴影、浮动阴影与定向阴影的位移/模糊/扩散/颜色/透明度。
+  - `ContainerMode` 枚举值（`off` / `on`）、`key` 映射与默认回退。
+- `platforms/python/aether_ui/theme.py`
+  - `Theme` 数据类默认字段与 `tokens.defaults`（主题、色卡、密度、表面、透明度、圆角）对齐，容器模式默认 `off`。
+- 五套色卡（`default`、`ice`、`blush`、`twilight`、`midnight`）在明暗主题下的全部 260 个角色色值（`PALETTE_HEX`，结构 5×2×26）以及默认色卡对应的双主题 26 色角色逐项对齐。
+
+Python 校验仅读取上述两个文件，零第三方依赖、只读、无网络。
+
 ## 报告
 
 默认输出中文逐项报告，每项一行：`[通过]` 或 `[失败]`（失败项同时给出期望值与实际值），并在每个平台后输出小计、末尾输出总计与最终结果。
@@ -92,7 +112,7 @@ Go 校验仅读取上述两个文件，零第三方依赖、只读、无网络�
   "tokensFile": "foundations/tokens.json",
   "tokensVersion": "0.1.0",
   "ok": true,
-  "summary": {"checks": 1268, "passed": 1268, "failed": 0, "skippedPlatforms": 0},
+  "summary": {"checks": 1814, "passed": 1814, "failed": 0, "skippedPlatforms": 0},
   "platforms": [
     {
       "name": "jvm",
@@ -108,4 +128,4 @@ Go 校验仅读取上述两个文件，零第三方依赖、只读、无网络�
 
 ## 验证
 
-在仓库根运行 `python3 tools/token-check/check.py` 应返回退出码 `0`（当前为 Web 474 项、JVM 323 项、Go 471 项，共 1268 项全部通过，跳过平台 0 个）。可复制到临时目录并修改某个色值、CSS 变量或 Go 常量/色卡色值，使用 `--root` 指向临时副本验证返回退出码 `1` 且报告定位到具体项。
+在仓库根运行 `python3 tools/token-check/check.py` 应返回退出码 `0`（当前为 Web 474 项、JVM 323 项、Go 471 项、Python 546 项，共 1814 项全部通过，跳过平台 0 个）。可复制到临时目录并修改某个色值、CSS 变量、Go 常量/色卡色值或 Python 常量/`PALETTE_HEX` 色值，使用 `--root` 指向临时副本验证返回退出码 `1` 且报告定位到具体项。
