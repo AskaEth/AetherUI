@@ -91,7 +91,7 @@
     <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
   </svg>
   <input class="ae-input" type="search" style="padding-left:42px" aria-label="搜索内容" placeholder="搜索内容…">
-</label>`, 'search 搜索');
+</label>`, 'search 搜索 SearchField 搜索框 搜索字段 搜索输入框');
   sample('开关', 'Switch', '表单', `<div style="display:grid;gap:18px;width:100%">
   <label style="display:flex;justify-content:space-between;align-items:center">消息通知
     <input class="ae-switch" type="checkbox" checked>
@@ -121,7 +121,7 @@
   sample('徽标', 'Badge', '数据展示', `<span class="ae-badge">默认</span>
 <span class="ae-badge ae-success">已完成</span>
 <span class="ae-badge ae-warning">待处理</span>
-<span class="ae-badge ae-danger">失败</span>`, '状态 徽章 tag 标签');
+<span class="ae-badge ae-danger">失败</span>`, '状态 徽章 状态徽章 StatusBadge tag 标签');
   sample('选项卡', 'Tabs', '导航', `<div class="ae-tabs">
   <div role="tablist" aria-label="统计周期">
     <button class="ae-tab" id="day" role="tab" aria-selected="true" aria-controls="today">今日</button>
@@ -216,7 +216,7 @@
       onchange="Aether.toast(this.checked ? '已开启免打扰' : '已关闭免打扰')">
   </label>
   <button class="ae-btn ae-btn-primary ae-btn-sm" type="button" onclick="Aether.toast('已新建项目')">新建</button>
-</header>`, '顶栏 header navbar 顶部 导航栏 横向 头部', `<header class="ae-topbar" data-ae-sticky="off" style="width:100%">
+</header>`, '顶栏 Topbar header navbar 顶部 导航栏 横向 头部', `<header class="ae-topbar" data-ae-sticky="off" style="width:100%">
   <strong>Aether</strong>
   <nav aria-label="顶栏示例导航" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px">
     <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#components" aria-current="page">组件</a>
@@ -235,7 +235,7 @@
       onchange="Aether.toast(this.checked ? '自动保存已开启' : '自动保存已关闭')">
   </label>
   <button class="ae-btn ae-btn-primary ae-btn-sm" type="button" onclick="Aether.toast('已同步全部更改')">同步</button>
-</footer>`, '底栏 footer 底部 导航栏 横向 底部栏', `<footer class="ae-bottombar" data-ae-sticky="off" style="width:100%">
+</footer>`, '底栏 Bottombar BottomNavigation footer 底部 导航栏 横向 底部栏', `<footer class="ae-bottombar" data-ae-sticky="off" style="width:100%">
   <span style="font-size:14px;color:var(--ae-muted)">3 项待办</span>
   <label style="display:flex;align-items:center;gap:8px;font-size:14px">自动保存
     <input class="ae-switch" type="checkbox" role="switch" aria-label="自动保存" checked
@@ -255,7 +255,155 @@
       onchange="Aether.toast(this.checked ? '已启用紧凑模式' : '已恢复舒适模式')">
   </label>
   <button class="ae-btn" type="button" onclick="Aether.toast('设置已保存')">保存偏好</button>
-</aside>`, '侧边栏 侧栏 纵向 aside sidebar 导航栏 布局');
+</aside>`, '侧边栏 Sidebar 侧栏 纵向 aside 导航栏 布局');
+  sample('抽屉', 'Drawer', '弹出', `<button class="ae-btn ae-btn-primary" type="button" data-ae-open="demo-drawer">打开抽屉</button>
+<dialog class="ae-dialog ae-drawer" id="demo-drawer" aria-labelledby="demo-drawer-title">
+  <div class="ae-drawer-header">
+    <h2 id="demo-drawer-title">筛选条件</h2>
+    <button class="ae-btn ae-btn-icon ae-btn-ghost" type="button" data-ae-close aria-label="关闭抽屉">×</button>
+  </div>
+  <div class="ae-drawer-body">
+    <label class="ae-field">
+      <span class="ae-field-label">任务状态</span>
+      <select class="ae-select">
+        <option>全部</option><option>进行中</option><option>已完成</option>
+      </select>
+    </label>
+  </div>
+  <div class="ae-drawer-footer">
+    <button class="ae-btn" type="button" data-ae-close>取消</button>
+    <button class="ae-btn ae-btn-primary" type="button" data-ae-close onclick="Aether.toast('已应用筛选')">应用</button>
+  </div>
+</dialog>`, 'Drawer 抽屉 侧拉 侧滑 面板 弹层 弹出 offcanvas');
+  sample('空状态', 'EmptyState', '状态/加载', `<div class="ae-empty-state ae-card ae-tint-mist" style="width:100%">
+  <span class="ae-empty-state-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16v13H4zM4 7l2-4h12l2 4M9 12h6"/></svg>
+  </span>
+  <h3 class="ae-empty-state-title">还没有任务</h3>
+  <p class="ae-empty-state-description">新建一件想做的事，开始今天的专注。</p>
+  <div class="ae-empty-state-actions">
+    <button class="ae-btn ae-btn-primary" type="button" onclick="Aether.toast('已创建任务')">新建任务</button>
+  </div>
+</div>`, 'EmptyState 空状态 空列表 无数据 占位 empty 状态 加载');
+  sample('错误状态', 'ErrorState', '状态/加载', `<div class="ae-empty-state ae-card ae-tint-mist ae-danger" role="alert">
+  <span class="ae-empty-state-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+  </span>
+  <h3 class="ae-empty-state-title">加载失败</h3>
+  <p class="ae-empty-state-description">网络暂时不可用，请稍后重试。</p>
+  <div class="ae-empty-state-actions">
+    <button class="ae-btn" type="button" onclick="Aether.toast('正在重试')">重试</button>
+  </div>
+</div>`, 'ErrorState 错误状态 失败状态 异常 重试 empty error 状态 加载');
+  sample('骨架屏', 'Skeleton', '状态/加载', `<div class="ae-card ae-tint-mist" aria-hidden="true" style="display:grid;gap:10px;width:100%">
+  <div style="display:flex;align-items:center;gap:12px">
+    <span class="ae-skeleton ae-skeleton-circle"></span>
+    <div style="display:grid;gap:6px;flex:1;min-width:0">
+      <span class="ae-skeleton ae-skeleton-text" style="width:46%"></span>
+      <span class="ae-skeleton ae-skeleton-text" style="width:70%"></span>
+    </div>
+  </div>
+  <span class="ae-skeleton ae-skeleton-block" style="--ae-skeleton-height:72px"></span>
+</div>`, 'Skeleton 骨架屏 加载占位 占位 loading placeholder 状态 加载');
+  sample('加载指示器', 'Spinner', '状态/加载', `<div role="status" aria-label="加载中" style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">
+  <span class="ae-spinner ae-spinner-sm"></span>
+  <span class="ae-spinner"></span>
+  <span class="ae-spinner ae-spinner-lg"></span>
+  <span>加载中…</span>
+</div>`, 'Spinner 加载 旋转 进度指示 loading 状态 加载');
+  sample('指标卡', 'StatCard', '数据展示', `<article class="ae-stat ae-tint-mist" style="width:100%">
+  <div class="ae-stat-header">
+    <span class="ae-stat-label">本周专注</span>
+    <span class="ae-stat-trend ae-success">+12%</span>
+  </div>
+  <strong class="ae-stat-value">8.5 小时</strong>
+  <p class="ae-stat-meta">较上周多 55 分钟</p>
+</article>`, 'StatCard 指标卡 统计卡 数据卡 概览 KPI metric 数据展示');
+  sample('列表', 'List', '数据展示', `<ul class="ae-list ae-tint-mist" aria-label="今日任务" style="width:100%">
+  <li>
+    <button class="ae-list-item" type="button" aria-current="true" onclick="Aether.toast('打开：整理访谈笔记')">
+      <span class="ae-list-item-body">
+        <span class="ae-list-item-title">整理访谈笔记</span>
+        <span class="ae-list-item-meta">25 分钟 · 进行中</span>
+      </span>
+      <span class="ae-list-item-trailing"><span class="ae-badge ae-success">进行中</span></span>
+    </button>
+  </li>
+  <li>
+    <button class="ae-list-item" type="button" onclick="Aether.toast('打开：绘制首页线框图')">
+      <span class="ae-list-item-body">
+        <span class="ae-list-item-title">绘制首页线框图</span>
+        <span class="ae-list-item-meta">50 分钟 · 待开始</span>
+      </span>
+      <span class="ae-list-item-trailing"><span class="ae-badge ae-warning">待处理</span></span>
+    </button>
+  </li>
+</ul>`, 'List DataList 列表 数据列表 列表项 列表行 list item 数据展示');
+  sample('表单字段', 'Form', '表单', `<form class="ae-form ae-card ae-tint-mist" style="width:100%" onsubmit="event.preventDefault();Aether.toast('偏好已保存')">
+  <div class="ae-field">
+    <label class="ae-field-label" for="demo-email">邮箱地址</label>
+    <input class="ae-input" id="demo-email" type="email" placeholder="you@example.com" aria-describedby="demo-email-hint">
+    <small class="ae-field-hint" id="demo-email-hint">用于接收专注提醒。</small>
+  </div>
+  <div class="ae-field ae-field-row">
+    <label class="ae-field-label" for="demo-frequency">提醒频率<small>工作日有效</small></label>
+    <select class="ae-select" id="demo-frequency">
+      <option>每天</option><option>仅工作日</option>
+    </select>
+  </div>
+  <div class="ae-form-actions">
+    <button class="ae-btn ae-btn-primary" type="submit">保存设置</button>
+  </div>
+</form>`, 'Form Field FormField SettingsForm 表单 字段 设置行 输入 表单');
+  sample('详情页头', 'DetailHeader', '数据展示', `<header class="ae-detail-header ae-tint-mist" style="width:100%">
+  <div class="ae-detail-cover" aria-hidden="true">
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M32 8 56 54H8Z"/><path d="M32 28v12"/><circle cx="32" cy="47" r="1.5"/></svg>
+  </div>
+  <div class="ae-detail-content">
+    <p class="ae-detail-eyebrow">AETHER FLOW · 示例项目</p>
+    <h2 class="ae-detail-title">专注工作台</h2>
+    <p class="ae-detail-description">整理任务、计时专注，并回看七天的专注趋势。</p>
+    <ul class="ae-detail-meta">
+      <li>4 项任务</li><li>更新于今日</li>
+    </ul>
+    <div class="ae-detail-actions">
+      <button class="ae-btn ae-btn-primary" type="button" onclick="Aether.toast('打开详情')">查看详情</button>
+    </div>
+  </div>
+</header>`, 'DetailHeader DetailView Hero 详情头 详情页 头图 标题 hero 详情 数据展示');
+  sample('摘要卡', 'Summary', '数据展示', `<section class="ae-summary ae-tint-mist" aria-labelledby="demo-summary-title" style="width:100%">
+  <div class="ae-summary-header">
+    <h3 class="ae-summary-title" id="demo-summary-title">本周概览</h3>
+    <span class="ae-summary-note">6 月 2 日 – 6 月 8 日</span>
+  </div>
+  <ul class="ae-summary-list">
+    <li class="ae-summary-item"><span class="ae-summary-key">专注时长</span><span class="ae-summary-value">8.5 小时</span></li>
+    <li class="ae-summary-item"><span class="ae-summary-key">完成任务</span><span class="ae-summary-value">12</span></li>
+    <li class="ae-summary-item"><span class="ae-summary-key">连续天数</span><span class="ae-summary-value ae-success">6 天</span></li>
+  </ul>
+</section>`, 'Summary 摘要 汇总 概览 总计 统计 summary 数据展示');
+  sample('媒体播放器', 'MediaPlayer', '数据展示', `<article class="ae-card ae-tint-mist" style="width:100%;display:grid;gap:12px">
+  <div style="display:flex;align-items:center;gap:12px;min-width:0">
+    <img src="gallery/mark.svg" alt="" width="52" height="52" class="ae-radius-control">
+    <div style="display:grid;gap:2px;min-width:0">
+      <strong>潮汐之门</strong>
+      <small style="margin:0">Aether Sound</small>
+    </div>
+  </div>
+  <progress class="ae-progress" aria-label="播放进度" value="42" max="100">42%</progress>
+  <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap">
+    <button class="ae-btn ae-btn-sm" type="button">上一首</button>
+    <button class="ae-btn ae-btn-primary ae-btn-sm" type="button" onclick="Aether.toast('正在播放潮汐之门')">播放</button>
+    <button class="ae-btn ae-btn-sm" type="button">下一首</button>
+  </div>
+</article>`, 'MediaPlayer 媒体播放器 播放器 音乐 音频 transport 播放 媒体 播放进度 数据展示');
+  sample('内容面板', 'ContentPanel', '数据展示', `<div class="ae-card ae-tint-mist" style="width:100%;display:grid;gap:8px;text-align:center">
+  <small style="margin:0">歌词</small>
+  <p style="margin:0;color:var(--ae-muted)">雨落在松针上</p>
+  <p style="margin:0;font-weight:650">山路变得柔软</p>
+  <p style="margin:0;color:var(--ae-muted)">沿溪寻一盏灯</p>
+</div>`, 'ContentPanel 内容面板 文本面板 歌词 面板 timed text lyrics 内容 数据展示');
+  sample('确认对话框', 'ConfirmDialog', '反馈', `<button class="ae-btn ae-btn-danger" type="button" onclick="Aether.confirm({title:'删除这项任务？', message:'删除后无法恢复。', confirmText:'删除', cancelText:'取消', danger:true}).then(ok => { if (ok) Aether.toast('已删除任务'); })">删除任务</button>`, 'ConfirmDialog confirm 确认框 确认对话框 危险操作 二次确认 删除 alertdialog 弹出');
 
   // 两个视角共用内容模板；取码包含局部开关，在独立页面也能切换同一棵子树。
   function compare(name, english, pose, tint, width, content, aliases) {

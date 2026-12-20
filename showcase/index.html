@@ -64,6 +64,7 @@
           <button class="ae-radius-control" aria-pressed="false">布局</button>
           <button class="ae-radius-control" aria-pressed="false">数据展示</button>
           <button class="ae-radius-control" aria-pressed="false">反馈</button>
+          <button class="ae-radius-control" aria-pressed="false">状态/加载</button>
         </div>
         <p id="spatial-guide" hidden>试试切换透视，观察图文和控件的层次。呼吸浮动默认关闭，尊重系统的减少动效设置。</p>
         <span id="count" role="status"></span>
@@ -79,9 +80,15 @@
       </div>
       <noscript>请启用 JavaScript 以查看交互组件。</noscript>
       <div id="results" class="grid"></div>
-      <div id="empty" hidden>
-        <p>没有找到匹配的组件</p>
-        <button class="ae-btn ae-btn-soft">重置筛选</button>
+      <div id="empty" class="ae-empty-state ae-card ae-tint-mist" hidden>
+        <span class="ae-empty-state-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M8 10.5h5"/></svg>
+        </span>
+        <p class="ae-empty-state-title">没有找到匹配的组件</p>
+        <p class="ae-empty-state-description">换个关键词试试，或重置筛选查看全部组件。</p>
+        <div class="ae-empty-state-actions">
+          <button class="ae-btn ae-btn-soft" type="button">重置筛选</button>
+        </div>
       </div>
     </section>
     <section id="foundations" aria-label="设计基础" hidden>
@@ -180,7 +187,7 @@
       </div>
     </section>
   </main>
-  <footer class="wrap">Aether UI · Web v0.1.0　<a class="quickstart ae-radius-control" href="../platforms/web/dist/quickstart.html">快速上手 ↗</a>　<a class="quickstart ae-radius-control" href="../studio/index.html">Aether Studio ↗</a></footer>
+  <footer class="wrap">Aether UI · Web v0.1.0　<a class="quickstart ae-radius-control" href="quickstart.html">快速上手 ↗</a>　<a class="quickstart ae-radius-control" href="../studio/index.html">Aether Studio ↗</a></footer>
   <dialog id="appearance" class="ae-dialog" aria-labelledby="display-title">
     <div class="dialog-title">
       <h2 id="display-title">显示设置</h2>
@@ -210,7 +217,7 @@
       <h2 id="snippet-title">示例代码</h2>
       <button class="tool ae-btn ae-btn-icon ae-tint-mist" data-ae-close aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
     </div>
-    <p>引入 platforms/web/dist/aether.css，交互示例另需 platforms/web/dist/aether.js（defer）。<a class="quickstart ae-radius-control" href="../platforms/web/dist/quickstart.html">快速上手 ↗</a></p>
+    <p>引入 platforms/web/dist/aether.css，交互示例另需 platforms/web/dist/aether.js（defer）。<a class="quickstart ae-radius-control" href="quickstart.html">快速上手 ↗</a></p>
     <div class="code-wrap-controls between">
       <span>代码换行</span>
       <div role="group" aria-label="代码换行模式">

@@ -29,36 +29,36 @@
       <button type="button" class="ae-btn" id="defaults">恢复默认</button>
     </div>
     <div class="grid settings">
-      <form class="ae-card ae-glass ae-tint-mist" id="preferences" autocomplete="off">
+      <form class="ae-form ae-card ae-glass ae-tint-mist" id="preferences" autocomplete="off">
         <h2>专注计划</h2>
-        <div class="field ae-radius-control">
-          <div class="pair"><label for="goal">每日目标</label><output for="goal"><span data-goal>120</span> 分钟</output></div>
+        <div class="ae-field">
+          <div class="pair"><label class="ae-field-label" for="goal">每日目标</label><output for="goal"><span data-goal>120</span> 分钟</output></div>
           <input class="ae-range" type="range" name="goal" id="goal" min="30" max="300" step="15" value="120">
           <div class="pair"><small>30 分钟</small><small>5 小时</small></div>
         </div>
-        <div class="field ae-radius-control pair">
-          <label for="duration">单次时长<small>从下一段专注开始生效</small></label>
+        <div class="ae-field ae-field-row">
+          <label class="ae-field-label" for="duration">单次时长<small>从下一段专注开始生效</small></label>
           <select class="ae-select" name="duration" id="duration">
             <option value="15">15 分钟</option><option value="25" selected>25 分钟</option>
             <option value="45">45 分钟</option><option value="60">60 分钟</option>
           </select>
         </div>
-        <label class="field ae-radius-control pair"><span>结束提醒<small>在工作台显示休息提示</small></span><input type="checkbox" class="ae-switch" name="notice" checked></label>
+        <label class="ae-field ae-field-row"><span class="ae-field-text">结束提醒<small>在工作台显示休息提示</small></span><input type="checkbox" class="ae-switch" name="notice" checked></label>
         <h2>显示与外观</h2>
-        <fieldset class="field ae-radius-control pair">
+        <fieldset class="ae-fieldset">
           <legend>界面主题</legend>
-          <div class="actions">
+          <div class="ae-field-group">
             <label><input type="radio" class="ae-radio" name="theme" value="light" checked> 浅色</label>
             <label><input type="radio" class="ae-radio" name="theme" value="dark"> 深色</label>
           </div>
         </fieldset>
-        <div class="field ae-radius-control pair">
-          <label for="density">布局密度</label>
+        <div class="ae-field ae-field-row">
+          <label class="ae-field-label" for="density">布局密度</label>
           <select class="ae-select" id="density" name="density">
             <option value="compact">紧凑</option><option value="comfortable" selected>舒适</option><option value="spacious">宽松</option>
           </select>
         </div>
-        <label class="field ae-radius-control pair"><span>减少透明效果<small>使用实色导航与面板</small></span><input type="checkbox" class="ae-switch" name="reduced"></label>
+        <label class="ae-field ae-field-row"><span class="ae-field-text">减少透明效果<small>使用实色导航与面板</small></span><input type="checkbox" class="ae-switch" name="reduced"></label>
       </form>
       <aside>
         <div class="view-controls" role="group" aria-label="显示效果">
