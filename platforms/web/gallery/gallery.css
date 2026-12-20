@@ -196,8 +196,7 @@ footer { padding-block: 42px; text-align: center; font-size: 13px; color: var(--
 #appearance label { margin-top: 20px; }
 #density { margin-top: 8px; }
 #snippet { width: min(94%, 640px); }
-#snippet p, #copy-result { font-size: 14px; }
-#source { margin-bottom: 16px; padding: 14px; font: 14px/1.6 monospace; max-height: 48vh; }
+#snippet p { font-size: 14px; }
 
 .tile .preview:has(.pulse-demo) { padding: 0; align-items: start; }
 .pulse-demo { min-width: 0; width: 100%; max-width: none; }
@@ -293,6 +292,6 @@ footer { padding-block: 42px; text-align: center; font-size: 13px; color: var(--
   .corners label:has(:checked), .filters [aria-pressed="true"], header nav [aria-current] { text-decoration: underline; }
 }
 
-header.ae-card, .lookup, .lookup input, kbd, .tool, .ae-badge, .swatch i, #source {
+header.ae-card, .lookup, .lookup input, kbd, .tool, .ae-badge, .swatch i {
   border: 0;
 }

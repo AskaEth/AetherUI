@@ -15,12 +15,21 @@
     examples: ['产品示例', '体验服务监控、专注工具等场景中的组件组合。']
   };
 
+  const snippetCode = $('#snippet-code');
+  let snippetCard;
   function snippet(button, title, source) {
     button.addEventListener('click', () => {
       $('#snippet-title').textContent = title;
       const radius = root.dataset.aeRadius || 'default';
-      $('#source').value = `<!-- 全局：在已有 <html> 上设置 data-ae-radius="${radius}"。单个控件的同名属性优先。 -->\n${source()}`;
-      $('#copy-result').textContent = '';
+      const options = {
+        title: /^zh\b/i.test(root.lang) ? '示例代码' : 'Code sample',
+        language: 'html',
+        lineNumbers: true,
+        wrap: true,
+        code: `<!-- 全局：在已有 <html> 上设置 data-ae-radius="${radius}"。单个控件的同名属性优先。 -->\n${source()}`
+      };
+      if (snippetCard) snippetCard.update(options);
+      else snippetCard = Aether.codeCard(snippetCode, options);
     });
   }
 
@@ -409,19 +418,6 @@ ${content}
   }
   pulseLink();
 
-  $('#copy').addEventListener('click', async () => {
-    const source = $('#source');
-    let copied = false;
-    try {
-      await navigator.clipboard.writeText(source.value);
-      copied = true;
-    } catch {
-      source.focus();
-      source.select();
-      try { copied = document.execCommand('copy'); } catch { /* 保留选区，方便手动复制。 */ }
-    }
-    $('#copy-result').textContent = copied ? '代码已复制' : '已选中代码，请手动复制';
-  });
   navigate();
   palette();
 })();
