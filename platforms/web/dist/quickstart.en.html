@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-ae-theme="light" data-ae-density="comfortable" data-ae-radius="subtle">
+<html lang="en" data-ae-theme="light" data-ae-density="comfortable" data-ae-radius="subtle" data-ae-surface="frosted">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,11 +29,12 @@
     <div id="snippet" class="ae-card"><pre>const threshold = 80;</pre></div>
     <div class="row">
       <label>Global corners <select class="ae-select" id="radius"><option value="default">Default</option><option value="subtle" selected>Subtle</option><option value="none">Square</option></select></label>
+      <label>Surface <select class="ae-select" id="surface"><option value="solid">Solid</option><option value="mica">Mica</option><option value="frosted" selected>Frosted glass</option><option value="ultra">Ultra-clear glass</option></select></label>
       <label>Transparency <select class="ae-select" id="transparency"><option value="mica" selected>Mica · Default</option><option value="frosted">Frosted</option><option value="ultra">Ultra-clear frosted</option></select></label>
-      <button class="ae-btn" type="button" data-ae-transparency="ultra">Local ultra override</button>
+      <button class="ae-btn" type="button" data-ae-surface="solid" data-ae-transparency="ultra">Local solid override</button>
       <a class="ae-btn" href="./quickstart.html">中文入门</a>
     </div>
-    <p>Root levels are mica (default), frosted, and ultra-clear frosted. Components can override locally; reduced-transparency, high-contrast, forced colors and unsupported blur use solid fills.</p>
+    <p><code>data-ae-surface</code> selects solid, mica, frosted glass (default), or ultra-clear glass; <code>data-ae-transparency</code> separately selects mica (default), frosted, or ultra-clear fill levels. Components can override either locally; primary buttons and status surfaces keep their palette colors and opaque text. Reduced-transparency, high-contrast, forced colors and unsupported blur use solid fills.</p>
     <p id="status" role="status"></p>
   </main>
   <script>
@@ -57,6 +58,9 @@
       });
       document.getElementById('transparency').addEventListener('change', event => {
         document.documentElement.dataset.aeTransparency = event.target.value;
+      });
+      document.getElementById('surface').addEventListener('change', event => {
+        document.documentElement.dataset.aeSurface = event.target.value;
       });
       document.getElementById('status').textContent = 'The chart and code sample are generated locally; no service request is made.';
     });

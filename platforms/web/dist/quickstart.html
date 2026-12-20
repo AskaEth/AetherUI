@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-ae-surface="frosted">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,7 +35,7 @@
     <p>把下面的完整代码保存为同目录的 <code>demo.html</code>（UTF-8），双击打开即可重现上面的操作。</p>
     <div class="row"><label for="source">demo.html</label><button type="button" class="ae-btn" id="copy">复制代码</button></div>
     <textarea class="ae-textarea" id="source" rows="14" readonly spellcheck="false"><!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-ae-surface="frosted">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -62,17 +62,21 @@
       <label>圆角 <select class="ae-select" id="radius">
         <option value="default">默认</option><option value="subtle">小圆角</option><option value="none">直角</option>
       </select></label>
+      <label>表面 <select class="ae-select" id="surface">
+        <option value="solid">纯色</option><option value="mica">云母</option><option value="frosted" selected>磨砂玻璃</option><option value="ultra">高透玻璃</option>
+      </select></label>
       <label>透明度 <select class="ae-select" id="transparency">
         <option value="mica" selected>默认 · 云母</option><option value="frosted">半透明磨砂</option><option value="ultra">超高透明磨砂</option>
       </select></label>
       <button class="ae-btn" type="button" onclick="Aether.toast('跟随全局')">跟随全局</button>
-      <button class="ae-btn" type="button" data-ae-radius="default" data-ae-transparency="ultra" onclick="Aether.toast('局部覆盖')">直角 · 超高透明</button>
+      <button class="ae-btn" type="button" data-ae-radius="none" data-ae-transparency="ultra" data-ae-surface="solid" onclick="Aether.toast('局部覆盖')">局部 · 纯色直角</button>
     </div>
     <dl>
-      <dt>data-ae-radius</dt><dd>default（默认）、subtle、none。控件自身的设置优先，例如第二个按钮使用 <code>data-ae-radius="default"</code>。删掉局部属性即可恢复跟随。独立子控件、弹层和新消息各自读取全局等级。</dd>
+      <dt>data-ae-radius</dt><dd>default（默认）、subtle、none。控件自身的设置优先，例如第二个按钮使用 <code>data-ae-radius="none"</code> 覆盖为直角。删掉局部属性即可恢复跟随。独立子控件、弹层和新消息各自读取全局等级。</dd>
       <dt>data-ae-theme</dt><dd>light（默认）或 dark。</dd>
       <dt>data-ae-density</dt><dd>compact、comfortable（默认）、spacious，调整控件高度和卡片留白。</dd>
-      <dt>data-ae-transparency</dt><dd>mica（默认云母）、frosted（半透明磨砂）、ultra（超高透明磨砂）；局部组件可覆盖。reduced 及系统减少透明度、高对比、强制颜色与浏览器不支持模糊时使用实色回退。</dd>
+      <dt>data-ae-surface</dt><dd>solid（纯色）、mica（云母）、frosted（默认磨砂玻璃）、ultra（高透玻璃）；局部组件可覆盖。材质只改变玻璃填充与背景模糊，主按钮与状态提示保留色卡语义色和不透明文字。</dd>
+      <dt>data-ae-transparency</dt><dd>独立于表面模式的全局透明度档：mica（默认云母）、frosted（半透明磨砂）、ultra（超高透明磨砂）；局部可覆盖。reduced 及系统减少透明度、高对比、强制颜色与浏览器不支持模糊时使用实色回退。</dd>
     </dl>
     <h2 id="charts">04　图表与代码卡片</h2>
     <p>图表使用内联 SVG，代码卡片按安全文本绘制；两者都能在 <code>file://</code> 直接运行。</p>
@@ -121,6 +125,9 @@
     });
     document.getElementById('transparency').addEventListener('change', event => {
       document.documentElement.dataset.aeTransparency = event.target.value;
+    });
+    document.getElementById('surface').addEventListener('change', event => {
+      document.documentElement.dataset.aeSurface = event.target.value;
     });
   </script>
 </body>
