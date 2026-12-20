@@ -187,3 +187,63 @@ func TrimText(text string) string {
 	}
 	return text
 }
+
+// wrapTextWidth wraps text to maxWidth using the bitmap font, preserving explicit newlines.
+// It breaks on the last space when available and falls back to per-character wrapping for
+// long tokens or non-ASCII placeholder glyphs.
+func wrapTextWidth(text string, size, maxWidth int, bold bool) []string {
+	if text == "" || maxWidth <= 0 {
+		return nil
+	}
+	scale := textScale(size)
+	boldExtra := 0
+	if bold {
+		boldExtra = 1
+	}
+	widthOf := func(runes []rune) int {
+		if len(runes) == 0 {
+			return 0
+		}
+		return (len(runes)*6-1)*scale + boldExtra
+	}
+	paragraphs := strings.Split(text, "\n")
+	lines := make([]string, 0, len(paragraphs))
+	for _, paragraph := range paragraphs {
+		if paragraph == "" {
+			lines = append(lines, "")
+			continue
+		}
+		remaining := []rune(paragraph)
+		for len(remaining) > 0 {
+			fit := 0
+			lastSpace := -1
+			for fit < len(remaining) {
+				if widthOf(remaining[:fit+1]) > maxWidth && fit > 0 {
+					break
+				}
+				if remaining[fit] == ' ' {
+					lastSpace = fit
+				}
+				fit++
+			}
+			if fit >= len(remaining) {
+				lines = append(lines, string(remaining))
+				break
+			}
+			breakAt := fit
+			if lastSpace > 0 {
+				breakAt = lastSpace
+			}
+			if breakAt <= 0 {
+				breakAt = 1
+			}
+			lines = append(lines, string(remaining[:breakAt]))
+			next := breakAt
+			for next < len(remaining) && remaining[next] == ' ' {
+				next++
+			}
+			remaining = remaining[next:]
+		}
+	}
+	return lines
+}
