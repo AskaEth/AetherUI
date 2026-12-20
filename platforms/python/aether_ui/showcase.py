@@ -35,12 +35,16 @@ from .controls import (
     AetherSlider,
     AetherTabs,
 )
+from .drawer import AetherDrawer, DrawerSide
 from .inputs import AetherSelect, AetherTextArea, AetherTextField
+from .layout import AetherBottombar, AetherSidebar, AetherTopbar
 from .menu import AetherMenu
 from .overlays import AetherDialog, AetherToast, DialogBackdrop, ToastTone
 from .palette import PaletteName
 from .patheditor import AetherPathListEditor
 from .render import Canvas, Rect, paint_ambient_background
+from .skeleton import AetherSkeleton, SkeletonKind
+from .spinner import AetherSpinner, SpinnerVariant
 from .table import AetherTable, TableAlign
 from .theme import Theme, default_theme
 from .tokens import (
@@ -58,7 +62,7 @@ from .tokens import (
 )
 
 SHOWCASE_WIDTH = 980
-SHOWCASE_HEIGHT = 4840
+SHOWCASE_HEIGHT = 5840
 
 USAGE = (
     "Usage: showcase [--out <path|->] [--dark] [--fallback] "
@@ -892,6 +896,119 @@ def _draw_data_card(canvas: Canvas, theme: Theme) -> None:
     chart.draw(canvas)
 
 
+def _draw_layout_loading_card(canvas: Canvas, theme: Theme) -> None:
+    card = GlassCard(theme)
+    card.rect = Rect(32, 4820, 916, 990)
+    card.draw(canvas)
+
+    x, y = card.rect.x + 40, card.rect.y + 40
+    _label(
+        canvas,
+        theme,
+        "Layout, drawer, skeleton & spinner",
+        TypographyRole.SECTION_TITLE,
+        ColorRole.TEXT,
+        x,
+        y,
+    )
+    _label(
+        canvas,
+        theme,
+        "Topbar, bottombar, sidebar, side drawer, skeletons and loading spinners.",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 32,
+    )
+
+    cursor = y + 64
+    topbar = AetherTopbar(theme)
+    topbar.add_child("AETHER")
+    topbar.add_child("DOCS", 72, 0)
+    topbar.add_child("SETTINGS", 112, 0)
+    topbar.add_child("PROFILE", 104, 0)
+    topbar.rect = Rect(x, cursor, 836, 96)
+    topbar.draw(canvas)
+
+    bar_row = cursor + 108
+    bottombar = AetherBottombar(theme)
+    bottombar.add_child("READY")
+    bottombar.add_child("SYNCED")
+    bottombar.add_child("V0.1.0", 80, 28)
+    bottombar.rect = Rect(x, bar_row, 520, 96)
+    bottombar.draw(canvas)
+
+    sidebar = AetherSidebar(theme)
+    sidebar.add_child("OVERVIEW")
+    sidebar.add_child("PROJECTS")
+    sidebar.add_child("ASSETS")
+    sidebar.add_child("SETTINGS")
+    sidebar.tint = ColorRole.IRIS
+    sidebar.pair = ColorRole.IRIS
+    sidebar.rect = Rect(x + 536, bar_row, 300, 260)
+    sidebar.draw(canvas)
+    cursor = bar_row + 260 + 16
+
+    right = AetherDrawer(theme, "QUEUE", "TRACK ONE\nTRACK TWO\nTRACK THREE")
+    right.add_footer_action("CLOSE", ButtonVariant.SECONDARY)
+    right.add_footer_action("PLAY", ButtonVariant.PRIMARY)
+    right.rect = Rect(x, cursor, 410, 254)
+    right.draw(canvas)
+
+    left = AetherDrawer(
+        theme,
+        "FILTERS",
+        "FILTER OPTIONS STAY VISIBLE WITHOUT THE CONTAINER SHELL.",
+    )
+    left.set_side(DrawerSide.LEFT)
+    left.set_container_mode_override(ContainerMode.OFF)
+    left.hovered = True
+    left.add_footer_action("RESET", ButtonVariant.SECONDARY)
+    left.add_footer_action("APPLY", ButtonVariant.PRIMARY)
+    left.rect = Rect(x + 426, cursor, 410, 254)
+    left.draw(canvas)
+    cursor += 254 + 16
+
+    block = AetherSkeleton(theme, SkeletonKind.BLOCK)
+    block.rect = Rect(x, cursor, 240, 120)
+    block.set_shimmer_progress(0.55)
+    block.draw(canvas)
+
+    circle = AetherSkeleton(theme, SkeletonKind.CIRCLE)
+    circle.rect = Rect(x + 256, cursor + 16, 40, 40)
+    circle.draw(canvas)
+    for index, bar_width in enumerate((192, 150, 110)):
+        bar = AetherSkeleton(theme, SkeletonKind.TEXT)
+        bar.rect = Rect(x + 312, cursor + 20 + index * 24, bar_width, 12)
+        if index == 0:
+            bar.set_shimmer_progress(0.55)
+        bar.draw(canvas)
+    cursor += 120 + 14
+
+    showcase_spinners = (
+        ("ORBIT", SpinnerVariant.ORBIT, 35, 0.35),
+        ("PRISM", SpinnerVariant.PRISM, 20, 0.25),
+        ("FOLD", SpinnerVariant.FOLD, 0, 0.35),
+        ("ECHO", SpinnerVariant.ECHO, 40, 0.25),
+    )
+    for index, (name, variant, angle, progress) in enumerate(showcase_spinners):
+        spinner = AetherSpinner(theme, variant)
+        spinner.set_size(32)
+        spinner.angle = angle
+        spinner.progress = progress
+        spinner.rect = Rect(x + index * 140, cursor, 32, 32)
+        spinner.draw(canvas)
+        _label(
+            canvas,
+            theme,
+            name,
+            TypographyRole.CAPTION,
+            ColorRole.MUTED,
+            x + index * 140,
+            cursor + 40,
+        )
+
+
 def render_showcase(theme: Optional[Theme] = None) -> Canvas:
     if theme is None:
         theme = default_theme()
@@ -926,6 +1043,7 @@ def render_showcase(theme: Optional[Theme] = None) -> Canvas:
     _draw_advanced_card(canvas, theme)
     _draw_content_card(canvas, theme)
     _draw_data_card(canvas, theme)
+    _draw_layout_loading_card(canvas, theme)
     return canvas
 
 
