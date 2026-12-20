@@ -1041,6 +1041,8 @@
     };
 
     const hadClass = host.classList.contains('ae-path-editor');
+    const hadDisabledAttr = host.hasAttribute('aria-disabled');
+    const originalDisabledValue = hadDisabledAttr ? host.getAttribute('aria-disabled') : null;
     host.classList.add('ae-path-editor');
     const addedAttributes = [];
 
@@ -1120,17 +1122,46 @@
       list.hidden = rows.length === 0 && !leaving;
     }
 
+    let errorTimer = null;
+
     function showInputError(message) {
+      if (errorTimer != null) {
+        window.clearTimeout(errorTimer);
+        errorTimer = null;
+      }
       error.textContent = message;
       error.hidden = false;
       input.setAttribute('aria-invalid', 'true');
+      const duration = cssMilliseconds(host, '--ae-fast', 140);
+      if (duration <= 0) {
+        error.classList.add('ae-path-editor-error-visible');
+      } else {
+        nextFrame(() => {
+          if (!destroyed && !error.hidden) error.classList.add('ae-path-editor-error-visible');
+        });
+      }
     }
 
     function clearInputError() {
-      if (error.hidden) return;
-      error.hidden = true;
-      error.textContent = '';
+      if (error.hidden && !error.classList.contains('ae-path-editor-error-visible')) return;
       input.removeAttribute('aria-invalid');
+      error.classList.remove('ae-path-editor-error-visible');
+      if (errorTimer != null) {
+        window.clearTimeout(errorTimer);
+        errorTimer = null;
+      }
+      const duration = cssMilliseconds(host, '--ae-fast', 140);
+      if (duration <= 0 || error.hidden) {
+        error.hidden = true;
+        error.textContent = '';
+        return;
+      }
+      errorTimer = window.setTimeout(() => {
+        errorTimer = null;
+        if (destroyed || error.classList.contains('ae-path-editor-error-visible')) return;
+        error.hidden = true;
+        error.textContent = '';
+      }, duration);
     }
 
     function indexNode(index) {
@@ -1140,7 +1171,7 @@
     }
 
     function fillRowView(row, value, index) {
-      row.classList.remove('ae-path-editor-row-editing', 'ae-path-editor-row-new');
+      row.classList.remove('ae-path-editor-row-editing');
       row.replaceChildren();
       const valueNode = element('span', 'ae-path-editor-value', value);
       valueNode.dir = 'auto';
@@ -1356,11 +1387,11 @@
       input.disabled = disabled;
       addButton.disabled = disabled;
       if (disabled) {
-        if (!host.hasAttribute('aria-disabled')) addedAttributes.push('aria-disabled');
         host.setAttribute('aria-disabled', 'true');
-      } else if (addedAttributes.includes('aria-disabled')) {
+      } else if (hadDisabledAttr) {
+        host.setAttribute('aria-disabled', originalDisabledValue);
+      } else {
         host.removeAttribute('aria-disabled');
-        addedAttributes.splice(addedAttributes.indexOf('aria-disabled'), 1);
       }
       activeRows().forEach(row => {
         row.querySelectorAll('button, input').forEach(control => { control.disabled = disabled; });
@@ -1412,11 +1443,17 @@
       if (controller) controller.abort();
       for (const timer of timers) window.clearTimeout(timer);
       timers.clear();
+      if (errorTimer != null) {
+        window.clearTimeout(errorTimer);
+        errorTimer = null;
+      }
       state.editing = null;
       host.replaceChildren();
       if (!hadClass) host.classList.remove('ae-path-editor');
       for (const name of addedAttributes) host.removeAttribute(name);
       addedAttributes.length = 0;
+      if (hadDisabledAttr) host.setAttribute('aria-disabled', originalDisabledValue);
+      else host.removeAttribute('aria-disabled');
     }
 
     listen(input, 'input', clearInputError);
