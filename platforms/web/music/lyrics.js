@@ -80,14 +80,16 @@
     follow.type = 'button';
     card.setAttribute('aria-label', '歌词');
     const mode = element('span', 'ae-lyrics-mode', '纯文本');
+    const viewport = element('div', 'ae-lyrics-window ae-radius-control');
     const view = element('div', 'ae-lyrics-view ae-radius-control');
     view.setAttribute('role', 'group');
+    viewport.append(view);
     const announcements = element('span', 'ae-lyrics-announcements');
     announcements.setAttribute('role', 'status');
     announcements.setAttribute('aria-live', 'polite');
     announcements.setAttribute('aria-atomic', 'true');
     header.append(element('h2', 'ae-lyrics-title', '歌词'), mode, follow);
-    card.append(header, view, announcements);
+    card.append(header, viewport, announcements);
     root.append(card);
 
     let track;
@@ -103,6 +105,7 @@
     function setFollowing(value) {
       following = value;
       if (!value) followScroll = false;
+      view.classList.toggle('is-browsing', !value);
       follow.textContent = value ? '暂停跟随' : '回到当前行';
       follow.setAttribute('aria-pressed', String(value));
       follow.classList.toggle('ae-btn-ghost', value);
@@ -140,11 +143,7 @@
         const line = view.children[index];
         if (!line) continue;
         const distance = active < 0 ? 0 : Math.min(4, Math.abs(index - active));
-        const opacity = [1, .8, .63, .48, .37][distance];
-        const blur = [0, .1, .3, .65, 1][distance];
         line.dataset.lyricDistance = String(distance);
-        line.style.setProperty('--ae-lyrics-opacity', String(opacity));
-        line.style.setProperty('--ae-lyrics-blur', `${blur}px`);
       }
     }
 
@@ -188,6 +187,7 @@
       cursor = 0;
       current = -1;
       setFollowing(true);
+      viewport.classList.toggle('is-plain', !cues.length && !!parsed.text);
       follow.hidden = !cues.length;
       mode.hidden = !!cues.length || !parsed.text;
       view.replaceChildren();
