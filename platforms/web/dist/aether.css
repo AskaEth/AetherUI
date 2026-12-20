@@ -1354,6 +1354,26 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 }
 :root[data-ae-transparency="reduced"] .ae-dialog::backdrop { background: var(--ae-bg); }
 
+@supports not (((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) and (color: color-mix(in srgb, blue, white))) {
+  :root :is(.ae-card, .ae-input, .ae-select, .ae-textarea, .ae-table,
+      .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast) {
+    --ae-fill: var(--ae-surface) !important;
+    --ae-fill-soft: var(--ae-surface) !important;
+    --ae-fill-frosted: var(--ae-surface) !important;
+    --ae-fill-glass: var(--ae-surface) !important;
+    --ae-filter: none !important;
+    --ae-filter-soft: none !important;
+    --ae-filter-frosted: none !important;
+    --ae-filter-glass: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  :root :is(.ae-card, .ae-input, .ae-select, .ae-textarea, .ae-table,
+      .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast) {
+    background: var(--ae-surface) !important;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   :root :is(.ae-card, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
       .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast) {
