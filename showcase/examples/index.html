@@ -21,6 +21,7 @@
       <a class="ae-radius-control" href="app-shell.html">应用外壳</a>
       <a class="ae-radius-control" href="monitoring.html">监控</a>
       <a class="ae-radius-control" href="music-streaming/index.html">播放器</a>
+      <a class="ae-radius-control" href="timed-text.html">异步歌词</a>
     </nav>
     <div class="actions">
       <button class="ae-btn ae-btn-icon ae-tint-mist" id="theme" type="button" aria-label="切换深色模式"></button>
@@ -31,10 +32,10 @@
     <div class="page-head">
       <p class="eyebrow">CANONICAL EXAMPLES</p>
       <h1>标准示例索引</h1>
-      <p>五个可直接复用的场景组合：数据表、指标网格、响应式应用外壳、设置表单与媒体播放器组合。每个页面都只引用公共样式与脚本，可通过相对路径离线打开，也可直接作为宿主集成时的结构参考。</p>
+      <p>六个可直接复用的场景组合：数据表、指标网格、响应式应用外壳、设置表单、媒体播放器组合与异步歌词热更新。每个页面都只引用公共样式与脚本，可通过相对路径离线打开，也可直接作为宿主集成时的结构参考。</p>
     </div>
     <section aria-labelledby="canonical-title">
-      <div class="pair" style="margin-bottom:14px"><h2 id="canonical-title" style="font-size:20px">核心组合</h2><span class="ae-badge">5 类</span></div>
+      <div class="pair" style="margin-bottom:14px"><h2 id="canonical-title" style="font-size:20px">核心组合</h2><span class="ae-badge">6 类</span></div>
       <div class="cards">
         <a class="ae-card ae-glass ae-tint-mist example-card" href="table.html">
           <div class="canonical-preview table-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -70,6 +71,13 @@
           <h2>本地听音室<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></h2>
           <p>播放控制条、播放队列与同步歌词面板，全部使用公共媒体组件。</p>
           <span class="meta">music-streaming/index.html ↗</span>
+        </a>
+        <a class="ae-card ae-glass ae-tint-mist example-card" href="timed-text.html">
+          <div class="canonical-preview" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p class="eyebrow">异步歌词 · Timed text</p>
+          <h2>异步歌词热更新<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></h2>
+          <p>空状态等待、纯文本与同步歌词，歌词到达后用 <code>updateTrack</code> 热更新且不中断播放。</p>
+          <span class="meta">timed-text.html ↗</span>
         </a>
       </div>
     </section>
