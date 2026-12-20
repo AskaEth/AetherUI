@@ -959,6 +959,563 @@
     return { update };
   };
 
+
+  let pathListSequence = 0;
+  const pathListTextKeys = [
+    'label', 'placeholder', 'addLabel', 'listLabel', 'editLabel', 'removeLabel',
+    'saveLabel', 'cancelLabel', 'emptyTitle', 'emptyDescription', 'emptyError'
+  ];
+
+  function pathListItems(value) {
+    if (value == null) return [];
+    if (!Array.isArray(value) || value.some(item => typeof item !== 'string')) {
+      throw new TypeError('Path list items must be an array of strings');
+    }
+    return value.map(item => item.trim()).filter(Boolean);
+  }
+
+  function pathListConfig(input, defaults) {
+    if (input == null) return { ...defaults, items: defaults.items.slice() };
+    if (typeof input !== 'object' || Array.isArray(input)) {
+      throw new TypeError('Path list options must be an object');
+    }
+    const next = { ...defaults, items: defaults.items.slice() };
+    if ('items' in input) next.items = pathListItems(input.items);
+    if ('disabled' in input) {
+      if (typeof input.disabled !== 'boolean') {
+        throw new TypeError('Path list disabled must be a boolean');
+      }
+      next.disabled = input.disabled;
+    }
+    for (const key of pathListTextKeys) {
+      if (!(key in input)) continue;
+      if (typeof input[key] !== 'string') {
+        throw new TypeError(`Path list ${key} must be a string`);
+      }
+      next[key] = input[key];
+    }
+    if ('onChange' in input) {
+      if (input.onChange != null && typeof input.onChange !== 'function') {
+        throw new TypeError('Path list onChange must be a function');
+      }
+      next.onChange = input.onChange || null;
+    }
+    return next;
+  }
+
+  function pathListIdBase() {
+    let base;
+    do {
+      base = 'ae-path-editor-' + (++pathListSequence);
+    } while (document.getElementById(base + '-input') || document.getElementById(base + '-label'));
+    return base;
+  }
+
+  window.Aether.pathListEditor = function pathListEditor(host, options = {}) {
+    if (!(host instanceof Element)) throw new TypeError('pathListEditor expects a host element');
+    const t = localText(host);
+    const defaults = {
+      label: t('路径', 'Paths'),
+      placeholder: t('输入目录或文件路径', 'Enter a folder or file path'),
+      addLabel: t('添加', 'Add'),
+      listLabel: t('路径列表', 'Path list'),
+      editLabel: t('编辑', 'Edit'),
+      removeLabel: t('移除', 'Remove'),
+      saveLabel: t('保存', 'Save'),
+      cancelLabel: t('取消', 'Cancel'),
+      emptyTitle: t('还没有路径', 'No paths yet'),
+      emptyDescription: t('输入目录或文件路径后点击「添加」。', 'Enter a folder or file path, then choose Add.'),
+      emptyError: t('请输入路径。', 'Enter a path first.'),
+      items: [],
+      disabled: false,
+      onChange: null
+    };
+    let config = pathListConfig(options, defaults);
+    const state = { items: config.items.slice(), disabled: config.disabled, editing: null };
+    let destroyed = false;
+    const timers = new Set();
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const listen = (target, type, handler, opts) => {
+      if (controller) target.addEventListener(type, handler, { ...opts, signal: controller.signal });
+      else target.addEventListener(type, handler, opts);
+    };
+
+    const hadClass = host.classList.contains('ae-path-editor');
+    const hadDisabledAttr = host.hasAttribute('aria-disabled');
+    const originalDisabledValue = hadDisabledAttr ? host.getAttribute('aria-disabled') : null;
+    host.classList.add('ae-path-editor');
+    const addedAttributes = [];
+
+    const baseId = pathListIdBase();
+    const header = element('div', 'ae-path-editor-header');
+    const label = element('label', 'ae-path-editor-label', config.label);
+    label.id = baseId + '-label';
+    label.htmlFor = baseId + '-input';
+    const count = element('span', 'ae-path-editor-count');
+    count.setAttribute('aria-hidden', 'true');
+    header.append(label, count);
+
+    const adder = element('div', 'ae-path-editor-adder');
+    const input = element('input', 'ae-input ae-path-editor-input');
+    input.type = 'text';
+    input.id = baseId + '-input';
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.placeholder = config.placeholder;
+    const error = element('p', 'ae-path-editor-error');
+    error.id = baseId + '-error';
+    error.hidden = true;
+    input.setAttribute('aria-describedby', error.id);
+    const addButton = button(config.addLabel);
+    addButton.classList.add('ae-btn-primary', 'ae-path-editor-add');
+    adder.append(input, addButton);
+
+    const list = element('ul', 'ae-path-editor-list');
+    list.setAttribute('aria-label', config.listLabel);
+    const empty = element('div', 'ae-path-editor-empty');
+    const emptyTitle = element('p', 'ae-path-editor-empty-title', config.emptyTitle);
+    const emptyDescription = element('p', 'ae-path-editor-empty-description', config.emptyDescription);
+    empty.append(emptyTitle, emptyDescription);
+    const status = element('div', 'ae-path-editor-status ae-sr-only');
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    status.setAttribute('aria-atomic', 'true');
+
+    if (!host.hasAttribute('role')) {
+      host.setAttribute('role', 'group');
+      addedAttributes.push('role');
+    }
+    if (!host.hasAttribute('aria-label') && !host.hasAttribute('aria-labelledby')) {
+      host.setAttribute('aria-labelledby', label.id);
+      addedAttributes.push('aria-labelledby');
+    }
+    host.replaceChildren(header, adder, error, list, empty, status);
+
+    function activeRows() {
+      return Array.from(list.children).filter(row =>
+        row.classList.contains('ae-path-editor-row') &&
+        !row.classList.contains('ae-path-editor-row-leaving'));
+    }
+
+    function setStatus(message) {
+      if (!destroyed) status.textContent = message;
+    }
+
+    function notify() {
+      if (typeof config.onChange === 'function') config.onChange(state.items.slice());
+    }
+
+    function formatCount() {
+      const total = state.items.length;
+      return total === 1 ? t('1 项', '1 item') : t(total + ' 项', total + ' items');
+    }
+
+    function updateMeta() {
+      const rows = activeRows();
+      rows.forEach((row, index) => {
+        const number = row.querySelector('.ae-path-editor-index');
+        if (number) number.textContent = String(index + 1);
+      });
+      count.textContent = formatCount();
+      const leaving = list.querySelector('.ae-path-editor-row-leaving') != null;
+      empty.hidden = state.items.length > 0 || leaving;
+      list.hidden = rows.length === 0 && !leaving;
+    }
+
+    let errorTimer = null;
+
+    function showInputError(message) {
+      if (errorTimer != null) {
+        window.clearTimeout(errorTimer);
+        errorTimer = null;
+      }
+      error.textContent = message;
+      error.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      void error.offsetWidth;
+      error.classList.add('ae-path-editor-error-visible');
+    }
+
+    function clearInputError() {
+      if (error.hidden && !error.classList.contains('ae-path-editor-error-visible')) return;
+      input.removeAttribute('aria-invalid');
+      error.classList.remove('ae-path-editor-error-visible');
+      if (errorTimer != null) {
+        window.clearTimeout(errorTimer);
+        errorTimer = null;
+      }
+      const duration = cssMilliseconds(host, '--ae-fast', 140);
+      if (duration <= 0 || error.hidden) {
+        error.hidden = true;
+        error.textContent = '';
+        return;
+      }
+      errorTimer = window.setTimeout(() => {
+        errorTimer = null;
+        if (destroyed || error.classList.contains('ae-path-editor-error-visible')) return;
+        error.hidden = true;
+        error.textContent = '';
+      }, duration);
+    }
+
+    function indexNode(index) {
+      const node = element('span', 'ae-path-editor-index', String(index + 1));
+      node.setAttribute('aria-hidden', 'true');
+      return node;
+    }
+
+    function fillRowView(row, value, index) {
+      row.classList.remove('ae-path-editor-row-editing');
+      row.replaceChildren();
+      const valueNode = element('span', 'ae-path-editor-value', value);
+      valueNode.dir = 'auto';
+      const actions = element('div', 'ae-path-editor-actions');
+      const edit = button(config.editLabel);
+      edit.classList.add('ae-btn-sm', 'ae-btn-ghost', 'ae-path-editor-edit');
+      edit.setAttribute('aria-label', `${config.editLabel} ${value}`);
+      const remove = button(config.removeLabel);
+      remove.classList.add('ae-btn-sm', 'ae-btn-ghost', 'ae-path-editor-remove');
+      remove.setAttribute('aria-label', `${config.removeLabel} ${value}`);
+      edit.disabled = remove.disabled = state.disabled;
+      actions.append(edit, remove);
+      row.append(indexNode(index), valueNode, actions);
+    }
+
+    function fillRowEdit(row, value, index) {
+      row.classList.add('ae-path-editor-row-editing');
+      row.replaceChildren();
+      const editInput = element('input', 'ae-input ae-path-editor-edit-input');
+      editInput.type = 'text';
+      editInput.value = value;
+      editInput.autocomplete = 'off';
+      editInput.spellcheck = false;
+      editInput.dir = 'auto';
+      editInput.setAttribute('aria-label', `${config.editLabel} ${value}`);
+      const actions = element('div', 'ae-path-editor-actions');
+      const save = button(config.saveLabel);
+      save.classList.add('ae-btn-sm', 'ae-btn-primary', 'ae-path-editor-save');
+      save.setAttribute('aria-label', `${config.saveLabel} ${value}`);
+      const cancel = button(config.cancelLabel);
+      cancel.classList.add('ae-btn-sm', 'ae-btn-ghost', 'ae-path-editor-cancel');
+      actions.append(save, cancel);
+      row.append(indexNode(index), editInput, actions);
+    }
+
+    function buildRow(value, index, isNew) {
+      const row = element('li', 'ae-path-editor-row');
+      if (isNew) row.classList.add('ae-path-editor-row-new');
+      fillRowView(row, value, index);
+      return row;
+    }
+
+    function commitEdit({ focus = true } = {}) {
+      if (state.editing == null) return true;
+      const index = state.editing;
+      const row = activeRows()[index];
+      if (!row) { state.editing = null; return true; }
+      const editInput = row.querySelector('.ae-path-editor-edit-input');
+      if (!editInput) { state.editing = null; return true; }
+      const nextValue = editInput.value.trim();
+      if (!nextValue) {
+        editInput.setAttribute('aria-invalid', 'true');
+        if (focus) editInput.focus({ preventScroll: true });
+        setStatus(config.emptyError);
+        return false;
+      }
+      const previous = state.items[index];
+      state.editing = null;
+      state.items[index] = nextValue;
+      fillRowView(row, nextValue, index);
+      updateMeta();
+      if (focus) {
+        const editButton = row.querySelector('.ae-path-editor-edit');
+        if (editButton) editButton.focus({ preventScroll: true });
+      }
+      if (nextValue !== previous) {
+        setStatus(t('已更新', 'Updated') + ' ' + nextValue);
+        notify();
+      }
+      return true;
+    }
+
+    function cancelEdit({ focus = true } = {}) {
+      if (state.editing == null) return;
+      const index = state.editing;
+      const row = activeRows()[index];
+      state.editing = null;
+      if (!row) return;
+      fillRowView(row, state.items[index], index);
+      updateMeta();
+      if (focus) {
+        const editButton = row.querySelector('.ae-path-editor-edit');
+        if (editButton) editButton.focus({ preventScroll: true });
+      }
+    }
+
+    function settleEdit() {
+      if (state.editing == null) return;
+      if (!commitEdit({ focus: false })) cancelEdit({ focus: false });
+    }
+
+    function startEdit(index) {
+      if (state.disabled || index < 0 || index >= state.items.length) return;
+      if (state.editing === index) return;
+      if (state.editing != null && !commitEdit({ focus: true })) return;
+      const row = activeRows()[index];
+      if (!row) return;
+      state.editing = index;
+      fillRowEdit(row, state.items[index], index);
+      const editInput = row.querySelector('.ae-path-editor-edit-input');
+      if (editInput) {
+        editInput.focus({ preventScroll: true });
+        editInput.select();
+      }
+    }
+
+    function pushValue(raw) {
+      const value = String(raw == null ? '' : raw).trim();
+      if (!value) return null;
+      state.items.push(value);
+      list.append(buildRow(value, state.items.length - 1, true));
+      updateMeta();
+      return value;
+    }
+
+    function handleAdd() {
+      if (state.disabled) return;
+      if (state.editing != null) settleEdit();
+      const value = pushValue(input.value);
+      if (!value) {
+        showInputError(config.emptyError);
+        setStatus(config.emptyError);
+        input.focus({ preventScroll: true });
+        return;
+      }
+      clearInputError();
+      input.value = '';
+      input.focus({ preventScroll: true });
+      setStatus(t('已添加', 'Added') + ' ' + value);
+      notify();
+    }
+
+    function add(value) {
+      if (destroyed) return false;
+      const added = pushValue(value);
+      if (!added) return false;
+      notify();
+      return true;
+    }
+
+    function removeAt(index, { user = false } = {}) {
+      if (!Number.isInteger(index) || index < 0 || index >= state.items.length) return false;
+      if (state.editing != null) {
+        if (state.editing === index) cancelEdit({ focus: false });
+        else settleEdit();
+      }
+      const rows = activeRows();
+      const row = rows[index];
+      if (!row) return false;
+      const value = state.items[index];
+      const neighbor = rows[index + 1] || rows[index - 1] || null;
+      const focusTarget = user && !state.disabled && neighbor
+        ? neighbor.querySelector('.ae-path-editor-remove')
+        : null;
+      state.items.splice(index, 1);
+      row.classList.add('ae-path-editor-row-leaving');
+      row.setAttribute('aria-hidden', 'true');
+      row.querySelectorAll('button, input').forEach(control => {
+        control.disabled = true;
+        control.tabIndex = -1;
+      });
+      let timer = null;
+      const finish = () => {
+        if (timer != null) timers.delete(timer);
+        if (row.isConnected) row.remove();
+        updateMeta();
+      };
+      const duration = cssMilliseconds(host, '--ae-slow', 220);
+      if (duration <= 0) finish();
+      else {
+        timer = window.setTimeout(finish, duration);
+        timers.add(timer);
+      }
+      updateMeta();
+      if (user) {
+        if (focusTarget && focusTarget.isConnected && !focusTarget.disabled) {
+          focusTarget.focus({ preventScroll: true });
+        } else if (!state.disabled) {
+          input.focus({ preventScroll: true });
+        }
+        setStatus(t('已移除', 'Removed') + ' ' + value);
+        notify();
+      }
+      return true;
+    }
+
+    function remove(index) {
+      if (destroyed) return false;
+      const removed = removeAt(index, { user: false });
+      if (removed) notify();
+      return removed;
+    }
+
+    function renderList() {
+      for (const timer of timers) window.clearTimeout(timer);
+      timers.clear();
+      state.editing = null;
+      list.replaceChildren(...state.items.map((value, index) => buildRow(value, index, false)));
+      updateMeta();
+    }
+
+    function setItems(items) {
+      if (destroyed) return;
+      const nextItems = pathListItems(items);
+      if (state.editing != null) cancelEdit({ focus: false });
+      state.items = nextItems;
+      renderList();
+      notify();
+    }
+
+    function applyDisabled() {
+      const disabled = state.disabled;
+      input.disabled = disabled;
+      addButton.disabled = disabled;
+      if (disabled) {
+        host.setAttribute('aria-disabled', 'true');
+      } else if (hadDisabledAttr) {
+        host.setAttribute('aria-disabled', originalDisabledValue);
+      } else {
+        host.removeAttribute('aria-disabled');
+      }
+      activeRows().forEach(row => {
+        row.querySelectorAll('button, input').forEach(control => { control.disabled = disabled; });
+      });
+    }
+
+    function setDisabled(value) {
+      const next = Boolean(value);
+      if (next === state.disabled) {
+        applyDisabled();
+        return;
+      }
+      if (next && state.editing != null) cancelEdit({ focus: false });
+      state.disabled = next;
+      config.disabled = next;
+      applyDisabled();
+    }
+
+    function update(patch) {
+      if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+        throw new TypeError('Path list updates must be an object');
+      }
+      const itemsChanged = 'items' in patch;
+      const textsChanged = pathListTextKeys.some(key => key in patch);
+      const disabledChanged = 'disabled' in patch;
+      const next = pathListConfig(patch, { ...config, items: state.items.slice() });
+      config = next;
+      label.textContent = config.label;
+      input.placeholder = config.placeholder;
+      addButton.textContent = config.addLabel;
+      list.setAttribute('aria-label', config.listLabel);
+      emptyTitle.textContent = config.emptyTitle;
+      emptyDescription.textContent = config.emptyDescription;
+      if (disabledChanged) setDisabled(config.disabled);
+      if (itemsChanged) {
+        if (state.editing != null) cancelEdit({ focus: false });
+        state.items = config.items.slice();
+        renderList();
+        notify();
+      } else if (textsChanged) {
+        if (state.editing != null) settleEdit();
+        renderList();
+      }
+    }
+
+    function destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      if (controller) controller.abort();
+      for (const timer of timers) window.clearTimeout(timer);
+      timers.clear();
+      if (errorTimer != null) {
+        window.clearTimeout(errorTimer);
+        errorTimer = null;
+      }
+      state.editing = null;
+      host.replaceChildren();
+      if (!hadClass) host.classList.remove('ae-path-editor');
+      for (const name of addedAttributes) host.removeAttribute(name);
+      addedAttributes.length = 0;
+      if (hadDisabledAttr) host.setAttribute('aria-disabled', originalDisabledValue);
+      else host.removeAttribute('aria-disabled');
+    }
+
+    listen(input, 'input', clearInputError);
+    listen(input, 'keydown', event => {
+      if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      handleAdd();
+    });
+    listen(addButton, 'click', () => handleAdd());
+    listen(list, 'click', event => {
+      if (state.disabled) return;
+      const target = event.target instanceof Element ? event.target : null;
+      const control = target ? target.closest('button') : null;
+      if (!control || !list.contains(control)) return;
+      const row = control.closest('.ae-path-editor-row');
+      if (!row || row.classList.contains('ae-path-editor-row-leaving')) return;
+      const index = activeRows().indexOf(row);
+      if (index < 0) return;
+      if (control.classList.contains('ae-path-editor-edit')) {
+        event.preventDefault();
+        startEdit(index);
+      } else if (control.classList.contains('ae-path-editor-save')) {
+        event.preventDefault();
+        commitEdit();
+      } else if (control.classList.contains('ae-path-editor-cancel')) {
+        event.preventDefault();
+        cancelEdit();
+      } else if (control.classList.contains('ae-path-editor-remove')) {
+        event.preventDefault();
+        removeAt(index, { user: true });
+      }
+    });
+    listen(list, 'input', event => {
+      const target = event.target;
+      if (target instanceof Element && target.classList.contains('ae-path-editor-edit-input')) {
+        target.removeAttribute('aria-invalid');
+      }
+    });
+    listen(list, 'keydown', event => {
+      if (state.disabled || event.isComposing || event.keyCode === 229) return;
+      const target = event.target;
+      if (!(target instanceof Element) || !target.classList.contains('ae-path-editor-edit-input')) return;
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        commitEdit();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        cancelEdit();
+      }
+    });
+
+    applyDisabled();
+    renderList();
+
+    return {
+      update,
+      add,
+      remove,
+      getItems: () => state.items.slice(),
+      setItems,
+      setDisabled,
+      destroy
+    };
+  };
+
+  window.Aether.collectionEditor = window.Aether.pathListEditor;
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 }());

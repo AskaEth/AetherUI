@@ -235,7 +235,31 @@
 
 搜索框由标准输入框与图标组合：在 `.ae-field-control` 中放置 `aria-hidden="true"` 的搜索 SVG 和 `<input class="ae-input" type="search" aria-label="搜索">`，页面监听 `input` 事件筛选 `.ae-list` 或表格内容。没有独立的搜索组件类；焦点与错误样式沿用输入框的玻璃焦点层与方向性柔影。需要清除按钮或快捷键时由页面绑定并同步 `aria-label` 与结果数量播报。
 
-媒体库路径编辑器（PathListEditor / CollectionEditor）目前没有独立组件与 JS 工厂，可用 `.ae-form`、`.ae-field`、`.ae-input`、`.ae-list` 组合可增删的目录行；如需正式组件，列为后续发行项，不要在页面中虚构未实现的类名或 API。
+媒体库路径编辑器（PathListEditor / CollectionEditor）已提供独立组件 `.ae-path-editor` 与 `Aether.pathListEditor(host, options)`，行内增删改与无障碍细节见 [路径列表编辑器 PathListEditor / CollectionEditor](#路径列表编辑器-pathlisteditor--collectioneditor)。
+
+## 路径列表编辑器 PathListEditor / CollectionEditor
+
+`.ae-path-editor` 与 `Aether.pathListEditor(host, options)` 提供通用的路径/集合列表编辑：输入框添加（Enter 或「添加」按钮）、逐行行内编辑（保存/取消，Enter 保存、Escape 取消）、逐行移除、禁用、空状态提示与读屏状态播报。`CollectionEditor` 为文档别名，`Aether.collectionEditor` 指向同一工厂。组件不绑定具体内容类型，可用于扫描目录、收藏路径、白名单或任意字符串集合。
+
+```html
+<div id="paths" class="ae-tint-mist"></div>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const editor = Aether.pathListEditor(document.getElementById('paths'), {
+      label: '扫描路径',
+      items: ['/data/library', '/mnt/archive'],
+      onChange: items => console.log(items)
+    });
+    // editor.add('/data/incoming'); editor.update({ disabled: true }); editor.destroy();
+  });
+</script>
+```
+
+- 结构：`aether.js` 在宿主上添加 `.ae-path-editor` 并生成 `.ae-path-editor-header`（`.ae-path-editor-label`、`.ae-path-editor-count`）、`.ae-path-editor-adder`（`.ae-input.ae-path-editor-input` + `.ae-btn.ae-path-editor-add`）、`.ae-path-editor-error`、`ul.ae-path-editor-list`（每行 `li.ae-path-editor-row` 含 `.ae-path-editor-index`、`.ae-path-editor-value` 与 `.ae-path-editor-edit` / `.ae-path-editor-remove`）、`.ae-path-editor-empty` 以及 `.ae-sr-only` 的 `role="status"` 播报区。静态 HTML 也可直接使用同名类和 `.ae-path-editor-row-editing`、`.ae-path-editor-row-new`、`.ae-path-editor-row-leaving` 状态类；手写静态错误提示时加上 `.ae-path-editor-error-visible` 显示（未加该类时错误提示保持透明并上移隐藏）。
+- 选项：`items`（字符串数组，默认空）、`disabled`（布尔值）、`onChange(items)` 回调，以及文本选项 `label`、`placeholder`、`addLabel`、`listLabel`、`editLabel`、`removeLabel`、`saveLabel`、`cancelLabel`、`emptyTitle`、`emptyDescription`、`emptyError`；文本默认值随页面 `lang` 提供中文或英文。`items`、`disabled`、文本字段与 `onChange` 类型不符，或更新参数不是对象时抛出 `TypeError`。
+- 实例方法：`update(patch)` 合并更新选项并重绘；`add(value)`、`remove(index)`、`setItems(items)`、`getItems()`（返回副本）；`setDisabled(boolean)`；`destroy()` 移除事件监听、待执行计时器与生成的节点。输入值会去除首尾空白，空值被拒绝并设置 `aria-invalid` 与关联说明；允许重复路径。
+- 键盘与 ARIA：宿主为带名称的 `role="group"`（由可见标签经 `aria-labelledby` 命名），列表为带名称的 `ul`，每行的编辑/移除按钮带包含当前路径的 `aria-label`。添加输入框支持 Enter 提交；行内编辑输入框支持 Enter 保存、Escape 取消并把焦点还给该行的编辑按钮；移除后焦点移到相邻行的移除按钮，列表清空时回到添加输入框；每次添加、更新、移除通过礼貌状态区播报。`setDisabled(true)` 使用原生 `disabled` 并同步 `aria-disabled="true"`，同时取消未保存的行内编辑。
+- 视觉与状态：根表面与 `.ae-list` 共用四档表面（全局 `data-ae-surface` 或局部覆盖）、`data-ae-transparency`、`data-ae-radius`、五套色卡与嵌套分层；内部行与操作容器不叠加背景模糊材质，无实线边框、无内阴影，仅使用柔和单方向投影区分悬停、编辑与新增。行进入、编辑、移除、禁用与错误提示均有 `--ae-fast` / `--ae-slow` 过渡，`prefers-reduced-motion: reduce` 下停止行位移与动画但仍保留状态与焦点；高对比与强制颜色模式下使用系统轮廓与 Canvas 表面。
 
 ## 详情头图 DetailHeader 与摘要 Summary
 

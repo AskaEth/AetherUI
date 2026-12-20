@@ -42,8 +42,8 @@
 | `data-ae-transparency` | `mica`（默认）、`frosted`、`ultra`；`reduced` 为独立无障碍实色回退 |
 | `data-ae-surface` | `solid`、`mica`、`frosted`（默认）、`ultra` |
 
-- 圆角：卡片、列表、表单、统计卡、详情头图、摘要、抽屉、对话框、菜单、表格与媒体组件沿用根级档位或局部 `data-ae-radius`；自绘表面可加 `.ae-radius-panel`、`.ae-radius-control`、`.ae-radius-micro`。
-- 表面与透明度：`.ae-stat`、`.ae-list`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary` 等新增表面与 `.ae-card` 共用同一磨砂材质、嵌套分层、`data-ae-transparency="reduced"`、高对比与强制颜色回退。
+- 圆角：卡片、列表、表单、路径编辑器、统计卡、详情头图、摘要、抽屉、对话框、菜单、表格与媒体组件沿用根级档位或局部 `data-ae-radius`；自绘表面可加 `.ae-radius-panel`、`.ae-radius-control`、`.ae-radius-micro`。
+- 表面与透明度：`.ae-stat`、`.ae-list`、`.ae-path-editor`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary` 等新增表面与 `.ae-card` 共用同一磨砂材质、嵌套分层、`data-ae-transparency="reduced"`、高对比与强制颜色回退。
 - 染色：`.ae-tint-mist`、`.ae-tint-iris`、`.ae-tint-peach`、`.ae-tint-mint`。
 - 无障碍：焦点统一使用强调色虚线轮廓与短方向投影；`prefers-reduced-motion: reduce` 下骨架、旋转指示与抽屉动画停止；装饰性图标加 `aria-hidden="true"`，仅图标按钮提供 `aria-label`。
 
@@ -101,6 +101,7 @@
 | `Aether.confirm(options)` | `{ title?, message?, confirmText?, cancelText?, danger? }` | `Promise<boolean>`；文案随页面 `lang` 提供中英文默认值，关闭或取消返回 `false`。 |
 | `Aether.chart(host, options)` | `{ type?, title?, unit?, labels, series, animate? }` | 图表实例 `{ update(patch) }`；无效字段抛 `TypeError` 且保留旧渲染。 |
 | `Aether.codeCard(host, options)` | `{ title?, language?, meta?, code?, lineNumbers?, wrap? }` | 代码卡片实例 `{ update(patch) }`；失效字段抛 `TypeError`。 |
+| `Aether.pathListEditor(host, options)` | 空容器、`{ label?, placeholder?, addLabel?, listLabel?, editLabel?, removeLabel?, saveLabel?, cancelLabel?, emptyTitle?, emptyDescription?, emptyError?, items?, disabled?, onChange? }` | 路径列表编辑器实例 `{ update(patch), add(value), remove(index), getItems(), setItems(items), setDisabled(disabled), destroy() }`；`items` 必须为字符串数组，无效选项或更新抛 `TypeError`；`Aether.collectionEditor` 为同一函数的别名。 |
 | `Aether.media.createPlayer(audio)` | 原生 `<audio>` | 播放器实例，见下节。 |
 | `Aether.media.mountTransport(root, player, options?)` | 空容器、播放器、`{ compact?: boolean }` | 返回清理函数。 |
 | `Aether.media.mountList(root, player, options?)` | 空容器、播放器、`{ variant?: 'queue', heading?, addLabel?, searchPlaceholder?, … }` | 返回清理函数；`variant: 'queue'` 为播放队列。 |
@@ -114,7 +115,7 @@
 | 正在播放页 DetailView / NowPlayingView | 组合：`.ae-detail-header`（可选）+ `mountTransport` + `mountTimedText` / `mountList` | 无独立组件类；把同一播放器 `p` 传给控制条、列表与时间同步文本，组合为正在播放视图，切换显示时保留挂载。 |
 | 时间同步文本 ContentPanel / 歌词面板 | `.ae-content-panel` + `data-ae-align="left\|center\|right"`；`dist/media/timed-text.css`、`timed-text.js` → `Aether.media.mountTimedText(root, p, options)` | 宿主放 `<div id="words"></div>`，调用 `mountTimedText(document.getElementById('words'), p, { heading: '歌词', textKey: 'lyrics', align: 'center' })`；`align` 支持 `left` / `center` / `right`，默认 `left`，输出 `data-ae-align`。外层可套 `.ae-content-panel`、`.ae-card` 或 `.ae-drawer-body`；通用组件不绑定音乐内容。 |
 | 媒体列表 / 播放列表 List | `dist/media/list.css`、`list.js` → `Aether.media.mountList(root, p, options)` | 默认列表视图提供搜索、分组、文件选择与当前项；`mountList(root, p, { variant: 'queue', heading: '播放队列' })` 为播放队列模式，支持移除与稳定顺序。静态列表也可直接用 `.ae-list`。 |
-| 媒体库路径编辑器 PathListEditor / CollectionEditor | **未提供独立组件或 API** | 当前发行包没有 `.ae-path-editor` / `.ae-collection-editor` 或对应 JS 工厂；请用 `.ae-form` + `.ae-field` + `.ae-list`（每行路径/目录条目，含移除按钮）+ `.ae-input` 与添加按钮组合，并保留后续正式组件项；不要把它们当作已实现的单一组件引用。 |
+| 路径列表编辑器 PathListEditor / CollectionEditor | `.ae-path-editor`（`.ae-path-editor-header`、`.ae-path-editor-label`、`.ae-path-editor-count`、`.ae-path-editor-adder`、`.ae-path-editor-input`、`.ae-path-editor-add`、`.ae-path-editor-error`、`.ae-path-editor-list`、`.ae-path-editor-row`、`.ae-path-editor-index`、`.ae-path-editor-value`、`.ae-path-editor-actions`、`.ae-path-editor-edit`、`.ae-path-editor-remove`、`.ae-path-editor-edit-input`、`.ae-path-editor-save`、`.ae-path-editor-cancel`、`.ae-path-editor-empty`、`.ae-path-editor-error-visible`、`.ae-path-editor-row-editing`、`.ae-path-editor-row-new`、`.ae-path-editor-row-leaving`）与 `Aether.pathListEditor(host, options)`（`Aether.collectionEditor` 为同一函数的别名） | 宿主放空容器：`<div id="paths" class="ae-tint-mist"></div>`；`const editor = Aether.pathListEditor(document.getElementById('paths'), { label: '扫描路径', items: ['/data/library', '/mnt/archive'], onChange: items => console.log(items) })`。支持输入添加（Enter 或添加按钮）、行内编辑（Enter 保存、Escape 取消）、逐行移除、禁用、空状态与读屏状态播报；实例提供 `update`、`add`、`remove`、`getItems`、`setItems`、`setDisabled`、`destroy`。`CollectionEditor` 为文档别名。 |
 
 ## 需求别名对照表
 
@@ -127,7 +128,7 @@
 | 内容面板对齐 | `.ae-content-panel[data-ae-align="left\|center\|right"]` 或 `mountTimedText(..., { align })` |
 | 专辑卡片 / 艺人卡片 | `.ae-card` + `.ae-detail-cover` / `.ae-detail-actions` |
 | 曲目列表 | `.ae-list` / `.ae-list-item` 或 `mountList`（DataList 使用同一列表） |
-| 媒体库路径编辑器 | 未提供独立组件；用 `.ae-form` + `.ae-field` + `.ae-list` + `.ae-input` 组合或列为后续项 |
+| 媒体库路径编辑器 | `.ae-path-editor` + `Aether.pathListEditor(...)`（`CollectionEditor` / `Aether.collectionEditor` 别名） |
 | 扫描进度 | `.ae-progress`、`.ae-spinner`、`.ae-spinner-orbit` / `-prism` / `-fold` / `-echo` |
 | 管理统计卡片 | `.ae-stat`（MetricCard / StatCard 别名） |
 | 用户表格 | `.ae-table` + `.ae-data-scroll` 可滚动容器 |

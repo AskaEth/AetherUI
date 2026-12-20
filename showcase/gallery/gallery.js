@@ -366,6 +366,32 @@
     <button class="ae-btn ae-btn-primary" type="submit">保存设置</button>
   </div>
 </form>`, 'Form Field FormField SettingsForm 表单 字段 设置行 输入 表单');
+  const pathEditorPreview = `<div data-path-editor-demo style="display:grid;gap:10px;width:100%;max-width:100%">
+  <div class="ae-tint-mist" data-demo-path-editor style="width:100%;--ae-card-padding:16px"></div>
+  <label style="display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;margin:0">
+    <input class="ae-switch" type="checkbox" role="switch" aria-label="禁用路径编辑"> 禁用编辑
+  </label>
+</div>`;
+  sample('路径列表编辑器', 'PathListEditor', '表单', `<div id="demo-path-list" class="ae-tint-mist" lang="zh-CN"></div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Aether.pathListEditor(document.getElementById('demo-path-list'), {
+    label: '扫描路径',
+    items: ['/data/library', '/mnt/archive'],
+    onChange: items => console.log(items)
+  });
+});
+</script>`, 'CollectionEditor PathListEditor 路径编辑器 路径列表 媒体库路径 目录列表 添加路径 路径 path list collection editor 表单', pathEditorPreview);
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-demo-path-editor]').forEach(host => {
+      const editor = Aether.pathListEditor(host, {
+        label: '扫描路径',
+        items: ['/data/library', '/mnt/archive']
+      });
+      const toggle = host.closest('[data-path-editor-demo]')?.querySelector('input[type="checkbox"]');
+      toggle?.addEventListener('change', () => editor.setDisabled(toggle.checked));
+    });
+  });
   sample('详情页头', 'DetailHeader', '数据展示', `<header class="ae-detail-header ae-tint-mist" style="width:100%">
   <div class="ae-detail-cover" aria-hidden="true">
     <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
