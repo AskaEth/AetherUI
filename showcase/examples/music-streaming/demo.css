@@ -70,8 +70,8 @@ h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 650; line-he
   grid-template-columns: 1fr 1.23fr 1fr;
   gap: var(--gap);
   align-items: start;
-  --ae-lyrics-height: 25rem;
-  --ae-collection-list-height: 23rem;
+  --ae-timed-text-height: 25rem;
+  --ae-media-list-height: 23rem;
 }
 .studio > *, #mini { min-width: 0; }
 .studio:has(#deck[hidden]) { grid-template-columns: 1.25fr 1fr; }
@@ -88,7 +88,7 @@ h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 650; line-he
 #playlist {
   padding: 10px;
   text-align: end;
-  --ae-collection-list-height: min(28rem, 54dvh);
+  --ae-media-list-height: min(28rem, 54dvh);
 }
 #queue { text-align: start; }
 #playlist > button { margin: 12px 4px 4px; }
@@ -101,8 +101,8 @@ h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 650; line-he
   body { max-width: 740px; }
   .studio, .studio:has(#deck[hidden]) {
     grid-template-columns: minmax(0, 1fr);
-    --ae-collection-list-height: min(50dvh, 28rem);
-    --ae-lyrics-height: clamp(14rem, calc(100dvh - 29rem), 30rem);
+    --ae-media-list-height: min(50dvh, 28rem);
+    --ae-timed-text-height: clamp(14rem, calc(100dvh - 29rem), 30rem);
   }
   .views { display: flex; gap: 8px; margin-bottom: var(--gap); }
   .views .ae-btn { flex: 1; padding-inline: 4px; }

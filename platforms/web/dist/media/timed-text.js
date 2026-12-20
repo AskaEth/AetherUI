@@ -1,4 +1,4 @@
-/* Aether Music 0.1.0 · 同步歌词 */
+/* Aether Media · 时间同步文本 */
 (function () {
   'use strict';
 
@@ -13,7 +13,7 @@
     return Number.isSafeInteger(total) ? total : null;
   }
 
-  function parseLyrics(source) {
+  function parseTimedText(source) {
     const rows = [];
     const plain = [];
     let offset = 0;
@@ -45,7 +45,7 @@
 
     const cues = [];
     for (const row of rows.sort((a, b) => a.ms - b.ms)) {
-      // 正偏移延后，负偏移提前。保留零点前的时间，避免不同歌词被合并。
+      // 正偏移延后，负偏移提前。保留零点前的时间，避免不同文本被合并。
       const ms = row.ms + offset;
       const last = cues[cues.length - 1];
       if (last && last.ms === ms) last.text += '\n' + row.text;
@@ -61,34 +61,43 @@
     return node;
   }
 
-  function lyricButton(cue, index) {
-    const button = element('button', 'ae-lyrics-line ae-radius-control');
+  function lineButton(cue, index) {
+    const button = element('button', 'ae-timed-text-line ae-radius-control');
     button.type = 'button';
     button.tabIndex = index ? -1 : 0;
     button.dataset.index = index;
     const seconds = Math.floor(Math.max(0, cue.ms) / 1000);
     const time = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
-    button.append(element('span', 'ae-lyrics-time', time), element('span', 'ae-lyrics-words', cue.text));
+    button.append(element('span', 'ae-timed-text-time', time), element('span', 'ae-timed-text-words', cue.text));
     return button;
   }
 
-  function mountLyrics(root, player) {
+  function mountTimedText(root, player, options = {}) {
+    const {
+      textKey = 'timedText',
+      heading = '同步文本',
+      ariaLabel = heading,
+      emptyText = '暂无同步文本',
+      idleText = '选择一个条目查看同步文本',
+      followOn = '暂停跟随',
+      followOff = '回到当前行'
+    } = options;
     const audio = player.audio;
-    const card = element('section', 'ae-lyrics ae-card');
-    const header = element('div', 'ae-lyrics-header');
+    const card = element('section', 'ae-timed-text ae-card');
+    const header = element('div', 'ae-timed-text-header');
     const follow = element('button', 'ae-btn ae-btn-sm ae-btn-ghost');
     follow.type = 'button';
-    card.setAttribute('aria-label', '歌词');
-    const mode = element('span', 'ae-lyrics-mode', '纯文本');
-    const viewport = element('div', 'ae-lyrics-window ae-radius-control');
-    const view = element('div', 'ae-lyrics-view ae-radius-control');
+    card.setAttribute('aria-label', ariaLabel);
+    const mode = element('span', 'ae-timed-text-mode', '纯文本');
+    const viewport = element('div', 'ae-timed-text-window ae-radius-control');
+    const view = element('div', 'ae-timed-text-view ae-radius-control');
     view.setAttribute('role', 'group');
     viewport.append(view);
-    const announcements = element('span', 'ae-lyrics-announcements');
+    const announcements = element('span', 'ae-timed-text-announcements');
     announcements.setAttribute('role', 'status');
     announcements.setAttribute('aria-live', 'polite');
     announcements.setAttribute('aria-atomic', 'true');
-    header.append(element('h2', 'ae-lyrics-title', '歌词'), mode, follow);
+    header.append(element('h2', 'ae-timed-text-title', heading), mode, follow);
     card.append(header, viewport, announcements);
     root.append(card);
 
@@ -106,7 +115,7 @@
       following = value;
       if (!value) followScroll = false;
       view.classList.toggle('is-browsing', !value);
-      follow.textContent = value ? '暂停跟随' : '回到当前行';
+      follow.textContent = value ? followOn : followOff;
       follow.setAttribute('aria-pressed', String(value));
       follow.classList.toggle('ae-btn-ghost', value);
     }
@@ -143,7 +152,7 @@
         const line = view.children[index];
         if (!line) continue;
         const distance = active < 0 ? 0 : Math.min(4, Math.abs(index - active));
-        line.dataset.lyricDistance = String(distance);
+        line.dataset.timedTextDistance = String(distance);
       }
     }
 
@@ -181,8 +190,8 @@
       if (track === player.current) return;
       track = player.current;
       announcements.textContent = '';
-      const source = typeof track?.lyrics === 'string' ? track.lyrics : '';
-      const parsed = parseLyrics(source);
+      const source = track && typeof track[textKey] === 'string' ? track[textKey] : '';
+      const parsed = parseTimedText(source);
       cues = parsed.cues;
       cursor = 0;
       current = -1;
@@ -194,30 +203,30 @@
       view.scrollTop = scrollPosition = 0;
       if (cues.length) {
         view.removeAttribute('tabindex');
-        view.setAttribute('aria-label', '同步歌词，上下键浏览，回车定位');
+        view.setAttribute('aria-label', `${heading}，上下键浏览，回车定位`);
         const fragment = document.createDocumentFragment();
-        cues.forEach((cue, i) => fragment.append(lyricButton(cue, i)));
+        cues.forEach((cue, i) => fragment.append(lineButton(cue, i)));
         view.append(fragment);
         sync();
       } else {
         view.tabIndex = parsed.text ? 0 : -1;
-        view.setAttribute('aria-label', '歌词正文');
-        const empty = track ? '暂无歌词' : '选一首歌查看歌词';
-        view.append(element('p', parsed.text ? 'ae-lyrics-plain' : 'ae-lyrics-empty', parsed.text || empty));
+        view.setAttribute('aria-label', `${heading}正文`);
+        const empty = track ? emptyText : idleText;
+        view.append(element('p', parsed.text ? 'ae-timed-text-plain' : 'ae-timed-text-empty', parsed.text || empty));
       }
     }
 
     const listeners = new AbortController();
-    const options = { signal: listeners.signal };
+    const listenerOptions = { signal: listeners.signal };
     function userScroll() {
       if (!cues.length) return;
       followScroll = false;
       if (following) setFollowing(false);
       scrollPosition = view.scrollTop;
     }
-    view.addEventListener('wheel', userScroll, { signal: options.signal, passive: true });
-    view.addEventListener('pointerdown', userScroll, options);
-    view.addEventListener('touchstart', userScroll, { signal: options.signal, passive: true });
+    view.addEventListener('wheel', userScroll, { signal: listenerOptions.signal, passive: true });
+    view.addEventListener('pointerdown', userScroll, listenerOptions);
+    view.addEventListener('touchstart', userScroll, { signal: listenerOptions.signal, passive: true });
     view.addEventListener('scroll', () => {
       if (followScroll) {
         if (Math.abs(view.scrollTop - scrollPosition) <= 1) {
@@ -227,12 +236,12 @@
         return;
       }
       if (following && cues.length && Math.abs(view.scrollTop - scrollPosition) > 1) setFollowing(false);
-    }, options);
+    }, listenerOptions);
     view.addEventListener('focusin', event => {
       if (event.target === view) return;
       setCursor(Number(event.target.dataset.index));
       setFollowing(false);
-    }, options);
+    }, listenerOptions);
     view.addEventListener('keydown', event => {
       if (!cues.length || event.altKey || event.ctrlKey || event.metaKey) return;
       const last = cues.length - 1;
@@ -246,9 +255,9 @@
       }
       event.preventDefault();
       view.children[index].focus();
-    }, options);
+    }, listenerOptions);
     view.addEventListener('click', event => {
-      const line = event.target.closest('.ae-lyrics-line');
+      const line = event.target.closest('.ae-timed-text-line');
       if (!line) return;
       const index = Number(line.dataset.index);
       player.seek(Math.max(0, cues[index].ms) / 1000);
@@ -257,13 +266,13 @@
       updateCurrent(index);
       sync();
       center();
-    }, options);
+    }, listenerOptions);
     follow.addEventListener('click', () => {
       setFollowing(!following);
       center();
-    }, options);
+    }, listenerOptions);
     for (const type of ['timeupdate', 'seeking', 'seeked', 'loadedmetadata', 'play', 'pause', 'ended']) {
-      audio.addEventListener(type, sync, options);
+      audio.addEventListener(type, sync, listenerOptions);
     }
     const observer = window.ResizeObserver && new ResizeObserver(center);
     observer?.observe(view);
@@ -277,7 +286,7 @@
     };
   }
 
-  window.Aether = window.Aether || {};
-  window.Aether.music = window.Aether.music || {};
-  window.Aether.music.mountLyrics = mountLyrics;
+  const aether = window.Aether = window.Aether || {};
+  const media = aether.media = aether.media || {};
+  media.mountTimedText = mountTimedText;
 }());
