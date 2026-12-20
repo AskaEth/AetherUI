@@ -62,8 +62,9 @@
 | `data-ae-radius` | `default`（默认）、`subtle`、`none`；单个控件的显式设置优先 |
 | `data-ae-density` | `compact`、`comfortable`（默认）、`spacious` |
 | `data-ae-transparency` | `mica`（默认云母）、`frosted`（半透明磨砂）、`ultra`（超高透明磨砂）；组件可局部覆盖。`reduced` 为独立无障碍实色回退，优先于视觉档位和局部覆盖 |
+| `data-ae-surface` | `solid`、`mica`、`frosted`（默认）、`ultra`；组件可局部覆盖，嵌套表面自动柔色区分 |
 
-`.ae-card` 默认磨砂，默认透明档为云母。根级 `data-ae-transparency` 选择 `mica`、`frosted` 或 `ultra`，一处切换全局表面、柔彩洗色、交互状态面和弹层遮罩；组件可设置同名属性单独覆盖。带底色的按钮、开关、滑块、进度条与状态提示会透出环境色。给卡片加 `.ae-tint-peach` 可将主染色换成淡桃，其他可选色是 `.ae-tint-iris`、`.ae-tint-mist`、`.ae-tint-mint`。根级 `data-ae-transparency="reduced"`、系统减少透明度/高对比偏好、强制颜色或浏览器不支持背景模糊时，组件使用实色回退；强制颜色模式服从系统配色。
+`.ae-card` 默认磨砂。`data-ae-surface` 选择纯色、云母、磨砂或高透玻璃，并通过同名组件属性覆盖；默认磨砂在浅/深主题下的材质 opacity 为 0.40 / 0.52。嵌套表面最多三层，依次混入 Mist、Iris、Peach 邻近色并逐层提高背景不透明度；文字、图标和控件保持自身不透明。`data-ae-transparency` 是独立的透明档位，与 surface 材质叠加；`reduced`、系统减少透明度/高对比偏好、强制颜色或浏览器不支持背景模糊时优先使用实色无模糊回退。Surface 只控制填充和背景模糊，屏幕空间折射属于独立设计轴。带底色的按钮、开关、滑块、进度条与状态提示会透出环境色；给卡片加 `.ae-tint-peach` 可将主染色换成淡桃，其他可选色是 `.ae-tint-iris`、`.ae-tint-mist`、`.ae-tint-mint`。
 
 ## 可选的空间版与逐元素圆角
 
@@ -84,7 +85,7 @@
 
 ## 监控图表与代码卡片
 
-`Aether.chart(host, options)` 用内联 SVG 提供折线、面积、并排柱和 sparkline；序列可单独显隐，键盘或指针可查时点，完整数据表可展开。`Aether.codeCard(host, options)` 安全展示原始代码、行号和基础着色，提供剪贴板受限时的手动复制回退；更新会先校验全部字段，类型错误时保留原渲染。数据用 `null` 表示缺测，且不需要联网或额外库。
+`Aether.chart(host, options)` 用内联 SVG 提供折线、面积、并排柱和 sparkline；序列可单独显隐，键盘或指针可查时点，完整数据表可展开。`Aether.codeCard(host, options)` 安全展示原始代码、行号和基础着色，提供剪贴板受限时的手动复制回退；`wrap: true/false` 可切换自动换行与横向滚动，保留行号和可滚动代码区。画廊代码弹层提供同一示例的实时换行切换。更新会先校验全部字段，类型错误时保留原渲染。数据用 `null` 表示缺测，且不需要联网或额外库。
 
 双击[中文离线速用页](platforms/web/dist/quickstart.html#charts)或[English offline quickstart](platforms/web/dist/quickstart.en.html)。页面调用遵循 `defer` 脚本时机，外观使用蓝、玫、青、石墨主题色并支持全局/局部圆角。详见[图表参数与键盘操作](docs/components.md#图表-charts)和[代码卡片](docs/components.md#代码卡片-codecard)。
 

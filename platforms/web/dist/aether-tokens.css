@@ -69,6 +69,36 @@
   --ae-fill-soft: var(--ae-soft);
   --ae-fill-frosted: var(--ae-surface);
   --ae-fill-glass: var(--ae-surface);
+  --ae-surface-opacity-solid: 100%;
+  --ae-surface-opacity-mica: 100%;
+  --ae-surface-opacity-frosted: 100%;
+  --ae-surface-opacity-ultra: 100%;
+  --ae-surface-opacity: 100%;
+  --ae-surface-filter-solid: none;
+  --ae-surface-filter-mica: none;
+  --ae-surface-filter-frosted: none;
+  --ae-surface-filter-ultra: none;
+  --ae-surface-filter: none;
+  --ae-surface-hover-opacity: 100%;
+  --ae-surface-tier-opacity: 100%;
+  --ae-surface-action-opacity: 100%;
+  --ae-surface-track-opacity: 100%;
+  --ae-surface-status-opacity: 100%;
+  --ae-surface-table-head-opacity: 100%;
+  --ae-surface-table-row-opacity: 100%;
+  --ae-surface-hover-opacity-solid: 100%;
+  --ae-surface-hover-opacity-mica: 100%;
+  --ae-surface-hover-opacity-frosted: 100%;
+  --ae-surface-hover-opacity-ultra: 100%;
+  --ae-surface-layer-step: 0%;
+  --ae-surface-layer-opacity: 100%;
+  --ae-surface-layer-depth: 0;
+  --ae-surface-layer-tint-1: var(--ae-mist);
+  --ae-surface-layer-tint-2: var(--ae-iris);
+  --ae-surface-layer-tint-3: var(--ae-peach);
+  --ae-surface-layer-mix-1: 12%;
+  --ae-surface-layer-mix-2: 18%;
+  --ae-surface-layer-mix-3: 22%;
   --ae-wash-start-opacity: 12%;
   --ae-wash-middle-opacity: 5%;
   --ae-wash-end-opacity: 14%;
@@ -306,6 +336,95 @@ html[data-ae-radius="none"] {
       --ae-action-opacity: var(--ae-transparency-action-opacity);
       --ae-status-opacity: var(--ae-transparency-status-opacity);
       --ae-track-opacity: var(--ae-transparency-track-opacity);
+    }
+  }
+}
+
+@supports ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) and (color: color-mix(in srgb, blue, white)) {
+  @media not ((prefers-reduced-transparency: reduce) or (prefers-contrast: more) or (forced-colors: active)) {
+    :root:not([data-ae-transparency="reduced"]) {
+      --ae-surface-opacity-mica: 84%;
+      --ae-surface-opacity-frosted: 40%;
+      --ae-surface-opacity-ultra: 18%;
+      --ae-surface-filter-mica: blur(10px);
+      --ae-surface-filter-frosted: blur(20px);
+      --ae-surface-filter-ultra: blur(28px);
+      --ae-surface-opacity: var(--ae-surface-opacity-frosted);
+      --ae-surface-filter: var(--ae-surface-filter-frosted);
+      --ae-surface-hover-opacity-solid: 12%;
+      --ae-surface-hover-opacity-mica: 12%;
+      --ae-surface-hover-opacity-frosted: 8%;
+      --ae-surface-hover-opacity-ultra: 6%;
+      --ae-surface-hover-opacity: var(--ae-surface-hover-opacity-frosted);
+      --ae-surface-tier-opacity: var(--ae-transparency-frosted-opacity);
+      --ae-surface-action-opacity: var(--ae-action-opacity);
+      --ae-surface-track-opacity: var(--ae-track-opacity);
+      --ae-surface-status-opacity: var(--ae-status-opacity);
+      --ae-surface-layer-step: 8%;
+    }
+    :root[data-ae-theme="dark"]:not([data-ae-transparency="reduced"]) {
+      --ae-surface-opacity-mica: 88%;
+      --ae-surface-opacity-frosted: 52%;
+      --ae-surface-opacity-ultra: 30%;
+      --ae-surface-hover-opacity-solid: 14%;
+      --ae-surface-hover-opacity-mica: 14%;
+      --ae-surface-hover-opacity-frosted: 10%;
+      --ae-surface-hover-opacity-ultra: 7%;
+      --ae-surface-hover-opacity: var(--ae-surface-hover-opacity-frosted);
+    }
+    :root[data-ae-surface="solid"]:not([data-ae-transparency="reduced"]),
+    :root:not([data-ae-transparency="reduced"]) [data-ae-surface="solid"] {
+      --ae-surface-opacity: var(--ae-surface-opacity-solid);
+      --ae-surface-filter: var(--ae-surface-filter-solid);
+      --ae-surface-hover-opacity: var(--ae-surface-hover-opacity-solid);
+      --ae-surface-tier-opacity: 100%;
+      --ae-surface-action-opacity: 100%;
+      --ae-surface-track-opacity: 100%;
+      --ae-surface-status-opacity: 100%;
+      --ae-surface-layer-step: 0%;
+    }
+    :root[data-ae-surface="mica"]:not([data-ae-transparency="reduced"]),
+    :root:not([data-ae-transparency="reduced"]) [data-ae-surface="mica"] {
+      --ae-surface-opacity: var(--ae-surface-opacity-mica);
+      --ae-surface-filter: var(--ae-surface-filter-mica);
+      --ae-surface-hover-opacity: var(--ae-surface-hover-opacity-mica);
+      --ae-surface-tier-opacity: var(--ae-transparency-soft-opacity);
+      --ae-surface-action-opacity: var(--ae-action-opacity);
+      --ae-surface-track-opacity: var(--ae-track-opacity);
+      --ae-surface-status-opacity: var(--ae-status-opacity);
+      --ae-surface-layer-step: 6%;
+    }
+    :root[data-ae-surface="frosted"]:not([data-ae-transparency="reduced"]),
+    :root:not([data-ae-transparency="reduced"]) [data-ae-surface="frosted"] {
+      --ae-surface-opacity: var(--ae-surface-opacity-frosted);
+      --ae-surface-filter: var(--ae-surface-filter-frosted);
+      --ae-surface-hover-opacity: var(--ae-surface-hover-opacity-frosted);
+      --ae-surface-tier-opacity: var(--ae-transparency-frosted-opacity);
+      --ae-surface-action-opacity: var(--ae-action-opacity);
+      --ae-surface-track-opacity: var(--ae-track-opacity);
+      --ae-surface-status-opacity: var(--ae-status-opacity);
+      --ae-surface-layer-step: 8%;
+    }
+    :root[data-ae-surface="ultra"]:not([data-ae-transparency="reduced"]),
+    :root:not([data-ae-transparency="reduced"]) [data-ae-surface="ultra"] {
+      --ae-surface-opacity: var(--ae-surface-opacity-ultra);
+      --ae-surface-filter: var(--ae-surface-filter-ultra);
+      --ae-surface-hover-opacity: var(--ae-surface-hover-opacity-ultra);
+      --ae-surface-tier-opacity: var(--ae-transparency-glass-opacity);
+      --ae-surface-action-opacity: var(--ae-action-opacity);
+      --ae-surface-track-opacity: var(--ae-track-opacity);
+      --ae-surface-status-opacity: var(--ae-status-opacity);
+      --ae-surface-layer-step: 6%;
+    }
+  }
+}
+
+@supports ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) and (color: color-mix(in srgb, blue, white)) {
+  @media not ((prefers-reduced-transparency: reduce) or (prefers-contrast: more) or (forced-colors: active)) {
+    :root:not([data-ae-transparency="reduced"]),
+    :root:not([data-ae-transparency="reduced"]) [data-ae-surface] {
+      --ae-surface-layer-opacity: var(--ae-surface-opacity);
+      --ae-surface-layer-depth: 0;
     }
   }
 }
