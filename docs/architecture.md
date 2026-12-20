@@ -10,11 +10,12 @@
 | --- | --- | --- |
 | [foundations/tokens.json](../foundations/tokens.json) | 可转换的语义设计值及语言版本 | 各平台适配者、设计评审 |
 | [设计语言](design-language.md) / [组件行为](components.md) | 用量、组合、状态、可访问性和退化策略 | 设计与开发共同维护 |
-| [platforms/web/dist/](../platforms/web/dist/) | 手写静态分发文件：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css` 与 `quickstart.html` / `quickstart.en.html` | Web 页面直接引用、发行包与 npm 包 |
-| [platforms/web/package.json](../platforms/web/package.json) 与 [platforms/web/README.md](../platforms/web/README.md) | npm 分发封装与说明（`@askaeth/aether-ui@0.1.0`）；复用 `platforms/web/dist/` 运行时文件，不另设实现 | npm 接入者、发布维护者 |
+| [platforms/web/dist/](../platforms/web/dist/) | 手写静态分发文件：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css` 与 `media/` 通用媒体组件 | Web 页面直接引用、发行包与 npm 包 |
+| [platforms/web/package.json](../platforms/web/package.json)、[platforms/web/README.md](../platforms/web/README.md) 与 [platforms/web/COMPONENTS.md](../platforms/web/COMPONENTS.md) | 发行包封装、使用说明与组件目录（`@askaeth/aether-ui@0.1.0`）；复用 `platforms/web/dist/` 运行时文件，不另设实现 | npm 接入者、发布维护者 |
 | [platforms/jvm/](../platforms/jvm/) | Java Swing 基础包源码：`aether.ui` 包（token、渲染与组件）、示例与验证程序，零外部依赖；详见 [说明](../platforms/jvm/README.md) | JVM 应用接入者、平台验证 |
 | [studio/](../studio/) | Aether Studio 只读版静态应用（`index.html`、`studio.css`、`studio.js`、`studio-tokens.js`）与 [说明](../studio/README.md)：四个视图浏览跨端语义与边界 | 设计评审、开发与接入者；不进入平台发行包 |
 | [showcase/index.html](../showcase/index.html) 和 [showcase/gallery/](../showcase/gallery/) | 离线展示、组件用法、基础对照 | 设计评审与接入者 |
+| [showcase/quickstart.html](../showcase/quickstart.html) 与 [showcase/quickstart.en.html](../showcase/quickstart.en.html) | 中英文离线快速上手页，引用 `platforms/web/dist/` 运行时；保留在源码仓库展示页中，不进入发行包 | 首次接入者、设计评审 |
 | [showcase/palettes/](../showcase/palettes/) | 色卡、主题、透明度与圆角预览页 | 设计评审与接入者 |
 | [showcase/examples/](../showcase/examples/)（包括 [music-streaming](../showcase/examples/music-streaming/index.html)） | 使用公共库的独立产品场景；所有 Web 页面继续共用 `platforms/web/dist/` | 组合验证与应用参考 |
 | [根入口](../index.html) 和 [README](../README.md) | 跳转到展示中心、离线接入指南 | 首次使用者 |
@@ -22,7 +23,7 @@
 
 ## 源码仓库与发行包边界
 
-源码仓库保留 `showcase/` 用于 GitHub Pages 展示、设计评审与组合验证：组件总览、色卡预览和产品示例都引用 `platforms/web/dist/` 的运行时文件，但不随发行包分发。发行包仅取 `platforms/web/dist/` 中的运行时文件（`aether.css`、`aether-tokens.css`、`aether-palettes.css`、`aether.js`）、快速上手页、[许可证](../LICENSE)与使用说明，不含示例或展示页。根目录 `index.html` 只作为展示入口跳转到 `showcase/index.html`。
+源码仓库保留 `showcase/` 用于 GitHub Pages 展示、设计评审与组合验证：组件总览、色卡预览、产品示例与中英文快速上手页都引用 `platforms/web/dist/` 的运行时文件，但不随发行包分发。发行包仅取 `platforms/web/dist/` 中的运行时文件（`aether.css`、`aether-tokens.css`、`aether-palettes.css`、`aether.js` 与 `media/` 通用媒体组件 CSS/JS）、使用说明（`platforms/web/README.md`）、[组件目录](../platforms/web/COMPONENTS.md)与[许可证](../LICENSE)；`platforms/web/package.json` 的 `files` 白名单严格限定这些文件，不含快速上手页、示例、展示页、文档目录或 Studio。根目录 `index.html` 只作为展示入口跳转到 `showcase/index.html`。
 
 仓库历史中的 `start.md` 初稿记录设计来源。现行规范以[柔彩磨砂设计语言](design-language.md)为准，首版采用浏览器原生 HTML、CSS、JavaScript 与本地资源。展示和示例依赖 `platforms/web/dist/`，组件库独立于页面；布局、搜索、主题按钮和业务状态归页面。`file://` 下使用相对路径与经典脚本 `defer`，无需 CDN、`fetch`、模块加载、框架、服务器、Node.js 或任何构建步骤。
 
@@ -57,7 +58,7 @@
 - 共享语言与各平台分别使用 `主.次.修订` 版本号。建议标签 `language/v0.1.0`、`web/v0.1.0`；标签按交付单元区分。每次平台发布明确记录平台版本、对应设计语言版本、变更、支持环境、已知差异与迁移步骤。
 - 语义不变的修复升修订号；新增兼容角色或组件升次版本。删除、重命名、改变含义或默认行为需给出旧新对照与迁移期，稳定版升主版本；在 `0.x` 阶段至少升次版本并标明破坏性变更。
 - 共享变更先审查规范和 token，再列出受影响平台，各端按自己的计划采纳。未升级的平台继续声明原有语言版本。比如只修复 Web 菜单定位可发布 `web/v0.1.1`，仍对应 `language/v0.1.0`，其他端无需跟发。
-- 发包前从对应版本检查独立接入、回归结果与[许可证](../LICENSE)。Web 发行包仅原样交付 `platforms/web/dist/` 运行时文件、快速上手页、许可与版本说明，不包含 `showcase/` 展示与示例；若另行分发完整源码仓库预览，则保留展示和示例的目录关系。回退时整套恢复上一已验证版本，避免混用不同版本的 CSS 与脚本。
+- 发包前从对应版本检查独立接入、回归结果与[许可证](../LICENSE)。Web 发行包仅原样交付 `platforms/web/dist/` 运行时文件（含 `media/`）、使用说明（`README.md`、`COMPONENTS.md`）、许可与版本说明，不包含 `showcase/` 展示、快速上手页与示例；若另行分发完整源码仓库预览，则保留展示和示例的目录关系。回退时整套恢复上一已验证版本，避免混用不同版本的 CSS 与脚本。
 
 ## Web 首版确认门槛
 

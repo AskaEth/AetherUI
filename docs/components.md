@@ -6,9 +6,9 @@
 
 ## 依赖与初始化
 
-`aether.css` 内置全部变量，直接提供表面、圆角、空间姿态和原生输入控件样式。`aether-tokens.css` 供只需要设计变量的页面单独使用。双击 [随库入门](../platforms/web/dist/quickstart.html) 可试用并复制完整页面。
+`aether.css` 内置全部变量，直接提供表面、圆角、空间姿态和原生输入控件样式。`aether-tokens.css` 供只需要设计变量的页面单独使用。双击 [快速上手页](../showcase/quickstart.html) 可试用并复制完整页面；组件与 API 目录见 [COMPONENTS.md](../platforms/web/COMPONENTS.md)。
 
-`aether.js` 用 `defer` 加载一次，在 DOM 就绪时扫描已有标签页、下拉菜单、对话框及其打开按钮，并为缺少角色的开关补充 `role="switch"`。之后新增的节点立即应用样式；需要脚本增强的结构应在首次扫描前放入文档，动态插入时由页面自行绑定行为、维护 ARIA 状态和焦点。`Aether.toast(message)` 可在初始化后随时调用，在右下角礼貌播报纯文本；每条持续 4 秒，最多同时显示 3 条。
+`aether.js` 用 `defer` 加载一次，在 DOM 就绪时扫描已有标签页、下拉菜单、对话框/抽屉及其打开按钮，并为缺少角色的开关补充 `role="switch"`。之后新增的节点立即应用样式；需要脚本增强的结构应在首次扫描前放入文档，动态插入时由页面自行绑定行为、维护 ARIA 状态和焦点。`Aether.toast(message)` 可在初始化后随时调用，在右下角礼貌播报纯文本；每条持续 4 秒，最多同时显示 3 条。`Aether.confirm(options)` 在危险操作前打开确认对话框（详见 [确认框 ConfirmDialog](#确认框-confirmdialog)）。
 
 ## 状态与可访问性
 
@@ -79,7 +79,7 @@
 </html>
 ```
 
-任意组件表面可用相同的 `data-ae-transparency` 属性并选择 `mica`、`frosted` 或 `ultra` 显式覆盖根级值；移除后恢复跟随。`data-ae-transparency="reduced"` 是独立的无障碍安全回退：它优先于视觉档位和组件局部覆盖。系统 `prefers-reduced-transparency: reduce`、高对比偏好、强制颜色模式，或缺少背景模糊/颜色混合支持时，也使用实色背景；强制颜色由系统配色接管。减少透明度时仍保留状态标记和可见键盘焦点。
+任意组件表面可用相同的 `data-ae-transparency` 属性并选择 `mica`、`frosted` 或 `ultra` 显式覆盖根级值；移除后恢复跟随。新增的 `.ae-stat`、`.ae-list`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary`、`.ae-drawer`、`.ae-table` 与 `dist/media/` 媒体卡片同样读取这一档位，并共用减少透明度与高对比实色回退。`data-ae-transparency="reduced"` 是独立的无障碍安全回退：它优先于视觉档位和组件局部覆盖。系统 `prefers-reduced-transparency: reduce`、高对比偏好、强制颜色模式，或缺少背景模糊/颜色混合支持时，也使用实色背景；强制颜色由系统配色接管。减少透明度时仍保留状态标记和可见键盘焦点。
 
 ## 局部圆角与 Spatial 2D
 
@@ -93,7 +93,7 @@
 </article>
 ```
 
-自绘表面用 `.ae-radius-panel`、`.ae-radius-control` 或 `.ae-radius-micro` 接入相应档位，默认轮廓由页面提供。卡片、按钮、表单控件、`.ae-menu` 与菜单项、`.ae-dialog`、`.ae-table` 和 `[role="tablist"]` 都可逐个选择。圆角只跟随该表面及其装饰，子组件和兄弟组件各自决定。
+自绘表面用 `.ae-radius-panel`、`.ae-radius-control` 或 `.ae-radius-micro` 接入相应档位，默认轮廓由页面提供。卡片、按钮、表单控件、`.ae-menu` 与菜单项、`.ae-dialog`、抽屉、`.ae-table`、`.ae-list`、`.ae-list-item`、`.ae-stat`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary`、`.ae-skeleton` 与 `[role="tablist"]` 都可逐个选择。圆角只跟随该表面及其装饰，子组件和兄弟组件各自决定。
 
 [空间版对照演示](../showcase/index.html#spatial) 使用 `aether.css` 的局部开关。下面的开关只控制这一个侧栏；两个开关由页面处理，初始都可用，呼吸默认关闭。
 
@@ -155,12 +155,172 @@
 - 语义标签：页级顶栏用 `<header class="ae-topbar">`，底栏用 `<footer class="ae-bottombar">`，侧栏用 `<aside class="ae-sidebar">` 并在内部给 `<nav>` 命名（如 `aria-label="主导航"` / `aria-label="侧栏导航"`）。导航项使用真实 `<a href>`，操作使用 `<button>`，开关使用原生 `<input class="ae-switch" type="checkbox" role="switch">` 并保留可见标签或 `aria-label`；当前页链接用 `aria-current="page"`。同一页面避免出现多个未命名的同角色地标，地标内的 `<header>` 不要重复声明 `role="banner"`。
 - 顶栏与底栏：`.ae-topbar` / `.ae-bottombar` 为横向 flex，默认 `flex-wrap: wrap`、居中、`gap: 12px`、`width: 100%`、最小高度 56px；直接子项允许收缩并限制在容器宽度内，长文本自动换行，窄屏不会横向溢出。两者默认 `position: sticky`（顶栏 `top: 0`、底栏 `bottom: 0`，层级 20）；加 `data-ae-sticky="off"` 改为静态，添加 `.ae-topbar-fixed` / `.ae-bottombar-fixed` 改为横向铺满视口的固定栏（层级 30，可配合页面内边距使用）。上下左右内边距与 `env(safe-area-inset-*)` 取最大值，适配刘海与圆角屏幕。间距、内边距、最小高度、偏移与层级可用 `--ae-topbar-gap`、`--ae-topbar-padding-block`、`--ae-topbar-padding-inline`、`--ae-topbar-min-height`、`--ae-topbar-top`、`--ae-topbar-z`（底栏对应 `--ae-bottombar-*`）局部覆盖。
 - 侧边栏：`.ae-sidebar` 为纵向 flex，默认宽度 `264px`、`max-width: 100%`、`max-height: 100dvh`、`overflow-y: auto` 且 `overscroll-behavior: contain`；内容超高时在自身内部滚动，不把整页拉宽。使用 `--ae-sidebar-width`、`--ae-sidebar-max-width`、`--ae-sidebar-max-height`、`--ae-sidebar-gap` 与 `--ae-sidebar-padding-block` / `--ae-sidebar-padding-inline` 调整宽度、最大尺寸、间距与内边距。720px 以下自动改为全宽、取消最大高度与内部滚动并解除固定宽度，按正常文档流堆叠。
-- 表面与无障碍：三者默认使用磨砂玻璃表面，可在根级或单个组件上用 `data-ae-surface="solid|mica|frosted|ultra"`、`data-ae-transparency="mica|frosted|ultra"`、`data-ae-radius="default|subtle|none"` 及色卡 `data-ae-palette` 控制；移除局部属性即恢复跟随全局。`data-ae-transparency="reduced"`、系统减少透明度、高对比、强制颜色以及缺少背景模糊支持时回退为实色表面与清晰系统轮廓；`prefers-reduced-motion: reduce` 下不产生额外位移或动画。键盘焦点沿用强调色虚线轮廓与单方向短投影，按 DOM 顺序在链接、按钮和开关间移动；为固定或粘性栏预留 `scroll-padding`，避免焦点被遮挡。固定高度产生内部滚动时，可为滚动区域补充可聚焦名称，或保证内部控件可键盘滚动且不被裁切。
+- 表面与无障碍：三者默认使用磨砂玻璃表面，与新增的 `.ae-stat`、`.ae-list`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary` 及媒体组件一致；可在根级或单个组件上用 `data-ae-surface="solid|mica|frosted|ultra"`、`data-ae-transparency="mica|frosted|ultra"`、`data-ae-radius="default|subtle|none"` 及色卡 `data-ae-palette` 控制；移除局部属性即恢复跟随全局。`data-ae-transparency="reduced"`、系统减少透明度、高对比、强制颜色以及缺少背景模糊支持时回退为实色表面与清晰系统轮廓；`prefers-reduced-motion: reduce` 下不产生额外位移或动画。键盘焦点沿用强调色虚线轮廓与单方向短投影，按 DOM 顺序在链接、按钮和开关间移动；为固定或粘性栏预留 `scroll-padding`，避免焦点被遮挡。固定高度产生内部滚动时，可为滚动区域补充可聚焦名称，或保证内部控件可键盘滚动且不被裁切。
 - 与 Spatial 2D 的关系：空间版演示继续使用 `.ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel[data-ae-pose="sidebar|dock|card"]` 与 `.ae-card`，原有透视、呼吸和层深行为不受影响。常规 `.ae-topbar` / `.ae-bottombar` / `.ae-sidebar` 是平面布局外壳，可与空间版组件同页共存；不要把 `.ae-sidebar` 与 `.ae-spatial-panel` 或 `data-ae-pose` 加在同一元素上，空间姿态面板请继续使用 `.ae-card.ae-spatial-panel`。
+
+## 抽屉 Drawer
+
+抽屉沿用原生 `<dialog>` 与 `data-ae-open` / `data-ae-close` 机制，在右侧滑出；加 `data-ae-side="left"` 改为左侧。用于播放队列、移动端侧栏或临时内容面板。`aether.js` 负责打开、Escape、遮罩点击与退场动画，焦点限制在抽屉内并在关闭后返回触发点。
+
+```html
+<button type="button" class="ae-btn" data-ae-open="queue">播放队列</button>
+<dialog class="ae-dialog ae-drawer" id="queue" aria-labelledby="queue-title">
+  <header class="ae-drawer-header">
+    <h2 id="queue-title">播放队列</h2>
+    <button type="button" class="ae-btn ae-btn-icon ae-btn-ghost" data-ae-close aria-label="关闭队列">×</button>
+  </header>
+  <div class="ae-drawer-body">
+    <ul class="ae-list"><li><button type="button" class="ae-list-item">曲目一</button></li></ul>
+  </div>
+  <footer class="ae-drawer-footer"><button type="button" class="ae-btn" data-ae-close>完成</button></footer>
+</dialog>
+```
+
+`.ae-drawer-body` 在自身内部滚动并保留可读焦点；宽度用 `--ae-drawer-width`、间距用 `--ae-drawer-gap` 调整。抽屉继承全局或局部 `data-ae-radius`、`data-ae-surface`、`data-ae-transparency` 与色卡，减少动效时不做位移动画，高对比与强制颜色下保留可见轮廓和关闭按钮。
+
+## 列表 List 与数据表 DataTable
+
+`.ae-list` / `.ae-list-item` 用于曲目、播放列表、媒体库条目等通用列表；可放在 `ul` 中，也可直接使用 `<button>` 或 `<a>` 作为行。当前项用 `aria-current` 或 `aria-selected="true"`，悬停与选中显示强调条和柔和磨砂底，禁用项降低对比度。行内可组合 `.ae-list-item-leading`、`.ae-list-item-body`（含 `.ae-list-item-title` 与 `.ae-list-item-meta`）和 `.ae-list-item-trailing`。
+
+```html
+<ul class="ae-list">
+  <li>
+    <button type="button" class="ae-list-item" aria-current="true">
+      <span class="ae-list-item-leading" aria-hidden="true">♪</span>
+      <span class="ae-list-item-body">
+        <span class="ae-list-item-title">潮汐之门</span>
+        <span class="ae-list-item-meta">Aether Sound · 向海的一面</span>
+      </span>
+      <span class="ae-list-item-trailing">3:42</span>
+    </button>
+  </li>
+</ul>
+```
+
+`.ae-table` 数据表放在可聚焦滚动容器 `.ae-data-scroll` 中，长表或窄屏保持列关系与滚动可达（`max-height: 24rem`，内部可滚动，建议 `tabindex="0"`、`role="region"` 与 `aria-label`）。图表与代码卡片也复用 `.ae-data-scroll` 作为横向或完整数据滚动区。表格圆角随全局或局部 `data-ae-radius` 同步到表头与末行外角，表头、斑马行和悬停背景读取当前表面与透明档位。
+
+```html
+<div class="ae-data-scroll" tabindex="0" role="region" aria-label="用户表格">
+  <table class="ae-table">
+    <caption>用户与角色</caption>
+    <thead><tr><th scope="col">名称</th><th scope="col">角色</th></tr></thead>
+    <tbody><tr><th scope="row">林澄</th><td><span class="ae-badge ae-success">管理员</span></td></tr></tbody>
+  </table>
+</div>
+```
+
+## 表单 Form / Field 与搜索框
+
+`.ae-form` 提供纵向表单节奏，`.ae-field` 组织标签、控件、提示与错误；`.ae-field-label`、`.ae-field-control`、`.ae-field-hint`、`.ae-field-error` 与 `aria-describedby` / `aria-invalid` 配合使用。`.ae-field-row` 为「标签在左、控件在右」的设置行，窄屏自动折行；`.ae-field-group` 并排放置多个选择控件，`.ae-fieldset` / `<fieldset>` 与 `.ae-form-actions` 承载分组与提交操作。表单本身没有业务逻辑，提交、验证和保存由页面处理。
+
+```html
+<form class="ae-form" novalidate>
+  <div class="ae-field">
+    <label class="ae-field-label" for="library-name">媒体库名称</label>
+    <div class="ae-field-control">
+      <input class="ae-input" id="library-name" name="library" required aria-describedby="library-hint">
+    </div>
+    <p class="ae-field-hint" id="library-hint">用于在侧边栏中识别该目录。</p>
+  </div>
+  <div class="ae-field-row">
+    <span class="ae-field-text">扫描完成后自动刷新<small class="ae-field-hint">仅在手动扫描完成后生效。</small></span>
+    <div class="ae-field-control"><input class="ae-switch" type="checkbox" role="switch" aria-label="自动刷新"></div>
+  </div>
+  <div class="ae-form-actions">
+    <button type="button" class="ae-btn">取消</button>
+    <button type="submit" class="ae-btn ae-btn-primary">保存</button>
+  </div>
+</form>
+```
+
+搜索框由标准输入框与图标组合：在 `.ae-field-control` 中放置 `aria-hidden="true"` 的搜索 SVG 和 `<input class="ae-input" type="search" aria-label="搜索">`，页面监听 `input` 事件筛选 `.ae-list` 或表格内容。没有独立的搜索组件类；焦点与错误样式沿用输入框的玻璃焦点层与方向性柔影。需要清除按钮或快捷键时由页面绑定并同步 `aria-label` 与结果数量播报。
+
+媒体库路径编辑器（PathListEditor / CollectionEditor）目前没有独立组件与 JS 工厂，可用 `.ae-form`、`.ae-field`、`.ae-input`、`.ae-list` 组合可增删的目录行；如需正式组件，列为后续发行项，不要在页面中虚构未实现的类名或 API。
+
+## 详情头图 DetailHeader 与摘要 Summary
+
+`.ae-detail-header` 组合封面、眉标、标题、描述、元信息与操作，用于专辑、艺人或媒体详情的头图区域；窄屏自动折排并缩小封面。`.ae-detail-cover` 承载图片或占位，`.ae-detail-content` 包裹 `.ae-detail-eyebrow`、`.ae-detail-title`、`.ae-detail-description`、`.ae-detail-meta`（`ul`）与 `.ae-detail-actions`。头图继承磨砂表面、染色、圆角与透明度档位，焦点和交互按钮沿用全局样式。
+
+```html
+<header class="ae-detail-header ae-tint-mist">
+  <div class="ae-detail-cover"><img src="./art/cover.svg" alt="专辑封面"></div>
+  <div class="ae-detail-content">
+    <p class="ae-detail-eyebrow">专辑</p>
+    <h1 class="ae-detail-title">向海的一面</h1>
+    <p class="ae-detail-description">四首原创器乐与同步短诗。</p>
+    <ul class="ae-detail-meta"><li>2026</li><li>4 首曲目</li></ul>
+    <div class="ae-detail-actions"><button type="button" class="ae-btn ae-btn-primary">播放全部</button></div>
+  </div>
+</header>
+```
+
+`.ae-summary` 用于扫描结果等键值摘要：`.ae-summary-header` 放标题与说明，`.ae-summary-list` / `.ae-summary-grid` 放 `.ae-summary-item`（`.ae-summary-key` + `.ae-summary-value`，可附 `.ae-summary-meta`），或使用 `.ae-summary-rows` / `.ae-summary-row` 展示逐行汇总。数值可加 `.ae-success` / `.ae-warning` / `.ae-danger` 语义色。
+
+```html
+<section class="ae-summary" aria-labelledby="scan-summary-title">
+  <header class="ae-summary-header">
+    <h2 class="ae-summary-title" id="scan-summary-title">扫描结果摘要</h2>
+    <p class="ae-summary-note">刚刚完成</p>
+  </header>
+  <dl class="ae-summary-list">
+    <div class="ae-summary-item"><dt class="ae-summary-key">已导入</dt><dd class="ae-summary-value">128 首</dd></div>
+    <div class="ae-summary-item"><dt class="ae-summary-key">跳过</dt><dd class="ae-summary-value ae-warning">3 个</dd></div>
+  </dl>
+</section>
+```
+
+## 统计卡、空状态与加载指示
+
+`.ae-stat` 是管理统计卡片（MetricCard / StatCard）：`.ae-stat-header` 放 `.ae-stat-label` 与 `.ae-stat-trend`（可加 `.ae-success` / `.ae-warning` / `.ae-danger`），数值用 `.ae-stat-value`，辅文用 `.ae-stat-meta` 或 `.ae-stat-footer`。它与 `.ae-card` 共用表面、圆角、透明度和嵌套分层规则。
+
+```html
+<article class="ae-stat">
+  <div class="ae-stat-header">
+    <span class="ae-stat-label">曲目总数</span>
+    <span class="ae-stat-trend ae-success">+12</span>
+  </div>
+  <strong class="ae-stat-value">1,280</strong>
+  <p class="ae-stat-meta">本次扫描新增 12 首</p>
+</article>
+```
+
+`.ae-empty-state` 用于空状态与错误状态：`.ae-empty-state-icon`、`.ae-empty-state-title`、`.ae-empty-state-description` 与 `.ae-empty-state-actions` 组成完整反馈；加 `.ae-danger` 并以 `role="alert"` 标记错误状态，加 `.ae-success` / `.ae-warning` 改变图标语义色。错误时保留输入与重试入口，空状态说明下一步。
+
+```html
+<section class="ae-empty-state ae-danger" role="alert">
+  <span class="ae-empty-state-icon" aria-hidden="true">!</span>
+  <h2 class="ae-empty-state-title">媒体库不可用</h2>
+  <p class="ae-empty-state-description">请检查目录路径或权限后重试。</p>
+  <div class="ae-empty-state-actions"><button type="button" class="ae-btn">重试</button></div>
+</section>
+```
+
+`.ae-skeleton` 用于加载骨架：`.ae-skeleton-text`、`.ae-skeleton-block`、`.ae-skeleton-circle` 分别表示文字行、块和圆形占位，容器设 `aria-busy="true"` 并在加载完成后替换为真实内容；装饰骨架加 `aria-hidden="true"`。`.ae-spinner` 表示旋转进度，支持 `.ae-spinner-sm` / `.ae-spinner-lg`，配合 `.ae-sr-only` 或 `role="status"` 提供隐藏或可见文案。两者兼容全局/局部圆角、减少动效（停止闪烁与旋转）与高对比回退。
+
+## 确认框 ConfirmDialog
+
+`Aether.confirm(options)` 返回 `Promise<boolean>`，基于原生 `<dialog class="ae-dialog">` 与 `.ae-confirm-actions`，用于删除等不可逆操作。选项包括 `title`、`message`、`confirmText`、`cancelText` 与 `danger`；`danger: true` 时确认按钮使用 `.ae-btn-danger`。默认聚焦取消按钮，Escape、遮罩或取消返回 `false`；关闭后焦点返回触发元素。文案默认随页面 `lang` 使用中文或英文。也可以直接使用普通 `.ae-dialog` 编写需要额外表单字段的确认框。
+
+```html
+<button type="button" class="ae-btn ae-btn-danger" id="remove">删除扫描路径</button>
+<script>
+  document.getElementById('remove').addEventListener('click', async () => {
+    const confirmed = await Aether.confirm({
+      title: '删除扫描路径？',
+      message: '仅移除本地记录，不会删除磁盘上的音乐文件。',
+      confirmText: '删除',
+      danger: true
+    });
+    if (confirmed) {
+      // 执行删除
+    }
+  });
+</script>
+```
 
 ## 图表 Charts
 
-监控图表与代码卡片使用原生 DOM/SVG、`aether.css` 和经典 `aether.js`，无需联网或额外依赖。[中文离线入门](../platforms/web/dist/quickstart.html) 与 [English quickstart](../platforms/web/dist/quickstart.en.html) 可直接用 Chrome 的 `file://` 打开。API 调用应在脚本加载后执行；若外部脚本带 `defer`，可在内联脚本中注册 `DOMContentLoaded` 回调。两个工厂接收 DOM 元素、替换其子节点，并返回可用 `update(patch)` 局部更新的实例。靠近宿主的 `lang="zh"` / `lang="zh-*"` 使用中文内置文案。
+监控图表与代码卡片使用原生 DOM/SVG、`aether.css` 和经典 `aether.js`，无需联网或额外依赖。[中文离线入门](../showcase/quickstart.html) 与 [English quickstart](../showcase/quickstart.en.html) 可直接用 Chrome 的 `file://` 打开。API 调用应在脚本加载后执行；若外部脚本带 `defer`，可在内联脚本中注册 `DOMContentLoaded` 回调。两个工厂接收 DOM 元素、替换其子节点，并返回可用 `update(patch)` 局部更新的实例。靠近宿主的 `lang="zh"` / `lang="zh-*"` 使用中文内置文案。
 
 `Aether.chart(host, options)` 创建带完整数据表的 `.ae-card.ae-chart`。`title` 默认「趋势」，`unit` 默认空；`type` 为 `line`（默认）、`area`、`bar` 或 `sparkline`。标签按输入顺序等距排列；每项序列 `{name, values}` 必须有唯一非空名称且值数与标签数相同，最多四条。有限数值按原样显示，`null`、`NaN`、无穷大和非数值按缺测处理；折线/面积在缺测处断开。无效类型、重复名称或长度不匹配会抛出 `TypeError`，不会替换上一次有效数据。`animate` 默认关闭，显式设为 `true` 才允许短淡入。
 
@@ -210,6 +370,17 @@
 代码区域使用编辑器式行布局：每行有独立固定宽度的行号列，gutter 右侧有低对比细竖线，分隔线与代码文字间留 `1ch`；奇数行采用轻微主题色差，强化行追踪但不形成高对比斑马纹。行高为紧凑的 `1.45`。长行在 `wrap: false` 下保持横向滚动，在 `wrap: true` 下仅在代码列内折行，不会与行号重叠；`lineNumbers: false` 时同时移除 gutter 与竖线，恢复单列。空行通过真实换行文本保留，选中代码可复制原始空行。浅色、深色、320px 窄屏和高对比模式都应检查行号、分隔线与代码边界。
 
 两种卡片都服从根级 `html[data-ae-radius="default|subtle|none"]` 与宿主的显式局部覆盖；内部按钮、图例和数据表独立跟随全局等级。底色维持较稳的磨砂阅读面，正文与图表线条不透明，系列用蓝、玫、青、石墨四种主题色搭配不同线型；高对比/强制颜色下仍可按图例与数据表读取。卡片默认平面，短趋势可按 Spatial 2D 契约倾斜。
+
+## 通用媒体组件 `dist/media/`
+
+通用媒体组件位于 `platforms/web/dist/media/`（npm 子路径 `@askaeth/aether-ui/media/*`），不绑定音乐或具体内容类型。加载顺序固定为：`aether.css`、`aether.js` → `media/player.js` → 按需加载 `transport` / `list` / `timed-text` 各自的 `.css` 与经典 `defer` 脚本，最后把同一个播放器实例传入各挂载函数。每个挂载函数接收空容器、返回清理函数；宿主离页时依次调用清理函数与 `player.destroy()`。
+
+- `Aether.media.createPlayer(audio)`：接收原生 `<audio>`，提供 `setTracks`、`addFiles`、`play`、`pause`、`toggle`、`seek`、`next`、`previous`、`setRepeat`、`setShuffle`、`remove`、`subscribe`、`destroy` 及只读状态 `audio`、`tracks`、`current`、`repeat`、`shuffle`、`error`。
+- `Aether.media.mountTransport(root, player, { compact })`：封面、进度、音量、上下一条、循环与随机；`compact: true` 为迷你播放条。
+- `Aether.media.mountList(root, player, options)`：通用媒体列表（搜索、分组、文件选择、当前项）；`variant: 'queue'` 为播放队列，标题、计数单位与文案可用选项覆盖。列表样式与通用 `.ae-list` 分开，组件自带磨砂卡片。
+- `Aether.media.mountTimedText(root, player, options)`：时间同步文本（LRC 时间标记）跟随、定位、纯文本与空状态，默认读取 `track.timedText`，可用 `textKey`、`heading` 等覆盖。
+
+播放器、控制条、列表与时间同步文本都沿用当前主题、色卡、圆角、表面和透明档位，并遵循减少动效、减少透明度、高对比与强制颜色回退。媒体组件的完整组合示例、Track 数据结构与音乐流媒体示例路径见 [通用媒体组件与音乐流媒体示例](music.md)；发行包内的组件目录与最小用法见 [COMPONENTS.md](../platforms/web/COMPONENTS.md)。
 
 ## 状态与数据
 

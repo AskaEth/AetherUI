@@ -9,7 +9,7 @@
 - **浏览器**：Chrome 158.0.8127.107，headless CDP，通过 `file://` 打开本地文件
 - **视口**：1440×900、720×500（200% 缩放等效）、390×844（DPR 2）、320px
 - **网络**：全程禁用网络，无网络请求
-- **检查范围（清理后路径）**：根入口 [index.html](../index.html) → [showcase/index.html](../showcase/index.html)、[showcase/examples/](../showcase/examples/) 下各示例、[showcase/palettes/palettes.html](../showcase/palettes/palettes.html)、[quickstart.html](../platforms/web/dist/quickstart.html) 与 [quickstart.en.html](../platforms/web/dist/quickstart.en.html)
+- **检查范围（清理后路径）**：根入口 [index.html](../index.html) → [showcase/index.html](../showcase/index.html)、[showcase/examples/](../showcase/examples/) 下各示例、[showcase/palettes/palettes.html](../showcase/palettes/palettes.html)、[quickstart.html](../showcase/quickstart.html) 与 [quickstart.en.html](../showcase/quickstart.en.html)
 
 ## 门槛逐项结论
 
@@ -61,7 +61,7 @@
 - 版本对应：`language/v0.1.0` ↔ `web/v0.1.0`。
 - [tokens.json](../foundations/tokens.json) 与 [aether.css](../platforms/web/dist/aether.css) / [aether-tokens.css](../platforms/web/dist/aether-tokens.css) 的默认蓝白粉配色及 `actionTint` 已核对对齐。
 - [aether-palettes.css](../platforms/web/dist/aether-palettes.css) 五套色卡已核对。
-- [组件文档](components.md) 与双语快速上手页（[中文](../platforms/web/dist/quickstart.html)、[英文](../platforms/web/dist/quickstart.en.html)）均已核对。
+- [组件文档](components.md) 与双语快速上手页（[中文](../showcase/quickstart.html)、[英文](../showcase/quickstart.en.html)）均已核对。
 - 首版交付物与待定差异需交由用户并取得**首版明确确认**；本记录不代替用户签字。
 
 ## 关联文件

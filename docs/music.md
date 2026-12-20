@@ -8,7 +8,7 @@
 
 ## 独立快速上手
 
-通用媒体组件现已随发行包分发到 `platforms/web/dist/media/`（npm 包内为 `@askaeth/aether-ui/media/*`）。新建空目录，从 `platforms/web/dist/` 复制 `aether.css`、`aether.js` 到页面根目录，并把 `platforms/web/dist/media/` 复制为同级的 `media/` 目录，按下图布局摆放；在它们**同级**新建 `listen.html`：
+通用媒体组件现已随发行包分发到 `platforms/web/dist/media/`（npm 包内为 `@askaeth/aether-ui/media/*`），发行包同时包含 [README](../platforms/web/README.md) 与 [COMPONENTS.md](../platforms/web/COMPONENTS.md) 组件目录，但不包含 `showcase/` 展示页、快速上手页或本示例项目；中英文快速上手页位于 `showcase/quickstart.html` 与 `showcase/quickstart.en.html`。新建空目录，从 `platforms/web/dist/` 复制 `aether.css`、`aether.js` 到页面根目录，并把 `platforms/web/dist/media/` 复制为同级的 `media/` 目录，按下图布局摆放；在它们**同级**新建 `listen.html`：
 
 ```text
 听音室/

@@ -16,10 +16,9 @@
     "dist/aether-tokens.css",
     "dist/aether-palettes.css",
     "dist/aether.js",
-    "dist/quickstart.html",
-    "dist/quickstart.en.html",
     "dist/media",
     "README.md",
+    "COMPONENTS.md",
     "LICENSE"
   ],
   "exports": {
@@ -27,8 +26,6 @@
     "./aether-tokens.css": "./dist/aether-tokens.css",
     "./aether-palettes.css": "./dist/aether-palettes.css",
     "./aether.js": "./dist/aether.js",
-    "./quickstart.html": "./dist/quickstart.html",
-    "./quickstart.en.html": "./dist/quickstart.en.html",
     "./media/*": "./dist/media/*",
     "./package.json": "./package.json"
   },

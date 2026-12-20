@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aether UI · Charts and code cards</title>
-  <link rel="stylesheet" href="./aether.css">
-  <script src="./aether.js" defer></script>
+  <link rel="stylesheet" href="../platforms/web/dist/aether.css">
+  <script src="../platforms/web/dist/aether.js" defer></script>
   <style>
     body { margin: 0; padding: clamp(16px, 4vw, 48px); color: var(--ae-text); background: var(--ae-bg); font: 16px/1.7 var(--ae-font); }
     body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse at 0 15%, var(--ae-mist), transparent 48%), radial-gradient(ellipse at 100% 60%, var(--ae-peach), transparent 42%); }
@@ -21,7 +21,7 @@
   <main>
     <header class="row"><strong>Aether UI · Web</strong><span class="ae-badge">Offline quickstart</span></header>
     <h1 id="charts">Monitoring charts and code cards</h1>
-    <p>Keep this page beside <code>aether.css</code> and <code>aether.js</code>, then open it directly in Chrome. The built-in chart uses local sample data.</p>
+    <p>This page loads <code>../platforms/web/dist/aether.css</code> and <code>../platforms/web/dist/aether.js</code>; copy both files beside your own HTML file to use them in a page. The built-in chart uses local sample data.</p>
     <div class="row"><p>Change the chart style, inspect a point with the arrow keys, or expand the complete table.</p><button type="button" class="ae-btn" id="chart-mode">Switch to bars</button></div>
     <div id="pulse" class="ae-card">09:00 / 09:05 / 09:10: Search 42, missing, 44 ms; Auth 30, 35, 32 ms.</div>
     <h2>Copyable code card</h2>
@@ -36,6 +36,7 @@
     </div>
     <p><code>data-ae-surface</code> selects solid, mica, frosted glass (default), or ultra-clear glass; <code>data-ae-transparency</code> separately selects mica (default), frosted, or ultra-clear fill levels. Components can override either locally; primary buttons and status surfaces keep their palette colors and opaque text. Reduced-transparency, high-contrast, forced colors and unsupported blur use solid fills.</p>
     <p id="status" role="status"></p>
+    <p>See the <a href="../platforms/web/COMPONENTS.md">component catalog</a> for every component and API, and the <a href="../docs/components.md">component guide</a> for behavior and accessibility.</p>
   </main>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
