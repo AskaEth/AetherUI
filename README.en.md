@@ -94,8 +94,9 @@ Open the [English offline quickstart](platforms/web/dist/quickstart.en.html) or 
 
 | Path | Contents |
 | --- | --- |
+| [docs/cross-platform-design-foundation.md](docs/cross-platform-design-foundation.md) | Pre-implementation cross-platform design principles, shared semantics, native mapping boundaries and conformance |
 | [foundations/tokens.json](foundations/tokens.json) | Platform-independent colors, dimensions, typography, shadows, materials and motion |
-| [docs/design-language.md](docs/design-language.md) | Brand and composition, Pure / Mist / Prism, material selection and fallbacks |
+| [docs/design-language.md](docs/design-language.md) | Visual brand and composition, Pure / Mist / Prism, material selection and fallbacks |
 | [docs/components.md](docs/components.md) | Component usage, interaction states, keyboard behavior and accessibility |
 | [docs/architecture.md](docs/architecture.md) | Native mappings, verification, independent releases, first-version approval and Studio roadmap |
 | [platforms/web/](platforms/web/) | First reference implementation: `dist/` library, `gallery/` showcase assets and `examples/` pages |

@@ -93,8 +93,9 @@
 
 | 路径 | 内容 |
 | --- | --- |
+| [docs/cross-platform-design-foundation.md](docs/cross-platform-design-foundation.md) | 代码实现前确立的跨平台设计理念、共享语义、各端原生映射边界与一致性验收 |
 | [foundations/tokens.json](foundations/tokens.json) | 平台无关设计值，包含颜色、尺寸、排版、阴影、材质和动效 |
-| [docs/design-language.md](docs/design-language.md) | 品牌与构图、Pure / Mist / Prism、材质选择与降级 |
+| [docs/design-language.md](docs/design-language.md) | 视觉品牌与构图、Pure / Mist / Prism、材质选择与降级 |
 | [docs/components.md](docs/components.md) | 组件用法、交互状态、键盘和无障碍规范 |
 | [docs/architecture.md](docs/architecture.md) | 原生映射、验证、独立发版、首版确认与 Studio 规划 |
 | [platforms/web/](platforms/web/) | 首个参考实现：`dist/` 组件库、`gallery/` 展示资源和 `examples/` 示例 |
