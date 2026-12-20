@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN" data-ae-theme="light" data-ae-radius="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>服务监控 · Aether Pulse</title>
+  <link rel="icon" href="../gallery/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../dist/aether.css">
+  <link rel="stylesheet" href="flow.css">
+  <link rel="stylesheet" href="monitoring.css">
+  <script src="../dist/aether.js" defer></script>
+  <script src="monitoring.js" defer></script>
+</head>
+<body>
+  <header class="ae-card ae-glass bar">
+    <a class="brand ae-radius-control" href="../index.html"><img src="../gallery/mark.svg" alt="" width="36" height="36">Aether Pulse</a>
+    <div class="actions">
+      <button type="button" class="ae-btn ae-btn-icon" id="theme" aria-label="切换深色模式" title="切换深色模式">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path class="moon" d="M21 14A9.5 9.5 0 0 1 10 3 9.5 9.5 0 1 0 21 14Z"/>
+          <path class="sun" d="M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 1 1 0-9ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/>
+        </svg>
+      </button>
+      <a class="ae-btn ae-btn-sm" href="../index.html#examples">展示中心 ↗</a>
+    </div>
+  </header>
+  <main id="overview">
+    <div class="heading pair">
+      <div>
+        <div class="actions"><h1>服务监控</h1><span class="ae-badge ae-tint-peach">本地模拟数据</span></div>
+        <p id="window" role="status"></p>
+      </div>
+      <div class="actions">
+        <label>全局圆角
+          <select class="ae-select" id="radius">
+            <option value="default">大圆角</option>
+            <option value="subtle">小圆角</option>
+            <option value="none">无圆角</option>
+          </select>
+        </label>
+        <label>时间范围
+          <select class="ae-select" id="range">
+            <option value="30">30 分钟</option>
+            <option value="60" selected>1 小时</option>
+            <option value="120">2 小时</option>
+          </select>
+        </label>
+        <div class="actions" role="group" aria-label="回看模拟数据">
+          <button class="ae-btn ae-btn-icon" type="button" id="previous" aria-label="向前回看 5 分钟" title="向前回看 5 分钟">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>
+          </button>
+          <button class="ae-btn ae-btn-icon" type="button" id="next" aria-label="向后推进 5 分钟" title="向后推进 5 分钟" disabled>
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <noscript>请启用 JavaScript 查看本地监控样本。</noscript>
+    <section>
+      <div class="pair">
+        <h2>接口响应时间</h2>
+        <a class="link ae-radius-control" href="#example">查看接入代码 ↓</a>
+      </div>
+      <p class="hint">P95 表示 95% 的请求在该时长内响应。点击图例切换曲线，触摸、移动指针或用左右键查值。</p>
+      <div id="latency" class="ae-tint-mist"></div>
+    </section>
+    <div class="metrics" id="peaks" role="group" aria-label="各接口在选定范围内的 P95 峰值"></div>
+    <div class="support">
+      <section>
+        <h2>网关吞吐量</h2>
+        <p class="hint" id="average"></p>
+        <div id="throughput" class="ae-tint-mist"></div>
+      </section>
+      <section>
+        <h2>网关错误</h2>
+        <p class="hint" id="total"></p>
+        <div id="errors" class="ae-tint-peach"></div>
+      </section>
+    </div>
+    <section id="example">
+      <div class="pair">
+        <h2>折线图接入示例</h2>
+        <a class="link ae-radius-control" href="../dist/quickstart.html">快速上手 ↗</a>
+      </div>
+      <p class="hint">将下方代码保存为 HTML，与 aether.css、aether.js 放在同一目录后双击打开。示例数据跟随上方时间范围。</p>
+      <div id="code"></div>
+      <p class="note"><a class="link ae-radius-control" href="#overview">返回监控概览 ↑</a></p>
+    </section>
+  </main>
+</body>
+</html>

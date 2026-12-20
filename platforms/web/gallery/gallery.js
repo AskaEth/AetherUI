@@ -8,7 +8,7 @@
     components: ['组件总览', '预览柔彩磨砂组件，复制示例代码。'],
     spatial: ['空间 2D', '同一套原生控件，两种视角。对照平面与透视。'],
     foundations: ['设计基础', '在明暗主题间，观察色彩、几何和材质的变化。'],
-    examples: ['产品示例', '体验专注工具与本地音乐播放器中的玻璃控件。']
+    examples: ['产品示例', '体验服务监控、专注工具等场景中的组件组合。']
   };
 
   function snippet(button, title, source) {
@@ -22,6 +22,7 @@
 
   $('.corners').addEventListener('change', event => {
     root.dataset.aeRadius = event.target.value;
+    pulseLink();
   });
 
   function sample(name, english, category, html, aliases = '', preview = html) {
@@ -117,6 +118,42 @@
   <option>90 分钟 · 心流</option>
 </select>`, '选择框 下拉框');
   sample('文本域', 'Textarea', '表单', `<textarea class="ae-textarea" rows="2" aria-label="笔记" placeholder="写下灵感…"></textarea>`, '多行输入框');
+  function dataDemo(name, english, aliases, options, summary) {
+    const method = options.type ? 'chart' : 'codeCard';
+    const id = `pulse-demo-${options.type || 'code'}`;
+    const preview = `<div id="${id}" class="pulse-demo" lang="zh-CN">${summary}</div>`;
+    const config = Object.entries(options).map(([key, value]) =>
+      `    ${key}: ${JSON.stringify(value).replaceAll('<', '\\u003c')}`).join(',\n');
+    const source = `${preview}\n<script>\ndocument.addEventListener('DOMContentLoaded', () => {\n  Aether.${method}(document.getElementById('${id}'), {\n${config}\n  });\n});\n</script>`;
+    sample(name, english, '数据展示', source, aliases, preview);
+    document.addEventListener('DOMContentLoaded', () => {
+      Aether[method](document.getElementById(id), options);
+    });
+  }
+  const labels = ['10:30', '10:35', '10:40', '10:45', '10:50', '10:55', '11:00'];
+  dataDemo('折线图', 'Line Chart', '监控 图表 时序 趋势 多序列 曲线 linechart', {
+    type: 'line', title: '接口响应时间', unit: 'ms', labels,
+    series: [
+      {name: '搜索', values: [130, 128, 156, 148, 129, 117, 122]},
+      {name: '同步', values: [83, 101, 134, 166, 145, 110, 93]}
+    ]
+  }, '11:00 · 搜索 122 ms，同步 93 ms');
+  dataDemo('面积图', 'Area Chart', '监控 图表 时序 趋势 areachart', {
+    type: 'area', title: '网关吞吐量', unit: '次/秒', labels,
+    series: [{name: '请求', values: [380, 323, 427, 495, 441, 384, 351]}]
+  }, '10:45 吞吐量达到峰值 495 次/秒');
+  dataDemo('柱状图', 'Bar Chart', '监控 图表 柱图 条形图 barchart', {
+    type: 'bar', title: '网关错误', unit: '次', labels,
+    series: [{name: '5xx', values: [6, 4, 8, 13, 11, 7, 5]}]
+  }, '10:45 网关错误最多，计 13 次');
+  dataDemo('迷你趋势图', 'Sparkline', '监控 图表 迷你图 微型 折线 迷你趋势', {
+    type: 'sparkline', title: '登录响应时间', unit: 'ms', labels,
+    series: [{name: '登录', values: [76, 60, 73, 92, 88, 78, 72]}]
+  }, '登录响应时间 · 11:00 为 72 ms');
+  dataDemo('代码卡片', 'Code Card', '代码块 codecard snippet 高亮 行号 复制 javascript', {
+    language: 'js', title: 'pulse.js', lineNumbers: true, wrap: true,
+    code: `const delays = [122, 93, 72];\nconst peak = Math.max(...delays);\nif (peak < 150) {\n  console.log('响应正常');\n}`
+  }, 'pulse.js · 检查请求是否在 150 ms 内响应');
   sample('进度条', 'Progress', '数据展示', `<div style="width:100%">
   已用空间 <strong style="float:right">72%</strong>
   <progress class="ae-progress" style="margin-top:16px" aria-label="已用空间" value="72" max="100">72%</progress>
@@ -317,12 +354,22 @@ ${content}
     $('#theme').title = dark ? '切换至浅色模式' : '切换至深色模式';
     $('#theme').setAttribute('aria-label', $('#theme').title);
     palette();
+    pulseLink();
   });
   $('#density').addEventListener('change', event => root.dataset.aeDensity = event.target.value);
   $('#opaque').addEventListener('change', event => {
     if (event.target.checked) root.dataset.aeTransparency = 'reduced';
     else delete root.dataset.aeTransparency;
   });
+  function pulseLink() {
+    const {aeTheme, aeRadius} = root.dataset;
+    const params = new URLSearchParams();
+    if (aeTheme === 'dark') params.set('theme', aeTheme);
+    if (aeRadius && aeRadius !== 'default') params.set('radius', aeRadius);
+    $('#pulse').search = params.toString();
+  }
+  pulseLink();
+
   $('#copy').addEventListener('click', async () => {
     const source = $('#source');
     let copied = false;

@@ -12,7 +12,9 @@ Download and extract the project. Double-click [index.html](index.html) at the r
 
 - [Component gallery](platforms/web/index.html#components): search components, try interactions and inspect example code.
 - [Design foundations](platforms/web/index.html#foundations): compare light and dark themes, materials and densities.
+- [Aether Pulse monitoring](platforms/web/examples/monitoring.html): compare P95 response times across three endpoints using simulated local data. Select a time range, copy the [integration example](platforms/web/examples/monitoring.html#example) into `pulse.html` beside `aether.css` and `aether.js`, then double-click the HTML file to view the line chart.
 - [Aether Flow examples](platforms/web/index.html#examples): explore the [landing page](platforms/web/examples/landing.html), [focus dashboard](platforms/web/examples/dashboard.html) and [preferences](platforms/web/examples/settings.html).
+- [Sonata local music streaming](platforms/web/music/index.html): play a local library with native browser audio, or connect a streaming URL.
 
 ## Use in your own page
 
