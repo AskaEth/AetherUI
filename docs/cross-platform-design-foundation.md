@@ -43,7 +43,7 @@ Aether 不以把同一套 Web 视觉逐像素复制到所有屏幕为目标。�
 | Windows / C#、WinUI | 角色 → 主题资源；长度 → 有效像素；弹层 → `ContentDialog` 等平台组件 | Narrator、高 DPI/缩放、高对比与透明效果设置、键盘导航 |
 | Flutter / Dart | 共享角色 → `ThemeExtension`；逻辑像素与 `Semantics`；平台路由/弹层 | 文本缩放、语义树、系统返回、像素密度和快照差异 |
 
-以上是映射方向示例，不代表相应平台库已经实现或已选定交付顺序。当前已交付并实测的是 Web 参考实现。
+以上是映射方向示例，不代表相应平台库已经实现或已选定交付顺序。当前已交付并实测的是 Web 参考实现与 JVM / Java Swing 基础包。
 
 ## 3. 仓库与交付结构
 
@@ -56,6 +56,8 @@ docs/                        共享设计原则、组件契约、架构与变更
 platforms/
   web/
     dist/                    可独立复制/分发的 Web 运行时与快速上手
+    package.json, README.md  npm 分发封装与说明（复用 dist/）
+  jvm/                       Java Swing 基础包源码、示例、验证与说明
   apple/                     未来的 Swift/SwiftUI 库、测试与发布描述
   android/                   未来的 Kotlin/Compose 库、测试与发布描述
   windows/                   未来的 Windows/C# 库、测试与发布描述
@@ -64,11 +66,12 @@ showcase/                    展示中心、组件总览、色卡预览与完整
   gallery/                   Web 组件演示和检视资源
   palettes/                  色卡与外观预览
   examples/                  完整应用场景（音乐客户端也是示例）
+studio/                      Aether Studio 只读版静态查看器（四个视图，不随发行包分发）
 ```
 
 每个平台拥有独立的源码、原生映射、测试、包元数据、发布说明和版本号。共享的设计语言版本与平台库版本分别声明，例如 `language/v0.1.0` 对应 `web/v0.1.0`；后续平台可按需采纳，不要求同时发布。
 
-Web 首版坚持无需 Node、构建步骤、CDN 或服务器的静态分发。`platforms/web/dist/` 组件库独立于 `showcase/` 展示和示例；展示页用于验证组件组合并支撑 GitHub Pages，不作为第二套 Web 库，也不进入发行包。
+Web 首版坚持无需 Node、构建步骤、CDN 或服务器的静态分发；npm 包 `@askaeth/aether-ui` 只分发同一份静态文件，运行时不依赖 Node。`platforms/web/dist/` 组件库独立于 `showcase/` 展示和示例；展示页用于验证组件组合并支撑 GitHub Pages，不作为第二套 Web 库，也不进入发行包。
 
 ## 4. 平台无关语义契约
 
@@ -171,8 +174,11 @@ Surface 只控制填充/背景滤镜等表面处理，不控制业务状态、�
 
 ## 10. 当前实现状态
 
-- **已落地参考**：Web 组件库与离线画廊；多主题/色卡、三档 transparency、四档 surface、radius、状态动效、图表、CodeCard、音乐示例等具体实现以各自文档/代码为准。
-- **尚未实现的平台库**：Apple/SwiftUI、Android/Compose、Windows/WinUI、Flutter/Dart 的映射表是设计方向示例，不代表已开发或已发布。
-- **待单独验证的 H5 方砖折射**：技术调研与原型仅限实验，不作为 Web 通用组件或其他平台现成功能。
+- **已交付平台与工具**：
+  - **Web v0.1.0**：Web 组件库与离线画廊；多主题/色卡、三档 transparency、四档 surface、radius、状态动效、图表、CodeCard、音乐示例等具体实现以各自文档/代码为准；npm 包 `@askaeth/aether-ui@0.1.0` 与静态发行包是同一 Web 平台的两种分发通道，共用 `platforms/web/dist/` 运行时且版本同步，见 [platforms/web/README.md](../platforms/web/README.md)。
+  - **JVM / Java Swing 基础包**：位于 [platforms/jvm/](../platforms/jvm/README.md)，Java 17 + Swing，零外部依赖，对应 `language/v0.1.0` 与本包版本 `0.1.0`。它只是基础包：包含卡片/面板、按钮、徽标、开关与文本辅助组件、token 映射和表面回退，并通过 token 对齐与无头 `BufferedImage` 渲染验证（1081 项）；无真实背景模糊、未实现系统字体缩放、无障碍/系统偏好需宿主设置、组件范围有限等已知差异见 [platforms/jvm/README.md](../platforms/jvm/README.md)。
+  - **Aether Studio 只读版**：位于 [studio/](../studio/README.md)，纯静态 `file://` 查看器，提供概览、令牌、平台映射、差异与边界四个视图；当前只读，不提供编辑、导出、token 转换或平台预览，也不成为任何平台运行时依赖。
+- **规划中的平台库**：Apple/SwiftUI、Android/Compose、Windows/WinUI、Flutter/Dart 仍规划中，未开发、未发布；文中的映射表是设计方向示例。
+- **待单独验证的 H5 方砖折射**：技术调研与原型仅限实验，仍未进入 Web 通用组件或其他平台现成功能。
 
 本文由前期讨论结果与后来明确的约束整理而成，是可演进的设计基线，不是对聊天原文逐字复刻；若本文与某平台实现细节不同，应将实现差异记录并决定是否更新共享契约。
