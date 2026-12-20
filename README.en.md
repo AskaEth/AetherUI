@@ -16,6 +16,7 @@ Download and extract the project. Double-click [index.html](index.html) at the r
 - [Aether Pulse monitoring](showcase/examples/monitoring.html): compare P95 response times across three endpoints using simulated local data. Select a time range, copy the [integration example](showcase/examples/monitoring.html#example) into `pulse.html` beside `aether.css` and `aether.js`, then double-click the HTML file to view the line chart.
 - [Aether Flow examples](showcase/index.html#examples): explore the [landing page](showcase/examples/landing.html), [focus dashboard](showcase/examples/dashboard.html) and [preferences](showcase/examples/settings.html).
 - [Aether Music local streaming example](showcase/examples/music-streaming/index.html): play a local library with native browser audio, or connect a streaming URL.
+- [Aether Studio read-only version](studio/index.html): browse cross-platform design semantics, tokens, platform mappings and difference boundaries offline. It is read-only and does not offer editing, export or token conversion; see the [Studio guide](studio/README.md).
 
 Set a palette on the root element with `data-ae-palette="default|ice|blush|twilight|midnight"`. It is independent from `data-ae-theme="light|dark"`. Load `aether-palettes.css` after `aether.css`; chart blue, rose, teal and slate series colors follow the selected palette and theme.
 
@@ -24,6 +25,16 @@ Set a palette on the root element with `data-ae-palette="default|ice|blush|twili
 Open the [Chinese component quickstart](platforms/web/dist/quickstart.html) or the [English chart and code card quickstart](platforms/web/dist/quickstart.en.html) for working demos and copyable pages. The [component guide](docs/components.md) documents behavior and keyboard controls.
 
 Copy `aether.css` and `aether.js` from [platforms/web/dist](platforms/web/dist/) into a new folder. Save the code below as `demo.html` in that same folder. Double-click the file and select “View details”.
+
+You can also install the same Web runtime from npm: `npm install @askaeth/aether-ui@0.1.0`. In bundler-based projects, import the styles and script directly:
+
+```js
+import '@askaeth/aether-ui/aether.css';
+import '@askaeth/aether-ui/aether-palettes.css';
+import '@askaeth/aether-ui/aether.js';
+```
+
+Or copy the static files from `node_modules/@askaeth/aether-ui/dist/` into your page folder and reference them with relative paths. The npm package and the static release package are two distribution channels of the same Web platform: they share the `platforms/web/dist/` runtime files and stay on the same version (`web/v0.1.0`), and copied files still work directly over `file://`. See the [Web npm distribution guide](platforms/web/README.md) for details.
 
 ```html
 <!doctype html>
@@ -98,11 +109,15 @@ Open the [English offline quickstart](platforms/web/dist/quickstart.en.html) or 
 | [foundations/tokens.json](foundations/tokens.json) | Platform-independent colors, dimensions, typography, shadows, materials and motion |
 | [docs/design-language.md](docs/design-language.md) | Visual brand and composition, Pure / Mist / Prism, material selection and fallbacks |
 | [docs/components.md](docs/components.md) | Component usage, interaction states, keyboard behavior and accessibility |
-| [docs/architecture.md](docs/architecture.md) | Native mappings, verification, independent releases, first-version approval and Studio roadmap |
+| [docs/architecture.md](docs/architecture.md) | Native mappings, verification, independent releases, first-version approval and read-only Studio notes |
+| [docs/verification-web-v0.1.0.md](docs/verification-web-v0.1.0.md) | Per-item Web v0.1.0 first-version gate verification results, environment and open confirmations |
 | [platforms/web/dist/](platforms/web/dist/) | Static runtime of the first reference implementation: `aether.css`, `aether.js`, `aether-tokens.css`, `aether-palettes.css` and Chinese/English quickstarts; release packages take only these runtime files, the license and usage instructions |
+| [platforms/web/README.md](platforms/web/README.md) | Web npm distribution `@askaeth/aether-ui@0.1.0`: install, import and static-copy usage; shares runtime files with the static release package |
+| [platforms/jvm/README.md](platforms/jvm/README.md) | JVM / Java Swing base package: `aether.ui` source package, token mapping, components, verification and known differences |
+| [studio/README.md](studio/README.md) | [Aether Studio read-only version](studio/index.html) guide: how to open it, four views, view controls and read-only boundaries |
 | [showcase/](showcase/) | Offline showcase, component gallery, palette preview and example pages for GitHub Pages and composition checks; not included in release packages |
 
-The gallery, examples and detailed specifications are in Chinese. One monorepo holds the shared design language. Each platform implements, tests and releases its own library and declares the design language version it targets. Web ships first; native libraries in other languages will follow as needed. **Work on Aether Studio begins after the user approves the first Web version.**
+The gallery, examples and detailed specifications are in Chinese. One monorepo holds the shared design language. Each platform implements, tests and releases its own library and declares the design language version it targets. Current deliveries are Web v0.1.0, the JVM / Java Swing base package and the Aether Studio read-only version; Apple, Android, Windows, Flutter and other platforms remain planned. Explicit user approval of the first Web version is still pending; Studio editing, export and platform previews are future work.
 
 ## License
 

@@ -10,7 +10,10 @@
 | --- | --- | --- |
 | [foundations/tokens.json](../foundations/tokens.json) | 可转换的语义设计值及语言版本 | 各平台适配者、设计评审 |
 | [设计语言](design-language.md) / [组件行为](components.md) | 用量、组合、状态、可访问性和退化策略 | 设计与开发共同维护 |
-| [platforms/web/dist/](../platforms/web/dist/) | 手写静态分发文件：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css` 与 `quickstart.html` / `quickstart.en.html` | Web 页面直接引用、发行包 |
+| [platforms/web/dist/](../platforms/web/dist/) | 手写静态分发文件：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css` 与 `quickstart.html` / `quickstart.en.html` | Web 页面直接引用、发行包与 npm 包 |
+| [platforms/web/package.json](../platforms/web/package.json) 与 [platforms/web/README.md](../platforms/web/README.md) | npm 分发封装与说明（`@askaeth/aether-ui@0.1.0`）；复用 `platforms/web/dist/` 运行时文件，不另设实现 | npm 接入者、发布维护者 |
+| [platforms/jvm/](../platforms/jvm/) | Java Swing 基础包源码：`aether.ui` 包（token、渲染与组件）、示例与验证程序，零外部依赖；详见 [说明](../platforms/jvm/README.md) | JVM 应用接入者、平台验证 |
+| [studio/](../studio/) | Aether Studio 只读版静态应用（`index.html`、`studio.css`、`studio.js`、`studio-tokens.js`）与 [说明](../studio/README.md)：四个视图浏览跨端语义与边界 | 设计评审、开发与接入者；不进入平台发行包 |
 | [showcase/index.html](../showcase/index.html) 和 [showcase/gallery/](../showcase/gallery/) | 离线展示、组件用法、基础对照 | 设计评审与接入者 |
 | [showcase/palettes/](../showcase/palettes/) | 色卡、主题、透明度与圆角预览页 | 设计评审与接入者 |
 | [showcase/examples/](../showcase/examples/)（包括 [music-streaming](../showcase/examples/music-streaming/index.html)） | 使用公共库的独立产品场景；所有 Web 页面继续共用 `platforms/web/dist/` | 组合验证与应用参考 |
@@ -36,11 +39,12 @@
 
 ## 平台实施与测试
 
-未来新增平台时按需创建 `platforms/<平台>/`，在其中管理源码、映射、原生示例、测试及包描述。各端从同一版规范实现，不跨目录导入另一端运行时。下表除 Web 外均是选型示例，具体平台和顺序待确认。
+未来新增平台时按需创建 `platforms/<平台>/`，在其中管理源码、映射、原生示例、测试及包描述。各端从同一版规范实现，不跨目录导入另一端运行时。下表除 Web 与 JVM 外均是选型示例，具体平台和顺序待确认。
 
 | 平台 / 语言 | 原生映射与交付示例 | 平台专项验证 |
 | --- | --- | --- |
-| Web / HTML、CSS、JS | CSS px 与可缩放字号、原生 `button` / `dialog` / `details`，分发静态文件 | Chrome 断网双击、键盘与读屏、缩放、强制颜色、无背景模糊 |
+| Web / HTML、CSS、JS | CSS px 与可缩放字号、原生 `button` / `dialog` / `details`，分发静态文件与 npm 包 `@askaeth/aether-ui@0.1.0` | Chrome 断网双击、键盘与读屏、缩放、强制颜色、无背景模糊 |
+| JVM / Java | JDK 17、Swing 零外部依赖；`platforms/jvm/` 源码包提供 `aether.ui` 的 token、表面合成与基础组件 | headless `BufferedImage` 渲染验证（1081 项）；无真实背景模糊、字体缩放与完整无障碍探测等已知差异见 [platforms/jvm/README.md](../platforms/jvm/README.md) |
 | Apple / Swift | SwiftUI `Color`、点、动态字体、`Button` / `Toggle` / `sheet`，Swift Package | VoiceOver、动态字体、减少透明度、键盘焦点、安全区 |
 | Android / Kotlin | Compose 颜色、dp / sp、`Switch` / `AlertDialog`，AAR | TalkBack、系统返回、48 dp 触控热区、系统字号、低性能设备实色回退 |
 | 桌面 / C# | WinUI 主题资源、有效像素、`Button` / `ContentDialog`，NuGet 包 | 键盘导航、讲述人、DPI 变化、系统高对比与透明效果开关 |
@@ -67,6 +71,10 @@
 
 验证环境与逐项结论见[Web 0.1.0 首版确认验证记录](verification-web-v0.1.0.md)。
 
-## Aether Studio · 仅规划
+## Aether Studio · 只读版
 
-以首版确认作为启动条件。先确定需要编辑的角色与预览范围，再规划只读的主题/材质/组件对照；随后允许在副本上编辑、查看差异和对比度、导出新版本 JSON；最后按已实现平台引入转换预览与快照回归。变更通过规范评审后进入共享层，各端仍走各自发布流程。Studio 与 Web 静态运行时保持独立。
+已交付[只读版 Aether Studio](../studio/index.html)（[使用说明](../studio/README.md)）：纯静态文件，可直接用浏览器通过 `file://` 打开，无需服务器、Node.js、构建步骤或网络，也没有 CDN、模块加载或 `fetch` 依赖。Studio 是独立的查看器，不进入任何平台运行时依赖，也不随 Web 或 JVM 发行包分发。
+
+- **四个视图**：概览（版本对应、平台状态、默认值、独立外观控制轴与只读边界）、令牌（颜色、色卡、材质、表面模式与嵌套/回退、透明度、圆角、密度、排版、间距与动效）、平台映射（Web v0.1.0 映射与验证；其余平台标注规划中）、差异与边界（共享语义与平台适配层、局部覆盖优先级、未实现平台边界、无障碍与降级差异、Spatial 与折射实验边界）。
+- **查看状态**：顶部预览控制与色卡预览只改变根级 `data-ae-*` 查看状态，映射到 Aether Web 支持的属性；数据来自 `studio/studio-tokens.js` 的只读快照，不修改 `foundations/tokens.json`。
+- **只读边界**：不提供编辑、对比度编辑、导出或 token 转换。编辑、导出与平台预览仍属后续规划，需在 Web 首版明确用户确认后按共享规范评审推进；变更通过评审后进入共享层，各端仍走各自发布流程。Studio 与各平台运行时保持独立。

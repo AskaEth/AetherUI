@@ -15,6 +15,7 @@
 - [Aether Pulse 服务监控](showcase/examples/monitoring.html)：用本地模拟数据对比三个接口的 P95 响应时间。选好时间范围后，从[接入示例](showcase/examples/monitoring.html#example)复制 `pulse.html`，与 `aether.css`、`aether.js` 放在同一目录，双击即可查看折线图。
 - [Aether Flow 示例](showcase/index.html#examples)：从[品牌落地页](showcase/examples/landing.html)进入[专注仪表盘](showcase/examples/dashboard.html)，再看[偏好设置](showcase/examples/settings.html)。
 - [Aether Music 本地音乐流媒体](showcase/examples/music-streaming/index.html)：在音乐示例中用浏览器原生音频播放本地曲库，也可接入流媒体 URL。
+- [Aether Studio 只读版](studio/index.html)：离线浏览跨端设计语义、令牌、平台映射与差异边界；当前只读，不提供编辑、导出或 token 转换，详见 [Studio 说明](studio/README.md)。
 
 色卡通过根级 `data-ae-palette="default|ice|blush|twilight|midnight"` 设置，与 `data-ae-theme="light|dark"` 独立。使用时在 `aether.css` 后加载 `aether-palettes.css`；图表的蓝、粉、青、石墨系列也随色卡和主题更新。
 
@@ -23,6 +24,16 @@
 双击[中文组件入门](platforms/web/dist/quickstart.html)可直接试用、复制完整示例；监控图表和代码卡片也有[中文速用页](platforms/web/dist/quickstart.html#charts)与[English quickstart](platforms/web/dist/quickstart.en.html)。更多用法见[组件说明](docs/components.md)。
 
 从 [platforms/web/dist](platforms/web/dist/) 复制 `aether.css` 和 `aether.js` 到新目录，将下面的代码保存为同目录下的 `demo.html`，双击后选择「查看说明」。
+
+也可以通过 npm 安装同一份 Web 运行时：`npm install @askaeth/aether-ui@0.1.0`。打包器项目中可直接导入样式与脚本：
+
+```js
+import '@askaeth/aether-ui/aether.css';
+import '@askaeth/aether-ui/aether-palettes.css';
+import '@askaeth/aether-ui/aether.js';
+```
+
+也可以从 `node_modules/@askaeth/aether-ui/dist/` 复制静态文件到页面目录，再用相对路径引用。npm 包与静态发行包是同一 Web 平台的两种分发通道，共用 `platforms/web/dist/` 运行时文件、版本同步（`web/v0.1.0`）；复制出的静态文件仍可在 `file://` 下直接打开。完整说明见 [Web npm 分发说明](platforms/web/README.md)。
 
 ```html
 <!doctype html>
@@ -97,11 +108,15 @@
 | [foundations/tokens.json](foundations/tokens.json) | 平台无关设计值，包含颜色、尺寸、排版、阴影、材质和动效 |
 | [docs/design-language.md](docs/design-language.md) | 视觉品牌与构图、Pure / Mist / Prism、材质选择与降级 |
 | [docs/components.md](docs/components.md) | 组件用法、交互状态、键盘和无障碍规范 |
-| [docs/architecture.md](docs/architecture.md) | 原生映射、验证、独立发版、首版确认与 Studio 规划 |
+| [docs/architecture.md](docs/architecture.md) | 原生映射、验证、独立发版、首版确认与 Studio 只读版说明 |
+| [docs/verification-web-v0.1.0.md](docs/verification-web-v0.1.0.md) | Web v0.1.0 首版确认门槛的逐项验证结论、环境与待确认事项 |
 | [platforms/web/dist/](platforms/web/dist/) | 首个参考实现的静态运行时：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css` 与中英文快速上手；发行包仅取此处运行时文件、许可证与使用说明 |
+| [platforms/web/README.md](platforms/web/README.md) | Web npm 分发 `@askaeth/aether-ui@0.1.0` 的安装、导入与静态复制用法；与静态发行包共用运行时且版本同步 |
+| [platforms/jvm/README.md](platforms/jvm/README.md) | JVM / Java Swing 基础包说明：`aether.ui` 源码包、token 映射、组件、最小验证与已知差异 |
+| [studio/README.md](studio/README.md) | [Aether Studio 只读版](studio/index.html)说明：打开方式、四个视图、查看控制与只读边界 |
 | [showcase/](showcase/) | 离线展示中心、组件总览、色卡预览与产品示例；用于 GitHub Pages 展示和组合验证，不进入发行包 |
 
-单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web，其他语言与平台的原生组件库按需扩展。**用户确认 Web 首版后再启动 Aether Studio 开发。**
+单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web v0.1.0、JVM / Java Swing 基础包与 Aether Studio 只读版；Apple、Android、Windows、Flutter 等其余平台仍在规划中。Web 首版明确用户确认待完成；Aether Studio 的编辑、导出与平台预览属于后续规划。
 
 ## 许可
 
