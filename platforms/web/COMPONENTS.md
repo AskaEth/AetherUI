@@ -1,19 +1,24 @@
 # Aether UI Web · 组件目录与 API
 
-本文件随 npm 包与静态发行包分发，列出 `dist/aether.css`、`dist/aether.js` 与 `dist/media/` 提供的全部通用组件、CSS 类和 JavaScript API，并给出最小用法与组合说明。组件行为、键盘操作和无障碍细节见源码仓库的 [组件说明](../../docs/components.md)；设计值见 [设计语言](../../docs/design-language.md)。
+本文件随 npm 包与静态发行包分发，列出 `aether.css`、`aether.js` 与 `media/` 提供的全部通用组件、CSS 类和 JavaScript API，并给出最小用法与组合说明。组件行为、键盘操作和无障碍细节见源码仓库的 [组件说明](../../docs/components.md)；设计值见 [设计语言](../../docs/design-language.md)。
 
 ## 包内文件与加载顺序
 
-| 文件 | 用途 |
-| --- | --- |
-| `dist/aether.css` | 全部组件样式，已内置设计变量 |
-| `dist/aether.js` | 交互增强经典脚本，暴露 `window.Aether`，用 `defer` 加载 |
-| `dist/aether-tokens.css` | 仅设计变量；只使用变量表时单独引用 |
-| `dist/aether-palettes.css` | 五套柔彩色卡；在 `aether.css` 之后加载 |
-| `dist/media/player.js` | 媒体播放核心，注册 `Aether.media.createPlayer` |
-| `dist/media/transport.css`、`transport.js` | 播放控制条与迷你播放条，注册 `Aether.media.mountTransport` |
-| `dist/media/list.css`、`list.js` | 通用媒体列表与播放队列，注册 `Aether.media.mountList` |
-| `dist/media/timed-text.css`、`timed-text.js` | 时间同步文本面板，注册 `Aether.media.mountTimedText` |
+静态发行包采用扁平布局，运行时文件直接位于归档根目录；npm 包中同样的运行时文件位于 `dist/`，例如 `aether.css` 对应 npm 子路径 `@askaeth/aether-ui/aether.css`，`media/player.js` 对应 `@askaeth/aether-ui/media/player.js`。说明与许可文件位于两种发行包的根目录。
+
+| 静态发行包根目录 | npm 包内 | 用途 |
+| --- | --- | --- |
+| `aether.css` | `dist/aether.css` | 全部组件样式，已内置设计变量 |
+| `aether.js` | `dist/aether.js` | 交互增强经典脚本，暴露 `window.Aether` 与 `Aether.ready`，用 `defer` 加载 |
+| `aether-tokens.css` | `dist/aether-tokens.css` | 仅设计变量；只使用变量表时单独引用 |
+| `aether-palettes.css` | `dist/aether-palettes.css` | 五套柔彩色卡；在 `aether.css` 之后加载 |
+| `media/player.js` | `dist/media/player.js` | 媒体播放核心，注册 `Aether.media.createPlayer` |
+| `media/transport.css`、`media/transport.js` | `dist/media/transport.css`、`dist/media/transport.js` | 播放控制条与迷你播放条，注册 `Aether.media.mountTransport` |
+| `media/list.css`、`media/list.js` | `dist/media/list.css`、`dist/media/list.js` | 通用媒体列表与播放队列，注册 `Aether.media.mountList` |
+| `media/timed-text.css`、`media/timed-text.js` | `dist/media/timed-text.css`、`dist/media/timed-text.js` | 时间同步文本面板，注册 `Aether.media.mountTimedText` |
+| `README.md` | `README.md` | 发行包使用说明 |
+| `COMPONENTS.md` | `COMPONENTS.md` | 本组件目录与 API |
+| `LICENSE`、`NOTICE` | `LICENSE`、`NOTICE` | Apache License 2.0 与版权许可声明 |
 
 ```html
 <!-- 核心运行时 -->
@@ -27,7 +32,26 @@
 <script src="./media/transport.js" defer></script>
 ```
 
-加载顺序固定为：`aether.css`（可选 `aether-tokens.css` / `aether-palettes.css`）→ `aether.js` → `media/player.js` → 各媒体组件的 `.css` 与 `defer` 脚本。`aether.js` 和媒体脚本在文档就绪时或注册后工作，无需 npm、构建步骤、框架或网络；`file://` 下使用相对路径即可。
+加载顺序固定为：`aether.css`（可选 `aether-tokens.css` / `aether-palettes.css`）→ `aether.js` → `media/player.js` → 各媒体组件的 `.css` 与 `defer` 脚本。`aether.js` 和媒体脚本在文档就绪时或注册后工作，无需 npm、构建步骤、框架或网络；`file://` 下使用相对页面目录的路径即可。
+
+### 脚本启动顺序与 `Aether.ready`
+
+经典 `defer` 脚本按文档顺序执行并在 `DOMContentLoaded` 前完成；原生 module 入口与经典 `defer` 脚本的调度不保证先后，因此 module 入口不要假设 `window.Aether` 已经存在。`Aether.ready` 在核心脚本与所有经典 `defer` 媒体脚本执行完毕（`DOMContentLoaded`）后 resolve；若文档加载时已就绪，则以微任务立即 resolve。`Aether` 命名空间仍要等 `aether.js` 执行后才存在，module 入口需先等待文档就绪（或轮询 `window.Aether`），再 `await Aether.ready`：
+
+```html
+<script src="./aether.js" defer></script>
+<script src="./media/player.js" defer></script>
+<script type="module">
+  if (document.readyState === 'loading') {
+    await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
+  }
+  await window.Aether.ready;
+  const player = Aether.media.createPlayer(document.querySelector('audio'));
+  Aether.media.mountTransport(document.getElementById('player'), player);
+</script>
+```
+
+经典脚本组合也可在 `DOMContentLoaded` 回调中先 `await Aether.ready` 再挂载 `Aether.media` 视图。
 
 ## 全局属性与通用兼容
 
@@ -97,31 +121,60 @@
 
 | API | 参数 | 返回 / 说明 |
 | --- | --- | --- |
+| `Aether.ready` | 无 | `Promise<void>`；在核心与所有经典 `defer` 媒体脚本执行完毕（`DOMContentLoaded`）后 resolve，文档已就绪时微任务立即 resolve。 |
 | `Aether.toast(message)` | 纯文本字符串 | 无返回值；右下角轻提示，自动尊重减少动效。 |
 | `Aether.confirm(options)` | `{ title?, message?, confirmText?, cancelText?, danger? }` | `Promise<boolean>`；文案随页面 `lang` 提供中英文默认值，关闭或取消返回 `false`。 |
 | `Aether.chart(host, options)` | `{ type?, title?, unit?, labels, series, animate? }` | 图表实例 `{ update(patch) }`；无效字段抛 `TypeError` 且保留旧渲染。 |
 | `Aether.codeCard(host, options)` | `{ title?, language?, meta?, code?, lineNumbers?, wrap? }` | 代码卡片实例 `{ update(patch) }`；失效字段抛 `TypeError`。 |
 | `Aether.pathListEditor(host, options)` | 空容器、`{ label?, placeholder?, addLabel?, listLabel?, editLabel?, removeLabel?, saveLabel?, cancelLabel?, emptyTitle?, emptyDescription?, emptyError?, items?, disabled?, onChange? }` | 路径列表编辑器实例 `{ update(patch), add(value), remove(index), getItems(), setItems(items), setDisabled(disabled), destroy() }`；`items` 必须为字符串数组，无效选项或更新抛 `TypeError`；`Aether.collectionEditor` 为同一函数的别名。 |
-| `Aether.media.createPlayer(audio)` | 原生 `<audio>` | 播放器实例，见下节。 |
-| `Aether.media.mountTransport(root, player, options?)` | 空容器、播放器、`{ compact?: boolean }` | 返回清理函数。 |
+| `Aether.media.createPlayer(audio, options?)` | 原生 `<audio>`、`{ initialVolume?: number, initialMuted?: boolean, onVolumeChange?: (state) => void }` | 播放器实例，见下节。`initialVolume` 限制在 0–1；`onVolumeChange({ volume, muted })` 在音频 `volumechange` 时触发。 |
+| `Aether.media.mountTransport(root, player, options?)` | 空容器、播放器、`{ compact?: boolean, onOpenTrack?: (track) => void, trackHref?: (track) => string }` | 返回清理函数。`trackHref` 优先渲染为 `<a href>`，否则 `onOpenTrack` 渲染为 `<button type="button">`；无当前条目时禁用。 |
 | `Aether.media.mountList(root, player, options?)` | 空容器、播放器、`{ variant?: 'queue', heading?, addLabel?, searchPlaceholder?, … }` | 返回清理函数；`variant: 'queue'` 为播放队列。 |
-| `Aether.media.mountTimedText(root, player, options?)` | 空容器、播放器、`{ textKey?, heading?, align?: 'left' \| 'center' \| 'right', … }` | 返回清理函数；默认读取 `track.timedText`。`align` 默认 `left`，输出 `data-ae-align`，与 `.ae-content-panel[data-ae-align]` 契约一致。 |
+| `Aether.media.mountTimedText(root, player, options?)` | 空容器、播放器、`{ textKey?, heading?, align?: 'left' \| 'center' \| 'right', … }` | 返回清理函数；默认读取 `track.timedText`。订阅播放器变化，`player.updateTrack()` 更新当前曲目后自动重新解析渲染。`align` 默认 `left`，输出 `data-ae-align`，与 `.ae-content-panel[data-ae-align]` 契约一致。 |
 
-## 通用媒体组件 `dist/media/`
+## 通用媒体组件 `media/`
+
+### MediaTrack schema
+
+传给 `player.setTracks(list)` 的每个条目按以下 schema 接收，播放器不解析或改写宿主扩展字段：
+
+| 字段 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| `id` | 是 | 非空字符串 | 队列内唯一标识；重复或缺失的条目会被 `setTracks` 过滤。 |
+| `src` | 是 | 非空字符串 | 音频 URL 或 Blob URL；空白字符串会被过滤。 |
+| `title` | 否 | 字符串 | 显示标题；缺失时界面使用「未命名条目」。 |
+| `artist` | 否 | 字符串 | 艺人/作者。 |
+| `album` | 否 | 字符串 | 专辑/合集。 |
+| `cover` | 否 | 字符串 | 封面图片 URL；宿主可将自己的字段（如 `coverArt`）映射到此字段。 |
+| `timedText` | 否 | 字符串 | 同步文本（LRC 时间标记）；`mountTimedText` 默认读取此字段，可用 `textKey` 切换。 |
+| `duration` | 否 | 数值/字符串 | 时长元数据，播放器保留但以音频元素实际 `duration` 计算进度。 |
+| 其他自定义字段 | 否 | 任意 | 例如 `coverArt`、`lyrics`，随浅拷贝冻结保留，可在 `player.tracks` 与 `player.current` 读取。 |
+
+### `setTracks`、音量与 `updateTrack`
+
+- `player.setTracks(list)`：过滤缺少合法 `id` / `src` 或 `id` 重复的条目；对每条 track 做浅拷贝并 `Object.freeze`，按顺序存入只读的 `player.tracks`，未冻结前不修改宿主传入对象。替换列表后选中新列表首条、重置随机顺序并回收不再使用的本地 ObjectURL。当前曲目 `player.current` 可读到全部宿主自定义字段。
+- **音量 API**：`createPlayer(audio, { initialVolume, initialMuted, onVolumeChange })` 在创建时应用 `initialVolume`（会限制到 0–1）与 `initialMuted`。实例提供只读 `volume`、`muted` 与 `setVolume(value)`、`setMuted(boolean)`；`player.audio` 仍是受支持的底层 handle。音频 `volumechange`（含 Transport 音量滑块与静音按钮）触发 `onVolumeChange({ volume, muted })`。跨会话持久化由宿主在回调中写入存储，并在下次创建时传回 `initialVolume` / `initialMuted`。
+- `player.updateTrack(id, patch)`：按 `id` 查找条目，校验 `id`、`patch`（普通对象）与 `patch.src`（修改时必须为非空字符串），合并 `patch` 并保留原 `id`，冻结替换 `player.tracks` 中的位置与 `order` 中的同一位置；无效输入返回 `false`，成功返回 `true`。更新当前曲目的元数据不会暂停或重载音频，也不会改变播放位置；只有 `patch.src` 真正改变时才重新加载当前音频，并在原本播放时保留播放意图。更新完成后通知订阅者，`mountTimedText` 会重新解析并渲染当前曲目同步文本。
+
+### Transport 选项与相邻槽位组合
+
+`mountTransport(root, player, { compact?, onOpenTrack?, trackHref? })` 默认渲染非交互封面与曲目信息 DOM。提供 `trackHref(track)` 时，封面与曲目信息使用语义 `<a href>` 包装（优先于 `onOpenTrack`）；仅提供 `onOpenTrack(track)` 时使用 `<button type="button">` 包装。两种模式均原生支持键盘激活与读屏，`aria-label` 包含当前曲目名；无当前条目时按钮禁用、链接移除 `href` 并设 `aria-disabled="true"`。宿主不需要查询生成的内部 class 或手动绑定点击事件。播放队列入口采用相邻槽位组合模式：宿主在自己的容器或相邻插槽中放置语义按钮/链接并自行绑定，再把播放器传给 `mountTransport`。
+
+### 组件表
 
 | 通用名称 / 需求别名 | 文件 / API | 最小用法与组合 |
 | --- | --- | --- |
-| 播放器 MediaPlayer | `dist/media/player.js` → `Aether.media.createPlayer(audio)`；控制条 `transport.css` + `mountTransport` | `const p = Aether.media.createPlayer(document.querySelector('audio')); const stop = Aether.media.mountTransport(root, p);`。实例提供 `setTracks`、`addFiles`、`play`、`pause`、`toggle`、`seek`、`next`、`previous`、`setRepeat`、`setShuffle`、`remove`、`subscribe`、`destroy`，只读属性 `audio`、`tracks`、`current`、`error`、`repeat`、`shuffle`。`mountTransport(root, p, { compact: true })` 挂载迷你播放条，定位与安全区由宿主负责。 |
+| 播放器 MediaPlayer | `media/player.js` → `Aether.media.createPlayer(audio, options?)`；控制条 `transport.css` + `mountTransport` | `const p = Aether.media.createPlayer(document.querySelector('audio'), { initialVolume: 0.7, onVolumeChange: savePrefs }); const stop = Aether.media.mountTransport(root, p);`。实例提供 `setTracks`、`updateTrack`、`addFiles`、`play`、`pause`、`toggle`、`seek`、`next`、`previous`、`setRepeat`、`setShuffle`、`setVolume`、`setMuted`、`remove`、`subscribe`、`destroy`，只读属性 `audio`、`tracks`、`current`、`error`、`repeat`、`shuffle`、`volume`、`muted`。`mountTransport(root, p, { compact: true })` 挂载迷你播放条，定位与安全区由宿主负责。 |
 | 正在播放页 DetailView / NowPlayingView | 组合：`.ae-detail-header`（可选）+ `mountTransport` + `mountTimedText` / `mountList` | 无独立组件类；把同一播放器 `p` 传给控制条、列表与时间同步文本，组合为正在播放视图，切换显示时保留挂载。 |
-| 时间同步文本 ContentPanel / 歌词面板 | `.ae-content-panel` + `data-ae-align="left\|center\|right"`；`dist/media/timed-text.css`、`timed-text.js` → `Aether.media.mountTimedText(root, p, options)` | 宿主放 `<div id="words"></div>`，调用 `mountTimedText(document.getElementById('words'), p, { heading: '歌词', textKey: 'lyrics', align: 'center' })`；`align` 支持 `left` / `center` / `right`，默认 `left`，输出 `data-ae-align`。外层可套 `.ae-content-panel`、`.ae-card` 或 `.ae-drawer-body`；通用组件不绑定音乐内容。 |
-| 媒体列表 / 播放列表 List | `dist/media/list.css`、`list.js` → `Aether.media.mountList(root, p, options)` | 默认列表视图提供搜索、分组、文件选择与当前项；`mountList(root, p, { variant: 'queue', heading: '播放队列' })` 为播放队列模式，支持移除与稳定顺序。静态列表也可直接用 `.ae-list`。 |
+| 时间同步文本 ContentPanel / 歌词面板 | `.ae-content-panel` + `data-ae-align="left\|center\|right"`；`media/timed-text.css`、`timed-text.js` → `Aether.media.mountTimedText(root, p, options)` | 宿主放 `<div id="words"></div>`，调用 `mountTimedText(document.getElementById('words'), p, { heading: '歌词', textKey: 'lyrics', align: 'center' })`；`align` 支持 `left` / `center` / `right`，默认 `left`，输出 `data-ae-align`。同步文本应放在传给 `setTracks` 的 track 对象中，之后用 `p.updateTrack(id, { timedText: '...' })`（或自定义 `textKey` 字段）热更新，面板会自动重新渲染。外层可套 `.ae-content-panel`、`.ae-card` 或 `.ae-drawer-body`；通用组件不绑定音乐内容。 |
+| 媒体列表 / 播放列表 List | `media/list.css`、`list.js` → `Aether.media.mountList(root, p, options)` | 默认列表视图提供搜索、分组、文件选择与当前项；`mountList(root, p, { variant: 'queue', heading: '播放队列' })` 为播放队列模式，支持移除与稳定顺序。静态列表也可直接用 `.ae-list`。 |
 | 路径列表编辑器 PathListEditor / CollectionEditor | `.ae-path-editor`（`.ae-path-editor-header`、`.ae-path-editor-label`、`.ae-path-editor-count`、`.ae-path-editor-adder`、`.ae-path-editor-input`、`.ae-path-editor-add`、`.ae-path-editor-error`、`.ae-path-editor-list`、`.ae-path-editor-row`、`.ae-path-editor-index`、`.ae-path-editor-value`、`.ae-path-editor-actions`、`.ae-path-editor-edit`、`.ae-path-editor-remove`、`.ae-path-editor-edit-input`、`.ae-path-editor-save`、`.ae-path-editor-cancel`、`.ae-path-editor-empty`、`.ae-path-editor-error-visible`、`.ae-path-editor-row-editing`、`.ae-path-editor-row-new`、`.ae-path-editor-row-leaving`）与 `Aether.pathListEditor(host, options)`（`Aether.collectionEditor` 为同一函数的别名） | 宿主放空容器：`<div id="paths" class="ae-tint-mist"></div>`；`const editor = Aether.pathListEditor(document.getElementById('paths'), { label: '扫描路径', items: ['/data/library', '/mnt/archive'], onChange: items => console.log(items) })`。支持输入添加（Enter 或添加按钮）、行内编辑（Enter 保存、Escape 取消）、逐行移除、禁用、空状态与读屏状态播报；实例提供 `update`、`add`、`remove`、`getItems`、`setItems`、`setDisabled`、`destroy`。`CollectionEditor` 为文档别名。 |
 
 ## 需求别名对照表
 
 | 需求中的描述 | 对应实现 |
 | --- | --- |
-| 播放器 | `Aether.media.createPlayer` + `mountTransport`（`dist/media/player.js`、`transport.*`） |
+| 播放器 | `Aether.media.createPlayer` + `mountTransport`（`media/player.js`、`media/transport.*`） |
 | 正在播放页 | 组合：`.ae-detail-header` + `mountTransport` + `mountTimedText` / `mountList` |
 | 播放队列抽屉 | `.ae-dialog.ae-drawer` + `mountList(..., { variant: 'queue' })` |
 | 歌词面板 | `mountTimedText`（`timed-text.*`）或 `.ae-content-panel` + `data-ae-align`，外层 `.ae-card` 或 `.ae-drawer-body`（ContentPanel 组合） |
@@ -147,3 +200,15 @@
 | 确认删除框 | `Aether.confirm({ danger: true, … })` 或 `<dialog class="ae-dialog">` |
 | 保存成功提示 | `Aether.toast('已保存')` |
 | 需要重启标签 | `.ae-badge.ae-warning` / `.ae-badge.ae-danger`（StatusBadge 状态组合） |
+
+## Canonical examples 索引
+
+以下示例展示数据驱动的标准组合，帮助宿主直接复用组件类与设计系统，减少自定义样式覆盖。示例只保留在源码仓库 `showcase/examples/`，不随发行包分发；页面均为响应式，可在桌面与窄屏视口查看。
+
+| 场景 | GitHub Pages | 源码 |
+| --- | --- | --- |
+| 服务监控：指标网格、图表与数据表 | <https://askaeth.github.io/AetherUI/examples/monitoring.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/monitoring.html> |
+| 应用外壳：响应式工作台与表格 | <https://askaeth.github.io/AetherUI/examples/dashboard.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/dashboard.html> |
+| 设置表单：字段、开关、选择与保存操作 | <https://askaeth.github.io/AetherUI/examples/settings.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/settings.html> |
+| 媒体播放器组合：听音室、队列与时间同步文本 | <https://askaeth.github.io/AetherUI/examples/music-streaming/index.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/music-streaming/index.html> |
+| 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/examples/landing.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/landing.html> |
