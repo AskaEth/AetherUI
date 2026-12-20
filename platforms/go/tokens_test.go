@@ -405,6 +405,64 @@ func TestEasing(t *testing.T) {
 	}
 }
 
+func TestControlMetricsAlignWithTokens(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "foundations", "tokens.json"))
+	if err != nil {
+		t.Fatalf("read ../../foundations/tokens.json: %v", err)
+	}
+	var tokens map[string]any
+	if err := json.Unmarshal(raw, &tokens); err != nil {
+		t.Fatalf("parse tokens.json: %v", err)
+	}
+	spacing := arr(t, tokens["spacing"])
+	sp := func(i int) int {
+		t.Helper()
+		if i < 0 || i >= len(spacing) {
+			t.Fatalf("spacing index %d out of range", i)
+		}
+		return int(num(t, spacing[i]))
+	}
+	checkInt(t, "checkboxLabelGap=spacing[1]", checkboxLabelGap, sp(1))
+	checkInt(t, "radioLabelGap=spacing[1]", radioLabelGap, sp(1))
+	checkInt(t, "alertMinHeight=spacing[6]", alertMinHeight, sp(6))
+	checkInt(t, "alertPaddingV=spacing[2]", alertPaddingV, sp(2))
+	checkInt(t, "alertPaddingH=spacing[3]", alertPaddingH, sp(3))
+	checkInt(t, "alertContentGap=spacing[2]", alertContentGap, sp(2))
+	checkInt(t, "alertDotSize=spacing[1]", alertDotSize, sp(1))
+	checkInt(t, "alertTitleGap=spacing[0]", alertTitleGap, sp(0))
+	checkInt(t, "tabsPadding=spacing[0]", tabsPadding, sp(0))
+	checkInt(t, "tabsGap=spacing[0]", tabsGap, sp(0))
+	checkInt(t, "tabsHorizontalPadding=spacing[2]", tabsHorizontalPadding, sp(2))
+	checkInt(t, "tabsMinWidth=spacing[6]", tabsMinWidth, sp(6))
+	checkInt(t, "sliderPreferredWidth=spacing[6]*5", sliderPreferredWidth, sp(6)*5)
+	checkInt(t, "progressPreferredWidth=spacing[6]*5", progressPreferredWidth, sp(6)*5)
+
+	density := obj(t, tokens["density"])
+	for _, tc := range []struct {
+		key     string
+		density Density
+	}{
+		{"compact", DensityCompact},
+		{"comfortable", DensityComfortable},
+		{"spacious", DensitySpacious},
+	} {
+		info := obj(t, density[tc.key])
+		controlHeight := int(num(t, info["controlHeight"]))
+		theme := DefaultTheme().WithDensity(tc.density)
+		slider := NewSlider(theme, 0, 100, 0)
+		_, sliderH := slider.PreferredSize()
+		checkInt(t, "sliderPreferredHeight."+tc.key, sliderH, controlHeight+ControlChrome*2)
+		tabs := NewTabs(theme)
+		tabs.AddTab("A")
+		_, tabsH := tabs.PreferredSize()
+		checkInt(t, "tabsPreferredHeight."+tc.key, tabsH, controlHeight+ControlChrome*2)
+		checkbox := NewCheckbox(theme, "A", false)
+		_, checkboxH := checkbox.PreferredSize()
+		expectedCheckboxH := maxInt(checkboxBoxSize, RoleControl.LineHeight()) + ControlChrome*2
+		checkInt(t, "checkboxPreferredHeight."+tc.key, checkboxH, expectedCheckboxH)
+	}
+}
+
 // ---------- helpers ----------
 
 func get(v any, path ...string) any {
