@@ -1,4 +1,4 @@
-/* Aether Music 0.1.0 · 原生音频与播放队列 */
+/* Aether Media · 原生音频与播放队列 */
 (function () {
   'use strict';
 
@@ -245,6 +245,6 @@
   }
 
   window.Aether = window.Aether || {};
-  window.Aether.music = window.Aether.music || {};
-  window.Aether.music.createPlayer = createPlayer;
+  window.Aether.media = window.Aether.media || {};
+  window.Aether.media.createPlayer = createPlayer;
 }());

@@ -1,4 +1,4 @@
-/* Aether Music · transport */
+/* Aether Media · transport */
 (function () {
   'use strict';
 
@@ -49,7 +49,7 @@
     input.style.setProperty('--played', (100 * input.valueAsNumber / input.max) + '%');
   }
 
-  function mountPlayer(root, player, { compact = false } = {}) {
+  function mountTransport(root, player, { compact = false } = {}) {
     const audio = player.audio;
     const life = new AbortController();
     function listen(target, events, fn) {
@@ -74,7 +74,7 @@
 
     const card = element('div', 'ae-card ae-transport' + (compact ? ' ae-transport-mini' : ''));
     card.setAttribute('role', 'group');
-    card.setAttribute('aria-label', compact ? '迷你播放器' : '音乐播放器');
+    card.setAttribute('aria-label', compact ? '迷你播放器' : '媒体播放器');
     const deck = element('div', 'ae-transport-deck');
     const cover = element('div', 'ae-transport-cover ae-radius-control');
     cover.setAttribute('aria-hidden', 'true');
@@ -194,8 +194,8 @@
     function updateState() {
       const playing = track && !audio.paused && !audio.ended && !audio.error;
       const waiting = playing && audio.readyState < audio.HAVE_FUTURE_DATA;
-      const error = player.error || (track && audio.error ? '音频无法播放，请切换曲目。' : '');
-      const state = !track ? '等待添加音乐' : audio.ended ? '播放结束' : waiting ? '缓冲中' : playing ? '正在播放' : '已暂停';
+      const error = player.error || (track && audio.error ? '媒体无法播放，请切换条目。' : '');
+      const state = !track ? '等待添加媒体' : audio.ended ? '播放结束' : waiting ? '缓冲中' : playing ? '正在播放' : '已暂停';
       const message = error || state;
       if (status.textContent !== message) status.textContent = message;
       status.classList.toggle('is-error', !!error);
@@ -213,8 +213,8 @@
         if (track?.cover) image.src = track.cover;
         else image.removeAttribute('src');
       }
-      const name = track?.title || (track ? '未命名曲目' : '暂无曲目');
-      const byline = track ? [track.artist, track.album].filter(Boolean).join(' · ') : '从曲库添加音乐';
+      const name = track?.title || (track ? '未命名条目' : '暂无条目');
+      const byline = track ? [track.artist, track.album].filter(Boolean).join(' · ') : '从媒体列表选择';
       if (title.textContent !== name) title.textContent = title.title = name;
       if (artist.textContent !== byline) artist.textContent = artist.title = byline;
       previous.disabled = toggle.disabled = next.disabled = !track;
@@ -241,6 +241,6 @@
   }
 
   const aether = window.Aether = window.Aether || {};
-  const music = aether.music = aether.music || {};
-  music.mountPlayer = mountPlayer;
+  const media = aether.media = aether.media || {};
+  media.mountTransport = mountTransport;
 }());

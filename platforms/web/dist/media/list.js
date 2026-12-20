@@ -1,11 +1,12 @@
+/* Aether Media · 通用媒体列表与播放队列 */
 (function () {
   'use strict';
 
   const paths = {
     add: 'M12 5v14M5 12h14',
     search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
-    tracks: 'M3 5h12M3 11h8M3 17h5M19 16V4l3 2M19 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
-    albums: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    items: 'M3 5h12M3 11h8M3 17h5M19 16V4l3 2M19 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+    groups: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     note: 'M17 16V3L9 5v13M17 7 9 9M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM17 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
     back: 'M10 5 3 12l7 7M3 12h18',
     play: 'M6 4v16l13-8Z',
@@ -38,7 +39,7 @@
   }
 
   function cover(url) {
-    const tile = element('span', 'ae-collection-art ae-radius-micro');
+    const tile = element('span', 'ae-media-list-art ae-radius-micro');
     tile.setAttribute('aria-hidden', 'true');
     tile.append(icon('note'));
     if (url) {
@@ -53,83 +54,99 @@
   }
 
   function item(key, title, detail, url) {
-    const row = element('li', 'ae-collection-item ae-radius-control');
+    const row = element('li', 'ae-media-list-item ae-radius-control');
     row.dataset.key = key;
-    const main = button('ae-collection-open ae-radius-control');
-    const text = element('span', 'ae-collection-copy');
+    const main = button('ae-media-list-open ae-radius-control');
+    const text = element('span', 'ae-media-list-copy');
     text.append(element('strong', '', title), element('span', '', detail));
     main.append(cover(url), text);
     row.append(main);
     return row;
   }
 
-  function trackItem(track, queue) {
-    const title = track.title || '未命名曲目';
-    const detail = [track.artist || '未知艺术家', track.album].filter(Boolean).join(' · ');
+  function trackItem(track, queue, text) {
+    const title = track.title || text.untitled;
+    const detail = [track.artist || text.unknownBy, track.album].filter(Boolean).join(' · ');
     const row = item(track.id, title, detail, track.cover);
     const main = row.firstElementChild;
     main.title = `${title} · ${detail}`;
     main.setAttribute('aria-label', `播放 ${main.title}`);
-    const action = element('span', 'ae-collection-action');
+    const action = element('span', 'ae-media-list-action');
     action.append(icon('play'), icon('pause'));
     main.append(action);
     if (queue) {
-      const remove = button('ae-collection-remove ae-radius-control', 'remove');
-      remove.title = '从队列移除';
-      remove.setAttribute('aria-label', `从队列移除 ${main.title}`);
+      const remove = button('ae-media-list-remove ae-radius-control', 'remove');
+      remove.title = text.remove;
+      remove.setAttribute('aria-label', `${text.remove} ${main.title}`);
       row.append(remove);
     }
     return row;
   }
 
-  function albumItem(name, tracks) {
-    const artists = new Set(tracks.map(track => track.artist || '未知艺术家'));
-    const artist = artists.size > 1 ? '多位艺术家' : artists.values().next().value;
-    const detail = `${tracks.length} 首 · ${artist}`;
+  function groupItem(name, tracks, text) {
+    const artists = new Set(tracks.map(track => track.artist || text.unknownBy));
+    const artist = artists.size > 1 ? text.multipleBy : artists.values().next().value;
+    const detail = `${tracks.length} ${text.itemUnit} · ${artist}`;
     const row = item(name, name, detail, tracks.find(track => track.cover)?.cover);
     const main = row.firstElementChild;
     main.title = `${name} · ${detail}`;
-    main.setAttribute('aria-label', `查看专辑 ${main.title}`);
-    main.append(element('span', 'ae-collection-current ae-radius-micro', '当前'));
+    main.setAttribute('aria-label', `查看${text.group} ${main.title}`);
+    main.append(element('span', 'ae-media-list-current ae-radius-micro', text.current));
     return row;
   }
 
-  function albumOf(track) {
-    return track.album || '未知专辑';
-  }
-
-  function mount(root, player, queue) {
+  function mountList(root, player, options = {}) {
+    const queue = options.variant === 'queue';
+    const text = {
+      heading: options.heading ?? (queue ? '播放队列' : '媒体列表'),
+      add: options.addLabel ?? '添加媒体',
+      search: options.searchPlaceholder ?? '搜索标题、作者或分类',
+      item: options.itemLabel ?? '条目',
+      group: options.groupLabel ?? '分组',
+      itemUnit: options.itemUnit ?? '条',
+      groupUnit: options.groupUnit ?? '个',
+      untitled: options.untitledLabel ?? '未命名条目',
+      current: options.currentLabel ?? '当前',
+      remove: options.removeLabel ?? '从队列移除',
+      unknownBy: options.unknownBy ?? '未知作者',
+      unknownGroup: options.unknownGroup ?? '未知分组',
+      multipleBy: options.multipleBy ?? '多位作者',
+      empty: options.emptyText ?? (queue ? '播放队列为空' : '暂无内容。'),
+      emptyFilter: options.emptyFilterText ?? '没有匹配的结果，请换个关键词。',
+      partialAdd: options.partialAddText ?? (added => `已添加 ${added} ${text.itemUnit}，部分文件无法导入。`)
+    };
+    const groupOf = track => track.album || text.unknownGroup;
     const controller = new AbortController();
     const { signal } = controller;
-    const panel = element('section', `ae-card ae-collection ${queue ? 'ae-queue' : 'ae-library'}`);
-    const heading = element('h2', '', queue ? '播放队列' : '音乐库');
+    const panel = element('section', `ae-card ae-media-list ${queue ? 'ae-media-list-queue' : 'ae-media-list-library'}`);
+    const heading = element('h2', '', text.heading);
     heading.tabIndex = -1;
     panel.setAttribute('aria-label', heading.textContent);
-    const head = element('div', 'ae-collection-head');
-    const count = element('span', 'ae-collection-count');
+    const head = element('div', 'ae-media-list-head');
+    const count = element('span', 'ae-media-list-count');
     count.setAttribute('role', 'status');
-    const list = element('ol', 'ae-collection-list');
+    const list = element('ol', 'ae-media-list-list');
     list.setAttribute('role', 'list');
-    const empty = element('p', 'ae-collection-empty');
+    const empty = element('p', 'ae-media-list-empty');
     head.append(heading, count);
     panel.append(head);
 
     let tracks = [];
     let query = '';
-    let albums = false;
+    let grouped = false;
     let selected = null;
     let back;
     const rows = new Map();
     let current;
 
     if (!queue) {
-      const picker = element('input', 'ae-collection-files');
+      const picker = element('input', 'ae-media-list-files');
       picker.type = 'file';
       picker.accept = 'audio/*,.mp3,.m4a,.flac,.wav,.ogg,.oga,.opus,.aac,.webm,.aif,.aiff';
       picker.multiple = true;
       picker.hidden = true;
-      const add = button('ae-btn ae-collection-add', 'add', '添加音乐');
-      const result = element('div', 'ae-collection-result');
+      const add = button('ae-btn ae-media-list-add', 'add', text.add);
+      const result = element('div', 'ae-media-list-result');
       result.setAttribute('role', 'status');
       head.append(add, picker);
       panel.append(result);
@@ -143,19 +160,19 @@
         const added = player.tracks.length - before;
         if (added) {
           input.value = '';
-          if (query || albums) {
+          if (query || grouped) {
             query = '';
             switchView(false);
           }
           list.scrollTop = list.scrollHeight;
         }
-        result.textContent = added < files.length ? `已添加 ${added} 首，部分文件无法导入，请检查音频格式。` : '';
+        result.textContent = added < files.length ? text.partialAdd(added, files.length) : '';
       }, { signal });
 
-      const search = element('div', 'ae-collection-search');
+      const search = element('div', 'ae-media-list-search');
       const input = element('input', 'ae-input');
       input.type = 'search';
-      input.placeholder = '搜索曲目、艺术家或专辑';
+      input.placeholder = text.search;
       input.setAttribute('aria-label', input.placeholder);
       input.addEventListener('keydown', event => {
         if (event.key === 'Enter' && !event.isComposing) event.preventDefault();
@@ -167,35 +184,35 @@
       }, { signal });
       search.append(input, icon('search'));
 
-      const toolbar = element('div', 'ae-collection-tools');
-      const songs = button('ae-btn ae-btn-ghost', 'tracks', '曲目');
-      const records = button('ae-btn ae-btn-ghost', 'albums', '专辑');
-      function switchView(showAlbums) {
-        albums = showAlbums;
+      const toolbar = element('div', 'ae-media-list-tools');
+      const itemsTab = button('ae-btn ae-btn-ghost', 'items', text.item);
+      const groupsTab = button('ae-btn ae-btn-ghost', 'groups', text.group);
+      function switchView(showGroups) {
+        grouped = showGroups;
         selected = null;
-        songs.setAttribute('aria-pressed', String(!albums));
-        records.setAttribute('aria-pressed', String(albums));
+        itemsTab.setAttribute('aria-pressed', String(!grouped));
+        groupsTab.setAttribute('aria-pressed', String(grouped));
         render(true);
       }
-      songs.addEventListener('click', () => switchView(false), { signal });
-      records.addEventListener('click', () => switchView(true), { signal });
-      songs.setAttribute('aria-pressed', 'true');
-      records.setAttribute('aria-pressed', 'false');
-      toolbar.append(songs, records);
-      back = button('ae-btn ae-btn-ghost ae-collection-back', 'back');
+      itemsTab.addEventListener('click', () => switchView(false), { signal });
+      groupsTab.addEventListener('click', () => switchView(true), { signal });
+      itemsTab.setAttribute('aria-pressed', 'true');
+      groupsTab.setAttribute('aria-pressed', 'false');
+      toolbar.append(itemsTab, groupsTab);
+      back = button('ae-btn ae-btn-ghost ae-media-list-back', 'back');
       back.append(element('span', ''));
       back.addEventListener('click', () => {
         const name = selected;
         switchView(true);
-        (rows.get(name) || records).focus();
+        (rows.get(name) || groupsTab).focus();
       }, { signal });
       panel.append(search, toolbar, back);
     }
 
     function markCurrent() {
       const track = player.current;
-      const grid = albums && selected === null;
-      const next = track && rows.get(grid ? albumOf(track) : track.id);
+      const grid = grouped && selected === null;
+      const next = track && rows.get(grid ? groupOf(track) : track.id);
       if (current && current !== next) {
         current.removeAttribute('aria-current');
         current.classList.remove('is-playing');
@@ -207,51 +224,51 @@
       if (grid) return;
       const playing = !player.audio.paused && !player.audio.ended && !player.audio.error;
       current.classList.toggle('is-playing', playing);
-      current.setAttribute('aria-label', `${playing ? '暂停' : '播放'}当前曲目 ${current.title}`);
+      current.setAttribute('aria-label', `${playing ? '暂停' : '播放'}当前${text.item} ${current.title}`);
     }
 
     function render(reset) {
       const focused = list.contains(document.activeElement) && document.activeElement.closest('li');
       const index = focused && Array.prototype.indexOf.call(list.children, focused);
-      const removing = focused && document.activeElement.classList.contains('ae-collection-remove');
+      const removing = focused && document.activeElement.classList.contains('ae-media-list-remove');
       const scroll = reset ? 0 : list.scrollTop;
       let visible = query ? tracks.filter(track =>
         [track.title, track.artist, track.album].some(value => value && value.toLowerCase().includes(query))
       ) : tracks;
-      if (selected !== null && !visible.some(track => albumOf(track) === selected)) selected = null;
-      const grid = albums && selected === null;
+      if (selected !== null && !visible.some(track => groupOf(track) === selected)) selected = null;
+      const grid = grouped && selected === null;
       const groups = new Map();
       if (grid) {
         for (const track of visible) {
-          const name = albumOf(track);
+          const name = groupOf(track);
           if (!groups.has(name)) groups.set(name, []);
           groups.get(name).push(track);
         }
       } else if (selected !== null) {
-        visible = visible.filter(track => albumOf(track) === selected);
+        visible = visible.filter(track => groupOf(track) === selected);
       }
       if (back) {
         const restoreBack = document.activeElement === back && !selected;
         back.hidden = selected === null;
         back.lastElementChild.textContent = selected || '';
-        back.setAttribute('aria-label', `返回专辑列表，当前专辑 ${selected || ''}`);
+        back.setAttribute('aria-label', `返回${text.group}列表，当前${text.group} ${selected || ''}`);
         if (restoreBack) heading.focus();
       }
       rows.clear();
       current = null;
-      const items = grid ? Array.from(groups, ([name, group]) => albumItem(name, group))
-        : visible.map(track => trackItem(track, queue));
+      const items = grid ? Array.from(groups, ([name, group]) => groupItem(name, group, text))
+        : visible.map(track => trackItem(track, queue, text));
       const fragment = document.createDocumentFragment();
       for (const row of items) {
         rows.set(row.dataset.key, row.firstElementChild);
         fragment.append(row);
       }
-      list.classList.toggle('ae-collection-grid', grid);
+      list.classList.toggle('ae-media-list-grid', grid);
       list.replaceChildren(fragment);
       list.hidden = !items.length;
       empty.hidden = !!items.length;
-      empty.textContent = !tracks.length ? (queue ? '播放队列为空' : '选择本地音频，可一次添加多首。') : '没有匹配的结果，请换个关键词。';
-      count.textContent = grid ? `${items.length} 张` : `${items.length} 首`;
+      empty.textContent = !tracks.length ? text.empty : text.emptyFilter;
+      count.textContent = grid ? `${items.length} ${text.groupUnit}` : `${items.length} ${text.itemUnit}`;
       markCurrent();
       list.scrollTop = scroll;
       if (focused && !reset) {
@@ -265,11 +282,11 @@
       const control = event.target.closest('button');
       if (!control) return;
       const key = control.parentElement.dataset.key;
-      if (albums && selected === null) {
+      if (grouped && selected === null) {
         selected = key;
         render(true);
         back.focus();
-      } else if (control.classList.contains('ae-collection-remove')) {
+      } else if (control.classList.contains('ae-media-list-remove')) {
         player.remove(key);
       } else if (control.classList.contains('is-playing')) {
         player.pause();
@@ -305,7 +322,6 @@
   }
 
   const aether = window.Aether = window.Aether || {};
-  const music = aether.music = aether.music || {};
-  music.mountLibrary = (root, player) => mount(root, player, false);
-  music.mountQueue = (root, player) => mount(root, player, true);
+  const media = aether.media = aether.media || {};
+  media.mountList = mountList;
 }());

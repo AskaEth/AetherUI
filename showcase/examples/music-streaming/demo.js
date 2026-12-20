@@ -104,7 +104,7 @@
   }
 
   const $ = id => document.getElementById(id);
-  const m = Aether.music;
+  const m = Aether.media;
   const p = m.createPlayer($('audio'));
   const tracks = scores.map(score => ({
     id: score.id, title: score.title, artist: 'Aether Sound', album: score.album,
@@ -112,8 +112,47 @@
     lyrics: score.lines.map((line, i) => `[00:${(4 * i * score.beat).toFixed(2).padStart(5, '0')}]${line}`).join('\n')
   }));
   p.setTracks(tracks);
-  const unmount = [m.mountPlayer($('deck'), p), m.mountPlayer($('mini'), p, { compact: true }),
-    m.mountLibrary($('library'), p), m.mountQueue($('queue'), p), m.mountLyrics($('lyrics'), p)];
+  const mediaText = {
+    removeLabel: '从队列移除',
+    unknownBy: '未知艺术家',
+    unknownGroup: '未知专辑',
+    multipleBy: '多位艺术家',
+    emptyFilterText: '没有匹配的结果，请换个关键词。'
+  };
+  const unmount = [
+    m.mountTransport($('deck'), p),
+    m.mountTransport($('mini'), p, { compact: true }),
+    m.mountList($('library'), p, {
+      ...mediaText,
+      heading: '音乐库',
+      addLabel: '添加音乐',
+      searchPlaceholder: '搜索曲目、艺术家或专辑',
+      itemLabel: '曲目',
+      groupLabel: '专辑',
+      itemUnit: '首',
+      groupUnit: '张',
+      untitledLabel: '未命名曲目',
+      emptyText: '选择本地音频，可一次添加多首。',
+      partialAddText: (added, total) => added < total
+        ? `已添加 ${added} 首，部分文件无法导入，请检查音频格式。`
+        : ''
+    }),
+    m.mountList($('queue'), p, {
+      ...mediaText,
+      variant: 'queue',
+      heading: '播放队列',
+      itemUnit: '首',
+      untitledLabel: '未命名曲目',
+      emptyText: '播放队列为空'
+    }),
+    m.mountTimedText($('lyrics'), p, {
+      textKey: 'lyrics',
+      heading: '歌词',
+      ariaLabel: '歌词',
+      emptyText: '暂无歌词',
+      idleText: '选一首歌查看歌词'
+    })
+  ];
 
   const root = document.documentElement;
   $('theme').addEventListener('click', () => {
