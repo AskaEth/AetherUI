@@ -223,13 +223,13 @@ window.AETHER_STUDIO_TOKENS = {
       "dark": 0.84
     },
     "light": {
-      "actionInk": "#302273",
-      "dangerInk": "#77092b",
+      "actionInk": "#042a53",
+      "dangerInk": "#891939",
       "trackInk": "#111b33"
     },
     "dark": {
-      "actionInk": "#e7dfff",
-      "dangerInk": "#ffd0d8",
+      "actionInk": "#d3edff",
+      "dangerInk": "#ffa9b7",
       "trackInk": "#f2f5ff"
     }
   },
