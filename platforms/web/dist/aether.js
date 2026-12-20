@@ -1132,14 +1132,8 @@
       error.textContent = message;
       error.hidden = false;
       input.setAttribute('aria-invalid', 'true');
-      const duration = cssMilliseconds(host, '--ae-fast', 140);
-      if (duration <= 0) {
-        error.classList.add('ae-path-editor-error-visible');
-      } else {
-        nextFrame(() => {
-          if (!destroyed && !error.hidden) error.classList.add('ae-path-editor-error-visible');
-        });
-      }
+      void error.offsetWidth;
+      error.classList.add('ae-path-editor-error-visible');
     }
 
     function clearInputError() {
