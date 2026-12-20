@@ -16,6 +16,8 @@ import os
 import sys
 from typing import Optional
 
+from .chart import AetherChart, ChartType
+from .codecard import AetherCodeCard
 from .components import AetherBadge, AetherButton, AetherLabel, AetherSwitch, GlassCard
 from .content import (
     AetherDetailHeader,
@@ -34,10 +36,12 @@ from .controls import (
     AetherTabs,
 )
 from .inputs import AetherSelect, AetherTextArea, AetherTextField
+from .menu import AetherMenu
 from .overlays import AetherDialog, AetherToast, DialogBackdrop, ToastTone
 from .palette import PaletteName
 from .patheditor import AetherPathListEditor
 from .render import Canvas, Rect, paint_ambient_background
+from .table import AetherTable, TableAlign
 from .theme import Theme, default_theme
 from .tokens import (
     LIBRARY_VERSION,
@@ -54,7 +58,7 @@ from .tokens import (
 )
 
 SHOWCASE_WIDTH = 980
-SHOWCASE_HEIGHT = 3748
+SHOWCASE_HEIGHT = 4840
 
 USAGE = (
     "Usage: showcase [--out <path|->] [--dark] [--fallback] "
@@ -798,6 +802,96 @@ def _draw_content_card(canvas: Canvas, theme: Theme) -> None:
     editor.draw(canvas)
 
 
+def _draw_data_card(canvas: Canvas, theme: Theme) -> None:
+    menu = AetherMenu(theme)
+    menu.add_item("OPEN")
+    menu.add_item("RENAME")
+    menu.add_disabled_item("LOCKED")
+    menu.add_item("DELETE")
+    menu.selected_index = 0
+    menu.hover_index = 2
+    menu.focus_index = 3
+    menu.show_focus_ring = True
+    mw, mh = menu.preferred_size()
+
+    table = AetherTable(theme)
+    table.add_column("NAME", 280, TableAlign.LEFT)
+    table.add_column("SIZE", 150, TableAlign.RIGHT)
+    table.add_column("STATE", 150, TableAlign.CENTER)
+    table.add_row(["ALPHA", "12 KB", "READY"])
+    table.add_row_with_disabled(True, ["BETA", "3 KB", "LOCKED"])
+    table.add_row(["GAMMA", "8 KB", "READY"])
+    table.select_row(2)
+    table.set_hover_row(0)
+    table.rect = Rect(0, 0, 612, 0)
+    _, th = table.preferred_size()
+
+    code = AetherCodeCard(theme, "QUICKSTART.PY", "python", "")
+    code.meta = "STDLIB ONLY"
+    code.code = "\n".join(
+        [
+            "from aether_ui import AetherChart, default_theme",
+            "theme = default_theme().with_container_mode(ON)",
+            "chart = AetherChart(theme, ChartType.AREA)",
+            'chart.set_labels(["JAN", "FEB", "MAR"])',
+            'chart.add_series("CPU", [12, 18, float("nan")])',
+        ]
+    )
+    code.copy_hovered = True
+    code_w, code_h = code.preferred_size()
+
+    chart = AetherChart(theme, ChartType.LINE)
+    chart.title = "LATENCY"
+    chart.unit = "MS"
+    chart.set_labels(["JAN", "FEB", "MAR", "APR", "MAY", "JUN"])
+    chart.add_series("CPU", [12, 18, 15, 22, 19, 24])
+    chart.add_series("MEM", [8, 11, 13, 12, 16, 18])
+    chart.add_series("IO", [4, 6, 5, float("nan"), 7, 9])
+    chart.set_selected_index(5)
+    chart_w, chart_h = chart.preferred_size()
+
+    row1_h = max(mh, th)
+    inner_w = 836
+    card_h = 40 + 64 + row1_h + 16 + code_h + 16 + chart_h + 40
+    card = GlassCard(theme)
+    card.rect = Rect(32, 3796, 916, card_h)
+    card.draw(canvas)
+
+    x, y = card.rect.x + 40, card.rect.y + 40
+    _label(
+        canvas,
+        theme,
+        "Data display components",
+        TypographyRole.SECTION_TITLE,
+        ColorRole.TEXT,
+        x,
+        y,
+    )
+    _label(
+        canvas,
+        theme,
+        "Menu, Table, CodeCard and Chart with ContainerMode OFF/ON local overrides.",
+        TypographyRole.CAPTION,
+        ColorRole.MUTED,
+        x,
+        y + 32,
+    )
+
+    cursor = y + 64
+    menu.rect = Rect(x, cursor, mw, mh)
+    menu.draw(canvas)
+    table.rect = Rect(x + mw + 16, cursor, inner_w - mw - 16, max(th, row1_h))
+    table.draw(canvas)
+    cursor += row1_h + 16
+
+    code.rect = Rect(x, cursor, inner_w, code_h)
+    code.draw(canvas)
+    cursor += code_h + 16
+
+    chart.rect = Rect(x, cursor, inner_w, chart_h)
+    chart.draw(canvas)
+
+
 def render_showcase(theme: Optional[Theme] = None) -> Canvas:
     if theme is None:
         theme = default_theme()
@@ -831,6 +925,7 @@ def render_showcase(theme: Optional[Theme] = None) -> Canvas:
     _draw_typography_card(canvas, theme)
     _draw_advanced_card(canvas, theme)
     _draw_content_card(canvas, theme)
+    _draw_data_card(canvas, theme)
     return canvas
 
 
