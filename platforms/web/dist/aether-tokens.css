@@ -389,9 +389,9 @@ html[data-ae-radius="none"] {
       --ae-surface-filter: var(--ae-surface-filter-mica);
       --ae-surface-hover-opacity: var(--ae-surface-hover-opacity-mica);
       --ae-surface-tier-opacity: var(--ae-transparency-soft-opacity);
-      --ae-surface-action-opacity: var(--ae-action-opacity);
+      --ae-surface-action-opacity: 92%;
       --ae-surface-track-opacity: var(--ae-track-opacity);
-      --ae-surface-status-opacity: var(--ae-status-opacity);
+      --ae-surface-status-opacity: 92%;
       --ae-surface-layer-step: 6%;
     }
     :root[data-ae-surface="frosted"]:not([data-ae-transparency="reduced"]),
@@ -400,9 +400,9 @@ html[data-ae-radius="none"] {
       --ae-surface-filter: var(--ae-surface-filter-frosted);
       --ae-surface-hover-opacity: var(--ae-surface-hover-opacity-frosted);
       --ae-surface-tier-opacity: var(--ae-transparency-frosted-opacity);
-      --ae-surface-action-opacity: var(--ae-action-opacity);
+      --ae-surface-action-opacity: 86%;
       --ae-surface-track-opacity: var(--ae-track-opacity);
-      --ae-surface-status-opacity: var(--ae-status-opacity);
+      --ae-surface-status-opacity: 86%;
       --ae-surface-layer-step: 8%;
     }
     :root[data-ae-surface="ultra"]:not([data-ae-transparency="reduced"]),
@@ -411,9 +411,9 @@ html[data-ae-radius="none"] {
       --ae-surface-filter: var(--ae-surface-filter-ultra);
       --ae-surface-hover-opacity: var(--ae-surface-hover-opacity-ultra);
       --ae-surface-tier-opacity: var(--ae-transparency-glass-opacity);
-      --ae-surface-action-opacity: var(--ae-action-opacity);
+      --ae-surface-action-opacity: 82%;
       --ae-surface-track-opacity: var(--ae-track-opacity);
-      --ae-surface-status-opacity: var(--ae-status-opacity);
+      --ae-surface-status-opacity: 82%;
       --ae-surface-layer-step: 6%;
     }
   }

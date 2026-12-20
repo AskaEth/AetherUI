@@ -389,9 +389,9 @@ html[data-ae-radius="none"] {
       --ae-surface-filter: var(--ae-surface-filter-mica);
       --ae-surface-hover-opacity: var(--ae-surface-hover-opacity-mica);
       --ae-surface-tier-opacity: var(--ae-transparency-soft-opacity);
-      --ae-surface-action-opacity: var(--ae-action-opacity);
+      --ae-surface-action-opacity: 92%;
       --ae-surface-track-opacity: var(--ae-track-opacity);
-      --ae-surface-status-opacity: var(--ae-status-opacity);
+      --ae-surface-status-opacity: 92%;
       --ae-surface-layer-step: 6%;
     }
     :root[data-ae-surface="frosted"]:not([data-ae-transparency="reduced"]),
@@ -400,9 +400,9 @@ html[data-ae-radius="none"] {
       --ae-surface-filter: var(--ae-surface-filter-frosted);
       --ae-surface-hover-opacity: var(--ae-surface-hover-opacity-frosted);
       --ae-surface-tier-opacity: var(--ae-transparency-frosted-opacity);
-      --ae-surface-action-opacity: var(--ae-action-opacity);
+      --ae-surface-action-opacity: 86%;
       --ae-surface-track-opacity: var(--ae-track-opacity);
-      --ae-surface-status-opacity: var(--ae-status-opacity);
+      --ae-surface-status-opacity: 86%;
       --ae-surface-layer-step: 8%;
     }
     :root[data-ae-surface="ultra"]:not([data-ae-transparency="reduced"]),
@@ -411,9 +411,9 @@ html[data-ae-radius="none"] {
       --ae-surface-filter: var(--ae-surface-filter-ultra);
       --ae-surface-hover-opacity: var(--ae-surface-hover-opacity-ultra);
       --ae-surface-tier-opacity: var(--ae-transparency-glass-opacity);
-      --ae-surface-action-opacity: var(--ae-action-opacity);
+      --ae-surface-action-opacity: 82%;
       --ae-surface-track-opacity: var(--ae-track-opacity);
-      --ae-surface-status-opacity: var(--ae-status-opacity);
+      --ae-surface-status-opacity: 82%;
       --ae-surface-layer-step: 6%;
     }
   }
@@ -451,6 +451,7 @@ html[data-ae-radius="none"] {
   --ae-fill: var(--ae-fill-frosted);
   --ae-filter: var(--ae-filter-frosted);
   --ae-surface-role-paint: var(--ae-surface);
+  --ae-surface-paint-0: var(--ae-surface-role-paint);
   --ae-surface-paint: var(--ae-surface);
   --ae-elevation: var(--ae-shadow);
   --ae-tint: var(--ae-mist);
@@ -568,13 +569,14 @@ html[data-ae-radius="none"] {
 .ae-btn-icon { width: var(--ae-size); padding: 0; flex: none; }
 .ae-btn-primary, .ae-btn-danger {
   --ae-paint: var(--ae-primary);
+  --ae-action-ink: var(--ae-paint);
   --ae-surface-role-paint: var(--ae-paint);
   color: var(--ae-on-primary);
   background-color: var(--ae-action-fill, var(--ae-paint));
   background-image: linear-gradient(118deg, rgb(255 255 255 / 7%), rgb(255 255 255 / 3%) 24%, transparent 25%);
   box-shadow: 1px 4px 12px -6px var(--ae-action-shadow, rgb(43 44 95 / 28%));
 }
-.ae-btn-danger { --ae-paint: var(--ae-danger); color: var(--ae-on-danger); }
+.ae-btn-danger { --ae-paint: var(--ae-danger); --ae-danger-ink: var(--ae-paint); color: var(--ae-on-danger); }
 .ae-btn-soft { color: var(--ae-accent); }
 .ae-btn-ghost {
   background: transparent;
@@ -1510,23 +1512,20 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
     :root:not([data-ae-transparency="reduced"]) [data-ae-surface]:is(
       .ae-btn-primary, .ae-btn-danger, .ae-switch, .ae-check, .ae-radio, .ae-range, .ae-progress
     ) {
-      --ae-surface-role-paint: var(--ae-primary);
+      --ae-surface-role-paint: var(--ae-action-ink);
       --ae-surface-action-ink: var(--ae-action-ink);
-      --ae-action-fill: color-mix(in srgb,
-        color-mix(in srgb, var(--ae-surface-action-ink) var(--ae-surface-action-opacity), transparent)
-        var(--ae-surface-layer-opacity, var(--ae-surface-opacity)), transparent);
-      --ae-track-fill: color-mix(in srgb,
-        color-mix(in srgb, var(--ae-track-ink) var(--ae-surface-track-opacity), transparent)
-        var(--ae-surface-layer-opacity, var(--ae-surface-opacity)), transparent);
-      --ae-progress-fill: color-mix(in srgb,
-        color-mix(in srgb, var(--ae-border) var(--ae-surface-track-opacity), transparent)
-        var(--ae-surface-layer-opacity, var(--ae-surface-opacity)), transparent);
+      --ae-action-fill: color-mix(in srgb, var(--ae-surface-action-ink) var(--ae-surface-action-opacity), transparent);
+      --ae-track-fill: color-mix(in srgb, var(--ae-track-ink) var(--ae-surface-track-opacity), transparent);
+      --ae-progress-fill: color-mix(in srgb, var(--ae-border) var(--ae-surface-track-opacity), transparent);
       --ae-filter: var(--ae-surface-filter);
       --ae-filter-soft: var(--ae-surface-filter);
       -webkit-backdrop-filter: var(--ae-surface-filter);
       backdrop-filter: var(--ae-surface-filter);
     }
-    .ae-btn-danger { --ae-surface-role-paint: var(--ae-danger); --ae-surface-action-ink: var(--ae-danger-ink); }
+    :root:not([data-ae-transparency="reduced"]) :is(.ae-badge, .ae-alert):is(.ae-success, .ae-warning, .ae-danger):not([data-ae-surface]),
+    :root:not([data-ae-transparency="reduced"]) [data-ae-surface]:is(.ae-badge, .ae-alert):is(.ae-success, .ae-warning, .ae-danger) {
+      background-color: color-mix(in srgb, var(--ae-fill) var(--ae-surface-status-opacity), transparent);
+    }
     :root:not([data-ae-transparency="reduced"]) :is(
       .ae-card, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
       .ae-range, .ae-badge, .ae-alert, .ae-progress, .ae-table, .ae-tabs [role="tablist"], .ae-tab,
@@ -1577,7 +1576,6 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
       --ae-surface-layer-opacity: clamp(0%, calc(var(--ae-surface-opacity) + var(--ae-surface-layer-step)), 100%);
       --ae-surface-paint-1: color-mix(in srgb, var(--ae-surface-paint-0, var(--ae-surface-role-paint)) calc(100% - var(--ae-surface-layer-mix-1)), var(--ae-surface-layer-tint-1) var(--ae-surface-layer-mix-1));
       --ae-surface-paint: var(--ae-surface-paint-1);
-      --ae-surface-action-ink: var(--ae-surface-paint-1);
     }
     :root:not([data-ae-transparency="reduced"]) :is(
       .ae-card, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
@@ -1596,7 +1594,6 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
       --ae-surface-layer-opacity: clamp(0%, calc(var(--ae-surface-opacity) + var(--ae-surface-layer-step) * 2), 100%);
       --ae-surface-paint-2: color-mix(in srgb, var(--ae-surface-paint-1, var(--ae-surface-role-paint)) calc(100% - var(--ae-surface-layer-mix-2)), var(--ae-surface-layer-tint-2) var(--ae-surface-layer-mix-2));
       --ae-surface-paint: var(--ae-surface-paint-2);
-      --ae-surface-action-ink: var(--ae-surface-paint-2);
     }
     :root:not([data-ae-transparency="reduced"]) :is(
       .ae-card, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio,
@@ -1619,7 +1616,6 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
       --ae-surface-layer-opacity: clamp(0%, calc(var(--ae-surface-opacity) + var(--ae-surface-layer-step) * 3), 100%);
       --ae-surface-paint-3: color-mix(in srgb, var(--ae-surface-paint-2, var(--ae-surface-role-paint)) calc(100% - var(--ae-surface-layer-mix-3)), var(--ae-surface-layer-tint-3) var(--ae-surface-layer-mix-3));
       --ae-surface-paint: var(--ae-surface-paint-3);
-      --ae-surface-action-ink: var(--ae-surface-paint-3);
     }
   }
 }

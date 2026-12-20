@@ -38,7 +38,7 @@
 - `solid` 为纯色无模糊；`mica` 为云母质感（浅/深色材质 alpha 基准 0.84 / 0.88，模糊 10px）；`frosted` 为默认磨砂（浅/深色材质 alpha 基准 0.40 / 0.52，模糊 20px）；`ultra` 为高透玻璃（浅/深色材质 alpha 基准 0.18 / 0.30，模糊 28px）。Surface fill 与 `data-ae-transparency` 的普通透明档位组合；`data-ae-transparency="reduced"`、系统减少透明度、高对比及强制颜色仍优先回退到不透明样式。
 - 嵌套表面最多自动区分 3 层：每层相对父表面混入 Mist / Iris / Peach 邻近色（12% / 18% / 22%），并按材质逐层提高背景不透明度，封顶 100%。文字、图标和控件本身不降低不透明度；带显式 `data-ae-surface` 的子表面跳过自动材质层级。
 - 表面模式只控制底色与背景模糊；屏幕空间折射属于独立设计轴。旧 `.ae-soft`、`.ae-glass`、`.ae-solid` 仍可用于表达底色或阴影意图。卡片内用独立按钮执行动作，跳转使用真实链接。
-- 给卡片、普通按钮、文本框、选择框、`[role="tablist"]`、菜单或对话框本身追加 `.ae-tint-iris`、`.ae-tint-mist`、`.ae-tint-peach` 或 `.ae-tint-mint`，选择局部主染色。嵌套控件独立取色；主操作、危险操作和语义状态保留专用配色。
+- 给卡片、普通按钮、文本框、选择框、`[role="tablist"]`、菜单或对话框本身追加 `.ae-tint-iris`、`.ae-tint-mist`、`.ae-tint-peach` 或 `.ae-tint-mint`，选择局部主染色。嵌套控件独立取色；主操作、危险操作和语义状态保留当前色卡的专用配色：主按钮以 `primary` 作彩色玻璃底（`solid/mica/frosted/ultra` 填充最低为 100% / 92% / 86% / 82%），危险按钮使用 `danger`，成功/警告/危险提示保留对应状态底色；文字和图标保持不透明并维持可读对比度。
 - `.ae-btn` 默认次按钮；`.ae-btn-primary` 强调一组内的主要动作，`.ae-btn-soft` 用于次强调，`.ae-btn-ghost` 用于低权重操作，`.ae-btn-danger` 配明确后果，如「删除记录」。不可逆动作先确认，初始焦点给安全选项。
 - `.ae-btn-sm`、`.ae-btn-lg` 调整尺寸；`.ae-btn-icon` 仅图标时提供 `aria-label` 并隐藏装饰 SVG 的读屏语义。普通按钮用 Enter 或空格激活；切换型按钮维持稳定名称，用 `aria-pressed` 表达状态。
 
