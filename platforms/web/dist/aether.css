@@ -494,9 +494,6 @@ html[data-ae-radius="none"] {
     --ae-action-fill: color-mix(in srgb, var(--ae-action-ink) var(--ae-action-opacity), transparent);
     --ae-track-fill: color-mix(in srgb, var(--ae-track-ink) var(--ae-track-opacity), transparent);
   }
-  .ae-progress {
-    --ae-progress-fill: color-mix(in srgb, var(--ae-border) var(--ae-track-opacity), transparent);
-  }
   .ae-btn {
     --ae-pressed-fill: color-mix(in srgb, var(--ae-mist) var(--ae-status-opacity), transparent);
   }
@@ -807,7 +804,7 @@ html[data-ae-radius="none"] {
   height: 8px;
   overflow: hidden;
   appearance: none;
-  background: var(--ae-progress-fill, var(--ae-border));
+  background: transparent;
   border: 0;
   border-radius: 999px;
 }
@@ -1520,7 +1517,6 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
       --ae-surface-action-ink: var(--ae-action-ink);
       --ae-action-fill: color-mix(in srgb, var(--ae-surface-action-ink) var(--ae-surface-action-opacity), transparent);
       --ae-track-fill: color-mix(in srgb, var(--ae-track-ink) var(--ae-surface-track-opacity), transparent);
-      --ae-progress-fill: color-mix(in srgb, var(--ae-border) var(--ae-surface-track-opacity), transparent);
       --ae-filter: var(--ae-surface-filter);
       --ae-filter-soft: var(--ae-surface-filter);
       -webkit-backdrop-filter: var(--ae-surface-filter);
