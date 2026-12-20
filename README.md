@@ -8,13 +8,13 @@
 
 ## 离线预览
 
-下载并解压整个项目，双击根目录的 [index.html](index.html)，或在现代 Chrome 中直接打开 [platforms/web/index.html](platforms/web/index.html)。页面通过 `file://` 工作，无需服务器、网络、Node.js、包管理器、框架或构建步骤。
+下载并解压整个项目，双击根目录的 [index.html](index.html)，或在现代 Chrome 中直接打开 [showcase/index.html](showcase/index.html)。页面通过 `file://` 工作，无需服务器、网络、Node.js、包管理器、框架或构建步骤。
 
-- [组件展示](platforms/web/index.html#components)：搜索组件、试用交互、查看示例代码；[全局柔彩色卡](platforms/web/dist/palettes.html)：离线切换五套色卡、主题、透明度和圆角。
-- [设计基础](platforms/web/index.html#foundations)：对照明暗主题、材质与密度。
-- [Aether Pulse 服务监控](platforms/web/examples/monitoring.html)：用本地模拟数据对比三个接口的 P95 响应时间。选好时间范围后，从[接入示例](platforms/web/examples/monitoring.html#example)复制 `pulse.html`，与 `aether.css`、`aether.js` 放在同一目录，双击即可查看折线图。
-- [Aether Flow 示例](platforms/web/index.html#examples)：从[品牌落地页](platforms/web/examples/landing.html)进入[专注仪表盘](platforms/web/examples/dashboard.html)，再看[偏好设置](platforms/web/examples/settings.html)。
-- [Aether Music 本地音乐流媒体](platforms/web/examples/music-streaming/index.html)：在音乐示例中用浏览器原生音频播放本地曲库，也可接入流媒体 URL。
+- [组件展示](showcase/index.html#components)：搜索组件、试用交互、查看示例代码；[全局柔彩色卡](showcase/palettes/palettes.html)：离线切换五套色卡、主题、透明度和圆角。
+- [设计基础](showcase/index.html#foundations)：对照明暗主题、材质与密度。
+- [Aether Pulse 服务监控](showcase/examples/monitoring.html)：用本地模拟数据对比三个接口的 P95 响应时间。选好时间范围后，从[接入示例](showcase/examples/monitoring.html#example)复制 `pulse.html`，与 `aether.css`、`aether.js` 放在同一目录，双击即可查看折线图。
+- [Aether Flow 示例](showcase/index.html#examples)：从[品牌落地页](showcase/examples/landing.html)进入[专注仪表盘](showcase/examples/dashboard.html)，再看[偏好设置](showcase/examples/settings.html)。
+- [Aether Music 本地音乐流媒体](showcase/examples/music-streaming/index.html)：在音乐示例中用浏览器原生音频播放本地曲库，也可接入流媒体 URL。
 
 色卡通过根级 `data-ae-palette="default|ice|blush|twilight|midnight"` 设置，与 `data-ae-theme="light|dark"` 独立。使用时在 `aether.css` 后加载 `aether-palettes.css`；图表的蓝、粉、青、石墨系列也随色卡和主题更新。
 
@@ -68,7 +68,7 @@
 
 ## 可选的空间版与逐元素圆角
 
-[对照常规与 Spatial 2D](platforms/web/index.html#spatial)。引入 `aether.css` 后，给单个组件加场景与姿态即可：
+[对照常规与 Spatial 2D](showcase/index.html#spatial)。引入 `aether.css` 后，给单个组件加场景与姿态即可：
 
 ```html
 <div class="ae-spatial-scene" data-ae-spatial="on" style="max-width:20rem;margin:2rem auto">
@@ -98,7 +98,8 @@
 | [docs/design-language.md](docs/design-language.md) | 视觉品牌与构图、Pure / Mist / Prism、材质选择与降级 |
 | [docs/components.md](docs/components.md) | 组件用法、交互状态、键盘和无障碍规范 |
 | [docs/architecture.md](docs/architecture.md) | 原生映射、验证、独立发版、首版确认与 Studio 规划 |
-| [platforms/web/](platforms/web/) | 首个参考实现：`dist/` 组件库、`gallery/` 展示资源和 `examples/` 示例 |
+| [platforms/web/dist/](platforms/web/dist/) | 首个参考实现的静态运行时：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css` 与中英文快速上手；发行包仅取此处运行时文件、许可证与使用说明 |
+| [showcase/](showcase/) | 离线展示中心、组件总览、色卡预览与产品示例；用于 GitHub Pages 展示和组合验证，不进入发行包 |
 
 单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web，其他语言与平台的原生组件库按需扩展。**用户确认 Web 首版后再启动 Aether Studio 开发。**
 

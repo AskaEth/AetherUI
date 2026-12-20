@@ -55,18 +55,20 @@ foundations/                 跨平台 tokens 与共享语义值
 docs/                        共享设计原则、组件契约、架构与变更说明
 platforms/
   web/
-    dist/                    可独立复制/分发的 Web 运行时
-    gallery/                 Web 组件演示和检视工具
-    examples/                完整应用场景（音乐客户端也是示例）
+    dist/                    可独立复制/分发的 Web 运行时与快速上手
   apple/                     未来的 Swift/SwiftUI 库、测试与发布描述
   android/                   未来的 Kotlin/Compose 库、测试与发布描述
   windows/                   未来的 Windows/C# 库、测试与发布描述
   flutter/                   未来的 Dart/Flutter 库、测试与发布描述
+showcase/                    展示中心、组件总览、色卡预览与完整应用示例（引用 dist/）
+  gallery/                   Web 组件演示和检视资源
+  palettes/                  色卡与外观预览
+  examples/                  完整应用场景（音乐客户端也是示例）
 ```
 
 每个平台拥有独立的源码、原生映射、测试、包元数据、发布说明和版本号。共享的设计语言版本与平台库版本分别声明，例如 `language/v0.1.0` 对应 `web/v0.1.0`；后续平台可按需采纳，不要求同时发布。
 
-Web 首版坚持无需 Node、构建步骤、CDN 或服务器的静态分发。`dist/` 组件库独立于画廊和应用示例；示例验证组件组合，不作为第二套 Web 库。
+Web 首版坚持无需 Node、构建步骤、CDN 或服务器的静态分发。`platforms/web/dist/` 组件库独立于 `showcase/` 展示和示例；展示页用于验证组件组合并支撑 GitHub Pages，不作为第二套 Web 库，也不进入发行包。
 
 ## 4. 平台无关语义契约
 

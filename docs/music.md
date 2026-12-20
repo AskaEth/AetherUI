@@ -1,14 +1,14 @@
 # Aether Music · 本地听音室
 
-[返回 README](../README.md) · [打开听音室](../platforms/web/examples/music-streaming/index.html) · [展示中心](../platforms/web/index.html#examples)
+[返回 README](../README.md) · [打开听音室](../showcase/examples/music-streaming/index.html) · [展示中心](../showcase/index.html#examples)
 
-在文件管理器双击 `platforms/web/examples/music-streaming/index.html` 即可离线试听。四首原创器乐由页面合成，配有封面和按小节同步的短诗。在「音乐库 → 添加音乐」里多选本地文件，点曲目开始播放。导入只在当前页面有效，文件留在本机。
+在文件管理器双击 `showcase/examples/music-streaming/index.html` 即可离线试听。四首原创器乐由页面合成，配有封面和按小节同步的短诗。在「音乐库 → 添加音乐」里多选本地文件，点曲目开始播放。导入只在当前页面有效，文件留在本机。
 
 桌面用「迷你模式」腾出浏览空间；手机切到「音乐库」或「歌词」时，底部显示同一音源的迷你播放带。点「播放队列」切歌或移除曲目。库和队列来自同一列表，移除也会从库里消失。点歌词行定位，键盘可用上下键浏览、回车或空格定位。
 
 ## 独立快速上手
 
-新建空目录，从 `platforms/web/dist/` 复制公共分发文件，并从 `platforms/web/examples/music-streaming/` 复制播放器模块到下方 `music/` 目录；在它们**同级**新建 `listen.html`：
+新建空目录，从 `platforms/web/dist/` 复制公共分发文件，并从 `showcase/examples/music-streaming/` 复制播放器模块到下方 `music/` 目录；在它们**同级**新建 `listen.html`：
 
 ```text
 听音室/
@@ -61,7 +61,7 @@
 
 ## 按需组合
 
-基础依赖是公共 `dist/aether.css`、`dist/aether.js` 与示例目录中的 `player.js`。播放器、传输、曲库和歌词模块都保存在 `platforms/web/examples/music-streaming/`，追加到 `window.Aether.music`；公共库仍统一保存在 `platforms/web/dist/`。按上例先加载公共文件，后加载组件的同名 `.css` 和经典 `defer` 脚本，再挂载。各工厂接收空容器元素，自带玻璃卡片，返回清理函数；网格子项建议 `min-width: 0`。
+基础依赖是公共 `dist/aether.css`、`dist/aether.js` 与示例目录中的 `player.js`。播放器、传输、曲库和歌词模块都保存在 `showcase/examples/music-streaming/`，追加到 `window.Aether.music`；公共库仍统一保存在 `platforms/web/dist/`。按上例先加载公共文件，后加载组件的同名 `.css` 和经典 `defer` 脚本，再挂载。各工厂接收空容器元素，自带玻璃卡片，返回清理函数；网格子项建议 `min-width: 0`。
 
 | `music/` 内的组件文件 | 调用 | 用途 |
 | --- | --- | --- |
@@ -94,4 +94,4 @@ p.setTracks([{
 - `const stop = p.subscribe(render)` 订阅队列、当前项、模式、错误变化，回调接收 `p`，首次需自行 `render(p)`。播放时序监听 `p.audio` 的 `play`、`pause`、`timeupdate`、`ended` 等原生事件。
 - 卸载时调用 `stop()`、移除宿主事件监听、依次调用各挂载清理函数，最后 `p.destroy()`。核心回收 `addFiles()` 生成的对象 URL；宿主通过 `setTracks()` 传入的 Blob URL 由宿主在停止使用后 `URL.revokeObjectURL(url)`。前进后退缓存保留挂载与 URL，真正离页再释放。
 
-完整示例见 [index.html](../platforms/web/examples/music-streaming/index.html)、[demo.js](../platforms/web/examples/music-streaming/demo.js) 和 [demo.css](../platforms/web/examples/music-streaming/demo.css)。它使用示例目录内的 `art/`、`platforms/web/gallery/mark.svg` 和展示中心导航；`demo.js` 在内存中生成 PCM16 WAV 与同步时间戳。
+完整示例见 [index.html](../showcase/examples/music-streaming/index.html)、[demo.js](../showcase/examples/music-streaming/demo.js) 和 [demo.css](../showcase/examples/music-streaming/demo.css)。它使用示例目录内的 `art/`、`showcase/gallery/mark.svg` 和展示中心导航；`demo.js` 在内存中生成 PCM16 WAV 与同步时间戳。

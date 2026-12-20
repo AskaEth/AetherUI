@@ -8,14 +8,14 @@
 
 ## Preview offline
 
-Download and extract the project. Double-click [index.html](index.html) at the root or open [platforms/web/index.html](platforms/web/index.html) in a recent version of Chrome. Pages work over `file://` without a server, network connection, Node.js, a package manager, a framework or a build step.
+Download and extract the project. Double-click [index.html](index.html) at the root or open [showcase/index.html](showcase/index.html) in a recent version of Chrome. Pages work over `file://` without a server, network connection, Node.js, a package manager, a framework or a build step.
 
-- [Component gallery](platforms/web/index.html#components): search components, try interactions and inspect example code.
-- [Soft palette preview](platforms/web/dist/palettes.html): switch between five palettes, themes, transparency and radius modes offline.
-- [Design foundations](platforms/web/index.html#foundations): compare light and dark themes, materials and densities.
-- [Aether Pulse monitoring](platforms/web/examples/monitoring.html): compare P95 response times across three endpoints using simulated local data. Select a time range, copy the [integration example](platforms/web/examples/monitoring.html#example) into `pulse.html` beside `aether.css` and `aether.js`, then double-click the HTML file to view the line chart.
-- [Aether Flow examples](platforms/web/index.html#examples): explore the [landing page](platforms/web/examples/landing.html), [focus dashboard](platforms/web/examples/dashboard.html) and [preferences](platforms/web/examples/settings.html).
-- [Aether Music local streaming example](platforms/web/examples/music-streaming/index.html): play a local library with native browser audio, or connect a streaming URL.
+- [Component gallery](showcase/index.html#components): search components, try interactions and inspect example code.
+- [Soft palette preview](showcase/palettes/palettes.html): switch between five palettes, themes, transparency and radius modes offline.
+- [Design foundations](showcase/index.html#foundations): compare light and dark themes, materials and densities.
+- [Aether Pulse monitoring](showcase/examples/monitoring.html): compare P95 response times across three endpoints using simulated local data. Select a time range, copy the [integration example](showcase/examples/monitoring.html#example) into `pulse.html` beside `aether.css` and `aether.js`, then double-click the HTML file to view the line chart.
+- [Aether Flow examples](showcase/index.html#examples): explore the [landing page](showcase/examples/landing.html), [focus dashboard](showcase/examples/dashboard.html) and [preferences](showcase/examples/settings.html).
+- [Aether Music local streaming example](showcase/examples/music-streaming/index.html): play a local library with native browser audio, or connect a streaming URL.
 
 Set a palette on the root element with `data-ae-palette="default|ice|blush|twilight|midnight"`. It is independent from `data-ae-theme="light|dark"`. Load `aether-palettes.css` after `aether.css`; chart blue, rose, teal and slate series colors follow the selected palette and theme.
 
@@ -69,7 +69,7 @@ Copy `aether.css` and `aether.js` from [platforms/web/dist](platforms/web/dist/)
 
 ## Optional Spatial 2D and per-element corners
 
-[Compare flat and spatial components](platforms/web/index.html#spatial). With `aether.css` loaded, wrap one component in a scene and choose a pose:
+[Compare flat and spatial components](showcase/index.html#spatial). With `aether.css` loaded, wrap one component in a scene and choose a pose:
 
 ```html
 <div class="ae-spatial-scene" data-ae-spatial="on" style="max-width:20rem;margin:2rem auto">
@@ -99,7 +99,8 @@ Open the [English offline quickstart](platforms/web/dist/quickstart.en.html) or 
 | [docs/design-language.md](docs/design-language.md) | Visual brand and composition, Pure / Mist / Prism, material selection and fallbacks |
 | [docs/components.md](docs/components.md) | Component usage, interaction states, keyboard behavior and accessibility |
 | [docs/architecture.md](docs/architecture.md) | Native mappings, verification, independent releases, first-version approval and Studio roadmap |
-| [platforms/web/](platforms/web/) | First reference implementation: `dist/` library, `gallery/` showcase assets and `examples/` pages |
+| [platforms/web/dist/](platforms/web/dist/) | Static runtime of the first reference implementation: `aether.css`, `aether.js`, `aether-tokens.css`, `aether-palettes.css` and Chinese/English quickstarts; release packages take only these runtime files, the license and usage instructions |
+| [showcase/](showcase/) | Offline showcase, component gallery, palette preview and example pages for GitHub Pages and composition checks; not included in release packages |
 
 The gallery, examples and detailed specifications are in Chinese. One monorepo holds the shared design language. Each platform implements, tests and releases its own library and declares the design language version it targets. Web ships first; native libraries in other languages will follow as needed. **Work on Aether Studio begins after the user approves the first Web version.**
 
