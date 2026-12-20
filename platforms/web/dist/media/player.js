@@ -14,9 +14,22 @@
     return items;
   }
 
-  function createPlayer(audio) {
+  function clampVolume(value) {
+    if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
+    const number = Number(value);
+    if (!Number.isFinite(number)) return null;
+    return Math.min(1, Math.max(0, number));
+  }
+
+  function createPlayer(audio, options = {}) {
     const listeners = new Set();
     const localURLs = new Set();
+    const onVolumeChange = typeof options.onVolumeChange === 'function' ? options.onVolumeChange : null;
+    if (options.initialVolume !== undefined) {
+      const volume = clampVolume(options.initialVolume);
+      if (volume !== null) audio.volume = volume;
+    }
+    if (options.initialMuted !== undefined) audio.muted = Boolean(options.initialMuted);
     let tracks = Object.freeze([]);
     let order = [];
     let current = null;
@@ -84,6 +97,38 @@
       resetOrder();
       releaseUnused();
       notify();
+    }
+
+    function updateTrack(id, patch) {
+      if (destroyed || typeof id !== 'string' || !patch || typeof patch !== 'object' || Array.isArray(patch)) return false;
+      const track = tracks.find(item => item.id === id);
+      if (!track) return false;
+      if ('src' in patch && (typeof patch.src !== 'string' || !patch.src.trim())) return false;
+      const next = Object.freeze({ ...track, ...patch, id: track.id });
+      const nextTracks = tracks.slice();
+      nextTracks[tracks.indexOf(track)] = next;
+      tracks = Object.freeze(nextTracks);
+      const orderIndex = order.indexOf(track);
+      if (orderIndex >= 0) {
+        const nextOrder = order.slice();
+        nextOrder[orderIndex] = next;
+        order = nextOrder;
+      }
+      if (track === current) {
+        current = next;
+        if (next.src !== track.src) {
+          const resume = !audio.paused && !audio.ended && !audio.error;
+          request++;
+          audio.pause();
+          audio.src = next.src;
+          audio.load();
+          error = '';
+          if (resume) play();
+        }
+      }
+      releaseUnused();
+      notify();
+      return true;
     }
 
     function addFiles(files) {
@@ -195,6 +240,10 @@
       notify();
     }
 
+    function handleVolumeChange() {
+      if (!destroyed && onVolumeChange) onVolumeChange({ volume: audio.volume, muted: audio.muted });
+    }
+
     function destroy() {
       if (destroyed) return;
       destroyed = true;
@@ -202,6 +251,7 @@
       audio.removeEventListener('ended', onEnded);
       audio.removeEventListener('error', onError);
       audio.removeEventListener('playing', onPlaying);
+      audio.removeEventListener('volumechange', handleVolumeChange);
       tracks = Object.freeze([]);
       order = [];
       select(null);
@@ -220,11 +270,22 @@
       get repeat() { return repeat; },
       get shuffle() { return shuffle; },
       get error() { return error; },
+      get volume() { return audio.volume; },
+      get muted() { return audio.muted; },
       subscribe(fn) {
         if (!destroyed && typeof fn === 'function') listeners.add(fn);
         return () => listeners.delete(fn);
       },
-      setTracks, addFiles, play, pause, seek, remove, destroy,
+      setTracks, updateTrack, addFiles, play, pause, seek, remove, destroy,
+      setVolume(value) {
+        if (destroyed) return;
+        const volume = clampVolume(value);
+        if (volume !== null) audio.volume = volume;
+      },
+      setMuted(value) {
+        if (destroyed) return;
+        audio.muted = Boolean(value);
+      },
       toggle() {
         return audio.paused || audio.ended || audio.error ? play() : pause();
       },
@@ -245,6 +306,7 @@
     audio.addEventListener('ended', onEnded);
     audio.addEventListener('error', onError);
     audio.addEventListener('playing', onPlaying);
+    audio.addEventListener('volumechange', handleVolumeChange);
     return player;
   }
 

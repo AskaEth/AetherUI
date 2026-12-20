@@ -10,6 +10,20 @@
 
 `aether.js` 用 `defer` 加载一次，在 DOM 就绪时扫描已有标签页、下拉菜单、对话框/抽屉及其打开按钮，并为缺少角色的开关补充 `role="switch"`。之后新增的节点立即应用样式；需要脚本增强的结构应在首次扫描前放入文档，动态插入时由页面自行绑定行为、维护 ARIA 状态和焦点。`Aether.toast(message)` 可在初始化后随时调用，在右下角礼貌播报纯文本；每条持续 4 秒，最多同时显示 3 条。`Aether.confirm(options)` 在危险操作前打开确认对话框（详见 [确认框 ConfirmDialog](#确认框-confirmdialog)）。
 
+经典的 `defer` 脚本按声明顺序执行，但宿主的原生 module 入口与经典 `defer` 脚本的调度不保证先后。`Aether.ready` 是 `aether.js` 提供的 Promise，在核心与所有经典 `defer` 媒体脚本执行完毕（`DOMContentLoaded`）后 resolve；若文档加载时已就绪，则以微任务立即 resolve。命名空间 `Aether` 本身仍要等 `aether.js` 执行后才存在，module 入口应先等待文档就绪（或轮询 `window.Aether`）再 `await Aether.ready`；经典脚本可在 `DOMContentLoaded` 回调中同样等待后再挂载 `Aether.media` 视图：
+
+```html
+<script src="./aether.js" defer></script>
+<script src="./media/player.js" defer></script>
+<script type="module">
+  if (document.readyState === 'loading') {
+    await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
+  }
+  await window.Aether.ready;
+  const player = Aether.media.createPlayer(document.querySelector('audio'));
+</script>
+```
+
 ## 状态与可访问性
 
 所有组件和装饰层在各状态下都保持平整，禁用内阴影。用左上受光切面、短距离单向外投影和清晰轮廓区分位置与操作结果；聚焦不使用四周环绕光。`--ae-edge` 为兼容已有阴影组合保留透明占位。
@@ -344,7 +358,7 @@
 
 ## 图表 Charts
 
-监控图表与代码卡片使用原生 DOM/SVG、`aether.css` 和经典 `aether.js`，无需联网或额外依赖。[中文离线入门](../showcase/quickstart.html) 与 [English quickstart](../showcase/quickstart.en.html) 可直接用 Chrome 的 `file://` 打开。API 调用应在脚本加载后执行；若外部脚本带 `defer`，可在内联脚本中注册 `DOMContentLoaded` 回调。两个工厂接收 DOM 元素、替换其子节点，并返回可用 `update(patch)` 局部更新的实例。靠近宿主的 `lang="zh"` / `lang="zh-*"` 使用中文内置文案。
+监控图表与代码卡片使用原生 DOM/SVG、`aether.css` 和经典 `aether.js`，无需联网或额外依赖。[中文离线入门](../showcase/quickstart.html) 与 [English quickstart](../showcase/quickstart.en.html) 可直接用 Chrome 的 `file://` 打开。API 调用应在脚本加载后执行；若外部脚本带 `defer`，可在内联脚本中注册 `DOMContentLoaded` 回调并 `await Aether.ready`，module 入口先等待文档就绪或轮询 `window.Aether` 后再 `await Aether.ready`。两个工厂接收 DOM 元素、替换其子节点，并返回可用 `update(patch)` 局部更新的实例。靠近宿主的 `lang="zh"` / `lang="zh-*"` 使用中文内置文案。
 
 `Aether.chart(host, options)` 创建带完整数据表的 `.ae-card.ae-chart`。`title` 默认「趋势」，`unit` 默认空；`type` 为 `line`（默认）、`area`、`bar` 或 `sparkline`。标签按输入顺序等距排列；每项序列 `{name, values}` 必须有唯一非空名称且值数与标签数相同，最多四条。有限数值按原样显示，`null`、`NaN`、无穷大和非数值按缺测处理；折线/面积在缺测处断开。无效类型、重复名称或长度不匹配会抛出 `TypeError`，不会替换上一次有效数据。`animate` 默认关闭，显式设为 `true` 才允许短淡入。
 
@@ -413,16 +427,53 @@
 
 内容面板与时间同步文本共用对齐契约：`Aether.media.mountTimedText(root, player, { align: 'left' | 'center' | 'right' })` 默认 `left`，并在渲染结果上输出对应的 `data-ae-align` 属性。不传 `align` 时保持左对齐；需要居中歌词或右对齐旁白时直接传入对齐值即可，无需额外 CSS。
 
-## 通用媒体组件 `dist/media/`
+## 通用媒体组件 `media/`
 
-通用媒体组件位于 `platforms/web/dist/media/`（npm 子路径 `@askaeth/aether-ui/media/*`），不绑定音乐或具体内容类型。加载顺序固定为：`aether.css`、`aether.js` → `media/player.js` → 按需加载 `transport` / `list` / `timed-text` 各自的 `.css` 与经典 `defer` 脚本，最后把同一个播放器实例传入各挂载函数。每个挂载函数接收空容器、返回清理函数；宿主离页时依次调用清理函数与 `player.destroy()`。
+通用媒体组件源码位于 `platforms/web/dist/media/`（npm 子路径 `@askaeth/aether-ui/media/*`）。静态发行包采用扁平布局，运行时文件直接位于归档根目录：`aether.css`、`aether-tokens.css`、`aether-palettes.css`、`aether.js` 与 `media/`；npm 包中同样的运行时文件位于 `dist/` 下（如 `dist/media/player.js`），说明与许可文件位于包根目录。页面示例统一使用相对页面目录的 `./aether.css` 与 `./media/...`，不混用 `dist/` 前缀。组件不绑定音乐或具体内容类型。加载顺序固定为：`aether.css`、`aether.js` → `media/player.js` → 按需加载 `transport` / `list` / `timed-text` 各自的 `.css` 与经典 `defer` 脚本，最后把同一个播放器实例传入各挂载函数。每个挂载函数接收空容器、返回清理函数；宿主离页时依次调用清理函数与 `player.destroy()`。
 
-- `Aether.media.createPlayer(audio)`：接收原生 `<audio>`，提供 `setTracks`、`addFiles`、`play`、`pause`、`toggle`、`seek`、`next`、`previous`、`setRepeat`、`setShuffle`、`remove`、`subscribe`、`destroy` 及只读状态 `audio`、`tracks`、`current`、`repeat`、`shuffle`、`error`。
-- `Aether.media.mountTransport(root, player, { compact })`：封面、进度、音量、上下一条、循环与随机；`compact: true` 为迷你播放条。
+### MediaTrack schema 与 `setTracks`
+
+传给 `setTracks(list)` 的条目按以下 schema 处理：
+
+| 字段 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| `id` | 是 | 非空字符串 | 队列内唯一标识；重复、缺失或非字符串条目被过滤。 |
+| `src` | 是 | 非空字符串 | 音频 URL 或 Blob URL；空白字符串被过滤。 |
+| `title` | 否 | 字符串 | 显示标题；缺失时显示「未命名条目」。 |
+| `artist` | 否 | 字符串 | 艺人/作者。 |
+| `album` | 否 | 字符串 | 专辑/合集。 |
+| `cover` | 否 | 字符串 | 封面图片 URL；宿主可将 `coverArt` 等字段映射到这里。 |
+| `timedText` | 否 | 字符串 | LRC 同步文本；`mountTimedText` 默认读取此字段，可用 `textKey` 覆盖。 |
+| `duration` | 否 | 数值/字符串 | 时长元数据；播放器保留，进度仍以音频元素实际 `duration` 为准。 |
+| 其他自定义字段 | 否 | 任意 | 如 `coverArt`、`lyrics`，浅拷贝冻结后保留在 `player.tracks` 与 `player.current`。 |
+
+`setTracks(list)` 会过滤缺少合法 `id` / `src` 或 `id` 重复的条目；每条 track 做浅拷贝并 `Object.freeze`，按顺序存入只读的 `player.tracks`。替换列表后选中新列表首条、重置随机顺序并回收不再使用的本地 ObjectURL；当前曲目 `player.current` 可读到全部宿主自定义字段。宿主元数据（同步歌词等）必须存在于传给 `setTracks` 的对象中，之后可用 `updateTrack` 增量更新。
+
+### 音量 API 与 `updateTrack`
+
+- `Aether.media.createPlayer(audio, options?)`：接收原生 `<audio>` 与可选 `{ initialVolume, initialMuted, onVolumeChange }`。`initialVolume` 限制在 0–1，`initialMuted` 为布尔值；音频 `volumechange` 时调用 `onVolumeChange({ volume, muted })`。实例提供只读 `volume` / `muted`、`setVolume(value)`、`setMuted(boolean)`，以及 `setTracks`、`updateTrack`、`addFiles`、`play`、`pause`、`toggle`、`seek`、`next`、`previous`、`setRepeat`、`setShuffle`、`remove`、`subscribe`、`destroy` 和只读状态 `audio`、`tracks`、`current`、`repeat`、`shuffle`、`error`。`player.audio` 仍是受支持的底层 handle，跨会话持久化由宿主在 `onVolumeChange` 中写入存储，并在下次创建时传回 `initialVolume` / `initialMuted`；Transport 音量滑块与静音按钮共用同一状态与事件。
+- `player.updateTrack(id, patch)`：按 `id` 查找并合并 `patch`（普通对象），保留原 `id` 并校验 `patch.src`（修改时必须为非空字符串，否则返回 `false`）；合并结果冻结后替换 `player.tracks` 与 `order` 中的同一位置，无效 `id` / `patch` 返回 `false`，成功返回 `true` 并通知订阅者。当前曲目仅更新元数据（如标题、封面、歌词）时不会暂停或重载音频；只有 `patch.src` 改变时重新加载当前音频并保留原本的播放意图。
+- `Aether.media.mountTimedText(root, player, options)`：时间同步文本（LRC 时间标记）跟随、定位、纯文本与空状态，默认读取 `track.timedText`，可用 `textKey`、`heading` 与 `align`（`left` / `center` / `right`，默认 `left`，输出 `data-ae-align`）等覆盖。它订阅播放器变化；`player.updateTrack(id, { timedText: '...' })`（或自定义 `textKey` 对应字段）会触发自动重新解析与渲染，无需重启播放。
+
+### Transport 选项与导航钩子
+
+- `Aether.media.mountTransport(root, player, { compact?, onOpenTrack?, trackHref? })`：封面、进度、音量、上下一条、循环与随机；`compact: true` 为迷你播放条。未提供导航选项时保持原非交互 DOM。提供 `trackHref(track)` 时，封面与曲目信息渲染为语义 `<a href>`（优先于 `onOpenTrack`）；仅提供 `onOpenTrack(track)` 时渲染为 `<button type="button">`。两种模式均支持键盘激活与读屏，`aria-label` 含当前曲目名；无当前条目时按钮禁用、链接移除 `href` 并设 `aria-disabled="true"`。宿主无需在挂载后查询内部 class。
+- 播放队列或详情入口采用相邻槽位组合模式：宿主在自己的容器/相邻插槽中放置语义按钮或链接并自行绑定，再把同一个播放器 `player` 传给 `mountTransport`；不要在挂载后依赖生成的内部 DOM 选择器。
 - `Aether.media.mountList(root, player, options)`：通用媒体列表（搜索、分组、文件选择、当前项）；`variant: 'queue'` 为播放队列，标题、计数单位与文案可用选项覆盖。列表样式与通用 `.ae-list` 分开，组件自带磨砂卡片。
-- `Aether.media.mountTimedText(root, player, options)`：时间同步文本（LRC 时间标记）跟随、定位、纯文本与空状态，默认读取 `track.timedText`，可用 `textKey`、`heading` 与 `align`（`left` / `center` / `right`，默认 `left`，输出 `data-ae-align`）等覆盖。
 
-播放器、控制条、列表与时间同步文本都沿用当前主题、色卡、圆角、表面和透明档位，并遵循减少动效、减少透明度、高对比与强制颜色回退。媒体组件的完整组合示例、Track 数据结构与音乐流媒体示例路径见 [通用媒体组件与音乐流媒体示例](music.md)；发行包内的组件目录与最小用法见 [COMPONENTS.md](../platforms/web/COMPONENTS.md)。
+播放器、控制条、列表与时间同步文本都沿用当前主题、色卡、圆角、表面和透明档位，并遵循减少动效、减少透明度、高对比与强制颜色回退。媒体组件的完整组合示例与音乐流媒体示例见 [通用媒体组件与音乐流媒体示例](music.md)；发行包内的组件目录与最小用法见 [COMPONENTS.md](../platforms/web/COMPONENTS.md)。
+
+### Canonical examples 索引
+
+| 场景 | GitHub Pages | 源码 |
+| --- | --- | --- |
+| 服务监控：指标网格、图表与数据表 | <https://askaeth.github.io/AetherUI/examples/monitoring.html> | [monitoring.html](../showcase/examples/monitoring.html) |
+| 应用外壳：响应式工作台与表格 | <https://askaeth.github.io/AetherUI/examples/dashboard.html> | [dashboard.html](../showcase/examples/dashboard.html) |
+| 设置表单：字段、开关、选择与保存操作 | <https://askaeth.github.io/AetherUI/examples/settings.html> | [settings.html](../showcase/examples/settings.html) |
+| 媒体播放器组合：听音室、队列与时间同步文本 | <https://askaeth.github.io/AetherUI/examples/music-streaming/index.html> | [music-streaming/index.html](../showcase/examples/music-streaming/index.html) |
+| 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/examples/landing.html> | [landing.html](../showcase/examples/landing.html) |
+
+示例仅保留在源码仓库 `showcase/examples/`，不随发行包分发；页面均为响应式，可在桌面与窄屏视口查看。
 
 ## 状态与数据
 

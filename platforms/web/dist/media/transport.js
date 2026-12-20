@@ -104,8 +104,9 @@
     });
   }
 
-  function mountTransport(root, player, { compact = false } = {}) {
+  function mountTransport(root, player, { compact = false, onOpenTrack, trackHref } = {}) {
     const audio = player.audio;
+    const openAs = typeof trackHref === 'function' ? 'a' : typeof onOpenTrack === 'function' ? 'button' : '';
     const life = new AbortController();
     function listen(target, events, fn) {
       events.split(' ').forEach(type => target.addEventListener(type, fn, { signal: life.signal }));
@@ -131,8 +132,9 @@
     card.setAttribute('role', 'group');
     card.setAttribute('aria-label', compact ? '迷你播放器' : '媒体播放器');
     const deck = element('div', 'ae-transport-deck');
-    const cover = element('div', 'ae-transport-cover ae-radius-control');
-    cover.setAttribute('aria-hidden', 'true');
+    const cover = element(openAs || 'div', 'ae-transport-cover ae-radius-control' + (openAs ? ' ae-transport-open' : ''));
+    if (openAs === 'button') cover.type = 'button';
+    if (!openAs) cover.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < 5; i++) cover.append(element('span', 'ae-transport-prism'));
     const image = element('img', 'ae-transport-image');
     image.alt = '';
@@ -141,7 +143,8 @@
     listen(image, 'error', () => { image.hidden = true; });
     cover.append(image);
 
-    const info = element('div', 'ae-transport-info');
+    const info = element(openAs || 'div', 'ae-transport-info' + (openAs ? ' ae-transport-open' : ''));
+    if (openAs === 'button') info.type = 'button';
     const title = element('strong', 'ae-transport-title');
     const artist = element('span', 'ae-transport-artist');
     title.dir = artist.dir = 'auto';
@@ -178,11 +181,19 @@
       const volume = range('音量', 100, 1);
       pointerRange(volume);
       const percent = element('span', 'ae-transport-percent');
+      function changeVolume(value) {
+        if (typeof player.setVolume === 'function') player.setVolume(value);
+        else audio.volume = value;
+      }
+      function changeMuted(value) {
+        if (typeof player.setMuted === 'function') player.setMuted(value);
+        else audio.muted = value;
+      }
       const mute = button('volume', '静音', () => {
         if (audio.volume === 0) {
-          audio.volume = .5;
-          audio.muted = false;
-        } else audio.muted = !audio.muted;
+          changeVolume(.5);
+          changeMuted(false);
+        } else changeMuted(!audio.muted);
       });
       sound.dir = 'ltr';
       sound.append(mute, volume, percent);
@@ -197,8 +208,8 @@
         sound.classList.toggle('is-muted', silent);
       }
       listen(volume, 'input', () => {
-        audio.volume = volume.valueAsNumber / 100;
-        audio.muted = false;
+        changeVolume(volume.valueAsNumber / 100);
+        changeMuted(false);
         updateVolume();
       });
       listen(audio, 'volumechange', updateVolume);
@@ -207,6 +218,12 @@
 
     let track = null;
     let preview = false;
+    let coverSrc = '';
+    if (openAs === 'button') {
+      const open = () => { if (track) onOpenTrack(track); };
+      listen(cover, 'click', open);
+      listen(info, 'click', open);
+    }
     function updateTime() {
       const duration = audio.duration;
       const known = track && Number.isFinite(duration) && duration > 0;
@@ -266,14 +283,41 @@
       if (track !== player.current) {
         track = player.current;
         preview = false;
-        image.hidden = true;
-        if (track?.cover) image.src = track.cover;
-        else image.removeAttribute('src');
+        const nextCover = track?.cover || '';
+        if (nextCover !== coverSrc) {
+          coverSrc = nextCover;
+          image.hidden = true;
+          if (nextCover) image.src = nextCover;
+          else image.removeAttribute('src');
+        }
       }
-      const name = track?.title || (track ? '未命名条目' : '暂无条目');
+      const trackName = track ? (track.title || '未命名条目') : '';
+      const name = trackName || '暂无条目';
       const byline = track ? [track.artist, track.album].filter(Boolean).join(' · ') : '从媒体列表选择';
       if (title.textContent !== name) title.textContent = title.title = name;
       if (artist.textContent !== byline) artist.textContent = artist.title = byline;
+      if (openAs) {
+        const label = track ? `打开 ${trackName}` : '打开当前条目';
+        cover.setAttribute('aria-label', label);
+        info.setAttribute('aria-label', track && byline ? `${label}，${byline}` : label);
+        if (openAs === 'a') {
+          const href = track && trackHref(track);
+          const url = href === undefined || href === null || href === false ? '' : String(href);
+          for (const node of [cover, info]) {
+            if (url) {
+              node.setAttribute('href', url);
+              node.removeAttribute('aria-disabled');
+              node.removeAttribute('tabindex');
+            } else {
+              node.removeAttribute('href');
+              node.setAttribute('aria-disabled', 'true');
+              node.tabIndex = -1;
+            }
+          }
+        } else {
+          cover.disabled = info.disabled = !track;
+        }
+      }
       previous.disabled = toggle.disabled = next.disabled = !track;
       if (!compact) {
         shuffle.setAttribute('aria-pressed', String(player.shuffle));
