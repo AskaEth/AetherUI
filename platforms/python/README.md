@@ -30,10 +30,13 @@ platforms/python/
 │   ├── font.py            内置 5×7 位图字体（ASCII；非 ASCII 回退占位方框）与文本测量/绘制
 │   ├── components.py      Component 基类 + GlassCard / AetherButton / AetherBadge /
 │   │                      AetherSwitch / AetherLabel
+│   ├── controls.py        AetherCheckbox / AetherRadio + AetherRadioGroup / AetherSlider /
+│   │                      AetherProgress / AetherAlert / AetherTabs（含 AlertTone 与 token 派生尺寸）
 │   └── showcase.py        示例展示图导出入口（等效 Go cmd/showcase）
 └── tests/
     ├── test_tokens.py     tokens.json 对齐、表面解析、缓动、ContainerMode、SPDX 头与零第三方依赖检查
-    └── test_render.py     颜色工具、组件像素/状态/局部覆盖/回退、环境背景、PNG 编码器与 showcase 参数
+    ├── test_render.py     颜色工具、组件像素/状态/局部覆盖/回退、环境背景、PNG 编码器与 showcase 参数
+    └── test_controls.py   交互控件像素/布局/状态字段/局部覆盖/ContainerMode/reduced 回退/尺寸对齐
 ```
 
 ## 快速开始
@@ -42,9 +45,11 @@ platforms/python/
 
 ```python
 from aether_ui import (
-    AetherBadge, AetherButton, AetherLabel, AetherSwitch, BadgeTone,
-    ButtonVariant, Canvas, ColorRole, ContainerMode, GlassCard, Rect,
-    SurfaceMode, TypographyRole, default_theme, paint_ambient_background,
+    AetherAlert, AetherBadge, AetherButton, AetherCheckbox, AetherLabel,
+    AetherProgress, AetherRadio, AetherRadioGroup, AetherSlider, AetherSwitch,
+    AetherTabs, AlertTone, BadgeTone, ButtonVariant, Canvas, ColorRole,
+    ContainerMode, GlassCard, Rect, SurfaceMode, TypographyRole, default_theme,
+    paint_ambient_background,
 )
 
 theme = (
@@ -164,6 +169,18 @@ python3 -m aether_ui.showcase --dark --palette ice --fallback build/showcase-dar
 - `AetherSwitch`：`checked`、`knob_progress`（0..1）、`hovered`、`disabled`、`show_focus_ring`，轨道与滑块颜色随进度混合；`set_checked` / `toggle` / `set_knob_progress`；轨道 44×24、滑块 18×18；`knob_radius` 走 default 5 / subtle 3 / none 0。
 - `AetherLabel`：按 `TypographyRole` 与语义色角色绘制文本，`bold` 可加粗；`new_label(theme, text)` / `new_label_with_role(theme, text, role, color_role)` 提供便捷构造。
 
+### 交互控件（`controls.py`）
+
+以下控件对齐 Go 参考实现（`platforms/go/controls.go`），全部内嵌 `Component`，状态字段由宿主驱动，辅助方法只做确定性状态切换，不包含事件循环或动画计时器。
+
+- `AetherCheckbox`：可选标签、20px 方框、8px 标签间距；字段 `label` / `checked` / `indeterminate` / `check_progress`（0..1）/ `hovered` / `pressed` / `disabled` / `show_focus_ring`；方法 `set_checked` / `check` / `uncheck` / `set_indeterminate` / `toggle` / `set_check_progress` / `press` / `release`；`AetherCheck` / `NewCheckbox` / `NewCheck` 别名。勾选勾线与不确定横杠用抗锯齿胶囊线绘制，轨道→主色混合并随进度过渡。
+- `AetherRadio` + `AetherRadioGroup`：20px 圆形控件（default/subtle 为圆，`RadiusMode.NONE` 退化为方角）与 8px 内点；字段 `label` / `selected` / `selection_progress` / `hovered` / `pressed` / `disabled` / `show_focus_ring`；方法 `set_selected` / `select` / `set_selection_progress` / `press` / `release`。`AetherRadioGroup` 通过 `add` / `select` / `selected` 强制互斥，选中一个时同组其余控件 `selected=False` 且 `selection_progress=0`。
+- `AetherSlider`：6px 轨道 + 14×18 滑块（按下 1.1 倍缩放，`reduced_motion` 下保持 1）；字段 `min` / `max` / `step` / `value` / `displayed_fraction` / `thumb_scale` / `hovered` / `pressed` / `disabled` / `show_focus_ring`；方法 `set_range` / `set_step` / `set_value` / `set_value_immediate` / `set_displayed_fraction` / `fraction` / `fraction_of` / `clamp_snap` / `adjust` / `increment` / `decrement` / `page_step` / `page_up` / `page_down` / `home` / `end` / `press` / `release`。默认宽度 240（`SPACING[6] * 5`），高度为 `density.control_height + 2 * CONTROL_CHROME`。
+- `AetherProgress`：8px 轨道与主色进度填充；字段 `value` / `displayed_value`（均钳制 0..1）/ `disabled`；方法 `set_value` / `set_value_immediate` / `set_displayed_value` / `fraction`；默认尺寸 240 × 24。
+- `AetherAlert`：`AlertTone.INFO` / `SUCCESS` / `WARNING` / `DANGER`，可选粗体 `title`、`text` 支持 `\n` 多行、状态圆点（8px）、最小高度 48；仅显示首行标题（`trim_text`），消息逐行绘制；无边框/内阴影。
+- `AetherTabs`：字段 `labels` / `selected_index` / `selection_progress` / `hover_index`（`hover` 属性别名）/ `pressed_index`（`pressed` 属性别名）/ `disabled` / `show_focus_ring`；方法 `add_tab`（返回索引，首个标签自动选中）/ `tab_count` / `tab_label` / `selected_label` / `set_selected_index` / `set_selected_index_immediate` / `set_selection_progress` / `move_selection`（循环切换）/ `select_first` / `select_last` / `tab_width` / `tab_widths` / `tab_rect` / `tab_index_at(x, y)`（局部坐标命中测试）。选中页签以 0.94→1 缩放、18×3 主色下划线（scaleX 0.35→1）和 muted→text 文本色过渡。**标签栏外壳（阴影/填充/洗色/高光）遵循 `ContainerMode`，默认 OFF 不绘制；页签自身表面始终绘制**；局部 `set_container_mode_override` 优先于主题。
+- 共享尺寸均从 token 派生并在常量处注明来源：`CHECKBOX_*`、`RADIO_*`、`SLIDER_*`、`PROGRESS_*`、`ALERT_*`、`TABS_*`（间距取 `SPACING[0/1/2/3/6]`，控高取 `density.control_height`）。
+
 所有组件均内嵌 `Component`，`set_surface_mode_override` / `set_transparency_override` / `set_radius_mode_override` / `set_container_mode_override` 局部覆盖优先于主题，置 `None` 恢复跟随；复用同一 painter / font / Palette / Density / Motion 值，不绘制实线边框与内阴影。
 
 ## 绘制核心说明
@@ -178,6 +195,7 @@ python3 -m aether_ui.showcase --dark --palette ice --fallback build/showcase-dar
 
 - **无事件循环与动画计时器**：Python 包是即时绘制库，不包含鼠标/键盘事件分发、焦点遍历或计时器。`AetherButton.press_scale`、`AetherSwitch.knob_progress` 等均为可写状态；宿主可结合 `ease` / `release_ease` / `MOTION_*` 与 `reduced_motion` 自行驱动过渡。`press()` / `release()` / `set_checked()` / `toggle()` / `set_knob_progress()` 只做确定性的状态切换。
 - **位图字体**：内置 5×7 字体仅覆盖 ASCII（小写映射为大写），非 ASCII 渲染为占位方框；文本宽度以 `measure_text` 为准，普通控件未实现自动换行；位图字体没有真正的等宽下伸部/词法着色。
-- **核心组件子集**：本包按核心路线实现 tokens/主题/色卡/表面解析/ContainerMode/缓动/绘制核心与五个基础组件（`GlassCard` / `AetherButton` / `AetherBadge` / `AetherSwitch` / `AetherLabel`）；Go 包中的表格、代码卡片、图表、抽屉、路径编辑器、骨架与加载指示器等扩展组件不在本包范围内。
+- **组件子集**：本包实现 tokens/主题/色卡/表面解析/ContainerMode/缓动/绘制核心、五个基础组件（`GlassCard` / `AetherButton` / `AetherBadge` / `AetherSwitch` / `AetherLabel`）与六个交互控件（`AetherCheckbox` / `AetherRadio` + `AetherRadioGroup` / `AetherSlider` / `AetherProgress` / `AetherAlert` / `AetherTabs`）；Go 包中的文本输入、下拉选择、对话框、Toast、表格、代码卡片、图表、抽屉、路径编辑器、骨架与加载指示器等扩展组件不在本包范围内。
+- **交互状态由宿主驱动**：新增控件提供确定性状态辅助（`toggle` / `move_selection` / `increment` / `set_value` 等），但不含鼠标/键盘事件分发、焦点遍历、拖拽或计时器；`check_progress` / `selection_progress` / `displayed_fraction` / `displayed_value` / `thumb_scale` 需宿主按 `ease` / `MOTION_*` / `reduced_motion` 驱动。`AetherTabs.tab_index_at` 使用控件局部坐标，命中测试不包含滚动。
 - **无真实模糊与背景采样**：半透明档仅在宿主开启 `with_backdrop_blur_available(True)` 时近似静态透出；不是真实高斯模糊，也不保证与 Web / JVM / Go 逐像素一致。
 - **只读即时绘制**：`Canvas` 不提供撤销、图层树、文本选择、滚动或命中测试；复杂布局与交互事件由宿主自行维护并调用组件绘制。
