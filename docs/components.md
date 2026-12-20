@@ -10,17 +10,18 @@
 
 | 组件族 | Web v0.1.2_b | JVM / Java Swing 0.1.0 | Go 0.1.0 |
 | --- | --- | --- | --- |
-| 卡片/面板 | `.ae-card` 等 | `GlassCard`（染色、浮起、嵌套层） | `GlassCard`（染色、浮起、嵌套层） |
+| 卡片/面板 | `.ae-card` 等 | `GlassCard`（染色、浮起、嵌套层；`ContainerMode`） | `GlassCard`（染色、浮起、嵌套层；`ContainerMode`） |
+| 容器表面开关 | `data-ae-container="on\|off"`（默认 `off`）、局部覆盖、不向普通子元素继承 | `ContainerMode.ON` / `OFF`（默认 `OFF`），主题级 `withContainerMode` 与组件级 `setContainerModeOverride` 局部覆盖 | `ContainerOn` / `ContainerOff`（默认 `ContainerOff`），`Theme.WithContainerMode` 与组件级 `SetContainerModeOverride` 局部覆盖 |
 | 操作 | 按钮、链接按钮、图标按钮 | `AetherButton`（主/次/危险，鼠标/键盘/焦点/禁用） | `AetherButton`（主/次/危险，状态属性与 `Press`/`Release`） |
-| 状态与信息 | 徽标、提示条、进度、Toast | `AetherBadge`、`AetherAlert`、`AetherProgress`、`AetherToast`（含队列） | `AetherBadge`、`AetherAlert`、`AetherProgress`（无 Toast） |
+| 状态与信息 | 徽标、提示条、进度、Toast | `AetherBadge`、`AetherAlert`、`AetherProgress`、`AetherToast`（四档语义、过渡与 3 条队列，浮层保持自身表面） | `AetherBadge`、`AetherAlert`、`AetherProgress`、`AetherToast`（四档语义、过渡与定时进度状态，宿主驱动） |
 | 文本标签 | 排版与文本类 | `AetherLabel` | `AetherLabel` |
-| 输入与选择 | 输入框、文本域、选择器、开关、复选框、单选、滑块 | `AetherSwitch`、`AetherTextField`、`AetherTextArea`、`AetherSelect`、`AetherCheckbox`、`AetherRadio` / `AetherRadioGroup`、`AetherSlider` | `AetherSwitch`、`AetherCheckbox` / `AetherCheck`、`AetherRadio` / `AetherRadioGroup`、`AetherSlider`（文本输入与选择器未实现） |
-| 结构 | 标签页、对话框/抽屉、列表、表格、菜单、布局外壳 | `AetherTabs`（可选内容面板）、`AetherDialog`（宿主叠层组件） | `AetherTabs`（仅标签栏，不内嵌内容面板） |
+| 输入与选择 | 输入框、文本域、选择器、开关、复选框、单选、滑块 | `AetherSwitch`、`AetherTextField`、`AetherTextArea`、`AetherSelect`（下拉列表浮层）、`AetherCheckbox`、`AetherRadio` / `AetherRadioGroup`、`AetherSlider` | `AetherSwitch`、`AetherTextField`、`AetherTextArea`、`AetherSelect`（闭合框 + 宿主定位的 `DrawMenu` 浮层）、`AetherCheckbox` / `AetherCheck`、`AetherRadio` / `AetherRadioGroup`、`AetherSlider` |
+| 结构 | 标签页、对话框/抽屉、列表、表格、菜单、布局外壳 | `AetherTabs`（`ContainerMode` 标签栏、可选内容面板）、`AetherDialog`（宿主叠层组件，浮层保持自身表面）、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳（`ContainerMode`） | `AetherTabs`（`ContainerMode` 标签栏，仅标签栏，不内嵌内容面板）、`AetherDialog`（即时绘制浮层） |
 | 展示 | 图表、代码卡片、通用媒体组件 | 未实现 | 未实现 |
 | Spatial 2D / 折射 | 可选展示与实验 | 未实现 | 未实现 |
 
-- **JVM / Java Swing 0.1.0**：Java 17 + Swing 零外部依赖；支持鼠标/键盘、焦点环、禁用与过渡，headless `BufferedImage` 验证 1471 项。已知差异：无真实背景模糊（仅静态近似）、字体映射 `SansSerif` 且未实现系统字号缩放、无障碍/系统偏好需宿主设置、`AetherDialog` 不是原生 `JDialog`、`AetherToast` 需宿主定位、未提供 Maven/Gradle 或 JAR 打包；独立菜单、表格、图表、代码卡片与 Spatial 2D 尚未实现。详见 [platforms/jvm/README.md](../platforms/jvm/README.md)。
-- **Go 0.1.0**：Go 1.27 仅标准库的即时绘制库，不是完整交互运行时；`CheckProgress`、`SelectionProgress`、`DisplayedFraction`、`DisplayedValue`、`ThumbScale` 等过渡状态由宿主驱动，无事件循环与动画计时器；内置 5×7 位图字体仅覆盖 ASCII（非 ASCII 显示占位方框，未实现自动换行）；无真实背景模糊与背景采样；未实现文本输入/文本域、选择器、对话框、轻提示、菜单、表格、图表、代码卡片与 Spatial 2D。验证为 `go vet ./...` 与 `go test ./...`，详见 [platforms/go/README.md](../platforms/go/README.md)。
+- **JVM / Java Swing 0.1.0**：Java 17 + Swing 零外部依赖；支持鼠标/键盘、焦点环、禁用与过渡，`ContainerMode` 容器表面开关与顶栏/底栏/侧栏布局外壳，headless `BufferedImage` 验证 1562 项。已知差异：无真实背景模糊（仅静态近似）、字体映射 `SansSerif` 且未实现系统字号缩放、无障碍/系统偏好需宿主设置、布局外壳不内置 `sticky/fixed` 定位或 720px 断点自动堆叠、`AetherDialog` 不是原生 `JDialog`、`AetherSelect` 下拉在真实窗口使用 `JPopupMenu`、`AetherToast` 需宿主定位、未提供 Maven/Gradle 或 JAR 打包；独立菜单、表格、图表、代码卡片与 Spatial 2D 尚未实现。详见 [platforms/jvm/README.md](../platforms/jvm/README.md)。
+- **Go 0.1.0**：Go 1.27 仅标准库的即时绘制库，不是完整交互运行时；`CheckProgress`、`SelectionProgress`、`DisplayedFraction`、`DisplayedValue`、`ThumbScale`、`OpenProgress`、`Progress`、`TimerProgress` 等过渡状态由宿主驱动，无事件循环与动画计时器；`ContainerMode` 默认 `ContainerOff`，只控制容器外壳绘制；输入框/文本域为绘制层（不含原生输入、光标、选区、IME 与滚动），选择器展开列表需宿主调用 `DrawMenu` 定位，对话框为即时绘制浮层（无模态焦点陷阱），Toast 定时由宿主驱动；内置 5×7 位图字体仅覆盖 ASCII（非 ASCII 显示占位方框，未实现自动换行）；无真实背景模糊与背景采样；未实现顶栏/底栏/侧栏布局外壳、菜单、表格、图表、代码卡片与 Spatial 2D。验证为 `go vet ./...` 与 `go test ./...`（`tokens_test.go` 校验 tokens/表面/容器开关与控件尺寸，`render_test.go` 断言渲染、控件状态、容器模式与输入/浮层控件），详见 [platforms/go/README.md](../platforms/go/README.md)。
 - 各端未实现范围与平台特有差异以对应平台 README 为准；共享语义和降级原则见[跨平台设计基础](cross-platform-design-foundation.md)。
 
 ## 依赖与初始化
@@ -116,7 +117,9 @@
 
 ## 容器表面开关
 
-容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-container` 控制，默认 `off`。关闭时下列容器不再绘制外壳表面：`.ae-card`、`.ae-content-panel`、`.ae-topbar`、`.ae-bottombar`、`.ae-sidebar`、`.ae-stat`、`.ae-list`、`.ae-path-editor`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary`、`.ae-table` 与 `.ae-tabs [role="tablist"]`；其中 `.ae-table` 的表头与行填充同时透明，空间版 `.ae-spatial-panel.ae-card` 的背景伪元素也透明。按钮、输入框、选择框、开关、滑块、徽标、提示条等控件，以及 `.ae-menu`、`.ae-dialog`、`.ae-toast` 浮层保持自身表面，不受开关影响。
+容器型组件自带的背景、渐变、背景模糊与阴影由容器表面开关控制，三端共享同一语义：**默认关闭**；全局/主题设置可被单组件局部覆盖，局部覆盖优先，清除后恢复跟随；只作用于命中容器型组件自身，**不向普通子元素继承**；关闭只移除容器外壳，不改变表面模式、透明度、圆角、色卡规则、无障碍实色回退与内部状态/布局；按钮、输入、选择、开关、滑块、徽标、提示条等控件，以及菜单、对话框、Toast 浮层保持自身表面。三端映射为 Web `data-ae-container="on|off"`（默认 `off`）、JVM `ContainerMode.ON / OFF`（默认 `OFF`）、Go `ContainerOn / ContainerOff`（默认 `ContainerOff`）。各端容器范围：Web 见下段；JVM 为 `GlassCard`、`AetherTabs` 标签栏与 `AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳；Go 为 `GlassCard` 与 `AetherTabs` 标签栏。
+
+Web 容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-container` 控制，默认 `off`。关闭时下列容器不再绘制外壳表面：`.ae-card`、`.ae-content-panel`、`.ae-topbar`、`.ae-bottombar`、`.ae-sidebar`、`.ae-stat`、`.ae-list`、`.ae-path-editor`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary`、`.ae-table` 与 `.ae-tabs [role="tablist"]`；其中 `.ae-table` 的表头与行填充同时透明，空间版 `.ae-spatial-panel.ae-card` 的背景伪元素也透明。按钮、输入框、选择框、开关、滑块、徽标、提示条等控件，以及 `.ae-menu`、`.ae-dialog`、`.ae-toast` 浮层保持自身表面，不受开关影响。
 
 在 `<html>` 上设置 `data-ae-container="on"` 可全局启用；单元素上的 `data-ae-container="on"` / `off` 局部覆盖根级设置。该属性只作用于命中容器类或角色的元素自身，不从普通祖先继承：结构卡片可局部 `on`，其内部列表、表格、标签栏等仍保持默认 `off`。容器开关只决定是否绘制容器外壳；开启后，局部或全局的 `data-ae-surface`（材质与背景模糊）、`data-ae-transparency`（透明度档与实色回退）、`data-ae-radius`（圆角）与色卡继续生效，减少透明度、高对比与强制颜色回退也不变。由脚本生成的 `.ae-card`（图表卡片、代码卡片、媒体组件卡片）同样按根级开关决定；需要全局显示时启用根级 `on`，静态结构卡片则可在元素上局部开启。脚本生成的 Transport 卡片还支持通过 `mountTransport(..., { surface: 'none' })` 在根级开启时单独关闭自身容器表面（等价于在生成的根节点局部设置 `data-ae-container="off"`），不影响外层 `.ae-bottombar` 等宿主容器或内部控件、进度轨道与焦点样式。
 

@@ -78,7 +78,7 @@ tools/
 
 Web 首版坚持无需 Node、构建步骤、CDN 或服务器的静态分发；npm 包 `@askaeth/aether-ui` 只分发同一份静态文件，运行时不依赖 Node。`platforms/web/dist/` 组件库独立于 `showcase/` 展示和示例；展示页用于验证组件组合并支撑 GitHub Pages，不作为第二套 Web 库，也不进入发行包。
 
-JVM 包（`platforms/jvm/`，Java 17 + Swing，包名 `aether.ui`）与 Go 包（`platforms/go/`，Go 1.27 仅标准库，模块 `github.com/AskaEth/AetherUI/platforms/go`、包名 `aetherui`）都独立实现共享语义，不导入 Web 运行时；两者当前版本均为 `0.1.0`，对应 `language/v0.1.0`。JVM 覆盖 token、表面合成与卡片/按钮/徽标/开关/标签、输入框/文本域/选择器、复选框/单选/滑块/进度条/提示条/标签页、模态对话框叠层与轻提示队列，headless 验证 1471 项。Go 提供 token/色卡/主题、表面解析、基于 `image/draw` 的绘制核心与基础/交互控件，经 `go vet ./...` 与 `go test ./...` 验证，并可通过 `cmd/showcase` 导出 PNG；已知限制见各自 README。`tools/token-check/` 以 Python 3 标准库只读核对三端关键令牌与色值，当前 1247 项全部通过。
+JVM 包（`platforms/jvm/`，Java 17 + Swing，包名 `aether.ui`）与 Go 包（`platforms/go/`，Go 1.27 仅标准库，模块 `github.com/AskaEth/AetherUI/platforms/go`、包名 `aetherui`）都独立实现共享语义，不导入 Web 运行时；两者当前版本均为 `0.1.0`，对应 `language/v0.1.0`。JVM 覆盖 token、表面合成与容器表面开关 `ContainerMode`、顶栏/底栏/侧栏布局外壳（`AetherTopbar` / `AetherBottombar` / `AetherSidebar`）、卡片/按钮/徽标/开关/标签、输入框/文本域/选择器、复选框/单选/滑块/进度条/提示条/标签页、模态对话框叠层与轻提示队列，headless 验证 1562 项。Go 提供 token/色卡/主题、表面解析、`ContainerMode` 容器表面开关、基于 `image/draw` 的绘制核心与基础/交互控件，并新增文本输入框/文本域/选择器/对话框/轻提示，经 `go vet ./...` 与 `go test ./...` 验证，并可通过 `cmd/showcase` 导出 PNG；已知限制见各自 README。`tools/token-check/` 以 Python 3 标准库只读核对三端关键令牌与色值，当前 1247 项全部通过。
 
 ## 4. 平台无关语义契约
 
@@ -105,8 +105,25 @@ JVM 包（`platforms/jvm/`，Java 17 + Swing，包名 `aether.ui`）与 Go 包�
 5. **减少透明度 `reduced`**：系统/应用级无障碍回退，优先于普通表面与透明度选择，使用实色底并关闭背景模糊。
 6. **折射强度**：可选的屏幕空间/三维效果，不属于 surface 或 transparency。H5 玻璃方砖原语及其 `none/subtle/medium/strong` 仍属探索方向，不能宣称已是跨端通用实现。
 7. **密度、圆角、空间姿态**：控制布局紧凑度、形状和可选空间表现，各自遵循全局继承与局部覆盖规则。
+8. **容器表面开关**：控制容器型组件是否绘制外壳（背景、渐变、背景模糊与阴影）。默认关闭；全局设置可被单组件局部覆盖，局部覆盖优先；不向普通子元素继承；控件与菜单、对话框、Toast 浮层保持自身表面。它不改变表面材质、透明度、圆角或色卡取值与回退。
 
 显式局部设置优先于对应全局视觉设置；无障碍系统回退优先于两者。一个轴的值变化不应意外改变其他轴，例如折射强度不能改变文字色或透明度档位。
+
+### 4.3 容器表面开关共享语义与三端映射
+
+容器表面开关在各端表达同一条规则：
+
+- **默认关闭**：未显式开启时，容器型组件不绘制背景、渐变、背景模糊与阴影，但保留布局、尺寸、内边距、圆角变量、内部状态与子组件。
+- **覆盖优先级**：单组件局部设置（`on` / `off` 或对应枚举）优先于全局/主题设置；清除局部设置后恢复跟随全局。容器开关不参与表面解析，也不改变表面模式、透明档、圆角与色卡规则或无障碍实色回退。
+- **不继承**：开关只作用于命中容器型组件或角色的元素自身，不向普通子元素继承；在全局开启时，内部容器仍保持默认关闭，除非自身显式开启。
+- **作用范围**：仅容器型组件读取该轴。各端已实现的容器范围以对应平台 README 为准：Web 包括卡片、内容面板、顶栏、底栏、侧栏、统计卡、列表、路径编辑器、空状态、详情头图、摘要、表格与标签栏；JVM 包括 `GlassCard`、`AetherTabs` 标签栏与 `AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳；Go 包括 `GlassCard` 与 `AetherTabs` 标签栏。
+- **例外**：按钮、输入框、文本域、选择器、开关、复选框、单选、滑块、进度条、徽标、提示条等控件，以及菜单/下拉列表、对话框、Toast 浮层保持自身表面，不受容器开关全局设置或局部覆盖影响。
+
+| 端 | 原生映射 | 默认 | 全局 / 局部覆盖 |
+| --- | --- | --- | --- |
+| Web | `data-ae-container="on"` / `"off"` | `off` | `<html data-ae-container="on">` 全局；单元素 `data-ae-container="on\|off"` 局部覆盖，只作用于自身 |
+| JVM / Java Swing | `ContainerMode.ON` / `ContainerMode.OFF`（键 `on` / `off`） | `OFF` | `AetherTheme.withContainerMode(...)` 全局；组件 `setContainerModeOverride(...)` 局部覆盖，传 `null` 恢复跟随 |
+| Go | `ContainerOn` / `ContainerOff`（键 `on` / `off`） | `ContainerOff` | `Theme.WithContainerMode(...)` 全局；组件 `SetContainerModeOverride(&mode)` 局部覆盖，传 `nil` 恢复跟随 |
 
 ## 5. 组件模型与行为一致性
 
@@ -183,8 +200,8 @@ Surface 只控制填充/背景滤镜等表面处理，不控制业务状态、�
 
 - **已交付平台与工具**：
   - **Web v0.1.2_b**：Web 组件库与离线画廊；多主题/色卡、三档 transparency、四档 surface、radius、状态动效、图表、CodeCard、音乐示例等具体实现以各自文档/代码为准；npm 包 `@askaeth/aether-ui@0.1.2_b` 与静态发行包是同一 Web 平台的两种分发通道，共用 `platforms/web/dist/` 运行时且版本同步，见 [platforms/web/README.md](../platforms/web/README.md)。
-  - **JVM / Java Swing 包 v0.1.0**：位于 [platforms/jvm/](../platforms/jvm/README.md)，Java 17 + Swing，零外部依赖，包名 `aether.ui`，对应 `language/v0.1.0` 与本包版本 `0.1.0`。覆盖 token 映射、表面合成与卡片/面板、按钮、徽标、开关、标签、单行输入框、多行文本域、下拉选择器、复选框、单选（含互斥组）、滑块、进度条、提示条、标签页、模态对话框叠层与轻提示（含 3 条队列），通过 headless `BufferedImage` 渲染验证（1471 项）。已知差异：无真实背景模糊/采样（仅 `withBackdropBlurAvailable(true)` 静态近似）、字体映射到 `SansSerif` 且未实现系统字号缩放、无障碍/系统偏好需宿主设置且未做完整读屏遍历、`AetherDialog` 为组件叠层而非原生 `JDialog`、`AetherToast` 无全局定位容器、未提供 Maven/Gradle 或 JAR 打包，独立菜单、表格、图表、代码卡片与 Spatial 2D 尚未实现；详见 [platforms/jvm/README.md](../platforms/jvm/README.md)。
-  - **Go 标准库零依赖包 v0.1.0**：位于 [platforms/go/](../platforms/go/README.md)，Go 1.27 + 仅标准库，模块 `github.com/AskaEth/AetherUI/platforms/go`、包名 `aetherui`，对应 `language/v0.1.0` 与本包版本 `0.1.0`。包含共享 token/色卡/主题与 `ResolveSurface` 表面解析（表面四档 × 透明档 × 无障碍回退、局部覆盖）、基于 `image/draw` 的玻璃绘制核心（圆角 SDF 蒙版、单向柔影、115° 洗色、左上高光、焦点环与环境背景）、内置 5×7 位图字体，以及 `GlassCard`、`AetherButton`、`AetherBadge`、`AetherSwitch`、`AetherLabel`、`AetherCheckbox`/`AetherCheck`、`AetherRadio`/`AetherRadioGroup`、`AetherSlider`、`AetherProgress`、`AetherAlert`、`AetherTabs` 控件集合。验证方式为 `go vet ./...` 与 `go test ./...`：`tokens_test.go` 直接读取 `foundations/tokens.json` 校验 260 个色卡色值、双主题、阴影、表面、透明、圆角、密度、排版与动效，`render_test.go` 做颜色、渲染像素与控件状态断言；另可运行 `cmd/showcase` 导出展示 PNG。`tools/token-check` 校验 Go 450 项。已知限制：无事件循环与动画计时器，过渡进度均为宿主可写状态；无文本输入框、文本域、选择器、对话框、轻提示、菜单、表格、图表、代码卡片与 Spatial 2D；`AetherTabs` 不内嵌内容面板；`AetherAlert` 为静态提示条；位图字体仅覆盖 ASCII（非 ASCII 显示占位方框，未实现自动换行）；无真实背景模糊与背景采样，半透明仅在宿主开启 `WithBackdropBlurAvailable(true)` 时静态近似；详见 [platforms/go/README.md](../platforms/go/README.md)。
+  - **JVM / Java Swing 包 v0.1.0**：位于 [platforms/jvm/](../platforms/jvm/README.md)，Java 17 + Swing，零外部依赖，包名 `aether.ui`，对应 `language/v0.1.0` 与本包版本 `0.1.0`。覆盖 token 映射、表面合成与容器表面开关 `ContainerMode`、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳、卡片/面板、按钮、徽标、开关、标签、单行输入框、多行文本域、下拉选择器、复选框、单选（含互斥组）、滑块、进度条、提示条、标签页、模态对话框叠层与轻提示（含 3 条队列），通过 headless `BufferedImage` 渲染验证（1562 项）。已知差异：无真实背景模糊/采样（仅 `withBackdropBlurAvailable(true)` 静态近似）、字体映射到 `SansSerif` 且未实现系统字号缩放、无障碍/系统偏好需宿主设置且未做完整读屏遍历、布局外壳不内置 `sticky/fixed` 定位或 720px 断点自动堆叠、`AetherDialog` 为组件叠层而非原生 `JDialog`、`AetherToast` 无全局定位容器、未提供 Maven/Gradle 或 JAR 打包，独立菜单、表格、图表、代码卡片与 Spatial 2D 尚未实现；详见 [platforms/jvm/README.md](../platforms/jvm/README.md)。
+  - **Go 标准库零依赖包 v0.1.0**：位于 [platforms/go/](../platforms/go/README.md)，Go 1.27 + 仅标准库，模块 `github.com/AskaEth/AetherUI/platforms/go`、包名 `aetherui`，对应 `language/v0.1.0` 与本包版本 `0.1.0`。包含共享 token/色卡/主题与 `ResolveSurface` 表面解析（表面四档 × 透明档 × 无障碍回退、局部覆盖）、容器表面开关 `ContainerMode`（`ContainerOn` / `ContainerOff`，默认 `ContainerOff`，`ResolveContainerMode` 解析局部覆盖 > 主题 > 默认）、基于 `image/draw` 的玻璃绘制核心（圆角 SDF 蒙版、单向柔影、115° 洗色、左上高光、焦点环与环境背景）、内置 5×7 位图字体，以及 `GlassCard`、`AetherButton`、`AetherBadge`、`AetherSwitch`、`AetherLabel`、`AetherCheckbox`/`AetherCheck`、`AetherRadio`/`AetherRadioGroup`、`AetherSlider`、`AetherProgress`、`AetherAlert`、`AetherTabs`、`AetherTextField`、`AetherTextArea`、`AetherSelect`、`AetherDialog`、`AetherToast` 控件集合。验证方式为 `go vet ./...` 与 `go test ./...`：`tokens_test.go` 直接读取 `foundations/tokens.json` 校验 260 个色卡色值、双主题、阴影、表面、透明、圆角、密度、排版与动效，以及 `ContainerMode` 键值/优先级与控件尺寸；`render_test.go` 做颜色、渲染像素、控件状态、容器模式与局部覆盖断言，并覆盖输入框、文本域、选择器、对话框与轻提示渲染；另可运行 `cmd/showcase` 导出展示 PNG。`tools/token-check` 校验 Go 450 项。已知限制：无事件循环与动画计时器，过渡进度均为宿主可写状态；输入控件为绘制层（不含原生输入、光标、选区、IME 与滚动），选择器展开列表需宿主调用 `DrawMenu` 定位，对话框为即时绘制浮层（无模态焦点陷阱），Toast 定时由宿主驱动；未实现顶栏/底栏/侧栏布局外壳、菜单、表格、图表、代码卡片与 Spatial 2D；`AetherTabs` 不内嵌内容面板；`AetherAlert` 为静态提示条；位图字体仅覆盖 ASCII（非 ASCII 显示占位方框，未实现自动换行）；无真实背景模糊与背景采样，半透明仅在宿主开启 `WithBackdropBlurAvailable(true)` 时静态近似；详见 [platforms/go/README.md](../platforms/go/README.md)。
   - **token-check 工具 v0.1.0**：位于 [tools/token-check/](../tools/token-check/README.md)，仅 Python 3 标准库、只读、无网络、不在仓库生成临时文件。读取 `foundations/tokens.json` 校验 Web（`aether-tokens.css` / `aether-palettes.css`，474 项）、JVM（`Tokens.java` / `PaletteValues.java`，323 项）与 Go（`tokens.go` / `palette_data.go`，450 项），共 1247 项全部通过（退出码 0）；动态发现 `platforms/` 子目录，缺少校验器的平台跳过并报告。
   - **Aether Studio 只读版**：位于 [studio/](../studio/README.md)，纯静态 `file://` 查看器，提供概览、令牌、平台映射、差异与边界四个视图；当前只读，不提供编辑、导出、token 转换或平台预览，也不成为任何平台运行时依赖。其平台映射视图目前仅展示 Web 已实现映射与 Apple/Android/Windows/Flutter 规划方向，JVM 与 Go 尚未纳入 Studio。
 - **规划中的平台库**：Apple/SwiftUI、Android/Compose、Windows/WinUI、Flutter/Dart 仍规划中，未开发、未发布；文中的映射表是设计方向示例。
