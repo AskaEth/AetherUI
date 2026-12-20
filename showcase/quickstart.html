@@ -93,6 +93,10 @@
           title: 'limit.js', language: 'js', meta: '本地示例',
           code: 'const limit = 80;\nconsole.log(limit);', wrap: true
         });
+        Aether.codeCard(document.getElementById('entry-code'), {
+          title: 'module-entry.html', language: 'html',
+          meta: '等待 DOMContentLoaded 与 Aether.ready', wrap: true
+        });
         let bars = false;
         document.getElementById('chart-mode').addEventListener('click', event => {
           bars = !bars;
@@ -102,9 +106,24 @@
       });
     </script>
     <p>图表可用 <code>pulse.update({type: 'bar'})</code> 切换；换数据时传入等长的 <code>labels</code> 和 <code>series</code>，<code>null</code> 表示缺测。代码卡片优先复制原文，剪贴板不可用时会选中只读文本框，可按 Ctrl+C、⌘C 或使用系统菜单。</p>
+    <h2 id="entry">05　脚本加载顺序与 module 入口</h2>
+    <p>经典脚本请按 <code>aether.js</code> → <code>media/player.js</code> → 各媒体视图脚本的顺序声明并加 <code>defer</code>，它们会按声明顺序在 <code>DOMContentLoaded</code> 之前执行完。原生 <code>&lt;script type="module"&gt;</code> 同样延迟执行，但不要假设它一定早于或晚于经典 <code>defer</code> 脚本：在 module 入口中先等待 <code>DOMContentLoaded</code>，再 <code>await Aether.ready</code>，之后才调用 <code>Aether.media.*</code>。</p>
+    <div class="ae-card" id="entry-code"><pre>&lt;script src="./aether.js" defer&gt;&lt;/script&gt;
+&lt;script src="./media/player.js" defer&gt;&lt;/script&gt;
+&lt;script src="./media/transport.js" defer&gt;&lt;/script&gt;
+&lt;script type="module"&gt;
+  if (document.readyState === 'loading') {
+    await new Promise(resolve =&gt; document.addEventListener('DOMContentLoaded', resolve, { once: true }));
+  }
+  const Aether = await window.Aether.ready;
+  const player = Aether.media.createPlayer(document.getElementById('audio'));
+  Aether.media.mountTransport(document.getElementById('deck'), player);
+&lt;/script&gt;</pre></div>
+    <p id="ready-status" role="status"></p>
     <h2>常见问题</h2>
     <p><strong>样式缺失：</strong>检查文件名和相对路径，确认保存的是 .html 文件。只加载变量表时还需改用完整样式表。</p>
     <p><strong>点击没有消息：</strong>检查同目录的 aether.js 和脚本标签的 defer 属性。消息只做界面反馈，保存数据的操作由页面实现。</p>
+    <p><strong>module 中 Aether 或 Aether.media 尚未定义：</strong>先等待 DOMContentLoaded，再 <code>await Aether.ready</code>，见上方「脚本加载顺序与 module 入口」示例。</p>
     <p><strong>动态标签页或下拉菜单没有键盘操作：</strong>脚本在文档就绪时初始化一次。请提前写好这些结构，或自行绑定动态节点的行为。</p>
     <p>完整组件目录与 API 见 <a href="../platforms/web/COMPONENTS.md">COMPONENTS.md</a>，组件行为与无障碍说明见 <a href="../docs/components.md">组件说明</a>。</p>
   </main>
@@ -130,6 +149,14 @@
     document.getElementById('surface').addEventListener('change', event => {
       document.documentElement.dataset.aeSurface = event.target.value;
     });
+  </script>
+  <script type="module">
+    if (document.readyState === 'loading') {
+      await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
+    }
+    await window.Aether.ready;
+    document.getElementById('ready-status').textContent =
+      '本页的 module 入口已等待 DOMContentLoaded 与 Aether.ready（经典 defer 脚本已执行完毕）。';
   </script>
 </body>
 </html>

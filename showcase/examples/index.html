@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>示例索引 · Aether UI</title>
+  <link rel="icon" href="../gallery/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../gallery/atmosphere.css">
+  <link rel="stylesheet" href="flow.css">
+  <link rel="stylesheet" href="canonical.css">
+  <script src="../../platforms/web/dist/aether.js" defer></script>
+  <script src="canonical.js" defer></script>
+</head>
+<body>
+  <header class="ae-card ae-glass ae-tint-mist bar">
+    <a class="brand ae-radius-control" href="index.html"><img src="../gallery/mark.svg" alt="" width="36" height="36">Aether Examples</a>
+    <nav aria-label="示例导航">
+      <a class="ae-radius-control" href="index.html" aria-current="page">示例索引</a>
+      <a class="ae-radius-control" href="table.html">数据表</a>
+      <a class="ae-radius-control" href="app-shell.html">应用外壳</a>
+      <a class="ae-radius-control" href="monitoring.html">监控</a>
+      <a class="ae-radius-control" href="music-streaming/index.html">播放器</a>
+    </nav>
+    <div class="actions">
+      <button class="ae-btn ae-btn-icon ae-tint-mist" id="theme" type="button" aria-label="切换深色模式"></button>
+      <a class="ae-btn ae-btn-sm" href="../index.html#examples">展示中心 ↗</a>
+    </div>
+  </header>
+  <main>
+    <div class="page-head">
+      <p class="eyebrow">CANONICAL EXAMPLES</p>
+      <h1>标准示例索引</h1>
+      <p>五个可直接复用的场景组合：数据表、指标网格、响应式应用外壳、设置表单与媒体播放器组合。每个页面都只引用公共样式与脚本，可通过相对路径离线打开，也可直接作为宿主集成时的结构参考。</p>
+    </div>
+    <section aria-labelledby="canonical-title">
+      <div class="pair" style="margin-bottom:14px"><h2 id="canonical-title" style="font-size:20px">核心组合</h2><span class="ae-badge">5 类</span></div>
+      <div class="cards">
+        <a class="ae-card ae-glass ae-tint-mist example-card" href="table.html">
+          <div class="canonical-preview table-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p class="eyebrow">数据表 · Data table</p>
+          <h2>发布记录<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></h2>
+          <p>语义化 <code>.ae-table</code>、可聚焦 <code>.ae-data-scroll</code>、状态徽标与本地筛选。</p>
+          <span class="meta">table.html ↗</span>
+        </a>
+        <a class="ae-card ae-glass ae-tint-mist example-card" href="monitoring.html">
+          <div class="canonical-preview stat-row" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="eyebrow">指标网格 · Metric grid</p>
+          <h2>服务监控<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></h2>
+          <p>用 <code>.ae-stat</code> 组合指标卡与趋势图，切换时间范围并回看模拟数据。</p>
+          <span class="meta">monitoring.html ↗</span>
+        </a>
+        <a class="ae-card ae-glass ae-tint-mist example-card" href="app-shell.html">
+          <div class="canonical-preview shell-grid" aria-hidden="true"><span></span><span></span></div>
+          <p class="eyebrow">响应式应用外壳 · App shell</p>
+          <h2>控制台概览<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></h2>
+          <p>顶栏、侧栏与内容区在宽屏和窄屏间自动切换，内置指标与数据表。</p>
+          <span class="meta">app-shell.html ↗</span>
+        </a>
+        <a class="ae-card ae-glass ae-tint-mist example-card" href="settings.html">
+          <div class="canonical-preview" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p class="eyebrow">设置表单 · Settings form</p>
+          <h2>偏好设置<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></h2>
+          <p><code>.ae-form</code> 字段行、滑块、开关与单选组合，偏好保存在当前浏览器。</p>
+          <span class="meta">settings.html ↗</span>
+        </a>
+        <a class="ae-card ae-glass ae-tint-mist example-card" href="music-streaming/index.html">
+          <div class="canonical-preview" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p class="eyebrow">媒体播放器组合 · Media player</p>
+          <h2>本地听音室<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></h2>
+          <p>播放控制条、播放队列与同步歌词面板，全部使用公共媒体组件。</p>
+          <span class="meta">music-streaming/index.html ↗</span>
+        </a>
+      </div>
+    </section>
+    <section style="margin-top:32px" aria-labelledby="product-title">
+      <div class="pair" style="margin-bottom:14px"><h2 id="product-title" style="font-size:20px">完整产品流程</h2><a class="link ae-radius-control" href="../index.html#examples">在展示中心查看 ↗</a></div>
+      <div class="cards">
+        <a class="ae-card ae-glass ae-tint-mist example-card" href="dashboard.html">
+          <p class="eyebrow">专注工作台</p>
+          <h2>今日工作台<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></h2>
+          <p>计时、任务清单与近七天趋势组合，任务与计时保存在当前浏览器。</p>
+          <span class="meta">dashboard.html ↗</span>
+        </a>
+        <a class="ae-card ae-glass ae-tint-mist example-card" href="landing.html">
+          <p class="eyebrow">品牌落地页</p>
+          <h2>找回自己的节奏<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></h2>
+          <p>空间卡片、步骤说明与引导按钮组合，展示空间 2D 的使用方式。</p>
+          <span class="meta">landing.html ↗</span>
+        </a>
+      </div>
+    </section>
+    <p class="note">示例只保留在源码仓库 <code>showcase/examples/</code> 中，不随发行包分发。返回<a class="link ae-radius-control" href="../index.html"> 展示中心</a>或查看<a class="link ae-radius-control" href="../quickstart.html"> 快速上手</a>。</p>
+  </main>
+</body>
+</html>

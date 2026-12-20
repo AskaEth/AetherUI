@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数据表 · Aether Examples</title>
+  <link rel="icon" href="../gallery/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../gallery/atmosphere.css">
+  <link rel="stylesheet" href="flow.css">
+  <link rel="stylesheet" href="canonical.css">
+  <script src="../../platforms/web/dist/aether.js" defer></script>
+  <script src="canonical.js" defer></script>
+  <script src="table.js" defer></script>
+</head>
+<body>
+  <header class="ae-card ae-glass ae-tint-mist bar">
+    <a class="brand ae-radius-control" href="index.html"><img src="../gallery/mark.svg" alt="" width="36" height="36">Aether Examples</a>
+    <nav aria-label="示例导航">
+      <a class="ae-radius-control" href="index.html">示例索引</a>
+      <a class="ae-radius-control" href="table.html" aria-current="page">数据表</a>
+      <a class="ae-radius-control" href="app-shell.html">应用外壳</a>
+      <a class="ae-radius-control" href="monitoring.html">监控</a>
+      <a class="ae-radius-control" href="music-streaming/index.html">播放器</a>
+    </nav>
+    <div class="actions">
+      <button class="ae-btn ae-btn-icon ae-tint-mist" id="theme" type="button" aria-label="切换深色模式"></button>
+      <a class="ae-btn ae-btn-sm" href="../index.html#examples">展示中心 ↗</a>
+    </div>
+  </header>
+  <main>
+    <div class="page-head">
+      <p class="eyebrow">CANONICAL EXAMPLE · 数据表</p>
+      <h1>发布记录</h1>
+      <p>可复用的数据表组合：语义化 caption 与 scope、可聚焦的滚动容器、状态徽标，以及本地筛选与空状态。全部使用公共组件类，无需覆盖设计系统样式。</p>
+    </div>
+    <section class="ae-card ae-glass ae-tint-mist table-panel" aria-labelledby="table-title">
+      <div class="toolbar">
+        <div>
+          <h2 id="table-title">最近发布</h2>
+          <p class="sub">共 <span id="count" role="status">8</span> 条记录 · 数据仅在本页生成</p>
+        </div>
+        <div class="toolbar-controls">
+          <label class="field-inline">状态
+            <select class="ae-select" id="status">
+              <option value="all">全部状态</option>
+              <option value="success">已发布</option>
+              <option value="warning">待审核</option>
+              <option value="danger">失败</option>
+            </select>
+          </label>
+          <label class="field-inline">搜索
+            <input class="ae-input" id="query" type="search" placeholder="应用或负责人" aria-label="搜索发布记录" autocomplete="off">
+          </label>
+        </div>
+      </div>
+      <div class="ae-data-scroll" tabindex="0" role="region" aria-label="发布记录表格">
+        <table class="ae-table">
+          <caption>示例发布记录：版本、环境、状态、负责人与耗时（本地演示数据）</caption>
+          <thead>
+            <tr>
+              <th scope="col">应用</th>
+              <th scope="col">版本</th>
+              <th scope="col">环境</th>
+              <th scope="col">状态</th>
+              <th scope="col">负责人</th>
+              <th scope="col">耗时</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="ae-empty-state ae-tint-mist" id="empty" hidden>
+        <span class="ae-empty-state-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M8 10.5h5"/></svg>
+        </span>
+        <p class="ae-empty-state-title">没有匹配的发布记录</p>
+        <p class="ae-empty-state-description">换一个关键词或状态筛选试试。</p>
+        <div class="ae-empty-state-actions">
+          <button class="ae-btn ae-btn-soft" type="button" id="reset">重置筛选</button>
+        </div>
+      </div>
+    </section>
+    <p class="note">宽表放在 <code>tabindex="0"</code> 的 <code>.ae-data-scroll</code> 区域中；状态统一使用 <code>.ae-badge</code> 与语义色。返回<a class="link ae-radius-control" href="index.html"> 示例索引</a>查看其他组合。</p>
+  </main>
+</body>
+</html>
