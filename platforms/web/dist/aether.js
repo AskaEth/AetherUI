@@ -443,7 +443,14 @@
     scroll.tabIndex = 0;
     scroll.setAttribute('role', 'region');
     scroll.append(table);
-    details.append(element('summary', '', t('查看全部数据', 'All data')), scroll);
+    details.append(element('summary', 'ae-chart-data-toggle', t('查看全部数据', 'All data')), scroll);
+    details.addEventListener('keydown', event => {
+      if (event.target !== details.firstElementChild || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        details.firstElementChild.click();
+      }
+    });
 
     function select(i) {
       selected = Math.max(0, Math.min(data.labels.length - 1, i));

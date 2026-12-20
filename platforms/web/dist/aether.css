@@ -29,6 +29,8 @@
   --ae-peach: #ffd4d9;
   --ae-mint: #bceadc;
   --ae-highlight: rgb(255 255 255 / 18%);
+  --ae-code-row-stripe: rgb(74 88 124 / 3%);
+  --ae-code-gutter-line: rgb(83 90 120 / 18%);
   --ae-shadow: 2px 6px 14px -8px rgb(39 44 95 / 20%);
   --ae-shadow-float: 3px 9px 18px -8px rgb(39 44 95 / 26%);
   --ae-light: radial-gradient(ellipse at top left, var(--ae-highlight), transparent 56%);
@@ -106,6 +108,8 @@
   --ae-mint: #194644;
   --ae-track-ink: #f2f5ff;
   --ae-highlight: rgb(230 234 255 / 4%);
+  --ae-code-row-stripe: rgb(230 234 255 / 4%);
+  --ae-code-gutter-line: rgb(224 230 255 / 18%);
   --ae-shadow: 2px 6px 14px -8px rgb(4 6 24 / 44%);
   --ae-shadow-float: 3px 9px 18px -8px rgb(4 6 24 / 58%);
   --ae-modal-backdrop-ink: 0 0 0;
@@ -173,7 +177,8 @@ html[data-ae-radius="none"] {
 
 :is(.ae-card, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check,
     .ae-radio, .ae-range, .ae-badge, .ae-alert, .ae-progress, .ae-table, .ae-tabs,
-    .ae-tab, .ae-dialog, .ae-dropdown, .ae-menu, .ae-toast-region, .ae-toast),
+    .ae-tab, .ae-dialog, .ae-dropdown, .ae-menu, .ae-toast-region, .ae-toast,
+    .ae-data-scroll, .ae-chart-data-toggle),
 .ae-tabs [role="tablist"], .ae-menu > button, .ae-table :is(td, th) {
   box-sizing: border-box;
   font-family: var(--ae-font);
@@ -254,9 +259,9 @@ html[data-ae-radius="none"] {
 .ae-tint-iris { --ae-tint: var(--ae-iris); --ae-pair: var(--ae-iris); }
 .ae-tint-peach { --ae-tint: var(--ae-peach); --ae-pair: var(--ae-peach); }
 .ae-tint-mint { --ae-tint: var(--ae-mint); --ae-pair: var(--ae-mint); }
-:is(.ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-radio, .ae-switch, .ae-check, .ae-range, .ae-menu > button) { margin: 0; }
+:is(.ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-radio, .ae-switch, .ae-check, .ae-range, .ae-menu > button, .ae-chart-data-toggle) { margin: 0; }
 :is(.ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-radio, .ae-switch, .ae-check, .ae-range,
-    .ae-menu > button, .ae-dropdown > summary, a.ae-card) {
+    .ae-menu > button, .ae-dropdown > summary, .ae-chart-data-toggle, a.ae-card) {
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--ae-fast) var(--ae-state-ease),
               background-position var(--ae-fast) var(--ae-state-ease),
@@ -275,7 +280,7 @@ html[data-ae-radius="none"] {
               box-shadow var(--ae-fast) var(--ae-state-ease),
               opacity var(--ae-slow) var(--ae-state-ease);
 }
-:is(.ae-btn, .ae-tab, .ae-select, .ae-radio, .ae-switch, .ae-check, .ae-range, .ae-menu > button) { cursor: pointer; }
+:is(.ae-btn, .ae-tab, .ae-select, .ae-radio, .ae-switch, .ae-check, .ae-range, .ae-menu > button, .ae-chart-data-toggle) { cursor: pointer; }
 :is(.ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-switch, .ae-check, .ae-radio, .ae-range, .ae-menu > button):is(:disabled, [aria-disabled="true"]) {
   opacity: .55;
   cursor: not-allowed;
@@ -330,7 +335,7 @@ html[data-ae-radius="none"] {
 :is(.ae-btn, a.ae-card, .ae-switch, .ae-check, .ae-radio):where(:hover:not(:disabled, [aria-disabled="true"])) {
   box-shadow: 2px 6px 14px -8px rgb(122 114 232 / 42%);
 }
-:is(.ae-btn, .ae-tab, .ae-menu > button, .ae-dropdown > summary, a.ae-card,
+:is(.ae-btn, .ae-tab, .ae-menu > button, .ae-dropdown > summary, .ae-chart-data-toggle, a.ae-card,
     .ae-switch, .ae-radio, .ae-check):where(:active:not(:disabled, [aria-disabled="true"])) {
   box-shadow: 2px 4px 10px -7px rgb(122 114 232 / 48%);
   scale: var(--ae-press-scale);
@@ -763,7 +768,7 @@ html[data-ae-radius="none"] {
 /* 根级只提供全局值。局部直接设置表面，独立子控件仍读取根值。 */
 html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 :is(.ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-alert, .ae-toast, .ae-tab,
-    .ae-tabs [role="tablist"], .ae-menu > button, .ae-radius-control):not([data-ae-radius]) {
+    .ae-chart-data-toggle, .ae-tabs [role="tablist"], .ae-menu > button, .ae-radius-control):not([data-ae-radius]) {
   border-radius: var(--ae-page-control-radius);
 }
 html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
@@ -881,7 +886,8 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 
 /* 焦点最后绘制，覆盖 hover/active，保留输入框的出错提示。 */
 :is(.ae-card, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-check, .ae-switch, .ae-range,
-    .ae-radio, :where(.ae-menu) > button, :where(.ae-dropdown) > summary, :where(.ae-tabs) [role="tabpanel"]):focus-visible {
+    .ae-radio, :where(.ae-menu) > button, :where(.ae-dropdown) > summary, .ae-chart-data-toggle,
+    :where(.ae-tabs) [role="tabpanel"]):focus-visible {
   outline: 2px dashed var(--ae-accent);
   outline-offset: 2px;
   box-shadow: var(--ae-focus-shadow);
@@ -904,7 +910,57 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 }
 .ae-data-title { display: block; min-width: 0; overflow-wrap: anywhere; font-size: 1rem; font-weight: 650; }
 .ae-data-scroll { max-width: 100%; max-height: 24rem; overflow: auto; }
-:is(.ae-chart-plot, .ae-chart summary, .ae-data-scroll):focus-visible {
+.ae-chart .ae-data-scroll {
+  box-sizing: border-box;
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+}
+.ae-chart-data-toggle {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--ae-control-height);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  color: var(--ae-accent);
+  font-size: .8125rem;
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: start;
+  list-style: none;
+  user-select: none;
+  background-color: var(--ae-fill-soft);
+  border: 0;
+  border-radius: var(--ae-radius-md);
+  box-shadow: var(--ae-shadow);
+}
+.ae-chart-data-toggle::-webkit-details-marker { display: none; }
+.ae-chart-data-toggle::marker { content: ""; }
+.ae-chart-data-toggle::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-inline-start: 2px;
+  border-block-start: 1.5px solid currentColor;
+  border-inline-end: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(135deg);
+  transition: transform var(--ae-fast) var(--ae-state-ease);
+}
+.ae-chart-data-toggle:hover {
+  color: var(--ae-text);
+  background-color: var(--ae-fill-frosted);
+}
+.ae-chart details[open] > .ae-chart-data-toggle {
+  color: var(--ae-text);
+  background-color: var(--ae-fill-frosted);
+}
+.ae-chart details[open] > .ae-chart-data-toggle::after {
+  transform: translateY(2px) rotate(-45deg);
+}
+.ae-chart :is(.ae-chart-plot, .ae-chart-data-toggle, .ae-data-scroll):focus-visible {
   outline: 2px dashed var(--ae-accent);
   outline-offset: 2px;
   box-shadow: none;
@@ -961,9 +1017,17 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 .ae-chart .ae-area { fill-opacity: .12; }
 .ae-chart .ae-grid { stroke-dasharray: 3 4; opacity: .2; }
 .ae-chart .ae-guide { stroke-dasharray: 2 3; stroke-width: 1.5; }
-.ae-chart summary { box-sizing: border-box; width: fit-content; padding-block: .75rem; cursor: pointer; }
+.ae-chart .ae-table {
+  table-layout: fixed;
+}
 .ae-chart .ae-table :is(th, td) { min-width: 6em; text-transform: none; letter-spacing: normal; }
-.ae-chart caption { padding-bottom: .5rem; text-align: start; }
+.ae-chart caption {
+  padding: 12px 24px 8px;
+  color: var(--ae-text);
+  font-size: .875rem;
+  font-weight: 650;
+  text-align: start;
+}
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   :root:not([data-ae-transparency="reduced"]) .ae-chart-refresh { animation: ae-chart-in var(--ae-fast) var(--ae-ease); }
 }
@@ -990,10 +1054,11 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
   min-height: 1.45em;
   position: relative;
 }
+.ae-code-line:nth-of-type(odd) { background-color: var(--ae-code-row-stripe); }
 .ae-code-line[data-line] {
   display: grid;
   grid-template-columns: var(--ae-gutter) minmax(0, 1fr);
-  column-gap: 1.5ch;
+  column-gap: 0;
   align-items: start;
 }
 .ae-code-content {
@@ -1001,7 +1066,11 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
   min-width: 0;
   grid-column: 1;
 }
-.ae-code-line[data-line] .ae-code-content { grid-column: 2; }
+.ae-code-line[data-line] .ae-code-content {
+  grid-column: 2;
+  padding-inline-start: 1ch;
+  border-inline-start: 1px solid var(--ae-code-gutter-line);
+}
 .ae-code-line[data-line]::before {
   content: attr(data-line) / "";
   grid-column: 1;
@@ -1028,6 +1097,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 @media (max-width: 480px) {
   .ae-dialog { width: calc(100% - 16px); border-radius: var(--ae-radius-lg); }
   .ae-table :is(th, td) { padding: 10px 8px; overflow-wrap: anywhere; }
+  .ae-chart .ae-table :is(th, td) { min-width: 0; }
   .ae-input, .ae-textarea, .ae-select { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1044,16 +1114,23 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
   }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
-  :root, :root[data-ae-theme] { --ae-muted: var(--ae-text); --ae-line: var(--ae-text); }
-  :is(.ae-card, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table,
+  :root, :root[data-ae-theme] {
+    --ae-muted: var(--ae-text);
+    --ae-line: var(--ae-text);
+    --ae-code-row-stripe: transparent;
+    --ae-code-gutter-line: currentColor;
+  }
+  :is(.ae-card, .ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-badge, .ae-alert, .ae-table, .ae-chart-data-toggle,
       .ae-tabs [role="tablist"], .ae-menu, .ae-dialog, .ae-toast, .ae-progress) {
     background-image: none;
     box-shadow: none;
     outline: 2px solid currentColor;
   }
+  .ae-chart-data-toggle { color: CanvasText; background-color: Canvas; }
   .ae-tab[aria-selected="true"] { text-decoration: underline 2px; text-underline-offset: 4px; }
   :is(.ae-card, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-check, .ae-switch, .ae-range,
-      .ae-radio, :where(.ae-menu) > button, :where(.ae-dropdown) > summary, :where(.ae-tabs) [role="tabpanel"]):focus-visible {
+      .ae-radio, :where(.ae-menu) > button, :where(.ae-dropdown) > summary, .ae-chart-data-toggle,
+      :where(.ae-tabs) [role="tabpanel"]):focus-visible {
     outline: 3px solid var(--ae-text);
     outline-offset: 3px;
     box-shadow: none;
