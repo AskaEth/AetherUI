@@ -17,8 +17,9 @@ import java.util.List;
 
 /**
  * Shared text wrapping and clipped drawing helpers for the content surface components
- * (EmptyState, Stat, Summary and DetailHeader). Wraps CJK text per character and Latin
- * text on the last space when available, and never draws beyond the supplied clip.
+ * (EmptyState, Stat, Summary, DetailHeader, ContentPanel and Drawer). Wraps CJK text per
+ * character and Latin text on the last space when available, and never draws beyond the
+ * supplied clip.
  */
 final class AetherContentSupport {
     private AetherContentSupport() {}

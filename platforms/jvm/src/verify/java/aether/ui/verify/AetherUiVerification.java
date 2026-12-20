@@ -14,8 +14,10 @@ import aether.ui.component.AetherButton;
 import aether.ui.component.AetherChart;
 import aether.ui.component.AetherCheckbox;
 import aether.ui.component.AetherCodeCard;
+import aether.ui.component.AetherContentPanel;
 import aether.ui.component.AetherDetailHeader;
 import aether.ui.component.AetherDialog;
+import aether.ui.component.AetherDrawer;
 import aether.ui.component.AetherEmptyState;
 import aether.ui.component.AetherLabel;
 import aether.ui.component.AetherMenu;
@@ -25,7 +27,9 @@ import aether.ui.component.AetherRadio;
 import aether.ui.component.AetherRadioGroup;
 import aether.ui.component.AetherSelect;
 import aether.ui.component.AetherSidebar;
+import aether.ui.component.AetherSkeleton;
 import aether.ui.component.AetherSlider;
+import aether.ui.component.AetherSpinner;
 import aether.ui.component.AetherStat;
 import aether.ui.component.AetherSummary;
 import aether.ui.component.AetherSwitch;
@@ -61,6 +65,7 @@ import aether.ui.token.Typography;
 import javax.accessibility.AccessibleRole;
 import javax.imageio.ImageIO;
 import javax.swing.JComponent;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import java.awt.Color;
 import java.awt.Component;
@@ -79,6 +84,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -131,6 +137,10 @@ public final class AetherUiVerification {
             verifyStat();
             verifySummary();
             verifyDetailHeader();
+            verifyContentPanel();
+            verifyDrawer();
+            verifySkeleton();
+            verifySpinner();
             if (outDir != null) {
                 saveSamples(outDir);
             }
@@ -5451,6 +5461,798 @@ public final class AetherUiVerification {
                         && alpha(squareImg.getRGB(chrome + 2, chrome + 2))
                         > alpha(roundedImg.getRGB(chrome + 2, chrome + 2)),
                 "detail header radius modes follow PANEL bucket");
+    }
+
+    private static void verifyContentPanel() {
+        AetherTheme theme = AetherTheme.defaults();
+        int chrome = AetherPainter.CARD_CHROME;
+        int inset = chrome + theme.density().cardPadding();
+        AetherContentPanel blank = new AetherContentPanel(theme);
+        check(blank.title().isEmpty() && blank.body().isEmpty()
+                        && blank.align() == AetherContentPanel.Align.LEFT
+                        && blank.actions().isEmpty()
+                        && !blank.isContainerSurfaceVisible()
+                        && blank.effectiveRadius(RadiusShape.PANEL) == 24
+                        && blank.getAccessibleContext().getAccessibleName().equals("内容面板")
+                        && blank.getAccessibleContext().getAccessibleDescription().contains("left"),
+                "content panel defaults use LEFT alignment and container OFF");
+
+        AetherContentPanel panel = new AetherContentPanel(theme, "山路变得柔软",
+                "雨落在松针上，沿溪寻一盏灯。");
+        AetherButton save = new AetherButton(theme, "收藏", AetherButton.Variant.PRIMARY);
+        AetherButton share = new AetherButton(theme, "分享", AetherButton.Variant.SECONDARY);
+        panel.addAction(save);
+        panel.addAction(share);
+        panel.addAction(save);
+        check(panel.title().equals("山路变得柔软")
+                        && panel.body().equals("雨落在松针上，沿溪寻一盏灯。")
+                        && panel.actions().size() == 2
+                        && panel.getAccessibleContext().getAccessibleName().equals("山路变得柔软"),
+                "content panel exposes title, body, actions and accessible name");
+        Dimension pref = panel.getPreferredSize();
+        check(pref.width == AetherContentPanel.MIN_CONTENT_WIDTH + inset * 2,
+                "content panel preferred width follows content width and padding");
+        BufferedImage leftImg = render(panel, pref.width, pref.height);
+        Rectangle saveLeft = save.getBounds();
+        Rectangle shareLeft = share.getBounds();
+        check(saveLeft.x == inset
+                        && shareLeft.x == saveLeft.x + saveLeft.width + Tokens.SPACING[1]
+                        && saveLeft.y == shareLeft.y
+                        && saveLeft.y + saveLeft.height <= pref.height - inset,
+                "content panel lays out left-aligned actions inside the padded panel");
+        check(nonEmpty(leftImg) && !containsOpaqueColor(leftImg, theme.color(ColorRole.BORDER)),
+                "content panel renders without solid borders");
+        check(countNear(leftImg, theme.color(ColorRole.TEXT), 40, 180) > 5
+                        && countNear(leftImg, theme.color(ColorRole.MUTED), 45, 80) > 5,
+                "content panel paints title and muted body copy");
+        check(alpha(leftImg.getRGB(pref.width / 2, chrome + 4)) == 0,
+                "OFF content panel paints no root surface");
+
+        panel.setAlign(AetherContentPanel.Align.CENTER);
+        BufferedImage centerImg = render(panel, pref.width, pref.height);
+        int contentWidth = pref.width - inset * 2;
+        int rowWidth = save.getWidth() + Tokens.SPACING[1] + share.getWidth();
+        int expectedCenterX = inset + (contentWidth - rowWidth) / 2;
+        check(save.getX() == expectedCenterX
+                        && share.getX() == save.getX() + save.getWidth() + Tokens.SPACING[1]
+                        && panel.getAccessibleContext().getAccessibleDescription().contains("center"),
+                "content panel CENTER alignment centers the action row");
+        panel.setAlign(AetherContentPanel.Align.RIGHT);
+        BufferedImage rightImg = render(panel, pref.width, pref.height);
+        check(share.getX() + share.getWidth() == inset + contentWidth
+                        && save.getX() == share.getX() - save.getWidth() - Tokens.SPACING[1]
+                        && panel.getAccessibleContext().getAccessibleDescription().contains("right")
+                        && diffPixels(leftImg, centerImg) > 20
+                        && diffPixels(centerImg, rightImg) > 20,
+                "content panel RIGHT alignment aligns actions to the trailing edge");
+        panel.setAlign(AetherContentPanel.Align.LEFT);
+        render(panel, pref.width, pref.height);
+
+        String longBody = "雨落在松针上，沿溪寻一盏灯。".repeat(12);
+        AetherContentPanel wrapped = new AetherContentPanel(theme, "山路变得柔软", longBody);
+        Dimension wrappedPref = wrapped.getPreferredSize();
+        Dimension shortPref = new AetherContentPanel(theme, "山路变得柔软",
+                "雨落在松针上，沿溪寻一盏灯。").getPreferredSize();
+        check(wrappedPref.height > shortPref.height,
+                "content panel body copy wraps and grows the preferred height");
+
+        BufferedImage enabledImg = render(panel, pref.width, pref.height);
+        panel.setEnabled(false);
+        check(!save.isEnabled() && !share.isEnabled(),
+                "disabled content panel disables action buttons");
+        check(diffPixels(enabledImg, render(panel, pref.width, pref.height)) > 20,
+                "disabled content panel dims content");
+        panel.setEnabled(true);
+        check(save.isEnabled() && share.isEnabled(),
+                "re-enabling content panel restores action buttons");
+
+        AetherTheme dark = theme.withThemeMode(ThemeMode.DARK);
+        BufferedImage beforeTheme = render(panel, pref.width, pref.height);
+        panel.setTheme(dark);
+        check(panel.theme() == dark && save.theme() == dark && share.theme() == dark,
+                "content panel setTheme propagates to actions");
+        check(diffPixels(beforeTheme, render(panel, pref.width, pref.height)) > 20,
+                "content panel theme change re-renders");
+        panel.setTheme(theme);
+
+        AetherContentPanel removePanel = new AetherContentPanel(theme);
+        AetherButton only = new AetherButton(theme, "操作", AetherButton.Variant.SECONDARY);
+        removePanel.addAction(only);
+        removePanel.addAction(only);
+        check(removePanel.actions().size() == 1 && only.getParent() == removePanel,
+                "content panel adds action buttons once");
+        removePanel.removeAction(only);
+        check(removePanel.actions().isEmpty() && only.getParent() == null,
+                "content panel removeAction detaches the button");
+
+        AetherTheme onTheme = theme.withContainerMode(ContainerMode.ON);
+        AetherContentPanel offSame = new AetherContentPanel(theme, "山路变得柔软",
+                "雨落在松针上，沿溪寻一盏灯。");
+        AetherContentPanel onSame = new AetherContentPanel(onTheme, "山路变得柔软",
+                "雨落在松针上，沿溪寻一盏灯。");
+        AetherButton offBtn = new AetherButton(theme, "收藏", AetherButton.Variant.PRIMARY);
+        AetherButton onBtn = new AetherButton(onTheme, "收藏", AetherButton.Variant.PRIMARY);
+        offSame.addAction(offBtn);
+        onSame.addAction(onBtn);
+        Dimension samePref = offSame.getPreferredSize();
+        check(onSame.isContainerSurfaceVisible()
+                        && onSame.getPreferredSize().equals(samePref),
+                "container ON keeps content panel layout and preferred size");
+        render(onSame, samePref.width, samePref.height);
+        render(offSame, samePref.width, samePref.height);
+        check(onBtn.getBounds().equals(offBtn.getBounds()),
+                "container ON keeps content panel action bounds");
+        int sampleX = samePref.width / 2;
+        int sampleY = chrome + 4;
+        BufferedImage onImg = render(onSame, samePref.width, samePref.height);
+        check(alpha(onImg.getRGB(sampleX, sampleY)) == 255,
+                "ON content panel paints opaque surface in solid fallback");
+        check(alpha(onImg.getRGB(samePref.width - chrome - 4, samePref.height - chrome + 5)) > 0,
+                "ON content panel paints outward shadow");
+        check(alpha(render(offSame, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 0,
+                "OFF content panel root surface stays transparent");
+
+        AetherContentPanel localOn = new AetherContentPanel(theme, "山路变得柔软",
+                "雨落在松针上，沿溪寻一盏灯。");
+        localOn.setContainerModeOverride(ContainerMode.ON);
+        check(localOn.isContainerSurfaceVisible()
+                        && alpha(render(localOn, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 255,
+                "content panel local ON overrides global OFF");
+        AetherContentPanel localOff = new AetherContentPanel(onTheme, "山路变得柔软",
+                "雨落在松针上，沿溪寻一盏灯。");
+        localOff.setContainerModeOverride(ContainerMode.OFF);
+        check(!localOff.isContainerSurfaceVisible()
+                        && alpha(render(localOff, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 0,
+                "content panel local OFF clears surface under global ON");
+        localOff.setContainerModeOverride(null);
+        check(localOff.effectiveContainerMode() == ContainerMode.ON
+                        && alpha(render(localOff, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 255,
+                "clearing content panel container override restores global ON");
+
+        AetherTheme glassTheme = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON);
+        AetherContentPanel glass = new AetherContentPanel(glassTheme, "山路变得柔软",
+                "雨落在松针上，沿溪寻一盏灯。");
+        glass.setSurfaceModeOverride(SurfaceMode.MICA);
+        glass.setTransparencyOverride(TransparencyLevel.FROSTED);
+        glass.setRadiusModeOverride(RadiusMode.SUBTLE);
+        SurfaceStyle glassStyle = glass.resolveSurfaceStyle();
+        check(glassStyle.surfaceMode() == SurfaceMode.MICA
+                        && glass.effectiveTransparency() == TransparencyLevel.FROSTED
+                        && glass.effectiveRadius(RadiusShape.PANEL) == 10
+                        && glassStyle.translucent(),
+                "content panel local surface/transparency/radius overrides win");
+        Dimension glassPref = glass.getPreferredSize();
+        int glassAlpha = alpha(render(glass, glassPref.width, glassPref.height)
+                .getRGB(glassPref.width / 2, chrome + 4));
+        check(glassAlpha > 0 && glassAlpha < 255,
+                "translucent content panel surface has alpha (" + glassAlpha + ")");
+
+        AetherTheme reducedOn = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON).withReducedTransparency(true);
+        AetherContentPanel reduced = new AetherContentPanel(reducedOn, "山路变得柔软",
+                "雨落在松针上，沿溪寻一盏灯。");
+        SurfaceStyle reducedStyle = reduced.resolveSurfaceStyle();
+        Dimension reducedPref = reduced.getPreferredSize();
+        check(!reducedStyle.translucent() && reducedStyle.blurRadius() == 0
+                        && reducedStyle.fillOpacity() == 1.0,
+                "reduced transparency content panel resolves opaque no-blur surface");
+        check(alpha(render(reduced, reducedPref.width, reducedPref.height)
+                        .getRGB(reducedPref.width / 2, chrome + 4)) == 255,
+                "reduced transparency content panel surface stays opaque");
+
+        AetherContentPanel rounded = new AetherContentPanel(onTheme, "山路变得柔软",
+                "雨落在松针上，沿溪寻一盏灯。");
+        AetherContentPanel square = new AetherContentPanel(onTheme, "山路变得柔软",
+                "雨落在松针上，沿溪寻一盏灯。");
+        square.setRadiusModeOverride(RadiusMode.NONE);
+        Dimension cornerPref = rounded.getPreferredSize();
+        BufferedImage roundedImg = render(rounded, cornerPref.width, cornerPref.height);
+        BufferedImage squareImg = render(square, cornerPref.width, cornerPref.height);
+        check(rounded.effectiveRadius(RadiusShape.PANEL) == 24
+                        && square.effectiveRadius(RadiusShape.PANEL) == 0
+                        && alpha(squareImg.getRGB(chrome + 2, chrome + 2))
+                        > alpha(roundedImg.getRGB(chrome + 2, chrome + 2)),
+                "content panel radius modes follow PANEL bucket");
+    }
+
+    private static void verifyDrawer() {
+        AetherTheme theme = AetherTheme.defaults();
+        int chrome = AetherPainter.CARD_CHROME;
+        int inset = chrome + theme.density().cardPadding();
+        AetherDrawer blank = new AetherDrawer(theme);
+        check(blank.title().isEmpty() && blank.side() == AetherDrawer.Side.RIGHT
+                        && blank.content() == null && blank.footerActions().isEmpty()
+                        && !blank.isOpen() && !blank.isClosing()
+                        && blank.transitionProgress() == 0.0
+                        && !blank.isContainerSurfaceVisible()
+                        && blank.effectiveRadius(RadiusShape.PANEL) == 24
+                        && blank.getAccessibleContext().getAccessibleName().equals("抽屉")
+                        && blank.getAccessibleContext().getAccessibleDescription()
+                        .equals("Aether drawer"),
+                "drawer defaults closed with RIGHT side and container OFF");
+
+        AetherDrawer drawer = new AetherDrawer(theme, "播放队列");
+        drawer.setContent(fillerPanel(300, 180));
+        AetherButton done = new AetherButton(theme, "完成", AetherButton.Variant.PRIMARY);
+        AetherButton cancel = new AetherButton(theme, "取消", AetherButton.Variant.SECONDARY);
+        drawer.addFooterAction(done);
+        drawer.addFooterAction(cancel);
+        drawer.addFooterAction(done);
+        check(drawer.content() != null && drawer.footerActions().size() == 2
+                        && drawer.getAccessibleContext().getAccessibleName().equals("播放队列")
+                        && drawer.closeButton().getAccessibleContext().getAccessibleName()
+                        .equals("关闭播放队列")
+                        && drawer.closeButton().getAccessibleContext().getAccessibleRole()
+                        == AccessibleRole.PUSH_BUTTON
+                        && !drawer.closeButton().isVisible() && !drawer.scrollPane().isVisible(),
+                "drawer exposes title, content, footer actions and accessible close button");
+        Dimension pref = drawer.getPreferredSize();
+        check(pref.width == AetherDrawer.DRAWER_WIDTH + chrome * 2
+                        && pref.height >= inset * 2 + 24 + 16 + 180 + 16,
+                "drawer preferred size follows width token and content height");
+        drawer.setOpenImmediate(true);
+        check(drawer.isOpen() && !drawer.isClosing()
+                        && drawer.transitionProgress() == 1.0
+                        && drawer.closeButton().isVisible() && drawer.scrollPane().isVisible()
+                        && done.isVisible() && cancel.isVisible(),
+                "drawer open immediate shows header controls, body and footer");
+        BufferedImage img = render(drawer, pref.width, pref.height);
+        Rectangle bodyBounds = drawer.scrollPane().getBounds();
+        Rectangle doneBounds = done.getBounds();
+        Rectangle cancelBounds = cancel.getBounds();
+        Rectangle closeBounds = drawer.closeButton().getBounds();
+        Rectangle footerBounds = drawer.footerBounds();
+        check(bodyBounds.x == inset && bodyBounds.width == pref.width - inset * 2
+                        && bodyBounds.y == inset + 24 + 16
+                        && bodyBounds.height == 180,
+                "drawer lays out scrollable body between header and footer");
+        check(closeBounds.x == pref.width - inset - 24 && closeBounds.y == inset
+                        && closeBounds.width == 24 && closeBounds.height == 24,
+                "drawer places the close button in the header");
+        check(footerBounds != null && footerBounds.y == bodyBounds.y + bodyBounds.height + 16
+                        && doneBounds.y == cancelBounds.y
+                        && cancelBounds.x == doneBounds.x + doneBounds.width + Tokens.SPACING[1]
+                        && cancelBounds.x + cancelBounds.width == pref.width - inset,
+                "drawer right-aligns footer actions below the body");
+        check(nonEmpty(img) && !containsOpaqueColor(img, theme.color(ColorRole.BORDER)),
+                "drawer renders without solid borders");
+        check(countNear(img, theme.color(ColorRole.TEXT), 40, 180) > 5,
+                "drawer paints the header title");
+        check(alpha(img.getRGB(pref.width / 2, chrome + 4)) == 0,
+                "OFF drawer paints no root surface");
+
+        drawer.setOpenImmediate(false);
+        check(!drawer.isOpen() && !drawer.closeButton().isVisible()
+                        && !drawer.scrollPane().isVisible() && !done.isVisible(),
+                "closing drawer hides header controls, body and footer");
+        drawer.open();
+        check(drawer.isOpen() && drawer.isAnimating()
+                        && drawer.transitionProgress() < 0.999,
+                "drawer open starts slow transition");
+        check(waitUntil(() -> !drawer.isAnimating()
+                        && drawer.transitionProgress() >= 0.999, 1500),
+                "drawer open transition completes");
+        drawer.closeButton().doClick();
+        check(drawer.isClosing() && drawer.isAnimating(),
+                "drawer close button starts close transition");
+        check(waitUntil(() -> !drawer.isOpen() && !drawer.isClosing()
+                        && drawer.transitionProgress() == 0.0
+                        && !drawer.isAnimating(), 1500),
+                "drawer close transition completes");
+
+        drawer.setOpenImmediate(true);
+        BufferedImage fullImg = render(drawer, pref.width, pref.height);
+        drawer.setTransitionProgress(0.5);
+        check(close(drawer.transitionProgress(), 0.5) && !drawer.isAnimating(),
+                "drawer transition progress setter is deterministic");
+        BufferedImage midImg = render(drawer, pref.width, pref.height);
+        drawer.setTransitionProgress(2.0);
+        check(close(drawer.transitionProgress(), 1.0),
+                "drawer transition progress clamps to 1");
+        drawer.setTransitionProgress(-1.0);
+        check(close(drawer.transitionProgress(), 0.0),
+                "drawer transition progress clamps to 0");
+        drawer.setTransitionProgress(0.5);
+        check(diffPixels(fullImg, midImg) > 200
+                        && maxAlpha(midImg) < 255 && maxAlpha(midImg) > 0,
+                "drawer transition translates and fades the panel");
+
+        AetherTheme reducedMotion = theme.withReducedMotion(true);
+        AetherDrawer reducedDrawer = new AetherDrawer(reducedMotion, "队列");
+        reducedDrawer.open();
+        check(reducedDrawer.isOpen() && reducedDrawer.transitionProgress() == 1.0
+                        && !reducedDrawer.isAnimating(),
+                "reduced motion drawer open jumps to final state");
+        reducedDrawer.setTransitionProgress(0.4);
+        reducedDrawer.close();
+        check(!reducedDrawer.isOpen() && !reducedDrawer.isClosing()
+                        && reducedDrawer.transitionProgress() == 0.0
+                        && !reducedDrawer.isAnimating(),
+                "reduced motion drawer close jumps to closed state");
+
+        AetherDrawer scrolling = new AetherDrawer(theme, "长列表");
+        scrolling.setContent(fillerPanel(300, 900));
+        scrolling.setOpenImmediate(true);
+        Dimension tallPref = scrolling.getPreferredSize();
+        check(tallPref.height > 900,
+                "drawer preferred height grows with tall content");
+        render(scrolling, tallPref.width, 360);
+        JScrollPane sp = scrolling.scrollPane();
+        check(sp.getViewport().getViewSize().height > sp.getViewport().getExtentSize().height
+                        && sp.getVerticalScrollBar().isVisible(),
+                "drawer body scrolls internally when content overflows");
+
+        AetherTheme onTheme = theme.withContainerMode(ContainerMode.ON);
+        AetherDrawer offSame = new AetherDrawer(theme, "播放队列");
+        AetherDrawer onSame = new AetherDrawer(onTheme, "播放队列");
+        offSame.setContent(fillerPanel(300, 180));
+        onSame.setContent(fillerPanel(300, 180));
+        AetherButton offDone = new AetherButton(theme, "完成", AetherButton.Variant.PRIMARY);
+        AetherButton onDone = new AetherButton(onTheme, "完成", AetherButton.Variant.PRIMARY);
+        offSame.addFooterAction(offDone);
+        onSame.addFooterAction(onDone);
+        offSame.setOpenImmediate(true);
+        onSame.setOpenImmediate(true);
+        Dimension samePref = offSame.getPreferredSize();
+        check(onSame.isContainerSurfaceVisible()
+                        && onSame.getPreferredSize().equals(samePref),
+                "container ON keeps drawer layout and preferred size");
+        render(onSame, samePref.width, samePref.height);
+        render(offSame, samePref.width, samePref.height);
+        check(onDone.getBounds().equals(offDone.getBounds())
+                        && onSame.scrollPane().getBounds().equals(offSame.scrollPane().getBounds()),
+                "container ON keeps drawer child bounds");
+        int sampleX = samePref.width / 2;
+        int sampleY = chrome + 4;
+        BufferedImage onImg = render(onSame, samePref.width, samePref.height);
+        check(alpha(onImg.getRGB(sampleX, sampleY)) == 255,
+                "ON drawer paints opaque surface in solid fallback");
+        check(alpha(onImg.getRGB(samePref.width - chrome - 4, samePref.height - chrome + 5)) > 0,
+                "ON drawer paints outward float shadow");
+        check(alpha(render(offSame, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 0,
+                "OFF drawer root surface stays transparent");
+
+        onSame.setTransitionProgress(0.5);
+        BufferedImage rightMid = render(onSame, samePref.width, samePref.height);
+        onSame.setSide(AetherDrawer.Side.LEFT);
+        check(onSame.side() == AetherDrawer.Side.LEFT,
+                "drawer side setter updates state");
+        BufferedImage leftMid = render(onSame, samePref.width, samePref.height);
+        check(diffPixels(rightMid, leftMid) > 1000
+                        && alpha(rightMid.getRGB(samePref.width - 4, samePref.height / 2)) > 0
+                        && alpha(rightMid.getRGB(4, samePref.height / 2)) == 0
+                        && alpha(leftMid.getRGB(4, samePref.height / 2)) > 0
+                        && alpha(leftMid.getRGB(samePref.width - 4, samePref.height / 2)) == 0,
+                "drawer side controls the slide direction");
+        onSame.setSide(AetherDrawer.Side.RIGHT);
+        onSame.setTransitionProgress(1.0);
+
+        AetherDrawer localOn = new AetherDrawer(theme, "播放队列");
+        localOn.setOpenImmediate(true);
+        localOn.setContainerModeOverride(ContainerMode.ON);
+        check(localOn.isContainerSurfaceVisible()
+                        && alpha(render(localOn, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 255,
+                "drawer local ON overrides global OFF");
+        AetherDrawer localOff = new AetherDrawer(onTheme, "播放队列");
+        localOff.setOpenImmediate(true);
+        localOff.setContainerModeOverride(ContainerMode.OFF);
+        check(!localOff.isContainerSurfaceVisible()
+                        && alpha(render(localOff, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 0,
+                "drawer local OFF clears surface under global ON");
+        localOff.setContainerModeOverride(null);
+        check(localOff.effectiveContainerMode() == ContainerMode.ON
+                        && alpha(render(localOff, samePref.width, samePref.height)
+                        .getRGB(sampleX, sampleY)) == 255,
+                "clearing drawer container override restores global ON");
+
+        AetherTheme glassTheme = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON);
+        AetherDrawer glass = new AetherDrawer(glassTheme, "播放队列");
+        glass.setOpenImmediate(true);
+        glass.setSurfaceModeOverride(SurfaceMode.MICA);
+        glass.setTransparencyOverride(TransparencyLevel.FROSTED);
+        glass.setRadiusModeOverride(RadiusMode.SUBTLE);
+        SurfaceStyle glassStyle = glass.resolveSurfaceStyle();
+        Dimension glassPref = glass.getPreferredSize();
+        check(glassStyle.surfaceMode() == SurfaceMode.MICA
+                        && glass.effectiveTransparency() == TransparencyLevel.FROSTED
+                        && glass.effectiveRadius(RadiusShape.PANEL) == 10
+                        && glassStyle.translucent(),
+                "drawer local surface/transparency/radius overrides win");
+        int glassAlpha = alpha(render(glass, glassPref.width, glassPref.height)
+                .getRGB(glassPref.width / 2, chrome + 4));
+        check(glassAlpha > 0 && glassAlpha < 255,
+                "translucent drawer surface has alpha (" + glassAlpha + ")");
+
+        AetherTheme reducedOn = theme.withBackdropBlurAvailable(true)
+                .withContainerMode(ContainerMode.ON).withReducedTransparency(true);
+        AetherDrawer reduced = new AetherDrawer(reducedOn, "播放队列");
+        reduced.setOpenImmediate(true);
+        SurfaceStyle reducedStyle = reduced.resolveSurfaceStyle();
+        Dimension reducedPref = reduced.getPreferredSize();
+        check(!reducedStyle.translucent() && reducedStyle.blurRadius() == 0
+                        && reducedStyle.fillOpacity() == 1.0,
+                "reduced transparency drawer resolves opaque no-blur surface");
+        check(alpha(render(reduced, reducedPref.width, reducedPref.height)
+                        .getRGB(reducedPref.width / 2, chrome + 4)) == 255,
+                "reduced transparency drawer surface stays opaque");
+
+        AetherDrawer rounded = new AetherDrawer(onTheme, "播放队列");
+        rounded.setOpenImmediate(true);
+        AetherDrawer square = new AetherDrawer(onTheme, "播放队列");
+        square.setOpenImmediate(true);
+        square.setRadiusModeOverride(RadiusMode.NONE);
+        Dimension cornerPref = rounded.getPreferredSize();
+        BufferedImage roundedImg = render(rounded, cornerPref.width, cornerPref.height);
+        BufferedImage squareImg = render(square, cornerPref.width, cornerPref.height);
+        check(rounded.effectiveRadius(RadiusShape.PANEL) == 24
+                        && square.effectiveRadius(RadiusShape.PANEL) == 0
+                        && alpha(squareImg.getRGB(chrome + 2, chrome + 2))
+                        > alpha(roundedImg.getRGB(chrome + 2, chrome + 2)),
+                "drawer radius modes follow PANEL bucket");
+
+        AetherDrawer disabledDrawer = new AetherDrawer(theme, "队列");
+        disabledDrawer.setContent(fillerPanel(120, 60));
+        AetherButton disabledAction = new AetherButton(theme, "完成",
+                AetherButton.Variant.PRIMARY);
+        disabledDrawer.addFooterAction(disabledAction);
+        disabledDrawer.setOpenImmediate(true);
+        Dimension disabledPref = disabledDrawer.getPreferredSize();
+        BufferedImage enabledImg = render(disabledDrawer, disabledPref.width,
+                disabledPref.height);
+        disabledDrawer.setEnabled(false);
+        check(!disabledAction.isEnabled() && !disabledDrawer.closeButton().isEnabled(),
+                "disabled drawer disables close and footer actions");
+        check(diffPixels(enabledImg, render(disabledDrawer, disabledPref.width,
+                        disabledPref.height)) > 20,
+                "disabled drawer dims its content");
+        disabledDrawer.setEnabled(true);
+        check(disabledAction.isEnabled() && disabledDrawer.closeButton().isEnabled(),
+                "re-enabling drawer restores close and footer actions");
+
+        AetherDrawer themeDrawer = new AetherDrawer(theme, "队列");
+        themeDrawer.setOpenImmediate(true);
+        AetherButton themeAction = new AetherButton(theme, "完成",
+                AetherButton.Variant.PRIMARY);
+        themeDrawer.addFooterAction(themeAction);
+        Dimension themePref = themeDrawer.getPreferredSize();
+        BufferedImage beforeTheme = render(themeDrawer, themePref.width, themePref.height);
+        AetherTheme dark = theme.withThemeMode(ThemeMode.DARK);
+        themeDrawer.setTheme(dark);
+        check(themeDrawer.theme() == dark && themeAction.theme() == dark,
+                "drawer setTheme propagates to footer actions");
+        check(diffPixels(beforeTheme, render(themeDrawer, themePref.width, themePref.height)) > 20,
+                "drawer theme change re-renders");
+
+        AetherDrawer removal = new AetherDrawer(theme, "队列");
+        AetherButton act = new AetherButton(theme, "完成", AetherButton.Variant.PRIMARY);
+        removal.addFooterAction(act);
+        removal.addFooterAction(act);
+        check(removal.footerActions().size() == 1 && act.getParent() == removal,
+                "drawer adds footer action buttons once");
+        removal.removeFooterAction(act);
+        check(removal.footerActions().isEmpty() && act.getParent() == null,
+                "drawer removeFooterAction detaches the button");
+    }
+
+    private static JPanel fillerPanel(int width, int height) {
+        JPanel panel = new JPanel();
+        panel.setOpaque(false);
+        panel.setPreferredSize(new Dimension(width, height));
+        return panel;
+    }
+
+    private static void verifySkeleton() {
+        AetherTheme theme = AetherTheme.defaults();
+        int chrome = AetherPainter.CONTROL_CHROME;
+        AetherSkeleton blank = new AetherSkeleton(theme);
+        check(blank.shape() == AetherSkeleton.Shape.TEXT
+                        && blank.isShimmerEnabled() && blank.isShimmerActive()
+                        && blank.isAnimating()
+                        && blank.getAccessibleContext().getAccessibleName().equals("加载骨架")
+                        && blank.getAccessibleContext().getAccessibleDescription()
+                        .equals("Aether skeleton · text")
+                        && blank.effectiveRadius(RadiusShape.MICRO) == 8
+                        && blank.effectiveRadius(RadiusShape.PANEL) == 24,
+                "skeleton defaults to text with shimmer and accessible name");
+        Dimension textPref = blank.getPreferredSize();
+        check(textPref.width == AetherSkeleton.PREFERRED_WIDTH + chrome * 2
+                        && textPref.height == AetherSkeleton.TEXT_HEIGHT + chrome * 2,
+                "text skeleton preferred size follows default dimensions");
+        check(waitUntil(() -> blank.shimmerProgress() > 0.0, 800),
+                "skeleton shimmer animation advances progress");
+        blank.setShimmer(false);
+        check(!blank.isShimmerEnabled() && !blank.isShimmerActive() && !blank.isAnimating(),
+                "skeleton static mode stops shimmer");
+
+        AetherSkeleton block = new AetherSkeleton(theme, AetherSkeleton.Shape.BLOCK);
+        block.setShimmer(false);
+        AetherSkeleton circle = new AetherSkeleton(theme, AetherSkeleton.Shape.CIRCLE);
+        circle.setShimmer(false);
+        Dimension blockPref = block.getPreferredSize();
+        Dimension circlePref = circle.getPreferredSize();
+        check(blockPref.width == AetherSkeleton.PREFERRED_WIDTH + chrome * 2
+                        && blockPref.height == AetherSkeleton.BLOCK_HEIGHT + chrome * 2
+                        && circlePref.width == AetherSkeleton.CIRCLE_SIZE + chrome * 2
+                        && circlePref.height == circlePref.width,
+                "block and circle skeletons expose their shape sizes");
+
+        BufferedImage staticImg = render(blank, textPref.width, textPref.height);
+        check(nonEmpty(staticImg) && !containsOpaqueColor(staticImg, theme.color(ColorRole.BORDER)),
+                "static skeleton renders without solid borders");
+        int centerX = textPref.width / 2;
+        int centerY = textPref.height / 2;
+        check(alpha(staticImg.getRGB(centerX, centerY)) == 255
+                        && nearColor(staticImg.getRGB(centerX, centerY),
+                        theme.color(ColorRole.SOFT), 4),
+                "skeleton paints the soft placeholder fill");
+
+        AetherSkeleton roundText = new AetherSkeleton(theme, AetherSkeleton.Shape.TEXT);
+        roundText.setShimmer(false);
+        AetherSkeleton squareText = new AetherSkeleton(theme, AetherSkeleton.Shape.TEXT);
+        squareText.setShimmer(false);
+        squareText.setRadiusModeOverride(RadiusMode.NONE);
+        BufferedImage roundTextImg = render(roundText, textPref.width, textPref.height);
+        BufferedImage squareTextImg = render(squareText, textPref.width, textPref.height);
+        check(alpha(squareTextImg.getRGB(chrome + 1, chrome + 1))
+                        > alpha(roundTextImg.getRGB(chrome + 1, chrome + 1)),
+                "text skeleton radius follows MICRO bucket");
+        AetherSkeleton squareBlock = new AetherSkeleton(theme, AetherSkeleton.Shape.BLOCK);
+        squareBlock.setShimmer(false);
+        squareBlock.setRadiusModeOverride(RadiusMode.NONE);
+        BufferedImage roundBlockImg = render(block, blockPref.width, blockPref.height);
+        BufferedImage squareBlockImg = render(squareBlock, blockPref.width, blockPref.height);
+        check(alpha(squareBlockImg.getRGB(chrome + 2, chrome + 2))
+                        > alpha(roundBlockImg.getRGB(chrome + 2, chrome + 2)),
+                "block skeleton radius follows PANEL bucket");
+        AetherSkeleton roundCircle = new AetherSkeleton(theme, AetherSkeleton.Shape.CIRCLE);
+        roundCircle.setShimmer(false);
+        AetherSkeleton squareCircle = new AetherSkeleton(theme, AetherSkeleton.Shape.CIRCLE);
+        squareCircle.setShimmer(false);
+        squareCircle.setRadiusModeOverride(RadiusMode.NONE);
+        BufferedImage circleImg = render(roundCircle, circlePref.width, circlePref.height);
+        BufferedImage squareCircleImg = render(squareCircle, circlePref.width, circlePref.height);
+        check(alpha(circleImg.getRGB(circlePref.width / 2, circlePref.height / 2)) == 255
+                        && diffPixels(circleImg, squareCircleImg) == 0,
+                "circle skeleton stays circular under every radius mode");
+
+        AetherSkeleton shimmerA = new AetherSkeleton(theme, AetherSkeleton.Shape.BLOCK);
+        shimmerA.setShimmerProgress(0.2);
+        check(close(shimmerA.shimmerProgress(), 0.2) && !shimmerA.isAnimating(),
+                "skeleton shimmer progress setter is deterministic");
+        BufferedImage shimmerImgA = render(shimmerA, blockPref.width, blockPref.height);
+        shimmerA.setShimmerProgress(0.8);
+        BufferedImage shimmerImgB = render(shimmerA, blockPref.width, blockPref.height);
+        check(diffPixels(shimmerImgA, shimmerImgB) > 50,
+                "skeleton shimmer phase changes the highlight position");
+
+        AetherTheme reducedMotion = theme.withReducedMotion(true);
+        AetherSkeleton reduced = new AetherSkeleton(reducedMotion, AetherSkeleton.Shape.TEXT);
+        reduced.setShimmer(true);
+        check(!reduced.isShimmerActive() && !reduced.isAnimating()
+                        && reduced.shimmerProgress() == 0.0,
+                "reduced motion skeleton keeps static placeholder without shimmer");
+        AetherSkeleton staticSame = new AetherSkeleton(theme, AetherSkeleton.Shape.TEXT);
+        staticSame.setShimmer(false);
+        check(diffPixels(render(reduced, textPref.width, textPref.height),
+                        render(staticSame, textPref.width, textPref.height)) == 0,
+                "reduced motion skeleton matches the static placeholder");
+
+        AetherTheme glassTheme = theme.withBackdropBlurAvailable(true);
+        AetherSkeleton glass = new AetherSkeleton(glassTheme, AetherSkeleton.Shape.BLOCK);
+        glass.setShimmer(false);
+        glass.setSurfaceModeOverride(SurfaceMode.MICA);
+        glass.setTransparencyOverride(TransparencyLevel.FROSTED);
+        BufferedImage glassImg = render(glass, blockPref.width, blockPref.height);
+        int glassAlpha = alpha(glassImg.getRGB(blockPref.width / 2, blockPref.height / 2));
+        check(glass.resolveSurfaceStyle().surfaceMode() == SurfaceMode.MICA
+                        && glass.effectiveTransparency() == TransparencyLevel.FROSTED
+                        && glassAlpha > 0 && glassAlpha < 255,
+                "skeleton local surface/transparency overrides soften fill alpha ("
+                        + glassAlpha + ")");
+        AetherSkeleton opaque = new AetherSkeleton(glassTheme.withReducedTransparency(true),
+                AetherSkeleton.Shape.BLOCK);
+        opaque.setShimmer(false);
+        check(alpha(render(opaque, blockPref.width, blockPref.height)
+                        .getRGB(blockPref.width / 2, blockPref.height / 2)) == 255,
+                "reduced transparency keeps skeleton fill opaque");
+
+        AetherSkeleton custom = new AetherSkeleton(theme, AetherSkeleton.Shape.TEXT);
+        custom.setShimmer(false);
+        custom.setSkeletonWidth(120);
+        custom.setSkeletonHeight(18);
+        Dimension customPref = custom.getPreferredSize();
+        check(custom.skeletonWidth() == 120 && custom.skeletonHeight() == 18
+                        && customPref.width == 120 + chrome * 2
+                        && customPref.height == 18 + chrome * 2,
+                "skeleton width and height overrides update preferred size");
+        AetherSkeleton largeCircle = new AetherSkeleton(theme, AetherSkeleton.Shape.CIRCLE);
+        largeCircle.setShimmer(false);
+        largeCircle.setCircleSize(64);
+        Dimension largePref = largeCircle.getPreferredSize();
+        check(largeCircle.circleSize() == 64 && largePref.width == 64 + chrome * 2
+                        && largePref.height == 64 + chrome * 2,
+                "skeleton circle size override updates preferred size");
+
+        AetherSkeleton offContainer = new AetherSkeleton(theme, AetherSkeleton.Shape.BLOCK);
+        offContainer.setShimmer(false);
+        AetherSkeleton onContainer = new AetherSkeleton(
+                theme.withContainerMode(ContainerMode.ON), AetherSkeleton.Shape.BLOCK);
+        onContainer.setShimmer(false);
+        check(diffPixels(render(offContainer, blockPref.width, blockPref.height),
+                        render(onContainer, blockPref.width, blockPref.height)) == 0,
+                "skeleton ignores container mode like a control");
+    }
+
+    private static void verifySpinner() {
+        AetherTheme theme = AetherTheme.defaults();
+        int chrome = AetherPainter.CONTROL_CHROME;
+        AetherSpinner blank = new AetherSpinner(theme);
+        check(blank.variant() == AetherSpinner.Variant.ORBIT
+                        && blank.sizePreset() == AetherSpinner.Size.MEDIUM
+                        && blank.isSpinning() && blank.isAnimating()
+                        && blank.angle() == 0.0 && blank.progress() == 0.0
+                        && blank.getAccessibleContext().getAccessibleName().equals("加载中")
+                        && blank.getAccessibleContext().getAccessibleDescription()
+                        .equals("Aether spinner · orbit"),
+                "spinner defaults to orbit medium with spinning and accessible name");
+        check(waitUntil(() -> blank.angle() > 0.0, 800),
+                "spinner animation advances the angle state");
+        blank.setSpinning(false);
+        check(!blank.isSpinning() && !blank.isAnimating(),
+                "stopping the spinner keeps the static angle");
+        Dimension medPref = blank.getPreferredSize();
+        check(medPref.width == AetherSpinner.Size.MEDIUM.size() + chrome * 2
+                        && medPref.height == medPref.width,
+                "spinner preferred size follows the medium preset");
+
+        AetherTheme reducedMotion = theme.withReducedMotion(true);
+        AetherSpinner small = new AetherSpinner(reducedMotion);
+        small.setSizePreset(AetherSpinner.Size.SMALL);
+        AetherSpinner large = new AetherSpinner(reducedMotion);
+        large.setSizePreset(AetherSpinner.Size.LARGE);
+        check(small.sizePreset() == AetherSpinner.Size.SMALL
+                        && small.getPreferredSize().width
+                        == AetherSpinner.Size.SMALL.size() + chrome * 2
+                        && large.sizePreset() == AetherSpinner.Size.LARGE
+                        && large.getPreferredSize().width
+                        == AetherSpinner.Size.LARGE.size() + chrome * 2,
+                "spinner small and large presets update preferred size");
+
+        AetherSpinner.Variant[] variants = AetherSpinner.Variant.values();
+        List<BufferedImage> variantImgs = new ArrayList<>();
+        for (AetherSpinner.Variant variant : variants) {
+            AetherSpinner sp = new AetherSpinner(theme, variant);
+            sp.setSpinning(false);
+            sp.setAngle(0.0);
+            check(!sp.isAnimating() && sp.getAccessibleContext().getAccessibleDescription()
+                            .equals("Aether spinner · " + variant.name().toLowerCase(Locale.ROOT)),
+                    "spinner variant " + variant + " exposes accessible description");
+            Dimension pref = sp.getPreferredSize();
+            BufferedImage img = render(sp, pref.width, pref.height);
+            check(nonEmpty(img) && !containsOpaqueColor(img, theme.color(ColorRole.BORDER)),
+                    "spinner " + variant + " renders without solid borders");
+            check(countNear(img, theme.color(ColorRole.PRIMARY), 40, 60) > 5,
+                    "spinner " + variant + " paints primary ink");
+            variantImgs.add(img);
+        }
+        int pairDiffs = 0;
+        for (int i = 0; i < variantImgs.size(); i++) {
+            for (int j = i + 1; j < variantImgs.size(); j++) {
+                if (diffPixels(variantImgs.get(i), variantImgs.get(j)) > 40) {
+                    pairDiffs++;
+                }
+            }
+        }
+        check(pairDiffs == 6, "all four spinner variants paint distinct geometry");
+
+        AetherSpinner stateSpinner = new AetherSpinner(theme, AetherSpinner.Variant.ORBIT);
+        stateSpinner.setSpinning(false);
+        stateSpinner.setProgress(0.25);
+        check(close(stateSpinner.progress(), 0.25) && close(stateSpinner.angle(), 90.0)
+                        && !stateSpinner.isAnimating(),
+                "spinner setProgress maps to the rotation angle");
+        stateSpinner.setAngle(-90.0);
+        check(close(stateSpinner.angle(), 270.0) && close(stateSpinner.progress(), 0.75),
+                "spinner setAngle normalizes negative degrees");
+        stateSpinner.setProgress(2.0);
+        check(close(stateSpinner.progress(), 1.0) && close(stateSpinner.angle(), 0.0),
+                "spinner setProgress clamps to 1");
+        stateSpinner.setProgress(-1.0);
+        check(close(stateSpinner.progress(), 0.0) && close(stateSpinner.angle(), 0.0),
+                "spinner setProgress clamps to 0");
+
+        for (AetherSpinner.Variant variant : variants) {
+            AetherSpinner sp = new AetherSpinner(reducedMotion, variant);
+            Dimension pref = sp.getPreferredSize();
+            sp.setAngle(0.0);
+            BufferedImage first = render(sp, pref.width, pref.height);
+            sp.setAngle(180.0);
+            BufferedImage second = render(sp, pref.width, pref.height);
+            check(diffPixels(first, second) > 20,
+                    "spinner " + variant + " angle state changes the rendered geometry");
+        }
+
+        for (AetherSpinner.Variant variant : variants) {
+            AetherSpinner reduced = new AetherSpinner(reducedMotion, variant);
+            reduced.setSpinning(true);
+            check(!reduced.isAnimating() && reduced.angle() == 0.0
+                            && reduced.progress() == 0.0,
+                    "reduced motion spinner " + variant + " keeps a static angle");
+            Dimension pref = reduced.getPreferredSize();
+            BufferedImage reducedImg = render(reduced, pref.width, pref.height);
+            check(nonEmpty(reducedImg)
+                            && countNear(reducedImg, theme.color(ColorRole.PRIMARY), 40, 60) > 5,
+                    "reduced motion spinner " + variant + " retains its static graphic");
+            AetherSpinner staticSpinner = new AetherSpinner(theme, variant);
+            staticSpinner.setSpinning(false);
+            staticSpinner.setAngle(0.0);
+            check(diffPixels(reducedImg, render(staticSpinner, pref.width, pref.height)) == 0,
+                    "reduced motion spinner " + variant + " matches the static graphic");
+        }
+
+        AetherTheme glassTheme = theme.withBackdropBlurAvailable(true);
+        AetherSpinner glass = new AetherSpinner(glassTheme, AetherSpinner.Variant.ORBIT);
+        glass.setSpinning(false);
+        glass.setSurfaceModeOverride(SurfaceMode.MICA);
+        glass.setTransparencyOverride(TransparencyLevel.FROSTED);
+        Dimension glassPref = glass.getPreferredSize();
+        BufferedImage glassImg = render(glass, glassPref.width, glassPref.height);
+        check(glass.resolveSurfaceStyle().surfaceMode() == SurfaceMode.MICA
+                        && glass.effectiveTransparency() == TransparencyLevel.FROSTED
+                        && glass.resolveSurfaceStyle().translucent()
+                        && maxAlpha(glassImg) < 255
+                        && alpha(glassImg.getRGB(glassPref.width / 2, glassPref.height / 2)) > 0,
+                "spinner local surface/transparency overrides soften ink alpha");
+        AetherSpinner opaque = new AetherSpinner(glassTheme.withReducedTransparency(true),
+                AetherSpinner.Variant.ORBIT);
+        opaque.setSpinning(false);
+        SurfaceStyle opaqueStyle = opaque.resolveSurfaceStyle();
+        BufferedImage opaqueImg = render(opaque, glassPref.width, glassPref.height);
+        check(!opaqueStyle.translucent() && opaqueStyle.blurRadius() == 0
+                        && opaqueStyle.fillOpacity() == 1.0
+                        && maxAlpha(opaqueImg) == 255,
+                "reduced transparency keeps spinner ink opaque");
+
+        AetherSpinner offContainer = new AetherSpinner(theme, AetherSpinner.Variant.ORBIT);
+        offContainer.setSpinning(false);
+        AetherSpinner onContainer = new AetherSpinner(
+                theme.withContainerMode(ContainerMode.ON), AetherSpinner.Variant.ORBIT);
+        onContainer.setSpinning(false);
+        Dimension containerPref = offContainer.getPreferredSize();
+        check(diffPixels(render(offContainer, containerPref.width, containerPref.height),
+                        render(onContainer, containerPref.width, containerPref.height)) == 0,
+                "spinner ignores container mode like a control");
+
+        AetherSpinner switching = new AetherSpinner(theme, AetherSpinner.Variant.ORBIT);
+        switching.setSpinning(false);
+        switching.setVariant(AetherSpinner.Variant.PRISM);
+        check(switching.variant() == AetherSpinner.Variant.PRISM
+                        && switching.getAccessibleContext().getAccessibleDescription()
+                        .equals("Aether spinner · prism"),
+                "spinner variant setter updates state and accessible description");
+
+        AetherTheme dark = theme.withThemeMode(ThemeMode.DARK);
+        AetherSpinner themeSpinner = new AetherSpinner(theme, AetherSpinner.Variant.ECHO);
+        themeSpinner.setSpinning(false);
+        Dimension themePref = themeSpinner.getPreferredSize();
+        BufferedImage beforeTheme = render(themeSpinner, themePref.width, themePref.height);
+        themeSpinner.setTheme(dark);
+        check(themeSpinner.theme() == dark
+                        && diffPixels(beforeTheme,
+                        render(themeSpinner, themePref.width, themePref.height)) > 20,
+                "spinner theme change re-renders ink");
+        themeSpinner.setTheme(theme.withReducedMotion(true));
+        check(themeSpinner.angle() == 0.0 && !themeSpinner.isAnimating(),
+                "switching spinner to reduced motion resets to static");
     }
 
     private static void dispatchClick(Component component, int x, int y) {
