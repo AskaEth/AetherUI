@@ -917,7 +917,9 @@ html[data-ae-radius="none"] {
 }
 .ae-tabs {
   position: relative;
+  transition: height var(--ae-slow) ease-in-out;
 }
+.ae-tabs.ae-tab-height-transitioning { overflow: clip; }
 .ae-tabs [role="tabpanel"] {
   position: relative;
   z-index: 1;
