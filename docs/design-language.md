@@ -65,7 +65,7 @@ Web 的 `.ae-card` 默认磨砂；例如专注面板用 `.ae-card.ae-tint-mist`�
 | `primary` / `onPrimary` | `#5042b4` / `#ffffff` | 成对使用，主题切换时同时替换 |
 | `mist` / `iris` | `#c4e1fb` / `#d8cef9` | 雾蓝与鸢尾紫 |
 | `peach` / `mint` | `#ffd4d9` / `#bceadc` | 淡桃与薄荷 |
-| `dataBlue` / `dataRose` / `dataTeal` / `dataSlate` | `#143761` / `#61163a` / `#07403e` / `#313450` | 数据系列按主题调整，线型另有区分 |
+| `dataBlue` / `dataRose` / `dataTeal` / `dataSlate` | `#245f91` / `#98425e` / `#1e6a62` / `#53506f` | 默认色卡的数据系列；其他色卡按明暗主题配对更新，线型另有区分 |
 
 成功、警告、危险各有独立色值，并带「已完成」「即将到期」「删除」等显式文字或等效标记。不要从背景渐变中随意取一个颜色表示业务状态。半透明面需在实际合成后的最亮、最暗背景上测量；不够清晰时先换实色底或改用正文色，再调整装饰。
 
@@ -112,3 +112,27 @@ Web 的 `.ae-card` 默认磨砂；例如专注面板用 `.ae-card.ae-tint-mist`�
 ## 动效
 
 每段动效只解释一个变化。按下立即反馈，使用轻微色差或约 1 个单位位移；悬停与选择用短过渡，浮层用稍长的淡入和短距离位移。进入先快后慢，退出更快，中断时从当前位置返回。优先改变透明度与位移，避免引发布局跳动。状态在触发时更新，键盘焦点和读屏通知不等待动画结束。开启「减少动态效果」时取消非必要位移、弹跳、循环、平滑滚动，仍需通过文字、勾选和焦点环提供明确终态。
+
+
+## 全局柔彩色卡
+
+Web 参考实现提供五套与主题独立的配对色卡：`default` 蓝白粉、`ice` 冰雾蓝、`blush` 粉紫雾、`twilight` 红蓝暮光、`midnight` 深夜蓝粉。页面在 `<html>` 上设置 `data-ae-palette="default|ice|blush|twilight|midnight"`，再独立设置 `data-ae-theme="light|dark"`。色卡只替换语义颜色和图表数据色，不改变磨砂 / 玻璃的透明度与模糊职责。
+
+```html
+<html data-ae-theme="dark" data-ae-palette="ice" data-ae-radius="subtle">
+<link rel="stylesheet" href="./aether.css">
+<link rel="stylesheet" href="./aether-palettes.css">
+```
+
+`aether-palettes.css` 必须在 `aether.css` 之后加载。五套色卡都定义 `primary` / `onPrimary`、环境 `mist` / `peach`、状态色，以及 `dataBlue` / `dataRose` / `dataTeal` / `dataSlate` 四个图表系列角色。图表同时使用线型和图例表达系列，颜色不承载唯一语义。切换时保留页面状态、圆角和材质选择。
+
+色卡预览页为 `platforms/web/dist/palettes.html`，选择器只写根级 `data-ae-palette`，可直接通过 `file://` 打开。实际合成的透明控件需在目标背景上复核；预览页的不透明诊断面只验证语义前景与不透明底色的 AA 对比。
+
+### 阴影与光照
+
+阴影采用左上到右下的单方向近距柔影，例如 `--ae-shadow-directional`，避免四周同时发亮、纯白泛光和过远扩散。浅色使用低不透明度蓝灰，深色使用更低亮度的主题深色，帮助面板与背景分层。深色阴影应压低亮度而不是增加白色高光；高对比和强制颜色模式由系统轮廓接管。
+
+
+### 玻璃折面焦点
+
+玻璃表面通过受光折面和前后层级表达交互，不使用四周模糊光圈、实线环框或两端光斑。搜索框、选择器和文本域在聚焦时保留正面可读性，以左上雾蓝到右下淡桃的局部色差和近距单方向柔影平滑进入；键盘焦点仍应在第一帧立即可辨。强制颜色和高对比模式交给系统轮廓，减少动效时保留静态受光面与语义状态。

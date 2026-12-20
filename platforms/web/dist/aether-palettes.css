@@ -27,6 +27,7 @@
   --ae-data-teal: #1e6a62;
   --ae-data-slate: #53506f;
   --ae-action-ink: var(--ae-primary);
+  --ae-shadow-directional: 2px 6px 16px -8px rgb(42 72 112 / 22%);
   --ae-focus-shadow: 0 0 4px 3px var(--ae-accent), 0 0 16px 4px var(--ae-mist);
 }
 
@@ -54,6 +55,7 @@
   --ae-peach: #563341;
   --ae-mint: #273f51;
   --ae-action-tint: #d3edff;
+  --ae-shadow-directional: 2px 6px 16px -8px rgb(3 12 25 / 42%);
   --ae-data-blue: #a7d2fa;
   --ae-data-rose: #f0afc7;
   --ae-data-teal: #96d9ca;

@@ -10,11 +10,13 @@
 
 下载并解压整个项目，双击根目录的 [index.html](index.html)，或在现代 Chrome 中直接打开 [platforms/web/index.html](platforms/web/index.html)。页面通过 `file://` 工作，无需服务器、网络、Node.js、包管理器、框架或构建步骤。
 
-- [组件展示](platforms/web/index.html#components)：搜索组件、试用交互、查看示例代码。
+- [组件展示](platforms/web/index.html#components)：搜索组件、试用交互、查看示例代码；[全局柔彩色卡](platforms/web/dist/palettes.html)：离线切换五套色卡、主题、透明度和圆角。
 - [设计基础](platforms/web/index.html#foundations)：对照明暗主题、材质与密度。
 - [Aether Pulse 服务监控](platforms/web/examples/monitoring.html)：用本地模拟数据对比三个接口的 P95 响应时间。选好时间范围后，从[接入示例](platforms/web/examples/monitoring.html#example)复制 `pulse.html`，与 `aether.css`、`aether.js` 放在同一目录，双击即可查看折线图。
 - [Aether Flow 示例](platforms/web/index.html#examples)：从[品牌落地页](platforms/web/examples/landing.html)进入[专注仪表盘](platforms/web/examples/dashboard.html)，再看[偏好设置](platforms/web/examples/settings.html)。
 - [Sonata 本地音乐流媒体](platforms/web/music/index.html)：用浏览器原生音频播放本地曲库，也可接入流媒体 URL。
+
+色卡通过根级 `data-ae-palette="default|ice|blush|twilight|midnight"` 设置，与 `data-ae-theme="light|dark"` 独立。使用时在 `aether.css` 后加载 `aether-palettes.css`；图表的蓝、粉、青、石墨系列也随色卡和主题更新。
 
 ## 在自己的页面使用
 
@@ -51,11 +53,12 @@
 </html>
 ```
 
-`aether.css` 已内置变量，纯样式组件只需这一个文件。只需要设计变量时可单独引用 `aether-tokens.css`。标签页、对话框、下拉增强和 `window.Aether.toast('已保存')` 使用 `defer` 经典脚本。页面负责业务逻辑和外观切换，在 `<html>` 上设置：
+`aether.css` 已内置变量，纯样式组件只需这一个文件。需要五套柔彩色卡时，在它之后再引入 `aether-palettes.css`；只需要设计变量时可单独引用 `aether-tokens.css`。标签页、对话框、下拉增强和 `window.Aether.toast('已保存')` 使用 `defer` 经典脚本。页面负责业务逻辑和外观切换，在 `<html>` 上设置：
 
 | 属性 | 取值 |
 | --- | --- |
 | `data-ae-theme` | `light`（默认）、`dark` |
+| `data-ae-palette` | `default`（蓝白粉）、`ice`、`blush`、`twilight`、`midnight`；与主题独立 |
 | `data-ae-radius` | `default`（默认）、`subtle`、`none`；单个控件的显式设置优先 |
 | `data-ae-density` | `compact`、`comfortable`（默认）、`spacious` |
 | `data-ae-transparency` | `reduced` 降低透明度；省略时尊重系统偏好 |

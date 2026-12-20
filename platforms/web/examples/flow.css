@@ -1,6 +1,17 @@
 @import "../dist/aether-palettes.css";
 
 * { box-sizing: border-box; }
+:is(.ae-card.ae-glass, .ae-card, .ae-dialog, .ae-menu, .ae-toast) { --ae-elevation: var(--ae-shadow-directional); }
+:is(.ae-card, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-menu > button, .ae-dropdown > summary):is(:hover, :active, :focus) { box-shadow: var(--ae-shadow-directional); }
+:is(.ae-card, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea):focus-visible {
+  box-shadow: var(--ae-shadow-directional);
+  background-image: var(--ae-light), linear-gradient(145deg,
+    color-mix(in srgb, var(--ae-mist) 28%, transparent),
+    color-mix(in srgb, var(--ae-fill-frosted) 72%, transparent) 56%,
+    color-mix(in srgb, var(--ae-peach) 16%, transparent));
+  transition-duration: 0ms;
+}
+.ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel.ae-card:not(.ae-solid)::before { box-shadow: var(--ae-shadow-directional); }
 html { color-scheme: var(--ae-scheme); }
 body {
   min-height: 100vh;
@@ -16,7 +27,7 @@ h2 { font-size: 18px; }
 p, small { color: var(--ae-muted); }
 small, .note { font-size: 13px; }
 a { text-decoration: none; color: inherit; }
-a:focus-visible { outline: none; box-shadow: var(--ae-focus-shadow); }
+a:focus-visible { outline: none; box-shadow: var(--ae-shadow-directional); background-image: var(--ae-light), linear-gradient(145deg, color-mix(in srgb, var(--ae-mist) 28%, transparent), color-mix(in srgb, var(--ae-fill-frosted) 72%, transparent) 56%, color-mix(in srgb, var(--ae-peach) 16%, transparent)); transition-duration: 0ms; }
 .pair, .actions, .brand, .bar nav { display: flex; align-items: center; gap: 12px; }
 .pair { justify-content: space-between; }
 .actions { flex-wrap: wrap; }
@@ -51,7 +62,7 @@ a:focus-visible { outline: none; box-shadow: var(--ae-focus-shadow); }
 .scene { position: relative; display: grid; justify-items: center; padding: 44px 0; }
 .terrace { position: absolute; width: 100%; inset: 8% 0 0; pointer-events: none; }
 .scene .terrace { height: 85%; object-fit: cover; border-radius: var(--ae-radius-xl); mask-image: radial-gradient(ellipse closest-side, black 68%, transparent 140%); }
-.preview { width: min(82%, 320px); --ae-elevation: var(--ae-shadow-float); }
+.preview { width: min(82%, 320px); --ae-elevation: var(--ae-shadow-directional); }
 .preview progress { margin-top: 10px; }
 .dial {
   display: grid;
@@ -63,7 +74,7 @@ a:focus-visible { outline: none; box-shadow: var(--ae-focus-shadow); }
   margin: 24px auto;
   background: radial-gradient(closest-side, var(--ae-surface) 87%, transparent 88%),
     conic-gradient(var(--ae-primary), var(--ae-data-blue) var(--remaining, 75%), var(--ae-soft) var(--remaining, 75%));
-  box-shadow: var(--ae-shadow);
+  box-shadow: var(--ae-shadow-directional);
 }
 .dial b { font-size: clamp(24px, 3vw, 36px); line-height: 1.2; letter-spacing: -.04em; }
 #simulate { display: flex; margin: 20px auto 0; }
@@ -144,6 +155,7 @@ aside .note { margin-top: 36px; }
   .steps p { margin-left: 42px; }
 }
 @media (max-width: 420px) {
+  .bar nav a[aria-current] { padding-inline: 12px; }
   .brand { font-size: 16px; gap: 4px; }
   .brand img { width: 28px; height: 28px; }
   .bar { gap: 4px; padding: 8px; }

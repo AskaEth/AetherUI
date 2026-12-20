@@ -1,33 +1,55 @@
 body {
-  --canvas: #fafaff;
-  --sky: #cfdef2;
-  --rose: #f1dbe6;
-  --glint: #ffffffd9;
+  --canvas: var(--ae-bg);
+  --sky: var(--ae-mist);
+  --rose: var(--ae-peach);
+  --glint: color-mix(in srgb, var(--ae-highlight) 78%, transparent);
   background-color: var(--canvas);
 }
 [data-ae-theme="dark"] body {
-  --canvas: #17191e;
-  --sky: #2a3444;
-  --rose: #352830;
-  --glint: #cfe4ff36;
+  --canvas: var(--ae-bg);
+  --sky: var(--ae-mist);
+  --rose: var(--ae-peach);
+  --glint: color-mix(in srgb, var(--ae-highlight) 68%, transparent);
 }
 
-header nav a[aria-current], .filters button[aria-pressed="true"] { position: relative; }
-header nav a[aria-current]::after, .filters button[aria-pressed="true"]::after,
-.corners label:has(:checked)::after {
+header nav a, .filters button, .corners label { position: relative; isolation: isolate; background: transparent; }
+header nav a[aria-current] { padding-inline: 22px; }
+header nav a::before, .filters button::before, .corners label::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: var(--ae-light), linear-gradient(145deg, var(--ae-mist), var(--ae-fill-glass) 58%, var(--ae-peach));
+  pointer-events: none;
+  transition: opacity var(--ae-slow) var(--ae-ease);
+}
+header nav a:hover::before, .filters button:hover::before, .corners label:hover::before { opacity: .38; }
+header nav a[aria-current]::before, .filters button[aria-pressed="true"]::before, .corners label:has(:checked)::before { opacity: 1; }
+@supports (color: color-mix(in srgb, blue, transparent)) {
+  header nav a::before, .filters button::before, .corners label::before {
+    background: var(--ae-light), linear-gradient(145deg,
+      color-mix(in srgb, var(--ae-mist) 23%, transparent),
+      color-mix(in srgb, var(--ae-fill-glass) 74%, transparent) 58%,
+      color-mix(in srgb, var(--ae-peach) 13%, transparent));
+  }
+}
+header nav a::after, .filters button::after, .corners label::after {
   content: "";
   position: absolute;
   left: 50%; bottom: 2px;
   width: 20px; height: 3px;
-  transform: translateX(-50%) skewX(-35deg);
+  opacity: 0;
+  transform: translateX(-50%) skewX(-35deg) scaleX(.55);
+  transform-origin: center;
   background: linear-gradient(90deg, var(--ae-primary), var(--sky));
   pointer-events: none;
+  transition: opacity var(--ae-slow), transform var(--ae-slow) var(--ae-ease);
 }
-[data-ae-theme="dark"] header nav a[aria-current] {
-  background: var(--ae-light), var(--ae-fill-frosted);
-  background-image: var(--ae-light), linear-gradient(115deg, color-mix(in srgb, var(--ae-mist) 64%, transparent), transparent);
-  color: var(--ae-text);
-}
+header nav a[aria-current]::after, .filters button[aria-pressed="true"]::after,
+.corners label:has(:checked)::after { opacity: 1; transform: translateX(-50%) skewX(-35deg) scaleX(1); }
+[data-ae-theme="dark"] header nav a[aria-current] { background: transparent; color: var(--ae-text); }
 body::before, body::after {
   content: "";
   position: fixed;
@@ -53,13 +75,17 @@ body::after {
 }
 
 :where(a, button, label, summary, input, select, textarea) { -webkit-tap-highlight-color: transparent; }
-:where(.brand, header nav a, .filters button, .link) {
-  transition: background-color var(--ae-fast), box-shadow var(--ae-fast), transform var(--ae-fast) var(--ae-ease);
+:where(.brand, header nav a, .filters button, .corners label, .link) {
+  transition: background-color var(--ae-fast), color var(--ae-fast), box-shadow var(--ae-fast), transform var(--ae-fast) var(--ae-ease);
+}
+:is(header nav a, .filters button):not(:focus-visible) {
+  transition: background-color var(--ae-slow), color var(--ae-slow), box-shadow var(--ae-slow), transform var(--ae-slow) var(--ae-ease);
 }
 :is(.brand, header nav a, .filters button, .link):active {
   background-color: var(--ae-mist);
   transform: translateY(1px) scale(.985);
 }
+:is(header nav a, .filters button):active { background-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   :is(.brand, header nav a, .filters button, .link):active { transform: none; }
 }

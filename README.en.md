@@ -11,10 +11,13 @@
 Download and extract the project. Double-click [index.html](index.html) at the root or open [platforms/web/index.html](platforms/web/index.html) in a recent version of Chrome. Pages work over `file://` without a server, network connection, Node.js, a package manager, a framework or a build step.
 
 - [Component gallery](platforms/web/index.html#components): search components, try interactions and inspect example code.
+- [Soft palette preview](platforms/web/dist/palettes.html): switch between five palettes, themes, transparency and radius modes offline.
 - [Design foundations](platforms/web/index.html#foundations): compare light and dark themes, materials and densities.
 - [Aether Pulse monitoring](platforms/web/examples/monitoring.html): compare P95 response times across three endpoints using simulated local data. Select a time range, copy the [integration example](platforms/web/examples/monitoring.html#example) into `pulse.html` beside `aether.css` and `aether.js`, then double-click the HTML file to view the line chart.
 - [Aether Flow examples](platforms/web/index.html#examples): explore the [landing page](platforms/web/examples/landing.html), [focus dashboard](platforms/web/examples/dashboard.html) and [preferences](platforms/web/examples/settings.html).
 - [Sonata local music streaming](platforms/web/music/index.html): play a local library with native browser audio, or connect a streaming URL.
+
+Set a palette on the root element with `data-ae-palette="default|ice|blush|twilight|midnight"`. It is independent from `data-ae-theme="light|dark"`. Load `aether-palettes.css` after `aether.css`; chart blue, rose, teal and slate series colors follow the selected palette and theme.
 
 ## Use in your own page
 
@@ -51,11 +54,12 @@ Copy `aether.css` and `aether.js` from [platforms/web/dist](platforms/web/dist/)
 </html>
 ```
 
-`aether.css` includes the variables and works alone for CSS-only components. For variables alone, use `aether-tokens.css` on its own. Load the classic script with `defer` for tabs, dialogs, enhanced dropdowns and `window.Aether.toast('Saved')`. Your page handles application logic and appearance controls. Set these attributes on `<html>`:
+`aether.css` includes the variables and works alone for CSS-only components. To use the five soft palette presets, load `aether-palettes.css` after it. For variables alone, use `aether-tokens.css` on its own. Load the classic script with `defer` for tabs, dialogs, enhanced dropdowns and `window.Aether.toast('Saved')`. Your page handles application logic and appearance controls. Set these attributes on `<html>`:
 
 | Attribute | Values |
 | --- | --- |
 | `data-ae-theme` | `light` (default), `dark` |
+| `data-ae-palette` | `default` (blue/white/rose), `ice`, `blush`, `twilight`, `midnight`; independent from theme |
 | `data-ae-radius` | `default` (original), `subtle`, `none`; explicit per-element settings take priority |
 | `data-ae-density` | `compact`, `comfortable` (default), `spacious` |
 | `data-ae-transparency` | `reduced` to reduce transparency; omit to respect system preferences |

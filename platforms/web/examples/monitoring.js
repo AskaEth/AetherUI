@@ -4,15 +4,26 @@
   const theme = byId('theme');
   const root = document.documentElement;
   const params = new URLSearchParams(location.search);
+  const palette = params.get('palette');
+  if (['default', 'ice', 'blush', 'twilight', 'midnight'].includes(palette)) root.dataset.aePalette = palette;
   const radius = byId('radius');
+  function syncGalleryLinks() {
+    const query = new URLSearchParams();
+    if (root.dataset.aeTheme === 'dark') query.set('theme', 'dark');
+    if (root.dataset.aePalette && root.dataset.aePalette !== 'default') query.set('palette', root.dataset.aePalette);
+    if (root.dataset.aeRadius && root.dataset.aeRadius !== 'default') query.set('radius', root.dataset.aeRadius);
+    document.querySelectorAll('a[href^="../index.html"]').forEach(link => { link.search = query.toString(); });
+  }
   if (['default', 'subtle', 'none'].includes(params.get('radius'))) radius.value = params.get('radius');
   function applyRadius() {
     root.dataset.aeRadius = radius.value;
+    syncGalleryLinks();
   }
   function setTheme(dark) {
     root.dataset.aeTheme = dark ? 'dark' : 'light';
     theme.title = dark ? '切换浅色模式' : '切换深色模式';
     theme.setAttribute('aria-label', theme.title);
+    syncGalleryLinks();
   }
   setTheme(params.get('theme') === 'dark');
   theme.addEventListener('click', () => setTheme(root.dataset.aeTheme !== 'dark'));
@@ -44,12 +55,13 @@
     const rows = series.map(({name, values}) =>
       `      { name: '${name}', values: [${values.join(', ')}] }`);
     return `<!doctype html>
-<html lang="zh-CN" data-ae-theme="light">
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="${root.dataset.aePalette || 'default'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <link rel="stylesheet" href="aether.css">
+<link rel="stylesheet" href="aether-palettes.css">
 <script src="aether.js" defer></script>
 </head>
 <body>

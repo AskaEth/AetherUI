@@ -1,6 +1,10 @@
 (() => {
   'use strict';
   const root = document.documentElement;
+  const pageParams = new URLSearchParams(location.search);
+  if (['light', 'dark'].includes(pageParams.get('theme'))) root.dataset.aeTheme = pageParams.get('theme');
+  if (['default', 'ice', 'blush', 'twilight', 'midnight'].includes(pageParams.get('palette'))) root.dataset.aePalette = pageParams.get('palette');
+  if (['default', 'subtle', 'none'].includes(pageParams.get('radius'))) root.dataset.aeRadius = pageParams.get('radius');
   const $ = selector => document.querySelector(selector);
   const query = $('#query');
   const filters = [...document.querySelectorAll('.filters button')];
@@ -336,11 +340,11 @@ ${content}
 
   function palette() {
     const colors = {primary: '主色', soft: '浅底', surface: '表面', bg: '背景', text: '正文', muted: '次要文字',
-      mist: '雾蓝', iris: '鸢尾紫', peach: '淡桃', mint: '薄荷'};
+      mist: '雾蓝', iris: '鸢尾紫', peach: '淡桃', mint: '薄荷', dataBlue: '数据蓝', dataRose: '数据粉', dataTeal: '数据青', dataSlate: '数据石墨'};
     const tokens = getComputedStyle(root);
     $('#palette').replaceChildren();
     for (const [key, name] of Object.entries(colors)) {
-      const token = '--ae-' + key;
+      const token = '--ae-' + key.replace(/[A-Z]/g, character => '-' + character.toLowerCase());
       const swatch = document.createElement('div');
       swatch.className = 'ae-card swatch ae-tint-mist';
       swatch.innerHTML = `<i class="ae-radius-control" style="background:var(${token})"></i><div>${name} · ${tokens.getPropertyValue(token).trim()}<br><code>${token}</code></div>`;
@@ -357,16 +361,28 @@ ${content}
     pulseLink();
   });
   $('#density').addEventListener('change', event => root.dataset.aeDensity = event.target.value);
+  $('#palette-select').value = root.dataset.aePalette || 'default';
+  $('#palette-select').addEventListener('change', event => {
+    root.dataset.aePalette = event.target.value;
+    palette();
+    pulseLink();
+  });
   $('#opaque').addEventListener('change', event => {
     if (event.target.checked) root.dataset.aeTransparency = 'reduced';
     else delete root.dataset.aeTransparency;
   });
   function pulseLink() {
-    const {aeTheme, aeRadius} = root.dataset;
+    const {aeTheme, aePalette, aeRadius} = root.dataset;
     const params = new URLSearchParams();
     if (aeTheme === 'dark') params.set('theme', aeTheme);
+    if (aePalette && aePalette !== 'default') params.set('palette', aePalette);
     if (aeRadius && aeRadius !== 'default') params.set('radius', aeRadius);
-    $('#pulse').search = params.toString();
+    for (const link of document.querySelectorAll('a[href]')) {
+      const path = new URL(link.href, location.href).pathname;
+      if (/\/examples\/(?:dashboard|landing|settings|monitoring)\.html$/.test(path)) {
+        link.search = params.toString();
+      }
+    }
   }
   pulseLink();
 
