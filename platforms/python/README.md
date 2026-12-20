@@ -32,11 +32,17 @@ platforms/python/
 │   │                      AetherSwitch / AetherLabel
 │   ├── controls.py        AetherCheckbox / AetherRadio + AetherRadioGroup / AetherSlider /
 │   │                      AetherProgress / AetherAlert / AetherTabs（含 AlertTone 与 token 派生尺寸）
+│   ├── inputs.py          AetherTextField / AetherTextArea / AetherSelect + SelectOption
+│   │                      （占位、值、非法、焦点环、折行、下拉浮层与键盘高亮辅助）
+│   ├── overlays.py        AetherDialog（DialogBackdrop 遮罩档）/ AetherToast（ToastTone、
+│   │                      定时进度状态）与浮层过渡/操作区/关闭按钮
 │   └── showcase.py        示例展示图导出入口（等效 Go cmd/showcase）
 └── tests/
     ├── test_tokens.py     tokens.json 对齐、表面解析、缓动、ContainerMode、SPDX 头与零第三方依赖检查
     ├── test_render.py     颜色工具、组件像素/状态/局部覆盖/回退、环境背景、PNG 编码器与 showcase 参数
-    └── test_controls.py   交互控件像素/布局/状态字段/局部覆盖/ContainerMode/reduced 回退/尺寸对齐
+    ├── test_controls.py   交互控件像素/布局/状态字段/局部覆盖/ContainerMode/reduced 回退/尺寸对齐
+    ├── test_inputs.py     文本输入/多行折行/下拉选择像素、布局、键盘辅助、局部覆盖与浮层表面
+    └── test_overlays.py   对话框遮罩档与面板、Toast 四档语义/定时字段、过渡进度、局部覆盖与浮层表面
 ```
 
 ## 快速开始
@@ -181,6 +187,19 @@ python3 -m aether_ui.showcase --dark --palette ice --fallback build/showcase-dar
 - `AetherTabs`：字段 `labels` / `selected_index` / `selection_progress` / `hover_index`（`hover` 属性别名）/ `pressed_index`（`pressed` 属性别名）/ `disabled` / `show_focus_ring`；方法 `add_tab`（返回索引，首个标签自动选中）/ `tab_count` / `tab_label` / `selected_label` / `set_selected_index` / `set_selected_index_immediate` / `set_selection_progress` / `move_selection`（循环切换）/ `select_first` / `select_last` / `tab_width` / `tab_widths` / `tab_rect` / `tab_index_at(x, y)`（局部坐标命中测试）。选中页签以 0.94→1 缩放、18×3 主色下划线（scaleX 0.35→1）和 muted→text 文本色过渡。**标签栏外壳（阴影/填充/洗色/高光）遵循 `ContainerMode`，默认 OFF 不绘制；页签自身表面始终绘制**；局部 `set_container_mode_override` 优先于主题。
 - 共享尺寸均从 token 派生并在常量处注明来源：`CHECKBOX_*`、`RADIO_*`、`SLIDER_*`、`PROGRESS_*`、`ALERT_*`、`TABS_*`（间距取 `SPACING[0/1/2/3/6]`，控高取 `density.control_height`）。
 
+### 高级输入与浮层（`inputs.py` / `overlays.py`）
+
+以下控件对齐 Go 参考实现（`platforms/go/inputs.go`、`platforms/go/overlays.go`），全部内嵌 `Component`，状态字段由宿主驱动，辅助方法只做确定性状态切换，不包含事件循环或动画计时器。
+
+- `AetherTextField`：字段 `placeholder` / `text` / `hovered` / `pressed` / `disabled` / `show_focus_ring` / `invalid`；空 `text` 时显示 muted 占位，否则显示 text 文本（超宽按位图字宽截断 `fit_text_width`）；悬停/按下叠加表面遮罩与方向柔影变化，焦点环走 accent、非法态改用 `dangerSoft` 填充并把焦点环切为 `danger`，禁用整体 55% 透明。默认尺寸 `240 × (density.control_height + 2 × CONTROL_CHROME)`（`FIELD_PREFERRED_WIDTH = SPACING[6] * 5`、`INPUT_HORIZONTAL_PADDING = SPACING[2]`）。
+- `AetherTextArea`：字段 `placeholder` / `text` / `rows`（默认 3，≤0 回退 3）/ `hovered` / `pressed` / `disabled` / `show_focus_ring` / `invalid`；`text` 按 `\n` 分行，超宽行按位图字宽硬折行（`wrap_text_lines`），超出内容区按行裁切；最小内容高为 `round(control_height × 2.5)`（对齐 Web `.ae-textarea` min-height），实际内容高取 `max(最小高, rows × CONTROL.line_height + 2 × TEXT_AREA_VERTICAL_PADDING)`，宽度 240。
+- `AetherSelect`：字段 `placeholder` / `options`（`SelectOption(label, disabled)`）/ `selected_index` / `highlighted_index` / `open` / `open_progress` / `hovered` / `pressed` / `disabled` / `show_focus_ring` / `menu_rect`；方法 `add_option` / `add_disabled_option` / `add_option_with_enabled` / `option_count` / `option_label` / `option_enabled` / `select_index`（禁用项返回 `False`）/ `clear_selection` / `selected_label` / `set_highlighted_index` / `set_open` / `toggle_open` / `open_list` / `close_list` / `set_open_progress` / `highlight_first` / `highlight_last` / `move_highlight`（跳过禁用项并循环）/ `commit_highlighted` / `preferred_size` / `menu_preferred_size` / `visible_row_count` / `max_visible_rows` / `effective_open_progress` / `menu_bounds` / `draw` / `draw_menu`。闭合框含占位/选中标签与箭头，箭头随 `open_progress` 从 0° 旋转到 180°（焦点或展开时转为主色）；下拉列表由 `draw_menu` 独立绘制在 `menu_bounds()`（默认紧贴闭合框下方，也可设置 `menu_rect`），浮层使用 float 阴影并保持自身表面，宽度下限 192、行高 36、内边距 6、最大高 320（最多 8 行可见，随高亮/选中索引自动滚动）。选中项以 10% 主色淡染 + 3×24 主色竖条 + 主色文字表示，禁用项文字为 60% muted，高亮行叠加 1.5× 悬停遮罩；打开进度驱动淡入、4px 上移与 0.98→1 缩放。
+- `AetherDialog`：字段 `title` / `message`（支持 `\n` 多行）/ `actions` / `open` / `progress` / `backdrop` / `backdrop_override` / `hovered` / `pressed` / `disabled` / `show_focus_ring`；方法 `add_action` / `show` / `hide` / `set_open` / `set_progress` / `set_backdrop` / `set_backdrop_opacity` / `clear_backdrop_opacity` / `effective_backdrop_opacity` / `preferred_size` / `card_bounds` / `close_bounds` / `draw`。遮罩档 `DialogBackdrop`：`DEFAULT` 跟随当前透明档的 `dialogBackdropOpacity`（mica/reduced 0.42、frosted 0.34、ultra 0.26）、`SUBTLE` 0.24、`STRONG` 0.62、`NONE` 0（不绘制遮罩）；`set_backdrop_opacity` 提供 0..1 精确覆盖并自动钳制，`clear_backdrop_opacity` 恢复预设；浅色遮罩墨色 `#11152d`、深色 `#000000`。面板最大宽 520、四周安全边距 16、面板圆角（`RadiusShape.PANEL`），标题（sectionTitle 单行）、多行消息（body 行高 26）、24×24 关闭按钮（悬停/按下叠色并变为主色叉号，`show_focus_ring` 在关闭按钮外绘制焦点环）、右对齐操作区（最后一个动作自动为主按钮，其余为表面次按钮）；`progress` 驱动遮罩淡入、面板 0.98→1 缩放与 8px 上移；禁用整体 55% 透明。
+- `AetherToast`：字段 `text`（支持 `\n` 多行）/ `tone`（`ToastTone.INFO` / `SUCCESS` / `WARNING` / `DANGER`）/ `active` / `leaving` / `progress` / `duration_ms`（默认 4000ms）/ `timer_progress`；方法 `show` / `begin_dismiss` / `dismiss` / `set_progress` / `set_duration`（负数钳制为 0）/ `set_timer_progress` / `remaining_fraction`（= `1 - timer_progress`）/ `preferred_size` / `draw`。四档语义配色与 Alert 一致（info 为表面 + accent 圆点，success/warning/danger 使用对应 soft 底、语义文字与 8px 圆点）；宽度下限 384（`SPACING[6] * 8`）、最小高 48（`SPACING[6]`）、float 阴影；`progress` 驱动淡出、8px 上移与 0.98→1 缩放，`begin_dismiss` 标记离场但仍按进度绘制，`dismiss` 清空 active；`duration_ms` / `timer_progress` / `remaining_fraction()` 为宿主定时器驱动的状态字段。
+- `font.py` 新增 `fit_text_width(text, size, max_width)`（按位图字宽截断）与 `wrap_text_lines(text, size, max_width)`（按 `\n` 分行并按字宽硬折行），供输入控件复用。
+- 新增 token 派生常量：`FIELD_PREFERRED_WIDTH = SPACING[6] * 5`、`INPUT_HORIZONTAL_PADDING` / `TEXT_AREA_VERTICAL_PADDING` / `SELECT_ITEM_RIGHT_PADDING` / `DIALOG_ACTION_PADDING` = `SPACING[2]`、`TEXT_AREA_MIN_HEIGHT_FACTOR = 2.5`、`TEXT_AREA_DEFAULT_ROWS = 3`、`SELECT_MENU_MIN_WIDTH = SPACING[6] * 4`、`SELECT_TEXT_LEFT_INSET = SPACING[2] + SPACING[1]`、`SELECT_SELECTED_BAR_INSET = SPACING[0]`、`SELECT_SELECTED_BAR_HEIGHT = SPACING[4]`、`SELECT_MENU_OFFSET_Y = SPACING[0]`、`DIALOG_EDGE_MARGIN = SPACING[3]`、`DIALOG_CLOSE_SIZE = SPACING[4]`、`DIALOG_HEADER_BODY_GAP = SPACING[2]`、`DIALOG_ACTIONS_GAP = SPACING[3]`、`DIALOG_ACTION_GAP = SPACING[0]`、`DIALOG_OFFSET_Y = SPACING[1]`、`TOAST_PREFERRED_WIDTH = SPACING[6] * 8`、`TOAST_MIN_HEIGHT = SPACING[6]`、`TOAST_PADDING_V` / `TOAST_CONTENT_GAP` / `TOAST_DOT_SIZE` / `TOAST_ENTER_OFFSET_Y` 取 `SPACING[1/2]`、`TOAST_PADDING_H = SPACING[3]`；`DIALOG_SCALE_START` / `TOAST_ENTER_SCALE_START` / `SELECT_MENU_SCALE_START` 取 `MOTION_PRESS_SCALE = 0.98`；`SELECT_ROW_HEIGHT = 36`、`SELECT_MENU_PADDING = 6`、`SELECT_MAX_MENU_HEIGHT = 320`、`SELECT_CHEVRON_*`、`DIALOG_MAX_WIDTH = 520` 对齐 Web 控件尺寸。
+- 浮层表面语义：`AetherSelect.draw_menu` 的下拉列表、`AetherDialog` 遮罩/面板与 `AetherToast` 均保持自身表面并忽略 `ContainerMode`（无论 OFF/ON 输出一致）；`AetherDialog` 的遮罩仍随 `progress` 与透明度档/预设变化。
+
 所有组件均内嵌 `Component`，`set_surface_mode_override` / `set_transparency_override` / `set_radius_mode_override` / `set_container_mode_override` 局部覆盖优先于主题，置 `None` 恢复跟随；复用同一 painter / font / Palette / Density / Motion 值，不绘制实线边框与内阴影。
 
 ## 绘制核心说明
@@ -193,9 +212,9 @@ python3 -m aether_ui.showcase --dark --palette ice --fallback build/showcase-dar
 
 ## 已知限制
 
-- **无事件循环与动画计时器**：Python 包是即时绘制库，不包含鼠标/键盘事件分发、焦点遍历或计时器。`AetherButton.press_scale`、`AetherSwitch.knob_progress` 等均为可写状态；宿主可结合 `ease` / `release_ease` / `MOTION_*` 与 `reduced_motion` 自行驱动过渡。`press()` / `release()` / `set_checked()` / `toggle()` / `set_knob_progress()` 只做确定性的状态切换。
-- **位图字体**：内置 5×7 字体仅覆盖 ASCII（小写映射为大写），非 ASCII 渲染为占位方框；文本宽度以 `measure_text` 为准，普通控件未实现自动换行；位图字体没有真正的等宽下伸部/词法着色。
-- **组件子集**：本包实现 tokens/主题/色卡/表面解析/ContainerMode/缓动/绘制核心、五个基础组件（`GlassCard` / `AetherButton` / `AetherBadge` / `AetherSwitch` / `AetherLabel`）与六个交互控件（`AetherCheckbox` / `AetherRadio` + `AetherRadioGroup` / `AetherSlider` / `AetherProgress` / `AetherAlert` / `AetherTabs`）；Go 包中的文本输入、下拉选择、对话框、Toast、表格、代码卡片、图表、抽屉、路径编辑器、骨架与加载指示器等扩展组件不在本包范围内。
-- **交互状态由宿主驱动**：新增控件提供确定性状态辅助（`toggle` / `move_selection` / `increment` / `set_value` 等），但不含鼠标/键盘事件分发、焦点遍历、拖拽或计时器；`check_progress` / `selection_progress` / `displayed_fraction` / `displayed_value` / `thumb_scale` 需宿主按 `ease` / `MOTION_*` / `reduced_motion` 驱动。`AetherTabs.tab_index_at` 使用控件局部坐标，命中测试不包含滚动。
+- **无事件循环与动画计时器**：Python 包是即时绘制库，不包含鼠标/键盘事件分发、焦点遍历或计时器。`AetherButton.press_scale`、`AetherSwitch.knob_progress`、`AetherSelect.open_progress`、`AetherDialog.progress`、`AetherToast.progress` / `timer_progress` / `duration_ms` 等均为可写状态；宿主可结合 `ease` / `release_ease` / `MOTION_*` 与 `reduced_motion` 自行驱动过渡和自动关闭计时。`press()` / `release()` / `set_checked()` / `toggle()` / `set_knob_progress()` / `move_highlight()` / `commit_highlighted()` / `show()` / `hide()` / `begin_dismiss()` / `dismiss()` 只做确定性的状态切换。
+- **位图字体**：内置 5×7 字体仅覆盖 ASCII（小写映射为大写），非 ASCII 渲染为占位方框；文本宽度以 `measure_text` 为准。`AetherTextArea` 对超宽行按位图字宽硬折行（无按词断行或 CJK 断行规则），其余控件超宽文本按 `fit_text_width` 截断；位图字体没有真正的等宽下伸部/词法着色。
+- **组件子集**：本包实现 tokens/主题/色卡/表面解析/ContainerMode/缓动/绘制核心、五个基础组件（`GlassCard` / `AetherButton` / `AetherBadge` / `AetherSwitch` / `AetherLabel`）、六个交互控件（`AetherCheckbox` / `AetherRadio` + `AetherRadioGroup` / `AetherSlider` / `AetherProgress` / `AetherAlert` / `AetherTabs`）与五个高级输入/浮层控件（`AetherTextField` / `AetherTextArea` / `AetherSelect` / `AetherDialog` / `AetherToast`）；Go 包中的表格、代码卡片、图表、抽屉、路径编辑器、骨架、加载指示器、菜单与布局外壳（topbar/bottombar/sidebar 等）不在本包范围内。
+- **交互状态由宿主驱动**：控件提供确定性状态辅助（`toggle` / `move_selection` / `increment` / `set_value` / `move_highlight` / `commit_highlighted` 等），但不含鼠标/键盘事件分发、焦点遍历、拖拽或计时器；`check_progress` / `selection_progress` / `displayed_fraction` / `displayed_value` / `thumb_scale` / `open_progress` / `progress` / `timer_progress` 需宿主按 `ease` / `MOTION_*` / `reduced_motion` 驱动。`AetherTabs.tab_index_at` 使用控件局部坐标，命中测试不包含滚动；`AetherSelect` 的菜单默认绘制在 `menu_bounds()`，超过 8 行时仅通过高亮/选中索引自动滚动，不处理滚轮事件。
 - **无真实模糊与背景采样**：半透明档仅在宿主开启 `with_backdrop_blur_available(True)` 时近似静态透出；不是真实高斯模糊，也不保证与 Web / JVM / Go 逐像素一致。
-- **只读即时绘制**：`Canvas` 不提供撤销、图层树、文本选择、滚动或命中测试；复杂布局与交互事件由宿主自行维护并调用组件绘制。
+- **只读即时绘制**：`Canvas` 不提供撤销、图层树、文本选择、滚动或命中测试；文本编辑（光标/选区/输入法）、下拉列表定位与滚动、对话框焦点陷阱、Toast 自动关闭计时均由宿主维护并调用组件绘制。
