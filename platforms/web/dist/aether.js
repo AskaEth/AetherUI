@@ -63,6 +63,7 @@
         panel.hidden = false;
         panel.setAttribute('aria-hidden', 'false');
         panel.classList.remove('ae-tabpanel-leaving');
+        panel.style.removeProperty('top');
         if (!wasHidden) {
           panel.classList.remove('ae-tabpanel-entering');
           return;
@@ -78,19 +79,24 @@
       panel.setAttribute('aria-hidden', 'true');
       if (panel.hidden) {
         panel.classList.remove('ae-tabpanel-entering', 'ae-tabpanel-leaving');
+        panel.style.removeProperty('top');
         return;
       }
       if (duration <= 0) {
         panel.hidden = true;
         panel.classList.remove('ae-tabpanel-entering', 'ae-tabpanel-leaving');
+        panel.style.removeProperty('top');
         return;
       }
+      const top = panel.offsetTop;
+      panel.style.top = top + 'px';
       panel.classList.remove('ae-tabpanel-entering');
       panel.classList.add('ae-tabpanel-leaving');
       panelTimers.set(panel, window.setTimeout(() => {
         if (panel.classList.contains('ae-tabpanel-leaving')) {
           panel.hidden = true;
           panel.classList.remove('ae-tabpanel-leaving');
+          panel.style.removeProperty('top');
         }
         panelTimers.delete(panel);
       }, duration));
@@ -710,6 +716,13 @@
     status.setAttribute('role', 'status');
     let data = { title: t('代码', 'Code'), language: 'text', meta: '',
       code: host.textContent, lineNumbers: true, wrap: false };
+    for (const node of [pre, code]) {
+      Object.defineProperty(node, 'innerText', {
+        configurable: true,
+        get: () => data.code,
+        set: value => update({ code: String(value) })
+      });
+    }
 
     copy.addEventListener('click', async () => {
       const request = data;

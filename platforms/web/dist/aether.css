@@ -463,22 +463,22 @@ html[data-ae-radius="none"] {
   transition: transform var(--ae-slow) var(--ae-release-ease),
               background-color var(--ae-fast) var(--ae-state-ease);
 }
-.ae-range:active::-webkit-slider-thumb,
-.ae-range[data-ae-pressed]::-webkit-slider-thumb { transform: scale(1.1); }
-.ae-range:active::-moz-range-thumb,
-.ae-range[data-ae-pressed]::-moz-range-thumb { transform: scale(1.1); }
+.ae-range:not(:disabled, [aria-disabled="true"]):active::-webkit-slider-thumb,
+.ae-range:not(:disabled, [aria-disabled="true"])[data-ae-pressed]::-webkit-slider-thumb { transform: scale(1.1); }
+.ae-range:not(:disabled, [aria-disabled="true"]):active::-moz-range-thumb,
+.ae-range:not(:disabled, [aria-disabled="true"])[data-ae-pressed]::-moz-range-thumb { transform: scale(1.1); }
 .ae-range:focus-visible { outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
-  .ae-range:active::-webkit-slider-thumb { transform: scale(1) !important; }
-  .ae-range[data-ae-pressed]::-webkit-slider-thumb { transform: scale(1) !important; }
-  .ae-range:active::-moz-range-thumb { transform: scale(1) !important; }
-  .ae-range[data-ae-pressed]::-moz-range-thumb { transform: scale(1) !important; }
+  .ae-range:not(:disabled, [aria-disabled="true"]):active::-webkit-slider-thumb { transform: scale(1) !important; }
+  .ae-range:not(:disabled, [aria-disabled="true"])[data-ae-pressed]::-webkit-slider-thumb { transform: scale(1) !important; }
+  .ae-range:not(:disabled, [aria-disabled="true"]):active::-moz-range-thumb { transform: scale(1) !important; }
+  .ae-range:not(:disabled, [aria-disabled="true"])[data-ae-pressed]::-moz-range-thumb { transform: scale(1) !important; }
 }
 @media (forced-colors: active) {
-  .ae-range:active::-webkit-slider-thumb { transform: scale(1) !important; }
-  .ae-range[data-ae-pressed]::-webkit-slider-thumb { transform: scale(1) !important; }
-  .ae-range:active::-moz-range-thumb { transform: scale(1) !important; }
-  .ae-range[data-ae-pressed]::-moz-range-thumb { transform: scale(1) !important; }
+  .ae-range:not(:disabled, [aria-disabled="true"]):active::-webkit-slider-thumb { transform: scale(1) !important; }
+  .ae-range:not(:disabled, [aria-disabled="true"])[data-ae-pressed]::-webkit-slider-thumb { transform: scale(1) !important; }
+  .ae-range:not(:disabled, [aria-disabled="true"]):active::-moz-range-thumb { transform: scale(1) !important; }
+  .ae-range:not(:disabled, [aria-disabled="true"])[data-ae-pressed]::-moz-range-thumb { transform: scale(1) !important; }
 }
 
 .ae-badge {
@@ -631,7 +631,12 @@ html[data-ae-radius="none"] {
   opacity: 1;
   transform: translateX(-50%) scaleX(1);
 }
+.ae-tabs {
+  position: relative;
+}
 .ae-tabs [role="tabpanel"] {
+  position: relative;
+  z-index: 1;
   padding-top: 16px;
   opacity: 1;
   transform: none;
@@ -643,6 +648,9 @@ html[data-ae-radius="none"] {
   transform: translateY(6px);
 }
 .ae-tabs [role="tabpanel"].ae-tabpanel-leaving {
+  position: absolute;
+  z-index: 0;
+  inset-inline: 0;
   opacity: 0;
   transform: translateY(-4px);
 }
@@ -760,13 +768,15 @@ html[data-ae-radius="none"] {
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  background: transparent;
+  background-color: transparent;
+  background-image: none;
   border: 0;
   border-radius: 8px;
 }
 .ae-menu > button:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) {
   color: var(--ae-accent);
-  background: var(--ae-light), var(--ae-wash), var(--ae-fill-soft);
+  background-color: var(--ae-fill-soft);
+  background-image: none;
 }
 
 /* 根级只提供全局值。局部直接设置表面，独立子控件仍读取根值。 */
@@ -1068,6 +1078,11 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
   white-space: pre;
 }
 .ae-code-card .ae-code-wrap code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ae-code-card pre:not(.ae-code-wrap) code,
+.ae-code-card pre:not(.ae-code-wrap) .ae-code-line {
+  width: max-content;
+  min-width: 100%;
+}
 .ae-code-line {
   display: block;
   min-width: 0;
@@ -1102,7 +1117,8 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 .ae-code-key { font-weight: 700; }
 .ae-code-comment { font-style: italic; }
 @media (prefers-contrast: more), (forced-colors: active) {
-  :is(.ae-chart-plot, .ae-chart summary, .ae-data-scroll):focus-visible {
+  .ae-chart :is(.ae-chart-plot, .ae-chart-data-toggle, .ae-data-scroll):focus,
+  .ae-code-card .ae-data-scroll:focus {
     box-shadow: none;
     outline: 3px solid currentColor;
     outline-offset: 3px;
