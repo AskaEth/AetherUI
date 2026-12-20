@@ -170,7 +170,7 @@ mkdir -p build/classes build/verify-classes
 javac -encoding UTF-8 -Xlint:all -d build/classes $(find src/main/java -name '*.java')
 javac -encoding UTF-8 -Xlint:all -cp build/classes -d build/verify-classes $(find src/verify/java -name '*.java')
 java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.verify.AetherUiVerification
-# 结果：Aether UI JVM verification PASSED (1041 checks)
+# 结果：Aether UI JVM verification PASSED (1081 checks)
 ```
 
 验证内容：

@@ -262,6 +262,41 @@ public final class AetherUiVerification {
             checkColor(Tokens.trackInk(mode), str(ink.get("trackInk")), "controlGlass." + mk + ".trackInk");
         }
 
+        // Typography: font candidate stack and all role metrics.
+        List<Object> fontStack = arr(get(tokens, "typography", "font"));
+        check(fontStack.size() == Typography.FONT_CANDIDATES.size(), "typography.font length");
+        for (int i = 0; i < fontStack.size(); i++) {
+            check(str(fontStack.get(i)).equals(Typography.FONT_CANDIDATES.get(i)),
+                    "typography.font[" + i + "]");
+        }
+        for (Typography.Role role : Typography.Role.values()) {
+            String roleKey = switch (role) {
+                case DISPLAY -> "display";
+                case PAGE_TITLE -> "pageTitle";
+                case SECTION_TITLE -> "sectionTitle";
+                case BODY -> "body";
+                case CONTROL -> "control";
+                case CAPTION -> "caption";
+            };
+            Map<String, Object> metrics = obj(get(tokens, "typography", "roles", roleKey));
+            check((int) num(metrics.get("size")) == role.size(), "typography.roles." + roleKey + ".size");
+            check((int) num(metrics.get("lineHeight")) == role.lineHeight(),
+                    "typography.roles." + roleKey + ".lineHeight");
+            check((int) num(metrics.get("weight")) == role.weight(),
+                    "typography.roles." + roleKey + ".weight");
+        }
+
+        // Motion: durations, bezier ease and press feedback.
+        Map<String, Object> motion = obj(tokens.get("motion"));
+        check((int) num(motion.get("fast")) == Motion.FAST_MS, "motion.fast");
+        check((int) num(motion.get("slow")) == Motion.SLOW_MS, "motion.slow");
+        check((int) num(motion.get("reduced")) == Motion.REDUCED_MS, "motion.reduced");
+        verifyCurve(arr(motion.get("ease")), Motion.EASE, "motion.ease");
+        Map<String, Object> press = obj(motion.get("press"));
+        checkClose(Motion.PRESS_SCALE, num(press.get("scale")), "motion.press.scale");
+        check((int) num(press.get("duration")) == Motion.PRESS_DURATION_MS, "motion.press.duration");
+        verifyCurve(arr(press.get("releaseEase")), Motion.RELEASE_EASE, "motion.press.releaseEase");
+
         // Lighting and ambient.
         check(str(get(tokens, "lighting", "source")).equals(Tokens.LIGHTING_SOURCE), "lighting.source");
         checkClose(num(get(tokens, "lighting", "highlightEnd")), Tokens.HIGHLIGHT_END, "lighting.highlightEnd");
@@ -293,6 +328,13 @@ public final class AetherUiVerification {
             checkClose(spec.spread(), num(s.get("spread")), "shadowDirectional." + mode.key() + ".spread");
             checkClose(spec.opacity(), num(s.get("opacity")), "shadowDirectional." + mode.key() + ".opacity");
             checkColor(new Color(spec.rgb()), str(s.get("color")), "shadowDirectional." + mode.key() + ".color");
+        }
+    }
+
+    private static void verifyCurve(List<Object> json, double[] expected, String label) {
+        check(json.size() == expected.length, label + " length");
+        for (int i = 0; i < expected.length; i++) {
+            checkClose(expected[i], num(json.get(i)), label + "[" + i + "]");
         }
     }
 

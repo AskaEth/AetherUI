@@ -60,11 +60,11 @@ public final class Tokens {
     public static final double CONTROL_GLASS_ACTION_OPACITY = 0.84;
     public static final double CONTROL_GLASS_STATUS_OPACITY = 0.86;
     public static final double CONTROL_GLASS_TRACK_OPACITY = 0.84;
-    public static final int CONTROL_GLASS_LIGHT_ACTION_INK = 0x302273;
-    public static final int CONTROL_GLASS_LIGHT_DANGER_INK = 0x77092B;
+    public static final int CONTROL_GLASS_LIGHT_ACTION_INK = 0x042A53;
+    public static final int CONTROL_GLASS_LIGHT_DANGER_INK = 0x891939;
     public static final int CONTROL_GLASS_LIGHT_TRACK_INK = 0x111B33;
-    public static final int CONTROL_GLASS_DARK_ACTION_INK = 0xE7DFFF;
-    public static final int CONTROL_GLASS_DARK_DANGER_INK = 0xFFD0D8;
+    public static final int CONTROL_GLASS_DARK_ACTION_INK = 0xD3EDFF;
+    public static final int CONTROL_GLASS_DARK_DANGER_INK = 0xFFA9B7;
     public static final int CONTROL_GLASS_DARK_TRACK_INK = 0xF2F5FF;
 
     /** tokens.reducedTransparency */
