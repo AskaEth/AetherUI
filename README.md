@@ -2,9 +2,9 @@
 
 简体中文 · [English](README.en.md)
 
-**设计语言 v0.1.0 · Web 组件库 v0.1.2_b · JVM 0.1.0 · Go 0.1.0**
+**设计语言 v0.1.0 · Web 组件库 v0.1.2_b · JVM 0.1.0 · Go 0.1.0 · Python 0.1.0**
 
-**Aether Mist** 以柔彩磨砂玻璃为多数组件的默认表面。近白画布两侧的雾蓝与浅粉透入玻璃，左上漫射光和外投影勾勒层次。各状态都保持平整，无内阴影和实线边框。Web 首版提供可直接复制的原生 HTML、CSS 和 JavaScript 组件；跨平台另有 JVM / Java Swing 与 Go 标准库零依赖包，详见下方仓库结构。
+**Aether Mist** 以柔彩磨砂玻璃为多数组件的默认表面。近白画布两侧的雾蓝与浅粉透入玻璃，左上漫射光和外投影勾勒层次。各状态都保持平整，无内阴影和实线边框。Web 首版提供可直接复制的原生 HTML、CSS 和 JavaScript 组件；跨平台另有 JVM / Java Swing、Go 与 Python 标准库零依赖包，详见下方仓库结构。
 
 ## 离线预览
 
@@ -130,11 +130,12 @@ import '@askaeth/aether-ui/aether.js';
 | [platforms/web/CHANGELOG.md](platforms/web/CHANGELOG.md) | Web 平台更新日志：按版本记录 0.1.0 至 0.1.2_b 的新增、变更、修复与说明；每次发版随静态发行包与 npm 包携带 |
 | [platforms/jvm/README.md](platforms/jvm/README.md) | JVM / Java Swing 包说明（0.1.0）：`aether.ui` 源码包、token 映射、`ContainerMode` 容器表面开关（含 `AetherChart`、`AetherPathListEditor`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`、`AetherDrawer`；`AetherSkeleton` / `AetherSpinner` 不绘制容器外壳）与 `AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳、基础、交互与内容组件（输入框、文本域、选择器、复选框、单选、滑块、进度条、提示条、标签页、菜单、数据表、代码卡片、图表、路径列表编辑器、空状态、统计卡、摘要、详情页头、内容面板、抽屉面板、加载骨架、加载指示器、对话框、轻提示）、无头验证（2229 项，覆盖内容表面组件、内容面板/抽屉/骨架/加载指示器与路径列表编辑器）与已知差异（内容表面组件与内容面板为 Java2D 自绘文本与装饰，未实现 Web 的 SVG 占位与响应式字号，详情头封面图由宿主提供；抽屉为内联 Swing 面板而非原生 `JDialog`，不接管窗口层级/焦点陷阱；加载骨架/指示器为 Java2D 近似且不读取 `ContainerMode`） |
 | [platforms/go/README.md](platforms/go/README.md) | Go 标准库零依赖包说明（0.1.0）：模块 `github.com/AskaEth/AetherUI/platforms/go`、包 `aetherui`，token/色卡/主题、表面解析、`ContainerMode` 容器表面开关（卡片、标签栏、顶栏/底栏/侧栏布局外壳、数据表、代码卡片、图表、空状态、统计卡、摘要、详情页头、内容面板、抽屉 `AetherDrawer`（容器表面组件）与路径列表编辑器；加载骨架/指示器不绘制容器外壳）、基于 `image/draw` 的绘制核心与控件集合（卡片、按钮、徽标、开关、标签、复选框、单选、滑块、进度条、提示条、标签页、输入框、文本域、选择器、菜单、数据表、代码卡片、图表、内容组件（空状态、统计卡、摘要、详情页头）、内容面板、抽屉面板、加载骨架、加载指示器、路径列表编辑器、顶栏/底栏/侧栏布局外壳、对话框、轻提示），`go vet` / `go test` 验证（tokens/表面/容器开关对齐与渲染断言，覆盖代码卡片、图表、内容组件、详情页头/内容面板/抽屉、加载骨架/指示器与路径编辑器）与已知限制（无事件循环与动画计时器、输入控件为绘制层、布局外壳子项为轻量项、菜单/表格/代码卡片/图表/内容组件/详情页头/内容面板/加载骨架/加载指示器/路径编辑器为即时绘制、抽屉为即时绘制面板（`OpenProgress` 由宿主推进，`Body` 为折行文本、不含内部滚动或子组件树）、位图字体仅 ASCII、无真实背景模糊） |
-| [tools/token-check/README.md](tools/token-check/README.md) | 跨平台令牌对齐校验工具（0.1.0）：Python 3 标准库只读脚本，读取 `foundations/tokens.json` 校验 Web / JVM / Go，当前 1268 项全部通过（Web 474、JVM 323、Go 471） |
+| [platforms/python/README.md](platforms/python/README.md) | Python 3 标准库零依赖包说明（0.1.0）：包 `aether_ui`，token/色卡/主题、表面解析、`ContainerMode` 容器表面开关（`GlassCard` 与 `AetherTabs` 标签栏；默认 `OFF`；控件保持自身表面）、纯标准库 RGBA Canvas 绘制核心与内置 5×7 位图字体、基础组件（`GlassCard`、`AetherButton`、`AetherBadge`、`AetherSwitch`、`AetherLabel`）与交互控件（`AetherCheckbox`、`AetherRadio` / `AetherRadioGroup`、`AetherSlider`、`AetherProgress`、`AetherAlert`、`AetherTabs`），`unittest` 验证 42 项（tokens.json 对齐、渲染像素、控件状态、`ContainerMode` 与零第三方依赖检查）、`showcase` PNG 导出示例与已知限制（无事件循环与动画计时器、位图字体仅 ASCII、无真实背景模糊、组件为 Go 子集且交互状态由宿主驱动） |
+| [tools/token-check/README.md](tools/token-check/README.md) | 跨平台令牌对齐校验工具（0.1.0）：Python 3 标准库只读脚本，读取 `foundations/tokens.json` 校验 Web / JVM / Go / Python，当前 1814 项全部通过（Web 474、JVM 323、Go 471、Python 546） |
 | [studio/README.md](studio/README.md) | [Aether Studio 只读版](studio/index.html)说明：打开方式、四个视图、查看控制与只读边界 |
 | [showcase/](showcase/) | 离线展示中心、组件总览、色卡预览、产品示例与[中英文快速上手页](showcase/quickstart.html)；用于 GitHub Pages 展示和组合验证，不进入发行包 |
 
-单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web v0.1.2_b、JVM / Java Swing 包 v0.1.0、Go 标准库零依赖包 v0.1.0、Aether Studio 只读版与 token-check 工具（Web / JVM / Go 共 1268 项校验通过）；Apple、Android、Windows、Flutter 等其余平台仍在规划中。Web 首版明确用户确认待完成；Aether Studio 的编辑、导出与平台预览属于后续规划。
+单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web v0.1.2_b、JVM / Java Swing 包 v0.1.0、Go 标准库零依赖包 v0.1.0、Python 3 标准库零依赖包 v0.1.0、Aether Studio 只读版与 token-check 工具（Web / JVM / Go / Python 共 1814 项校验通过）；Apple、Android、Windows、Flutter 等其余平台仍在规划中。Web 首版明确用户确认待完成；Aether Studio 的编辑、导出与平台预览属于后续规划。
 
 ## 许可
 
