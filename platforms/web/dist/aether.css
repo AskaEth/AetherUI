@@ -269,7 +269,6 @@ html[data-ae-radius="none"] {
               border-color var(--ae-fast) var(--ae-state-ease),
               box-shadow var(--ae-fast) var(--ae-state-ease),
               opacity var(--ae-slow) var(--ae-state-ease),
-              outline-color var(--ae-fast) var(--ae-state-ease),
               transform var(--ae-slow) var(--ae-release-ease),
               scale var(--ae-slow) var(--ae-release-ease),
               filter var(--ae-slow) var(--ae-state-ease);
@@ -352,13 +351,14 @@ html[data-ae-radius="none"] {
   color: var(--ae-text);
   font-size: .9375rem;
   line-height: 1.5;
-  border-radius: 999px;
+  border-radius: var(--ae-radius-md);
   --ae-field-color: var(--ae-line);
   background-image: var(--ae-light), var(--ae-wash);
   background-repeat: no-repeat;
   --ae-elevation: 2px 5px 12px -8px var(--ae-field-shadow, rgb(81 84 119 / 22%));
   box-shadow: var(--ae-elevation);
 }
+.ae-input, .ae-select { border-radius: 999px; }
 :is(.ae-input, .ae-textarea)::placeholder { color: var(--ae-muted); opacity: 1; }
 .ae-textarea { min-height: calc(var(--ae-control-height) * 2.5); padding-block: 10px; resize: vertical; }
 .ae-select option { color: var(--ae-text); background: var(--ae-surface); }
@@ -536,18 +536,23 @@ html[data-ae-radius="none"] {
 }
 
 .ae-table {
+  --ae-table-radius: var(--ae-radius-lg);
   width: 100%;
   overflow: hidden;
   color: var(--ae-text);
   font-size: .875rem;
   line-height: 1.5;
   text-align: left;
-  border-radius: var(--ae-radius-lg);
+  border-radius: var(--ae-table-radius);
   border-spacing: 0;
   border-collapse: separate;
 }
 .ae-table th, .ae-table td { padding: 12px 16px; text-align: inherit; }
 .ae-table th { color: var(--ae-muted); font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: var(--ae-table-head, var(--ae-mist)); }
+.ae-table thead tr:first-child > :first-child { border-top-left-radius: var(--ae-table-radius); }
+.ae-table thead tr:first-child > :last-child { border-top-right-radius: var(--ae-table-radius); }
+.ae-table tbody tr:last-child > :first-child { border-bottom-left-radius: var(--ae-table-radius); }
+.ae-table tbody tr:last-child > :last-child { border-bottom-right-radius: var(--ae-table-radius); }
 .ae-table tbody tr:where(:nth-child(even)) { background-color: var(--ae-table-row, var(--ae-surface)); }
 .ae-table tbody tr { transition: background-color var(--ae-fast); }
 .ae-table tbody tr:hover { background: var(--ae-table-hover, var(--ae-soft)); }
@@ -616,7 +621,6 @@ html[data-ae-radius="none"] {
 .ae-tab[aria-selected="true"] {
   --ae-tab-surface: var(--ae-fill-frosted);
   color: var(--ae-text);
-  font-weight: 700;
   box-shadow: 1px 2px 6px rgb(30 35 70 / 10%);
 }
 .ae-tab[aria-selected="true"]::before {
@@ -775,6 +779,11 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 :is(.ae-card, .ae-dialog, .ae-menu, .ae-table, .ae-spatial-panel, .ae-radius-panel):not([data-ae-radius]) {
   border-radius: var(--ae-page-panel-radius);
 }
+html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-table:not([data-ae-radius]) {
+  --ae-table-radius: var(--ae-page-panel-radius);
+}
+.ae-table[data-ae-radius="subtle"] { --ae-table-radius: var(--ae-radius-subtle-panel); }
+.ae-table[data-ae-radius="none"] { --ae-table-radius: var(--ae-radius-none); }
 html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 :is(.ae-switch, .ae-radio, .ae-check, .ae-range, .ae-progress, .ae-badge, .ae-radius-micro):not([data-ae-radius]) {
   border-radius: var(--ae-page-micro-radius);
@@ -891,6 +900,12 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
   outline: 2px dashed var(--ae-accent);
   outline-offset: 2px;
   box-shadow: var(--ae-focus-shadow);
+  transition: background-color var(--ae-fast) var(--ae-state-ease),
+              color var(--ae-fast) var(--ae-state-ease),
+              border-color var(--ae-fast) var(--ae-state-ease),
+              box-shadow var(--ae-fast) var(--ae-state-ease),
+              transform var(--ae-slow) var(--ae-release-ease),
+              scale var(--ae-slow) var(--ae-release-ease);
 }
 :is(.ae-input, .ae-select, .ae-textarea):focus-visible {
   box-shadow: var(--ae-elevation);
@@ -964,6 +979,11 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
   outline: 2px dashed var(--ae-accent);
   outline-offset: 2px;
   box-shadow: none;
+}
+.ae-code-card .ae-data-scroll:focus-visible {
+  outline: 2px dashed var(--ae-accent);
+  outline-offset: 2px;
+  box-shadow: var(--ae-focus-shadow);
 }
 .ae-chart-legend, .ae-code-header, .ae-chart-value {
   display: flex;

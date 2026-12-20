@@ -59,9 +59,14 @@
       clearPanelTimer(panel);
       const duration = cssMilliseconds(panel, '--ae-slow', 220);
       if (selected) {
+        const wasHidden = panel.hidden;
         panel.hidden = false;
         panel.setAttribute('aria-hidden', 'false');
         panel.classList.remove('ae-tabpanel-leaving');
+        if (!wasHidden) {
+          panel.classList.remove('ae-tabpanel-entering');
+          return;
+        }
         if (duration <= 0) {
           panel.classList.remove('ae-tabpanel-entering');
           return;
@@ -664,6 +669,7 @@
       for (const part of text.split(/(\r\n?|\n)/)) {
         if (!part) continue;
         if (/^[\r\n]/.test(part)) {
+          content.append('\n');
           newLine();
         } else content.append(type ? element('span', 'ae-code-' + type, part) : part);
       }
