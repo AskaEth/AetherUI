@@ -8,7 +8,7 @@
 
 ## Preview offline
 
-Download and extract the project. Double-click [index.html](index.html) at the root or open [showcase/index.html](showcase/index.html) in a recent version of Chrome. Pages work over `file://` without a server, network connection, Node.js, a package manager, a framework or a build step.
+Download and extract the project. Double-click [index.html](index.html) at the root (the Aether UI product homepage), or open [showcase/index.html](showcase/index.html) in a recent version of Chrome. Pages work over `file://` without a server, network connection, Node.js, a package manager, a framework or a build step. The homepage presents the brand visual and core capabilities, and links to the component gallery, Aether Studio, quickstarts, palettes, example scenes and GitHub.
 
 - [Component gallery](showcase/index.html#components): search components, try interactions and inspect example code.
 - [Soft palette preview](showcase/palettes/palettes.html): switch between five palettes, themes, transparency and radius modes offline.
