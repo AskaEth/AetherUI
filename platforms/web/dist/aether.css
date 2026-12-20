@@ -2887,3 +2887,36 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
   }
   :root .ae-dialog::backdrop { background: var(--ae-bg); }
 }
+
+/* 容器表面开关：默认关闭；<html data-ae-container="on"> 全局启用，元素级 data-ae-container 覆盖且不向普通祖先继承。 */
+:root:not([data-ae-container="on"])
+:is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-table, .ae-tabs [role="tablist"]):not([data-ae-container="on"]),
+:root[data-ae-container="on"]
+:is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-table, .ae-tabs [role="tablist"])[data-ae-container="off"] {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root:not([data-ae-container="on"]) .ae-table:not([data-ae-container="on"]),
+:root[data-ae-container="on"] .ae-table[data-ae-container="off"] {
+  --ae-table-head: transparent !important;
+  --ae-table-row: transparent !important;
+}
+:root:not([data-ae-container="on"]) .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel.ae-card:not([data-ae-container="on"])::before,
+:root[data-ae-container="on"] .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel.ae-card[data-ae-container="off"]::before {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+@media not ((prefers-contrast: more) or (forced-colors: active)) {
+  :root:not([data-ae-container="on"])
+  :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-table, .ae-tabs [role="tablist"]):not([data-ae-container="on"]):focus-visible,
+  :root[data-ae-container="on"]
+  :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-table, .ae-tabs [role="tablist"])[data-ae-container="off"]:focus-visible {
+    box-shadow: var(--ae-focus-shadow);
+  }
+}
