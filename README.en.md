@@ -2,9 +2,9 @@
 
 [简体中文](README.md) · English
 
-**Design language v0.1.0 · Web component library v0.1.2**
+**Design language v0.1.0 · Web component library v0.1.2 · JVM 0.1.0 · Go 0.1.0**
 
-**Aether Mist** uses softly tinted frosted glass as the default surface for most components. Soft blue and pink light from the sides of a near-white canvas shows through the glass. Diffuse light from the upper left and soft outer shadows give depth without inset shadows or hard borders, across all states. The first Web release ships native HTML, CSS and JavaScript components you can copy into your project.
+**Aether Mist** uses softly tinted frosted glass as the default surface for most components. Soft blue and pink light from the sides of a near-white canvas shows through the glass. Diffuse light from the upper left and soft outer shadows give depth without inset shadows or hard borders, across all states. The first Web release ships native HTML, CSS and JavaScript components you can copy into your project. Cross-platform deliveries additionally include the JVM / Java Swing and Go standard-library zero-dependency packages listed in the repository table below.
 
 ## Preview offline
 
@@ -115,11 +115,13 @@ Open the [English offline quickstart](showcase/quickstart.en.html) or [Chinese q
 | [platforms/web/dist/](platforms/web/dist/) | Static runtime of the first reference implementation: `aether.css`, `aether.js`, `aether-tokens.css`, `aether-palettes.css` and the generic `media/` components (all with SPDX copyright headers); release packages take only the runtime, [component catalog](platforms/web/COMPONENTS.md), usage instructions, license and [NOTICE](NOTICE) |
 | [platforms/web/README.md](platforms/web/README.md) | Web distribution `@askaeth/aether-ui@0.1.2`: install, load order and static-copy usage; shares runtime files with the static release package |
 | [platforms/web/COMPONENTS.md](platforms/web/COMPONENTS.md) | Shipped component catalog: generic names, demand aliases, CSS classes, `Aether.*` / `Aether.media` APIs and minimal usage |
-| [platforms/jvm/README.md](platforms/jvm/README.md) | JVM / Java Swing base package: `aether.ui` source package, token mapping, components, verification and known differences |
+| [platforms/jvm/README.md](platforms/jvm/README.md) | JVM / Java Swing package guide (0.1.0): `aether.ui` source package, token mapping, base and interactive controls (text field, text area, select, checkbox, radio, slider, progress, alert, tabs, dialog, toast), headless verification (1471 checks) and known differences |
+| [platforms/go/README.md](platforms/go/README.md) | Go standard-library zero-dependency package guide (0.1.0): module `github.com/AskaEth/AetherUI/platforms/go`, package `aetherui`, tokens/palettes/theme, surface resolution, `image/draw` rendering core and controls, `go vet` / `go test` verification and known limitations (no event loop or animation timers, ASCII-only bitmap font, no real blur) |
+| [tools/token-check/README.md](tools/token-check/README.md) | Cross-platform token alignment checker (0.1.0): read-only Python 3 standard-library script reading `foundations/tokens.json` to check Web / JVM / Go; currently all 1247 checks pass |
 | [studio/README.md](studio/README.md) | [Aether Studio read-only version](studio/index.html) guide: how to open it, four views, view controls and read-only boundaries |
 | [showcase/](showcase/) | Offline showcase, component gallery, palette preview, example pages and [Chinese/English quickstarts](showcase/quickstart.html) for GitHub Pages and composition checks; not included in release packages |
 
-The gallery, examples and detailed specifications are in Chinese. One monorepo holds the shared design language. Each platform implements, tests and releases its own library and declares the design language version it targets. Current deliveries are Web v0.1.2, the JVM / Java Swing base package and the Aether Studio read-only version; Apple, Android, Windows, Flutter and other platforms remain planned. Explicit user approval of the first Web version is still pending; Studio editing, export and platform previews are future work.
+The gallery, examples and detailed specifications are in Chinese. One monorepo holds the shared design language. Each platform implements, tests and releases its own library and declares the design language version it targets. Current deliveries are Web v0.1.2, the JVM / Java Swing package v0.1.0, the Go standard-library zero-dependency package v0.1.0, the Aether Studio read-only version and the token-check alignment tool (1247 checks passing across Web / JVM / Go); Apple, Android, Windows, Flutter and other platforms remain planned. Explicit user approval of the first Web version is still pending; Studio editing, export and platform previews are future work.
 
 ## License
 
