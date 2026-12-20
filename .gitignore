@@ -1,0 +1,21 @@
+# 内部协作与本地草稿，不对外分发
+.tower/
+.tmp/
+devdocs/
+.glaze-*/
+
+# 本地概念/参考素材，不纳入公开组件库
+platforms/web/gallery/透明彩色方砖参考图.jpeg
+
+# 浏览器验证与临时产物
+chrome-profile/
+**/chrome-profile/
+*.crx
+*.pem
+*.log
+
+# 编辑器与系统文件
+.DS_Store
+Thumbs.db
+*.swp
+*~
