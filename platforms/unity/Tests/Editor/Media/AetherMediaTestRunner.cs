@@ -31,6 +31,7 @@ namespace Aether.UI.Tests
                 TestVolumeMuteRateLoop(suite);
                 TestRateMenuAndFullscreen(suite);
                 TestSourceAndClipSwitching(suite);
+                TestRenderResolution(suite);
                 TestErrorsAndRetry(suite);
                 TestReentrancyAndDispose(suite);
                 TestLiveMode(suite);
@@ -1053,16 +1054,91 @@ namespace Aether.UI.Tests
                 s.EqualBool("source.clipPrepared", player.IsPrepared == true);
                 s.EqualString("source.clipTotal", player.TotalLabel.text, "00:15");
 
+                player.Play();
+                s.EqualBool("source.clipPlaying", player.IsPlaying == true);
+                s.EqualBool("source.clipSimPlaying", sim.IsPlaying == true);
+                s.EqualBool("source.clipTargetAttached", sim.TargetTexture == player.RenderTexture);
+                int playEventsBeforeClear = playEvents;
                 s.EqualBool("source.clearClip", player.SetVideoClip(null) == true);
                 s.EqualString("source.kindNone", player.SourceKind.ToString(), "None");
                 s.EqualBool("source.clipCleared", player.VideoClip == null);
+                s.EqualInt("source.events4", sourceEvents, 4);
+                s.EqualBool("source.clipSimClipCleared", sim.Clip == null);
+                s.EqualString("source.clipSimUrlCleared", sim.SourceUrl, "");
+                s.EqualBool("source.clipSimStopped", sim.IsPlaying == false);
+                s.EqualBool("source.clipSimUnprepared", sim.IsPrepared == false);
+                s.Close("source.clipSimTimeReset", sim.CurrentTime, 0.0);
+                s.Close("source.clipSimDurationReset", sim.Duration, 0.0);
+                s.EqualBool("source.clipSimTargetCleared", sim.TargetTexture == null);
+                s.EqualBool("source.clipPlayerStopped", player.IsPlaying == false);
+                s.EqualBool("source.clipPlayerUnprepared", player.IsPrepared == false);
+                s.Close("source.clipPlayerTime", player.CurrentTime, 0.0);
+                s.EqualBool("source.clipVideoHidden", player.VideoVisible == false);
+                s.EqualInt("source.clipPlaybackEvent", playEvents, playEventsBeforeClear + 1);
+                player.Sync();
+                s.EqualBool("source.clipSyncNotResurrected", player.IsPlaying == false);
+                s.EqualBool("source.clipSyncStillUnprepared", player.IsPrepared == false);
+                s.Close("source.clipSyncNoTime", player.CurrentTime, 0.0);
                 s.EqualBool("source.clearSource", player.ClearSource() == true);
                 s.EqualString("source.kindNone2", player.SourceKind.ToString(), "None");
                 s.EqualInt("source.events5", sourceEvents, 5);
+                s.EqualBool("source.clearSourceSimStopped", sim.IsPlaying == false);
+                s.EqualBool("source.clearSourceSimPrepared", sim.IsPrepared == false);
+                s.EqualBool("source.clearSourceSimTarget", sim.TargetTexture == null);
+                s.EqualString("source.clearSourceSimUrl", sim.SourceUrl, "");
+                s.EqualBool("source.clearSourceSimClip", sim.Clip == null);
 
                 player.Title = "Source Test";
                 s.EqualBool("source.clearAgain", player.ClearSource() == true);
                 s.EqualString("source.titleKept", player.Title, "Source Test");
+            }
+            finally
+            {
+                player.Dispose();
+            }
+        }
+
+        private static void TestRenderResolution(AetherTestSuite s)
+        {
+            AetherTheme light = AetherTheme.Light();
+            AetherVideoPlayer player = new AetherVideoPlayer(light);
+            AetherSimulatedVideoBackend sim = new AetherSimulatedVideoBackend();
+            try
+            {
+                player.SetBackend(sim);
+                s.EqualInt("render.default.width", player.RenderWidth, AetherVideoPlayer.DefaultRenderWidth);
+                s.EqualInt("render.default.height", player.RenderHeight, AetherVideoPlayer.DefaultRenderHeight);
+                s.EqualBool("render.default.rtNull", player.RenderTexture == null);
+                player.SetSource("https://example.com/res.mp4");
+                sim.SetDuration(10.0);
+                sim.AutoPrepare = true;
+                player.Prepare();
+                RenderTexture first = player.RenderTexture;
+                s.EqualBool("render.firstCreated", first != null);
+                s.EqualBool("render.firstTarget", sim.TargetTexture == first);
+                s.EqualBool("render.firstImage", player.VideoImage.image == first);
+                s.EqualBool("render.firstVisible", player.VideoVisible == true);
+                player.SetRenderResolution(640, 360);
+                s.EqualInt("render.changed.width", player.RenderWidth, 640);
+                s.EqualInt("render.changed.height", player.RenderHeight, 360);
+                RenderTexture second = player.RenderTexture;
+                s.EqualBool("render.changed.newRt", second != null && second != first);
+                s.EqualBool("render.changed.oldReleased", first == null);
+                s.EqualBool("render.changed.target", sim.TargetTexture == second);
+                s.EqualBool("render.changed.image", player.VideoImage.image == second);
+                s.EqualBool("render.changed.visible", player.VideoVisible == true);
+                player.SetRenderResolution(640, 360);
+                s.EqualBool("render.sameNoop", player.RenderTexture == second);
+                player.SetRenderResolution(0, -5);
+                s.EqualInt("render.clamp.width", player.RenderWidth, 1);
+                s.EqualInt("render.clamp.height", player.RenderHeight, 1);
+                RenderTexture third = player.RenderTexture;
+                s.EqualBool("render.clamp.newRt", third != null && third != second);
+                s.EqualBool("render.clamp.oldReleased", second == null);
+                s.EqualBool("render.clamp.target", sim.TargetTexture == third);
+                player.ClearSource();
+                s.EqualBool("render.clear.detached", sim.TargetTexture == null);
+                s.EqualBool("render.clear.rtKept", player.RenderTexture == third);
             }
             finally
             {
@@ -1476,6 +1552,9 @@ namespace Aether.UI.Tests
         {
             s.EqualBool("backend.supportedQuery", AetherUnityVideoBackend.IsSupported == (AetherUnityVideoBackend.IsSupported));
             s.EqualBool("backend.isVideoClipNullAllowed", AetherUnityVideoBackend.IsVideoClip(null) == true);
+            s.EqualString("backend.renderMode.withTarget", AetherUnityVideoBackend.RenderModeName(true), "RenderTexture");
+            s.EqualString("backend.renderMode.noTarget", AetherUnityVideoBackend.RenderModeName(false), "APIOnly");
+            s.Check("backend.renderMode.notNone", AetherUnityVideoBackend.RenderModeName(false) != "None");
             if (!AetherUnityVideoBackend.IsSupported)
             {
                 s.EqualBool("backend.unavailableInTestProject", AetherUnityVideoBackend.IsSupported == false);
@@ -1488,6 +1567,8 @@ namespace Aether.UI.Tests
                 backend.Pause();
                 backend.Stop();
                 backend.Seek(5.0);
+                backend.SetTarget(null);
+                backend.ClearSource();
                 s.EqualBool("backend.notPlaying", backend.IsPlaying == false);
                 s.EqualBool("backend.notPrepared", backend.IsPrepared == false);
                 s.Close("backend.timeZero", backend.CurrentTime, 0.0);
@@ -1559,6 +1640,14 @@ namespace Aether.UI.Tests
             s.EqualInt("sim.errorEvent2", errored, 2);
             sim.SetClip(new object());
             s.EqualString("sim.clipEmptyUrl", sim.SourceUrl, "");
+            sim.SetSourceUrl("https://example.com/clear.mp4");
+            sim.SetTarget(null);
+            sim.ClearSource();
+            s.EqualString("sim.clearSourceUrl", sim.SourceUrl, "");
+            s.EqualBool("sim.clearSourceClip", sim.Clip == null);
+            s.EqualBool("sim.clearSourceTarget", sim.TargetTexture == null);
+            s.EqualBool("sim.clearSourcePrepared", sim.IsPrepared == false);
+            s.EqualBool("sim.clearSourcePlaying", sim.IsPlaying == false);
             sim.Dispose();
             s.EqualBool("sim.disposed", sim.IsDisposed == true);
             s.EqualBool("sim.unavailableAfterDispose", sim.IsAvailable == false);

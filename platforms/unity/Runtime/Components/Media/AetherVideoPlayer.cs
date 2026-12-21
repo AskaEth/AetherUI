@@ -1454,12 +1454,19 @@ namespace Aether.UI
                 _sourceUrl = string.Empty;
                 _sourceKind = videoClip == null ? AetherVideoSourceKind.None : AetherVideoSourceKind.Clip;
                 ResetSourceState();
-                if (_backend != null && _backend.IsAvailable && videoClip != null)
+                if (_backend != null && _backend.IsAvailable)
                 {
-                    EnsureRenderTexture();
-                    _backend.SetTarget(_renderTexture);
-                    ApplyBackendAudioAndRate();
-                    _backend.SetClip(videoClip);
+                    if (videoClip != null)
+                    {
+                        EnsureRenderTexture();
+                        _backend.SetTarget(_renderTexture);
+                        ApplyBackendAudioAndRate();
+                        _backend.SetClip(videoClip);
+                    }
+                    else
+                    {
+                        _backend.ClearSource();
+                    }
                 }
                 RefreshLiveStateInternal();
                 if (_disposed)
@@ -1498,7 +1505,7 @@ namespace Aether.UI
                 ResetSourceState();
                 if (_backend != null && _backend.IsAvailable)
                 {
-                    _backend.Stop();
+                    _backend.ClearSource();
                 }
                 RefreshLiveStateInternal();
                 if (_disposed)

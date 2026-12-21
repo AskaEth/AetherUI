@@ -34,6 +34,7 @@ namespace Aether.UI
 
         void SetSourceUrl(string url);
         void SetClip(object videoClip);
+        void ClearSource();
         void SetTarget(RenderTexture target);
         void Prepare();
         void Play();
@@ -217,6 +218,18 @@ namespace Aether.UI
             }
             _clip = videoClip;
             _url = string.Empty;
+            ResetForSource();
+        }
+
+        public void ClearSource()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+            _url = string.Empty;
+            _clip = null;
+            _target = null;
             ResetForSource();
         }
 
@@ -477,6 +490,18 @@ namespace Aether.UI
             _clipType = assembly.GetType("UnityEngine.Video.VideoClip", false);
         }
 
+        public const string RenderModeWithTarget = "RenderTexture";
+        public const string RenderModeWithoutTarget = "APIOnly";
+
+        /// <summary>
+        /// VideoRenderMode has no None value: detaching a target switches the player back to
+        /// APIOnly so targetTexture can be cleared independently without throwing.
+        /// </summary>
+        public static string RenderModeName(bool hasTarget)
+        {
+            return hasTarget ? RenderModeWithTarget : RenderModeWithoutTarget;
+        }
+
         /// <summary>True when UnityEngine.Video is enabled in the host project.</summary>
         public static bool IsSupported
         {
@@ -646,6 +671,27 @@ namespace Aether.UI
                 return;
             }
             ApplySource();
+        }
+
+        public void ClearSource()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+            _url = string.Empty;
+            _clip = null;
+            _hasUrl = false;
+            _hasClip = false;
+            _preparing = false;
+            _target = null;
+            if (_player != null)
+            {
+                Invoke("Stop");
+                SetProperty("clip", null);
+                SetProperty("url", string.Empty);
+                ApplyTarget();
+            }
         }
 
         public void SetTarget(RenderTexture target)
@@ -840,16 +886,18 @@ namespace Aether.UI
             {
                 return;
             }
-            try
+            // Clear/assign targetTexture independently so a renderMode failure can never
+            // leave a stale RenderTexture attached.
+            SetProperty("targetTexture", _target);
+            if (_renderModeType != null)
             {
-                if (_renderModeType != null)
+                try
                 {
-                    SetProperty("renderMode", Enum.Parse(_renderModeType, _target != null ? "RenderTexture" : "None"));
+                    SetProperty("renderMode", Enum.Parse(_renderModeType, RenderModeName(_target != null)));
                 }
-                SetProperty("targetTexture", _target);
-            }
-            catch
-            {
+                catch
+                {
+                }
             }
         }
 
