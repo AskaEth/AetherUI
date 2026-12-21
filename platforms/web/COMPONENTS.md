@@ -16,6 +16,7 @@
 | `media/transport.css`、`media/transport.js` | `dist/media/transport.css`、`dist/media/transport.js` | 播放控制条与迷你播放条，注册 `Aether.media.mountTransport` |
 | `media/list.css`、`media/list.js` | `dist/media/list.css`、`dist/media/list.js` | 通用媒体列表与播放队列，注册 `Aether.media.mountList` |
 | `media/timed-text.css`、`media/timed-text.js` | `dist/media/timed-text.css`、`dist/media/timed-text.js` | 时间同步文本面板，注册 `Aether.media.mountTimedText` |
+| `media/video.css`、`media/video.js` | `dist/media/video.css`、`dist/media/video.js` | 通用视频播放器（自包含玻璃控制栏、三层进度/音量轨道、倍速菜单、字幕、全屏与画中画），注册 `Aether.media.mountVideoPlayer` |
 | `README.md` | `README.md` | 发行包使用说明 |
 | `COMPONENTS.md` | `COMPONENTS.md` | 本组件目录与 API |
 | `LICENSE`、`NOTICE` | `LICENSE`、`NOTICE` | Apache License 2.0 与版权许可声明 |
@@ -30,9 +31,11 @@
 <link rel="stylesheet" href="./media/transport.css">
 <script src="./media/player.js" defer></script>
 <script src="./media/transport.js" defer></script>
+<link rel="stylesheet" href="./media/video.css">
+<script src="./media/video.js" defer></script>
 ```
 
-加载顺序固定为：`aether.css`（可选 `aether-tokens.css` / `aether-palettes.css`）→ `aether.js` → `media/player.js` → 各媒体组件的 `.css` 与 `defer` 脚本。`aether.js` 和媒体脚本在文档就绪时或注册后工作，无需 npm、构建步骤、框架或网络；`file://` 下使用相对页面目录的路径即可。
+加载顺序固定为：`aether.css`（可选 `aether-tokens.css` / `aether-palettes.css`）→ `aether.js` → `media/player.js` → 各媒体组件的 `.css` 与 `defer` 脚本（`transport` / `list` / `timed-text` / `video`）。`media/video.css` 与 `media/video.js` 自包含，只依赖 `aether.css` 与 `aether.js`，不需要 `media/player.js`，可单独引入或与其余媒体组件并存。`aether.js` 和媒体脚本在文档就绪时或注册后工作，无需 npm、构建步骤、框架或网络；`file://` 下使用相对页面目录的路径即可。
 
 ### 脚本启动顺序与 `Aether.ready`
 
@@ -65,12 +68,12 @@
 | `data-ae-density` | `compact`、`comfortable`（默认）、`spacious` |
 | `data-ae-transparency` | `mica`（默认）、`frosted`、`ultra`；`reduced` 为独立无障碍实色回退 |
 | `data-ae-surface` | `solid`、`mica`、`frosted`（默认）、`ultra` |
-| `data-ae-container` | `off`（默认）、`on`；仅作用于容器型组件自身，局部设置优先且不从普通祖先继承；脚本生成的 Transport 卡片可用 `surface: 'none'` 或局部 `off` 关闭自身表面 |
+| `data-ae-container` | `off`（默认）、`on`；仅作用于容器型组件自身，局部设置优先且不从普通祖先继承；脚本生成的 Transport 与 VideoPlayer 卡片可用 `surface: 'none'` 或局部 `off` 关闭自身表面 |
 
 - 圆角：卡片、列表、表单、路径编辑器、统计卡、详情头图、摘要、抽屉、对话框、菜单、表格与媒体组件沿用根级档位或局部 `data-ae-radius`；自绘表面可加 `.ae-radius-panel`、`.ae-radius-control`、`.ae-radius-micro`。
 - 表面与透明度：`.ae-stat`、`.ae-list`、`.ae-path-editor`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary` 等新增表面与 `.ae-card` 共用同一磨砂材质、嵌套分层、`data-ae-transparency="reduced"`、高对比与强制颜色回退。
-- 容器表面：`data-ae-container` 默认 `off`，关闭 `.ae-card`、`.ae-content-panel`、`.ae-topbar`、`.ae-bottombar`、`.ae-sidebar`、`.ae-stat`、`.ae-list`、`.ae-path-editor`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary`、`.ae-table` 与 `.ae-tabs [role="tablist"]` 的背景、渐变、背景模糊与阴影（表格表头与行填充同时透明，空间版 `.ae-spatial-panel.ae-card` 的背景伪元素同步透明）。在 `<html>` 上设置 `data-ae-container="on"` 可全局启用；单元素上的 `on`/`off` 局部覆盖根级设置，且只作用于该元素自身，不向普通子元素继承。按钮、输入、选择、开关、滑块、徽标、提示条等控件与菜单、对话框、Toast 浮层保持自身表面。容器开关只决定是否绘制容器外壳，不改变 `data-ae-surface`、`data-ae-transparency`、`data-ae-radius` 与色卡的取值和回退。由脚本生成的 `.ae-card`（图表、代码卡片与媒体卡片）按根级开关决定；其中 Transport 卡片可通过 `mountTransport(..., { surface: 'none' })` 局部关闭自身容器表面。
-- 标记示例：`<article class="ae-card" data-ae-container="on">…</article>` 局部开启可见卡片；`<html data-ae-container="on">` 全局开启，`<section class="ae-card" data-ae-container="off">…</section>` 局部关闭；默认省略或 `off` 时卡片不绘制容器表面。根级 `data-ae-container="on"` 只作用于容器型组件自身，普通子元素不继承；脚本生成的 Transport 根节点可通过 `surface: 'none'` 在本地设置 `data-ae-container="off"`，不影响外层 `.ae-bottombar` 等宿主容器。
+- 容器表面：`data-ae-container` 默认 `off`，关闭 `.ae-card`、`.ae-content-panel`、`.ae-topbar`、`.ae-bottombar`、`.ae-sidebar`、`.ae-stat`、`.ae-list`、`.ae-path-editor`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary`、`.ae-table` 与 `.ae-tabs [role="tablist"]` 的背景、渐变、背景模糊与阴影（表格表头与行填充同时透明，空间版 `.ae-spatial-panel.ae-card` 的背景伪元素同步透明）。在 `<html>` 上设置 `data-ae-container="on"` 可全局启用；单元素上的 `on`/`off` 局部覆盖根级设置，且只作用于该元素自身，不向普通子元素继承。按钮、输入、选择、开关、滑块、徽标、提示条等控件与菜单、对话框、Toast 浮层保持自身表面。容器开关只决定是否绘制容器外壳，不改变 `data-ae-surface`、`data-ae-transparency`、`data-ae-radius` 与色卡的取值和回退。由脚本生成的 `.ae-card`（图表、代码卡片与媒体卡片）按根级开关决定；其中 Transport 卡片可通过 `mountTransport(..., { surface: 'none' })`、VideoPlayer 卡片可通过 `mountVideoPlayer(..., { surface: 'none' })` 局部关闭自身容器表面。
+- 标记示例：`<article class="ae-card" data-ae-container="on">…</article>` 局部开启可见卡片；`<html data-ae-container="on">` 全局开启，`<section class="ae-card" data-ae-container="off">…</section>` 局部关闭；默认省略或 `off` 时卡片不绘制容器表面。根级 `data-ae-container="on"` 只作用于容器型组件自身，普通子元素不继承；脚本生成的 Transport 根节点可通过 `surface: 'none'` 在本地设置 `data-ae-container="off"`，VideoPlayer 根节点同样支持 `surface: 'none'` 并在根级开启时单独关闭自身容器表面，均不影响外层 `.ae-bottombar` 等宿主容器。
 - 染色：`.ae-tint-mist`、`.ae-tint-iris`、`.ae-tint-peach`、`.ae-tint-mint`。
 - 无障碍：键盘焦点在交互控件上统一使用左下角 L 形半边长高光（左边缘下半 50% + 底边缘左半 50%，约 2px，在左下圆角衔接并向两条边的中点渐隐；无虚线、无整圈焦点环、无四边阴影）。非填充控件保持 `primary` 主色高光，非法输入改用 `danger` 色；填充 `primary`/`danger` 的主色按钮与选中/开启的开关、复选框、单选等填充控件通过 `--ae-focus-on-primary` / `--ae-focus-on-danger` 按填充明暗自适应——深色填充用浅色高光，浅色填充用深色半透明高光（约 55%），深浅主题与五套色卡一致。非交互容器不绘制焦点框，链接卡片保留该 L 形高光；范围滑块（`.ae-range`，含 Transport 进度与音量滑块）仅在键盘 `:focus-visible` 时于拇指上绘制同样的 L 形高光（拇指为 `primary` 填充，按填充明暗自适应），高对比与强制颜色模式改用可见的系统实线轮廓与系统色；`prefers-reduced-motion: reduce` 下骨架、旋转指示与抽屉动画停止；装饰性图标加 `aria-hidden="true"`，仅图标按钮提供 `aria-label`。
 - 滚动条与滚动容器：页面根滚动条、`.ae-sidebar`、`.ae-dialog`、`.ae-drawer-body`、`.ae-menu`、`.ae-tabs [role="tablist"]`、`.ae-data-scroll`（含图表与代码卡片）、`.ae-media-list-list`、`.ae-timed-text-view` 与 `.ae-textarea` 统一使用透明轨道 + 圆角胶囊半透明柔色 thumb，无可见描边与内阴影；thumb 悬停/激活加深并略微加宽，随 `data-ae-theme`、`data-ae-palette` 与 `data-ae-radius` 自动更新。滚动条默认隐藏并保留滚动槽位，`aether.js` 捕获 `scroll` 后切换根或滚动元素的 `data-ae-scrollbar` 状态：滚动时 0.3s 渐显，停止 1s 后 0.3s 渐隐（`--ae-scrollbar-fade` / `--ae-scrollbar-hold`）；Chromium 通过宿主元素过渡已注册的 `--ae-scrollbar-visibility` 变量驱动伪元素重绘，拖拽 thumb 或键盘滚动同样触发。大圆角容器内通过 `::-webkit-scrollbar-track` 的 `margin: var(--ae-scrollbar-track-inset)` 内缩轨道两端，避免 thumb 被容器圆角裁切：面板容器跟随 `--ae-scrollbar-panel-inset`（大圆角 14px、`subtle` 4px、`none` 0），`.ae-menu` / `.ae-tabs [role="tablist"]` / `.ae-textarea` 使用 `--ae-scrollbar-control-inset`（4px），局部 `data-ae-radius` 同步生效。可覆盖的变量：`--ae-scrollbar-size`、`--ae-scrollbar-radius`、`--ae-scrollbar-track`、`--ae-scrollbar-thumb`、`--ae-scrollbar-thumb-hover`、`--ae-scrollbar-thumb-active`、`--ae-scrollbar-thumb-inset`、`--ae-scrollbar-track-inset`、`--ae-scrollbar-panel-inset`、`--ae-scrollbar-control-inset`、`--ae-scrollbar-fade`、`--ae-scrollbar-hold`；`--ae-scrollbar-thumb-opacity` / `--ae-scrollbar-thumb-hover-opacity` / `--ae-scrollbar-thumb-active-opacity` 为根级主题/降级变量（用于 `:root` 的混色计算，后代局部覆盖无效），局部覆盖颜色请直接设置 `--ae-scrollbar-thumb` / `--ae-scrollbar-thumb-hover` / `--ae-scrollbar-thumb-active`。WebKit/Chromium 使用 `::-webkit-scrollbar` 伪元素；Firefox 通过 `@supports not selector(::-webkit-scrollbar)` 使用 `scrollbar-width: thin` 与 `scrollbar-color`，默认透明、滚动时切换为 thumb/轨道色，1s 后隐藏（标准滚动条无渐显渐隐动画、无悬停色与圆角胶囊）。`data-ae-transparency="reduced"` 与 `prefers-reduced-transparency: reduce` 提高 thumb 不透明度，`prefers-contrast: more` 提高对比；`forced-colors` 改用系统 `ButtonText` / `Highlight` / `Canvas` 颜色并始终显示系统滚动条；`prefers-reduced-motion: reduce` 将渐显/渐隐时长置为 0ms（即时显隐，仍保留 1s 停留）。可选工具类 `.ae-scroll` 提供 `overflow: auto`、`overscroll-behavior: contain` 与 `scrollbar-gutter: stable`，用于需要稳定滚动槽位的自定义滚动区；滚动区仍应提供可聚焦名称（如 `tabindex="0"`、`role="region"` 与 `aria-label`）。
@@ -147,6 +150,7 @@
 | `Aether.media.mountTransport(root, player, options?)` | 空容器、播放器、`{ variant?: 'full' \| 'mini' \| 'dock', compact?: boolean, surface?: 'card' \| 'none', onOpenTrack?: (track) => void, trackHref?: (track) => string, onOpenQueue?: (player) => void, queueLabel?: string }` | 返回清理函数。`variant` 默认 `full`，非法值回退 `full`；`surface` 默认 `card`，非法值回退 `card`；`none` 时在生成的 Transport 根节点本地设置 `data-ae-container="off"` 并加 `ae-transport-surface-none`，即使根元素 `data-ae-container="on"` 也关闭自身容器背景/模糊/阴影，保留内部控件、进度、焦点与无障碍状态；`full`/`mini`/`dock` 均支持。`compact: true` 为 `mini` 的兼容别名，同时提供时显式 `variant` 优先。`trackHref` 优先渲染为 `<a href>`，否则 `onOpenTrack` 渲染为 `<button type="button">`；无当前条目时禁用。提供 `onOpenQueue` 时在 `mini`（含 `compact`）与 `dock` 渲染语义队列按钮，`queueLabel` 默认 `'播放队列'`。 |
 | `Aether.media.mountList(root, player, options?)` | 空容器、播放器、`{ variant?: 'queue', heading?, addLabel?, searchPlaceholder?, … }` | 返回清理函数；`variant: 'queue'` 为播放队列。 |
 | `Aether.media.mountTimedText(root, player, options?)` | 空容器、播放器、`{ textKey?, heading?, ariaLabel?, align?: 'left' \| 'center' \| 'right', emptyText?, idleText?, followOn?, followOff? }` | 返回清理函数；默认读取 `track.timedText`。缺少或空字符串显示空状态（`emptyText` 默认 `'暂无同步文本'`，无当前曲目时 `idleText` 默认 `'选择一个条目查看同步文本'`）；纯文本无时间戳进入纯文本模式；LRC 渲染逐行同步歌词。订阅播放器变化，`player.updateTrack()` 更新当前曲目后自动重新解析渲染。`align` 默认 `left`，输出 `data-ae-align`，与 `.ae-content-panel[data-ae-align]` 契约一致。 |
+| `Aether.media.mountVideoPlayer(host, options?)` | 空容器、`{ src?, sources?, poster?, title?, tracks?, autoplay?, muted?, loop?, initialVolume?, initialMuted?, playbackRates?, autoHide?, surface?, startTime?, onReady?, onPlay?, onPause?, onEnded?, onTimeUpdate?, onVolumeChange?, onFullscreenChange?, onError? }` | 返回控制器实例（含 `root`、`video`、`play`、`pause`、`toggle`、`seek`、`seekBy`、`setVolume`、`setMuted`、`toggleMute`、`setPlaybackRate`、`requestFullscreen`、`exitFullscreen`、`toggleFullscreen`、`requestPictureInPicture`、`setSource`、`getSnapshot`、`subscribe`、`destroy`）；仅需 `aether.css` + `aether.js` + `video.css` + `video.js`。详见下节「视频播放器 VideoPlayer」。 |
 
 ## 通用媒体组件 `media/`
 
@@ -196,11 +200,53 @@
 | 轨道三层 | 进度与音量滑块（`.ae-transport .ae-range`）共用三层背景：已播放主色 `--ae-primary`（按 `--played`）→ 已缓冲分段 `--buffered` / `--ae-buffer-ink`（分段缓冲计算不变）→ 低对比连续底轨 `--ae-transport-base`（支持 `color-mix` 时为 `--ae-line` 24% 透明混合，否则回退 `--ae-border`，深浅色自动适配）。零缓冲、分段缓冲与 100% 缓冲下底轨连续不中断，三层保持可区分；`prefers-contrast: more` 将底轨加深至 48%，`forced-colors` 下已播放 / 已缓冲 / 底轨依次使用 `Highlight` / `ButtonText` / `GrayText`。 |
 | 安全区与定位 | 组件自身不设置固定定位；宿主定位时处理安全区，例如底部导航上方使用 `padding-block-end: env(safe-area-inset-bottom)` 或 `bottom: calc(env(safe-area-inset-bottom) + <导航高度>)`，页面 `viewport` 启用 `viewport-fit=cover`。相邻槽位组合可由宿主在自身容器/相邻插槽放置语义按钮或链接并自行绑定。 |
 
+
+### 视频播放器 VideoPlayer
+
+`Aether.media.mountVideoPlayer(host, options?)` 在空容器中创建 `.ae-card.ae-video-player` 根节点（`role="group"`），内置原生 `<video>` 与自包含的磨砂玻璃控制栏 UI；只依赖 `aether.css`、`aether.js`、`media/video.css` 与 `media/video.js`，不依赖 `player.js`，零外部依赖且支持 `file://` 离线使用。
+
+**选项**
+
+| 选项 | 类型 / 默认 | 说明 |
+| --- | --- | --- |
+| `src` | 字符串 / 空 | 单个视频地址；与 `sources` 同时给出时优先 `sources`（非空时）。 |
+| `sources` | 字符串 \| `{ src, type? }` 数组 | 多来源列表，按顺序生成 `<source>` 元素；过滤空白/无效条目。 |
+| `poster` | 字符串 / 空 | 视频海报（`<video poster>`），SVG/PNG/JPG 等。 |
+| `title` | 字符串 / 空 | 顶部玻璃标题与根节点/视频无障碍名称；为空时隐藏标题胶囊。 |
+| `tracks` | `{ src, kind?, srclang? \| lang?, label?, default? }[]` | 字幕/说明轨；`kind` 默认 `subtitles`，支持 `subtitles`、`captions`、`descriptions`、`chapters`、`metadata`；存在轨道时渲染字幕开关，默认显示 `default` 或首条轨道；原生轨道以 `mode="hidden"` 由浏览器解析 WebVTT，组件把 `activeCues` 渲染到控制栏上方的玻璃字幕层，避免与控件重叠。 |
+| `autoplay` / `muted` / `loop` | 布尔 / `false` | 自动播放（失败时静默保持暂停，不弹错误遮罩）、初始静音与循环。`muted` 是 `initialMuted` 的别名。 |
+| `initialVolume` / `initialMuted` | `0..1`（默认 `1`） / 布尔 | 初始音量与静音状态；音量自动限制到 0–1。 |
+| `playbackRates` | 数字数组 / `[0.5, 0.75, 1, 1.25, 1.5, 2]` | 倍速菜单档位；过滤非正数、去重、升序并保证包含 `1`。 |
+| `autoHide` | 毫秒数 / `2600`；`false` 或 `0` 关闭 | 播放时控件的自动隐藏延时；暂停、等待、菜单打开、错误或键盘焦点位于控制项时保持可见。 |
+| `surface` | `'card'`（默认）\| `'none'` | `'none'` 在根节点本地设置 `data-ae-container="off"` 并附加 `ae-video-player-surface-none`，关闭卡片背景/模糊/阴影；非法值回退 `'card'`。 |
+| `startTime` | 秒数 / 无 | 首次 `loadedmetadata` 后定位到该时间（自动限制到时长范围）。 |
+| `onReady` / `onPlay` / `onPause` / `onEnded` / `onTimeUpdate` / `onVolumeChange` / `onFullscreenChange` / `onError` | 函数 / 无 | 事件回调；均接收当前冻结快照（`onTimeUpdate` 随原生 `timeupdate` 触发，`onVolumeChange` 含滑动与静音变化）。 |
+
+**控制器、快照与订阅**
+
+- 引用：`controller.root`（根节点）、`controller.video`（原生 `<video>`，`tabIndex=0` 且带 `aria-label`）；只读属性 `title`、`sources`、`tracks`、`poster`、`playing`、`waiting`、`error`、`volume`、`muted`、`playbackRate`、`fullscreen`、`pictureInPicture`、`captions`。
+- 方法：`play()`（返回 `Promise<boolean>`，自动处理加载、错误重试与浏览器阻止自动播放）、`pause()`、`toggle()`、`seek(seconds)`、`seekBy(delta)`、`setVolume(value)`、`setMuted(boolean)`、`toggleMute()`、`setPlaybackRate(rate)`、`toggleCaptions()`（有轨道时切换字幕显示）、`requestFullscreen()` / `exitFullscreen()` / `toggleFullscreen()`（对视频舞台进入全屏，返回 `Promise<boolean>`）、`requestPictureInPicture()`（浏览器不支持时返回 `Promise<false>`）、`setSource(string | { src?, sources?, poster?, title?, tracks?, startTime? })`、`retry()`、`destroy()`。
+- `getSnapshot()` 返回一次性冻结对象：`{ title, src, sources, poster, tracks, playing, paused, ended, waiting, ready, currentTime, duration, buffered, volume, muted, playbackRate, playbackRates, captions, fullscreen, pictureInPicture, error, errorCode, video, root }`；`buffered` 为冻结的 `{ start, end }[]` 分段列表。
+- `subscribe(fn)` 回调接收 `(controller, snapshot)`，返回取消订阅函数；在播放/暂停/结束/等待/错误/音量/全屏/画中画/字幕/来源/倍速 API 变化时通知，不逐帧发送高频 `timeupdate` 通知（时间进度可由 `onTimeUpdate` 或 `getSnapshot()` 获取）。
+
+**交互、状态与无障碍**
+
+- 鼠标/触控：点击视频画面切换播放，双击视频画面切换全屏；中央大播放按钮在非播放状态显示，播放/等待/错误状态淡出；时间显示为 `mm:ss`（超过 1 小时含小时位），进度条支持点击任意位置即预览定位、拖动捕获指针、松手提交；音量滑块同步 `--played` 与 `aria-valuetext`，静音按钮以 `aria-pressed` 表达状态。
+- 三层进度轨道：与 Transport 一致，已播放主色 `--ae-primary`（`--played`）→ 分段缓冲 `--buffered` / `--ae-buffer-ink` → 低对比连续底轨 `--ae-video-base`（支持 `color-mix` 时用 `--ae-line` 24% 透明混合，否则回退 `--ae-border`）；音量滑块共用同一套轨道变量。
+- 倍速玻璃菜单：按钮显示当前倍速（如 `1.5×`），`aria-haspopup="menu"`、`aria-expanded`，菜单 `role="menu"` 与 `role="menuitemradio"`/`aria-checked`；打开时聚焦当前档位，支持 `ArrowUp` / `ArrowDown` / `Home` / `End` 移动、`Enter`/`Space` 选择、`Esc` 关闭并返回焦点、`Tab` 与点击外部关闭；菜单打开期间控件不会自动隐藏。
+- 键盘快捷键（焦点在播放器内且非输入/选择控件时）：`Space` / `K` 播放或暂停，`ArrowLeft` / `ArrowRight` 前后 5 秒，`ArrowUp` / `ArrowDown` 调整音量 5%，`M` 静音切换，`F` 切换全屏，`Home` / `End` 跳到开头/结尾，`Esc` 关闭倍速菜单。
+- 自动隐藏：播放中约 `autoHide` 毫秒后在指针/触控/键盘/聚焦静止时淡出控制栏与标题（`.is-idle`）；任意指针移动、点击、触摸、按键、焦点进入或菜单打开会立即唤出并重新计时；暂停、结束、加载等待、错误状态保持可见。
+- 等待与错误：缓冲等待（`playing && readyState < HAVE_FUTURE_DATA`）显示 `.ae-spinner` 等待指示并设 `aria-busy="true"`；加载失败或非法地址显示 `role="alert"` 错误层、原因文案与「重试」按钮（`retry()`/`play()`），同时触发 `onError` 并通过 `data-ae-state="error"` 标记。
+- 读屏与语义：根节点 `role="group"` 与含标题的 `aria-label`；播放/暂停、静音、字幕、全屏、画中画、倍速、音量、进度均提供 `aria-label`、`aria-pressed`、`aria-valuetext` 或菜单语义；隐藏状态文案置于 `role="status"` 礼貌播报；装饰图标 `aria-hidden="true"`；等待指示 `role="status"`，错误层 `role="alert"`，重试按钮可键盘聚焦。
+- 视觉与降级：玻璃控制层无实线边框、无内阴影，字幕层使用深色半透明玻璃并位于控制栏上方，控制层使用 `--ae-fill-glass` / `--ae-filter-glass` 与柔彩染色，遵循根级与局部 `data-ae-theme`、`data-ae-palette`、`data-ae-radius`、`data-ae-surface`、`data-ae-transparency` 与 `data-ae-container`；按钮与范围滑块复用 Aether 左下角 L 形焦点高光、按压回弹与拇指按压缩放；原生视频画面通过键盘 Tab 聚焦时在舞台左下角绘制同样的 L 形焦点高光（视频元素自身不绘制整圈轮廓）；`prefers-reduced-motion` 下过渡时长归零；`data-ae-transparency="reduced"` / `prefers-reduced-transparency` / `prefers-contrast` 使用实色无模糊回退；`forced-colors` 使用系统 `Canvas` / `CanvasText` / `ButtonText` / `Highlight` / `GrayText` 与轮廓；窄容器通过容器查询隐藏音量滑块与百分比、缩小控制按钮并在极窄宽度隐藏画中画按钮，避免横向溢出。
+- 已知限制：原生视频格式支持取决于浏览器；字幕仅单轨开关与自绘字幕层，不内置多语言切换 UI；画中画按钮仅在 `document.pictureInPictureEnabled` 与 `requestPictureInPicture` 可用时显示；全屏 / 画中画请求可能因权限或宿主环境被拒绝（解析为 `false`，不抛错）；`file://` 下浏览器把本地文件视为独立源，`<track src="本地文件">` 会被拦截并产生控制台安全提示，离线字幕请改用 `data:` 或 Blob URL（示例页在 `file:` 下自动使用内嵌 WebVTT 数据地址，HTTP(S) 下读取 `media/aether-demo.vtt`）；不内置 HLS/DASH 或 DRM，仅支持原生 `<video>` 可播放的来源；错误态下重试仍依赖来源恢复可用。
+
 ### 组件表
 
 | 通用名称 / 需求别名 | 文件 / API | 最小用法与组合 |
 | --- | --- | --- |
 | 播放器 MediaPlayer | `media/player.js` → `Aether.media.createPlayer(audio, options?)`；控制条 `transport.css` + `mountTransport` | `const p = Aether.media.createPlayer(document.querySelector('audio'), { initialVolume: 0.7, onVolumeChange: savePrefs }); const stop = Aether.media.mountTransport(root, p);`。实例提供 `setTracks`、`appendTracks`、`updateTracks`、`updateTrack`、`addFiles`、`play`、`pause`、`toggle`、`seek`、`next`、`previous`、`setRepeat`、`setShuffle`、`setVolume`、`setMuted`、`remove`、`subscribe`、`getSnapshot`、`destroy`，只读属性 `audio`、`tracks`、`current`、`error`、`repeat`、`shuffle`、`volume`、`muted`、`playing`、`waiting`。`mountTransport(root, p, { variant: 'mini' })`（或 `{ compact: true }`）挂载迷你播放条，`variant: 'dock'` 挂载停靠长条，`{ variant: 'dock', surface: 'none' }` 嵌入宿主 `.ae-bottombar` 并只保留外层容器表面；定位与安全区由宿主负责。 |
+| 视频播放器 VideoPlayer | `media/video.css`、`media/video.js` → `Aether.media.mountVideoPlayer(host, options?)` | `const v = Aether.media.mountVideoPlayer(document.getElementById('player'), { src: 'demo.mp4', poster: 'poster.svg', title: '演示视频', tracks: [{ src: 'demo.vtt', srclang: 'zh', label: '中文', default: true }], autoHide: 2600, onPlay: s => console.log(s.playing) });`。控制器提供 `play/pause/toggle/seek/seekBy/setVolume/setMuted/toggleMute/setPlaybackRate/requestFullscreen/exitFullscreen/toggleFullscreen/requestPictureInPicture/setSource/getSnapshot/subscribe/destroy` 与 `root`/`video`；根节点 `.ae-card.ae-video-player`，`surface: 'none'` 可局部关闭卡片表面。`file://` 离线字幕请使用 `data:`/Blob URL，完整示例见 `showcase/examples/video-player.html`。 |
 | 正在播放页 DetailView / NowPlayingView | 组合：`.ae-detail-header`（可选）+ `mountTransport` + `mountTimedText` / `mountList` | 无独立组件类；把同一播放器 `p` 传给控制条、列表与时间同步文本，组合为正在播放视图，切换显示时保留挂载。 |
 | 时间同步文本 ContentPanel / 歌词面板 | `.ae-content-panel` + `data-ae-align="left\|center\|right"`；`media/timed-text.css`、`timed-text.js` → `Aether.media.mountTimedText(root, p, options)` | 宿主放 `<div id="words"></div>`，调用 `mountTimedText(document.getElementById('words'), p, { heading: '歌词', textKey: 'lyrics', align: 'center', emptyText: '歌词加载中…' })`；`align` 支持 `left` / `center` / `right`，默认 `left`，输出 `data-ae-align`。缺少或空字符串显示空状态，纯文本无时间戳进入纯文本模式。同步文本应放在传给 `setTracks` 的 track 对象中，之后用 `p.updateTrack(id, { timedText: '...' })`（或自定义 `textKey` 字段）热更新，不重启播放，面板会自动重新渲染；示例见 `showcase/examples/timed-text.html`。外层可套 `.ae-content-panel`、`.ae-card` 或 `.ae-drawer-body`；通用组件不绑定音乐内容。 |
 | 媒体列表 / 播放列表 List | `media/list.css`、`list.js` → `Aether.media.mountList(root, p, options)` | 默认列表视图提供搜索、分组、文件选择与当前项；`mountList(root, p, { variant: 'queue', heading: '播放队列' })` 为播放队列模式，支持移除与稳定顺序。静态列表也可直接用 `.ae-list`。 |
@@ -211,6 +257,7 @@
 | 需求中的描述 | 对应实现 |
 | --- | --- |
 | 播放器 | `Aether.media.createPlayer` + `mountTransport`（`media/player.js`、`media/transport.*`） |
+| 视频播放器 / VideoPlayer（视频、播放、字幕、全屏、音量、进度条） | `Aether.media.mountVideoPlayer`（`media/video.css`、`media/video.js`） |
 | 正在播放页 | 组合：`.ae-detail-header` + `mountTransport` + `mountTimedText` / `mountList` |
 | 播放队列抽屉 | `.ae-dialog.ae-drawer` + `mountList(..., { variant: 'queue' })` |
 | 歌词面板 | `mountTimedText`（`timed-text.*`）或 `.ae-content-panel` + `data-ae-align`，外层 `.ae-card` 或 `.ae-drawer-body`（ContentPanel 组合） |
@@ -254,4 +301,5 @@
 | 媒体播放器组合：听音室、队列与时间同步文本 | <https://askaeth.github.io/AetherUI/showcase/examples/music-streaming/index.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/music-streaming/index.html> |
 | 异步歌词：空状态、纯文本与 `updateTrack` 热更新 | <https://askaeth.github.io/AetherUI/showcase/examples/timed-text.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/timed-text.html> |
 | 内嵌底栏 dock：`surface: 'none'` 与 `.ae-bottombar` 单层表面 | <https://askaeth.github.io/AetherUI/showcase/examples/dock-bar.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/dock-bar.html> |
+| 视频播放器：自包含控件、字幕、事件状态与主题/色卡/圆角/容器切换 | <https://askaeth.github.io/AetherUI/showcase/examples/video-player.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/video-player.html> |
 | 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/showcase/examples/landing.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/landing.html> |

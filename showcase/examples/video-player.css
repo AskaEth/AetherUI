@@ -1,0 +1,82 @@
+.video-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(260px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.video-demo > * { min-width: 0; }
+.video-main { display: grid; gap: 14px; min-width: 0; }
+#video-player { min-width: 0; }
+.video-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+  padding: 16px;
+}
+.video-options label {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 128px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ae-muted);
+}
+.video-options .ae-select { min-height: 36px; font-size: .875rem; }
+.video-main .note { margin: 0; font-size: 13px; line-height: 1.7; color: var(--ae-muted); }
+.video-main .note kbd {
+  display: inline-block;
+  min-width: 0;
+  padding: 0 5px;
+  margin: 0 1px;
+  font: 12px/18px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--ae-text);
+  background: var(--ae-fill-frosted);
+  border-radius: 5px;
+  box-shadow: var(--ae-shadow);
+}
+.video-side { display: grid; gap: 14px; align-content: start; padding: 20px; }
+.video-side h2 { font-size: 18px; }
+.video-side h3 { font-size: 15px; margin: 2px 0 0; }
+.video-status {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 14px;
+  margin: 0;
+  font-size: 14px;
+}
+.video-status dt { color: var(--ae-muted); }
+.video-status dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.video-actions { gap: 6px; }
+.event-log {
+  display: grid;
+  gap: 8px;
+  max-height: 17rem;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  font-size: 13px;
+}
+.event-log li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--ae-radius-sm);
+  background: var(--ae-light), var(--ae-fill-glass);
+  color: var(--ae-text);
+  overflow-wrap: anywhere;
+}
+.event-log time { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ae-muted); }
+.event-log:empty::before {
+  content: '等待事件…';
+  color: var(--ae-muted);
+}
+.note code { color: var(--ae-accent); font-size: .92em; }
+@media (max-width: 980px) {
+  .video-demo { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .video-options { padding: 12px; gap: 8px 10px; }
+  .video-options label { flex-basis: 100%; }
+}

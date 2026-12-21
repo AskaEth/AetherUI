@@ -1,6 +1,6 @@
 # Aether UI Web · 发行包使用说明
 
-`@askaeth/aether-ui` 是 Aether UI Web 平台的发行包，版本 `0.1.4` 对应 `web/v0.1.4` 与设计语言 `v0.1.0`。发行包只包含组件运行时、使用说明、更新日志与许可证：Web 运行时文件与通用媒体组件、本说明（`README.md`）、组件目录（`COMPONENTS.md`）、更新日志（[`CHANGELOG.md`](CHANGELOG.md)）、`LICENSE` 与 `NOTICE`。每次发版都会更新 `CHANGELOG.md` 并随 npm 包与静态发行包一同分发（npm 包 17 项、静态发行包 16 个文件）。所有 CSS/JS 文件顶部均带有统一的保留式 SPDX 版权头（`Aether UI · Web 0.1.4` / `Copyright 2026 AskaEth` / `SPDX-License-Identifier: Apache-2.0`），`NOTICE` 随 npm 包与静态发行包一同分发。可直接用于静态站点，不需要 Node.js 运行时、服务器、框架或构建步骤，无第三方依赖。
+`@askaeth/aether-ui` 是 Aether UI Web 平台的发行包，版本 `0.1.4` 对应 `web/v0.1.4` 与设计语言 `v0.1.0`。发行包只包含组件运行时、使用说明、更新日志与许可证：Web 运行时文件与通用媒体组件、本说明（`README.md`）、组件目录（`COMPONENTS.md`）、更新日志（[`CHANGELOG.md`](CHANGELOG.md)）、`LICENSE` 与 `NOTICE`。每次发版都会更新 `CHANGELOG.md` 并随 npm 包与静态发行包一同分发（npm 包 19 项、静态发行包 18 个文件）。所有 CSS/JS 文件顶部均带有统一的保留式 SPDX 版权头（`Aether UI · Web 0.1.4` / `Copyright 2026 AskaEth` / `SPDX-License-Identifier: Apache-2.0`），`NOTICE` 随 npm 包与静态发行包一同分发。可直接用于静态站点，不需要 Node.js 运行时、服务器、框架或构建步骤，无第三方依赖。
 
 npm 与静态 H5 发行包是同一 Web 平台的两种分发通道，共用同一份 `platforms/web/dist/` 运行时文件，版本同步，不单独引入新的平台版本。静态发行包采用扁平布局，归档根目录直接是 `aether.css`、`aether-tokens.css`、`aether-palettes.css`、`aether.js`、`media/`、`README.md`、`COMPONENTS.md`、`CHANGELOG.md`、`LICENSE` 与 `NOTICE`；npm 包中同样的运行时文件位于 `dist/` 下，说明、更新日志与许可文件位于包根目录。展示页、组件画廊、产品示例与快速上手页只保留在源码仓库的 `showcase/` 中，不随 npm 包或静态发行包分发。
 
@@ -16,6 +16,7 @@ npm 与静态 H5 发行包是同一 Web 平台的两种分发通道，共用同�
 | `media/transport.css`、`media/transport.js` | `dist/media/transport.css`、`dist/media/transport.js` | 播放控制条与迷你播放条，注册 `Aether.media.mountTransport` |
 | `media/list.css`、`media/list.js` | `dist/media/list.css`、`dist/media/list.js` | 通用媒体列表与播放队列，注册 `Aether.media.mountList` |
 | `media/timed-text.css`、`media/timed-text.js` | `dist/media/timed-text.css`、`dist/media/timed-text.js` | 时间同步文本面板，注册 `Aether.media.mountTimedText` |
+| `media/video.css`、`media/video.js` | `dist/media/video.css`、`dist/media/video.js` | 通用视频播放器（自包含玻璃控制栏、进度/音量三层轨道、倍速菜单、字幕、全屏与画中画），注册 `Aether.media.mountVideoPlayer` |
 | `README.md`（npm 包根目录） | `README.md`（npm 包根目录） | 本使用说明 |
 | `COMPONENTS.md`（npm 包根目录） | `COMPONENTS.md`（npm 包根目录） | 组件目录、需求别名、CSS 类与 `Aether.*` / `Aether.media` API |
 | `CHANGELOG.md`（npm 包根目录） | `CHANGELOG.md`（npm 包根目录） | 更新日志：按版本记录 Web 平台新增、变更、修复与说明，最新版本在前 |
@@ -39,7 +40,7 @@ import '@askaeth/aether-ui/aether.js';
 - 还需要五套色卡时，在 `aether.css` 之后再导入 `aether-palettes.css`。
 - 只需要设计变量时，可以改用 `@askaeth/aether-ui/aether-tokens.css`。
 - `aether.js` 是经典脚本，导入后注册 `window.Aether`（例如 `Aether.toast(...)`）；`package.json` 已把组件 CSS 与脚本标记为 `sideEffects`，避免打包器错误摇树。
-- 通用媒体组件通过 `@askaeth/aether-ui/media/player.js`、`@askaeth/aether-ui/media/transport.css` 等子路径导入；`exports` 提供 `./media/*`。先加载 `aether.css`、`aether.js`，再加载 `player.js`，随后按需加载 `transport` / `list` / `timed-text` 各自的 `.css` 与脚本。
+- 通用媒体组件通过 `@askaeth/aether-ui/media/player.js`、`@askaeth/aether-ui/media/transport.css`、`@askaeth/aether-ui/media/video.js` 等子路径导入；`exports` 提供 `./media/*`。先加载 `aether.css`、`aether.js`，再加载 `player.js`，随后按需加载 `transport` / `list` / `timed-text` 各自的 `.css` 与脚本；`video.css` 与 `video.js` 自包含，不需要 `player.js`，只依赖 `aether.css` 与 `aether.js`。
 - 完整组件清单与 API 见 [COMPONENTS.md](COMPONENTS.md)。
 
 ## 用法二：复制到静态站点
@@ -51,7 +52,7 @@ import '@askaeth/aether-ui/aether.js';
   index.html
   aether.css  aether-tokens.css  aether-palettes.css  aether.js
   media/
-    player.js  transport.css  transport.js  list.css  list.js  timed-text.css  timed-text.js
+    player.js  transport.css  transport.js  list.css  list.js  timed-text.css  timed-text.js  video.css  video.js
 ```
 
 ```html
@@ -65,13 +66,16 @@ import '@askaeth/aether-ui/aether.js';
 <link rel="stylesheet" href="./media/transport.css">
 <script src="./media/player.js" defer></script>
 <script src="./media/transport.js" defer></script>
+<!-- 视频播放器可独立引入，不需要 player.js -->
+<link rel="stylesheet" href="./media/video.css">
+<script src="./media/video.js" defer></script>
 ```
 
-完整顺序为：`aether.css`（可选 `aether-tokens.css` / `aether-palettes.css`）→ `aether.js` → `media/player.js` → 各媒体组件同名 `.css` 与 `defer` 脚本（`transport`、`list`、`timed-text`），最后挂载 `Aether.media` 视图。页面继续支持 `file://` 离线直接打开，不需要 CDN、`fetch`、模块加载或本地服务器；音乐流媒体只是媒体组件的一个组合示例，通用组件不绑定具体内容类型。
+完整顺序为：`aether.css`（可选 `aether-tokens.css` / `aether-palettes.css`）→ `aether.js` → `media/player.js` → 各媒体组件同名 `.css` 与 `defer` 脚本（`transport`、`list`、`timed-text`、`video`），最后挂载 `Aether.media` 视图；其中 `video.css` / `video.js` 只依赖 `aether.css` 与 `aether.js`，可与其余媒体组件并存。页面继续支持 `file://` 离线直接打开，不需要 CDN、`fetch`、模块加载或本地服务器；音乐流媒体只是媒体组件的一个组合示例，通用组件不绑定具体内容类型。
 
 ## 脚本启动顺序与 `Aether.ready`
 
-经典脚本按顺序声明并使用 `defer`：`aether.js` 在最前，`media/player.js` 随后，再按需加载 `transport` / `list` / `timed-text`。经典 `defer` 脚本按文档顺序执行并在 `DOMContentLoaded` 前完成，但宿主的原生 `<script type="module">` 入口与 `defer` 脚本的调度不保证彼此先后，因此 module 入口不应假设 `window.Aether` 已存在。`aether.js` 提供 `Aether.ready` Promise：它在核心脚本与所有经典 `defer` 媒体脚本执行完毕（`DOMContentLoaded`）后 resolve；若加载时文档已就绪，则以微任务立即 resolve。`Aether` 命名空间本身仍要等 `aether.js` 执行后才存在。
+经典脚本按顺序声明并使用 `defer`：`aether.js` 在最前，`media/player.js` 随后，再按需加载 `transport` / `list` / `timed-text` / `video`。经典 `defer` 脚本按文档顺序执行并在 `DOMContentLoaded` 前完成，但宿主的原生 `<script type="module">` 入口与 `defer` 脚本的调度不保证彼此先后，因此 module 入口不应假设 `window.Aether` 已存在。`aether.js` 提供 `Aether.ready` Promise：它在核心脚本与所有经典 `defer` 媒体脚本执行完毕（`DOMContentLoaded`）后 resolve；若加载时文档已就绪，则以微任务立即 resolve。`Aether` 命名空间本身仍要等 `aether.js` 执行后才存在。
 
 经典脚本组合可直接在 `DOMContentLoaded` 回调中挂载：
 
@@ -133,7 +137,7 @@ import '@askaeth/aether-ui/aether.js';
 - **动态创建 / 删除动效（opt-in）**：`.ae-enter-fade` / `.ae-enter-rise` / `.ae-enter-scale` 与 `.ae-exit-fade` / `.ae-exit-rise` / `.ae-exit-scale` 工具类，以及 `Aether.motion.enter(el, variant?, options?)` / `exit(el, variant?, options?)` / `remove(el, variant?, options?)`，用于宿主显式增删节点（如动态列表项）。进入约 220ms 先快后慢，退出约 140ms 先慢后快；`variant` 支持 `fade` / `rise` / `scale` / `collapse`，`options` 支持 `duration`、`easing`、`delay`、`distance`、`scale`。仅动画被加类或被传入元素自身，不使用后代选择器、不自动接入任何现有组件，也不改写 Dialog、Toast、Drawer、Tabs、PathListEditor、Chart、Skeleton、Spinner 的内置动画与子元素表现。CSS 进入使用 `backwards` 不长期覆盖宿主 hover / active，退出使用 `forwards` 保留终态；`exit` 保留终态供宿主移除，`remove` 退出后移除节点，重复调用会取消并接续当前状态，已断开/隐藏元素立即完成，`prefers-reduced-motion: reduce` 下立即完成且不产生动画。时序变量见 `--ae-motion-enter-duration`、`--ae-motion-exit-duration`、`--ae-motion-enter-ease`、`--ae-motion-exit-ease`、`--ae-motion-rise`、`--ae-motion-scale`。
 - **滚动条与滚动容器**：页面根滚动条、`.ae-sidebar`、`.ae-dialog`、`.ae-drawer-body`、`.ae-menu`、`.ae-tabs [role="tablist"]`、`.ae-data-scroll`（含图表与代码卡片的横向滚动区）、`.ae-media-list-list`、`.ae-timed-text-view` 与 `.ae-textarea` 统一使用 Aether 滚动条：透明轨道配圆角胶囊半透明柔色 thumb（基于 `--ae-primary` 与当前明暗主题/色卡混色），无实线描边与内阴影；thumb 悬停与激活时加深并略微加宽。滚动条默认隐藏且始终保留滚动槽位（不产生布局跳动）：`aether.js` 在捕获阶段监听页面根与任意滚动容器的 `scroll`，切换 `data-ae-scrollbar`（`visible` / `idle`）；触发滚动时用 0.3s 过渡渐显 thumb，滚动停止后暂留 1s 再用 0.3s 渐隐（时长由 `--ae-scrollbar-fade`、`--ae-scrollbar-hold` 控制）。WebKit/Chromium 伪元素自身的 `transition` / `@keyframes` 不会驱动滚动条重绘，因此由宿主元素过渡已注册的 `@property --ae-scrollbar-visibility` 变量，并在 thumb 的 `color-mix` 中按该变量调制透明度。颜色由 `--ae-scrollbar-thumb` / `--ae-scrollbar-thumb-hover` / `--ae-scrollbar-thumb-active` 与对应 `--ae-scrollbar-thumb-*` 透明度变量控制，尺寸、圆角、轨道与 thumb 内缩由 `--ae-scrollbar-size`、`--ae-scrollbar-radius`、`--ae-scrollbar-track`、`--ae-scrollbar-thumb-inset` 控制。大圆角容器会把贴在边缘的滚动条 thumb 顶部/底部裁切，因此 `::-webkit-scrollbar-track` 使用 `margin: var(--ae-scrollbar-track-inset)` 让轨道两端安全内缩：`.ae-card` / `.ae-content-panel` / `.ae-dialog` / `.ae-sidebar` 等面板容器使用 `--ae-scrollbar-panel-inset`（大圆角 14px、`subtle` 4px、`none` 0），`.ae-menu` / `.ae-tabs [role="tablist"]` / `.ae-textarea` 使用 `--ae-scrollbar-control-inset`（4px），局部 `data-ae-radius` 同样生效，确保 thumb 在顶部/底部极端位置完整显示。`data-ae-radius` 切换时 thumb 圆角跟随（`subtle` 收至 3px，`none` 为 0），色卡与明暗主题切换后自动更新。WebKit/Chromium 使用 `::-webkit-scrollbar`、`::-webkit-scrollbar-track`、`::-webkit-scrollbar-thumb` 与 `::-webkit-scrollbar-corner` 伪元素；Firefox 在 `@supports not selector(::-webkit-scrollbar)` 中改用 `scrollbar-width: thin` 与 `scrollbar-color`，默认 `transparent transparent`，滚动时切换为 `var(--ae-scrollbar-thumb)` / `var(--ae-scrollbar-track)`，1s 后恢复隐藏；标准滚动条不支持渐显渐隐动画，Firefox 中显隐为即时切换（无悬停色与圆角胶囊）。`data-ae-transparency="reduced"` 与 `prefers-reduced-transparency: reduce` 提高 thumb 不透明度，`prefers-contrast: more` 进一步提升对比；`forced-colors` 使用系统 `ButtonText` / `Highlight` / `Canvas` 颜色与系统滚动条并始终可见，不参与自动隐藏；`prefers-reduced-motion: reduce` 将 `--ae-scrollbar-fade` 置为 0ms，显隐即时完成。自定义滚动容器可加 `.ae-scroll`（可选工具类）获得 `overflow: auto`、`overscroll-behavior: contain` 与 `scrollbar-gutter: stable`，在内容增减时预留滚动条槽位、避免布局跳动，并可在自定义圆角容器上覆盖 `--ae-scrollbar-track-inset`；滚动区仍应按需提供 `tabindex="0"`、`role="region"` 与可读 `aria-label`，保持键盘可达。
 
-`aether.js` 使用 `defer` 经典脚本即可在离线 `file://` 页面工作；标签页、对话框与抽屉、下拉增强、图表 `Aether.chart`、代码卡片 `Aether.codeCard`、确认框 `Aether.confirm` 与轻提示 `Aether.toast` 均在页面加载时初始化；动态显隐 `Aether.motion` 在脚本加载后即可显式调用，不会自动接入现有组件。`Aether.media` 由媒体组件经典脚本按加载顺序注册：`media/player.js` 提供 `createPlayer`，`transport.js`、`list.js`、`timed-text.js` 分别追加 `mountTransport`、`mountList`、`mountTimedText`。色彩、表面、圆角、抽屉与媒体组件都兼容减少动效、高对比与强制颜色回退。
+`aether.js` 使用 `defer` 经典脚本即可在离线 `file://` 页面工作；标签页、对话框与抽屉、下拉增强、图表 `Aether.chart`、代码卡片 `Aether.codeCard`、确认框 `Aether.confirm` 与轻提示 `Aether.toast` 均在页面加载时初始化；动态显隐 `Aether.motion` 在脚本加载后即可显式调用，不会自动接入现有组件。`Aether.media` 由媒体组件经典脚本按加载顺序注册：`media/player.js` 提供 `createPlayer`，`transport.js`、`list.js`、`timed-text.js` 分别追加 `mountTransport`、`mountList`、`mountTimedText`，`video.js` 追加自包含的 `mountVideoPlayer`（不依赖 `player.js`）。色彩、表面、圆角、抽屉与媒体组件都兼容减少动效、高对比与强制颜色回退。
 
 ## 通用媒体组件要点
 
@@ -156,6 +160,7 @@ import '@askaeth/aether-ui/aether.js';
   此时只有 `.ae-bottombar` 有背景、模糊与阴影；内嵌 Transport 根节点透明、无模糊、无阴影，内部控制、进度与焦点样式保持不变。完整示例见 `showcase/examples/dock-bar.html`。
 - **Transport 导航钩子**：`mountTransport(root, player, { onOpenTrack, trackHref })`。提供 `trackHref(track)` 时优先把封面与曲目信息渲染为语义 `<a href>`，否则提供 `onOpenTrack(track)` 时渲染为 `<button type="button">`，支持键盘激活与读屏（`aria-label` 含曲目名，无当前条目时禁用）；两者都未提供时保持原非交互 DOM。播放队列等相邻入口也可由宿主在自己的相邻插槽中放置语义按钮或链接，无需查询生成的内部 class。
 
+- **视频播放器 VideoPlayer**：`Aether.media.mountVideoPlayer(host, { src, sources, poster, title, tracks, autoplay, muted, loop, initialVolume, initialMuted, playbackRates, autoHide, surface, startTime, onReady, onPlay, onPause, onEnded, onTimeUpdate, onVolumeChange, onFullscreenChange, onError })`。创建 `.ae-card.ae-video-player` 根节点与原生 `<video>`，内置中央大播放按钮、玻璃控制栏、可点击拖动的三层进度轨道（`--played` 主色、`--buffered` 分段缓冲、连续底轨）、时间显示、音量/静音滑块、倍速玻璃菜单（0.5/0.75/1/1.25/1.5/2，`Esc`/点击外部关闭）、有 `tracks` 时的字幕开关（原生 `hidden` 轨道解析 + 控制栏上方自绘玻璃字幕层，避免与控件重叠）、全屏与可用时的画中画、缓冲等待指示、错误提示与重试。点击视频切换播放、双击全屏；播放时控制栏约 2600ms 自动隐藏（`autoHide` 可调或关闭），指针/触控/键盘/聚焦/菜单打开时显示，暂停时保持可见；键盘 `Space`/`K` 播放暂停、`←`/`→` 5 秒、`↑`/`↓` 音量、`M` 静音、`F` 全屏、`Home`/`End` 首尾、`Esc` 关闭菜单。控制器提供 `root`、`video`、`play`、`pause`、`toggle`、`seek`、`seekBy`、`setVolume`、`setMuted`、`toggleMute`、`setPlaybackRate`、`requestFullscreen`、`exitFullscreen`、`toggleFullscreen`、`requestPictureInPicture`、`setSource`、`getSnapshot`、`subscribe`、`destroy`；`surface: 'none'` 在根级 `data-ae-container="on"` 时单独关闭自身卡片表面。仅需 `aether.css` + `aether.js` + `video.css` + `video.js`，遵循主题、色卡、圆角、表面/透明度、容器开关、高对比与强制颜色、减少动效/透明度降级；窄容器自动隐藏音量滑块等避免横向溢出。已知限制：画中画与全屏取决于浏览器能力/权限（失败返回 `false`）；不内置 HLS/DASH/DRM；字幕仅单轨开关且不内置多语言切换 UI；`file://` 下浏览器会拦截 `<track>` 加载本地字幕文件并输出安全提示，离线字幕请使用 `data:` 或 Blob URL（示例页在 `file:` 下自动使用内嵌 WebVTT 数据地址）。
 完整字段表、选项与组合约定见 [COMPONENTS.md](COMPONENTS.md)。
 
 ## 组件目录
@@ -179,6 +184,7 @@ import '@askaeth/aether-ui/aether.js';
 | 媒体播放器组合：听音室、队列与时间同步文本 | <https://askaeth.github.io/AetherUI/showcase/examples/music-streaming/index.html> | `showcase/examples/music-streaming/index.html` |
 | 异步歌词：空状态、纯文本与 `updateTrack` 热更新 | <https://askaeth.github.io/AetherUI/showcase/examples/timed-text.html> | `showcase/examples/timed-text.html` |
 | 内嵌底栏 dock：`surface: 'none'` 与 `.ae-bottombar` 单层表面 | <https://askaeth.github.io/AetherUI/showcase/examples/dock-bar.html> | `showcase/examples/dock-bar.html` |
+| 视频播放器：自包含控件、字幕、事件状态与主题/色卡/圆角/容器切换 | <https://askaeth.github.io/AetherUI/showcase/examples/video-player.html> | `showcase/examples/video-player.html` |
 | 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/showcase/examples/landing.html> | `showcase/examples/landing.html` |
 
 ## 版本与来源

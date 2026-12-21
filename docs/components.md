@@ -503,7 +503,7 @@ Web 容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-
 
 ## 通用媒体组件 `media/`
 
-通用媒体组件源码位于 `platforms/web/dist/media/`（npm 子路径 `@askaeth/aether-ui/media/*`）。静态发行包采用扁平布局，运行时文件直接位于归档根目录：`aether.css`、`aether-tokens.css`、`aether-palettes.css`、`aether.js` 与 `media/`；npm 包中同样的运行时文件位于 `dist/` 下（如 `dist/media/player.js`），说明与许可文件位于包根目录。页面示例统一使用相对页面目录的 `./aether.css` 与 `./media/...`，不混用 `dist/` 前缀。组件不绑定音乐或具体内容类型。加载顺序固定为：`aether.css`、`aether.js` → `media/player.js` → 按需加载 `transport` / `list` / `timed-text` 各自的 `.css` 与经典 `defer` 脚本，最后把同一个播放器实例传入各挂载函数。每个挂载函数接收空容器、返回清理函数；宿主离页时依次调用清理函数与 `player.destroy()`。
+通用媒体组件源码位于 `platforms/web/dist/media/`（npm 子路径 `@askaeth/aether-ui/media/*`）。静态发行包采用扁平布局，运行时文件直接位于归档根目录：`aether.css`、`aether-tokens.css`、`aether-palettes.css`、`aether.js` 与 `media/`；npm 包中同样的运行时文件位于 `dist/` 下（如 `dist/media/player.js`），说明与许可文件位于包根目录。页面示例统一使用相对页面目录的 `./aether.css` 与 `./media/...`，不混用 `dist/` 前缀。组件不绑定音乐或具体内容类型。加载顺序固定为：`aether.css`、`aether.js` → `media/player.js` → 按需加载 `transport` / `list` / `timed-text` 各自的 `.css` 与经典 `defer` 脚本，最后把同一个播放器实例传入各挂载函数。视频播放器 `media/video.css` 与 `media/video.js` 自包含，只依赖 `aether.css` 与 `aether.js`，不需要 `media/player.js`，可单独引入或与其余媒体组件并存。每个挂载函数接收空容器、返回清理函数；宿主离页时依次调用清理函数与 `player.destroy()`。
 
 ### MediaTrack schema 与 `setTracks`
 
@@ -534,6 +534,7 @@ Web 容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-
 - `Aether.media.createPlayer(audio, options?)`：接收原生 `<audio>` 与可选 `{ initialVolume, initialMuted, onVolumeChange }`。`initialVolume` 限制在 0–1，`initialMuted` 为布尔值；音频 `volumechange` 时调用 `onVolumeChange({ volume, muted })`。实例提供只读 `volume` / `muted`、`setVolume(value)`、`setMuted(boolean)`，以及 `setTracks`、`appendTracks`、`updateTracks`、`updateTrack`、`addFiles`、`play`、`pause`、`toggle`、`seek`、`next`、`previous`、`setRepeat`、`setShuffle`、`remove`、`subscribe`、`getSnapshot`、`destroy` 和只读状态 `audio`、`tracks`、`current`、`repeat`、`shuffle`、`error`、`volume`、`muted`、`playing`、`waiting`。`player.audio` 仍是受支持的底层 handle，跨会话持久化由宿主在 `onVolumeChange` 中写入存储，并在下次创建时传回 `initialVolume` / `initialMuted`；Transport 音量滑块与静音按钮共用同一状态与事件。
 - `player.updateTrack(id, patch)`：按 `id` 查找并合并 `patch`（普通对象），保留原 `id` 并校验 `patch.src`（修改时必须为非空字符串，否则返回 `false`）；合并结果冻结后替换 `player.tracks` 与 `order` 中的同一位置，无效 `id` / `patch` 返回 `false`，成功返回 `true` 并通知订阅者。当前曲目仅更新元数据（如标题、封面、歌词）时不会暂停或重载音频；只有 `patch.src` 改变时重新加载当前音频并保留原本的播放意图。
 - `Aether.media.mountTimedText(root, player, options)`：时间同步文本（LRC 时间标记）跟随、定位、纯文本与空状态，默认读取 `track.timedText`，可用 `textKey`、`heading`、`ariaLabel`、`emptyText`、`idleText`、`followOn`、`followOff` 与 `align`（`left` / `center` / `right`，默认 `left`，输出 `data-ae-align`）等覆盖。它订阅播放器变化；`player.updateTrack(id, { timedText: '...' })`（或自定义 `textKey` 对应字段）会触发自动重新解析与渲染，无需重启播放。
+- `Aether.media.mountVideoPlayer(host, options)`：通用视频播放器，接收空容器与 `{ src, sources, poster, title, tracks, autoplay, muted, loop, initialVolume, initialMuted, playbackRates, autoHide, surface, startTime, onReady, onPlay, onPause, onEnded, onTimeUpdate, onVolumeChange, onFullscreenChange, onError }`，返回带 `root`、`video`、`play`、`pause`、`toggle`、`seek`、`seekBy`、`setVolume`、`setMuted`、`toggleMute`、`setPlaybackRate`、`toggleCaptions`、`requestFullscreen`、`exitFullscreen`、`toggleFullscreen`、`requestPictureInPicture`、`setSource`、`retry`、`getSnapshot`、`subscribe`、`destroy` 的控制器。行为、状态、键盘、无障碍、降级与限制见下节「视频播放器 VideoPlayer」。
 
 #### 异步 timed-text 行为
 
@@ -562,9 +563,26 @@ Web 容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-
 - **导航钩子**：提供 `trackHref(track)` 时，封面与曲目信息渲染为语义 `<a href>`（优先于 `onOpenTrack`）；仅提供 `onOpenTrack(track)` 时渲染为 `<button type="button">`。两种模式均支持键盘激活与读屏，`aria-label` 含当前曲目名；无当前条目时按钮禁用、链接移除 `href` 并设 `aria-disabled="true"`。宿主无需在挂载后查询内部 class。
 - **相邻槽位组合**：播放队列或详情入口仍可由宿主在自己的容器/相邻插槽中放置语义按钮或链接并自行绑定，再把同一个播放器 `player` 传给 `mountTransport`。
 - **安全区与定位**：组件自身不设置固定定位；宿主定位时处理安全区，例如底部导航上方使用 `padding-block-end: env(safe-area-inset-bottom)` 或 `bottom: calc(env(safe-area-inset-bottom) + <导航高度>)`，页面 `viewport` 启用 `viewport-fit=cover`。
+
+#### 视频播放器 VideoPlayer
+
+`Aether.media.mountVideoPlayer(host, options)` 生成 `.ae-card.ae-video-player` 根节点（`role="group"`，`aria-label` 含 `title`）与原生 `<video>`（`playsInline`、`preload="metadata"`、`controls=false`、`tabIndex=0`），并自绘磨砂玻璃控制栏。仅需 `aether.css` + `aether.js` + `media/video.css` + `media/video.js`，零外部依赖，离线 `file://` 可播放本地视频。
+
+- **结构与稳定槽位**：内部节点带 `data-ae-slot`：`stage`（视频舞台，宽高比 16:9）、`video`、`top`（可选玻璃标题）、`center-play`（中央大播放按钮）、`waiting`（等待加载）、`error`（错误层）、`controls`（玻璃控制栏）、`progress`（时间与进度）、`elapsed` / `total`、`seek`（进度滑块）、`toggle`、`mute`、`volume-group`、`volume`、`volume-value`、`captions`、`rate`、`rate-toggle`、`rate-menu`、`pip`、`fullscreen`、`retry` 与 `captions-view`（控制栏上方的自绘玻璃字幕层）。
+- **选项与事件**：`src` 或 `sources`（`{ src, type? }`，多来源生成 `<source>`）、`poster`、`title`、`tracks`（`{ src, kind?, srclang?/lang?, label?, default? }`）、`autoplay`、`muted`、`loop`、`initialVolume`（0–1，默认 1）、`initialMuted`、`playbackRates`（默认 `[0.5, 0.75, 1, 1.25, 1.5, 2]`）、`autoHide`（默认 2600ms，`false`/`0` 关闭）、`surface`（`'card'` 默认 / `'none'`）、`startTime`；回调 `onReady`、`onPlay`、`onPause`、`onEnded`、`onTimeUpdate`、`onVolumeChange`、`onFullscreenChange`、`onError` 均接收冻结快照。`getSnapshot()` 返回 `{ title, src, sources, poster, tracks, playing, paused, ended, waiting, ready, currentTime, duration, buffered, volume, muted, playbackRate, playbackRates, captions, fullscreen, pictureInPicture, error, errorCode, video, root }`；`subscribe(fn)` 回调 `(controller, snapshot)`，在状态变化时通知，不逐帧发送 `timeupdate`。
+- **播放与进度状态**：点击视频画面切换播放，双击画面切换全屏；中央大播放按钮在暂停/结束时显示，在播放/等待/错误时淡出；进度条（`.ae-range`）支持点击任意位置预览定位、拖动捕获指针、松手提交，更新 `--played` 主色已播放段、`--buffered` 分段缓冲与连续底轨三层背景（与 Transport 相同），`aria-valuetext` 为「已播放 / 总时长」；时间显示 `mm:ss`（含小时位），未知时长为 `--:--`；音量滑块更新 `--played` 与百分比 `aria-valuetext`；静音、字幕、全屏、画中画按钮用 `aria-pressed` 保持稳定名称。
+- **倍速菜单**：玻璃菜单 `role="menu"` 配合 `role="menuitemradio"` 与 `aria-checked`；按钮 `aria-haspopup="menu"` / `aria-expanded` / `aria-controls`；打开时聚焦当前档位，支持 `ArrowUp` / `ArrowDown` / `Home` / `End` 移动、`Enter` / `Space` 选择、`Esc` 关闭并返回触发按钮、`Tab` 与点击外部关闭；打开期间控制栏保持可见。
+- **自动隐藏与等待**：播放中约 `autoHide` 毫秒后控制栏与标题淡出（`.is-idle`），任意指针移动/点击/触摸/按键/焦点进入、或菜单打开时立即显示并重新计时；暂停、结束、等待加载、错误或键盘 `:focus-visible` 位于控制项时保持可见。缓冲等待（`playing && readyState < HAVE_FUTURE_DATA`）时显示 `.ae-spinner` 等待指示并设 `aria-busy="true"`。
+- **错误与重试**：视频加载错误或非法地址时显示 `role="alert"` 错误层（网络中断、解码失败、格式不支持等文案，`data-ae-error-code`）与「重试」按钮，触发 `onError` 并设 `data-ae-state="error"`；`retry()` / 点击重试会清错重载并尝试播放；自动播放被浏览器阻止时不显示错误层，保持暂停等待用户操作。
+- **字幕**：`tracks` 非空时渲染 `captions` 按钮与 `<track>` 元素，默认显示 `default` 或首条轨道，点击或 `toggleCaptions()` 在显示/隐藏间切换，`aria-pressed`、`root.is-captions-on` 与 `has-captions` 同步；无轨道时隐藏按钮。原生 `textTracks` 保持 `hidden` 模式由浏览器解析 WebVTT，组件将当前轨道 `activeCues` 以纯文本渲染到控制栏上方的深色半透明玻璃字幕层（`data-ae-slot="captions-view"`），避免浏览器原生字幕与玻璃控制栏重叠；控制栏自动隐藏时字幕层下移贴近画面底部，暂停且有字幕时中央播放按钮上移，≤520px 窄容器有字幕时隐藏中央按钮以保证字幕可读。字幕层无实线边框、无内阴影，遵循减少透明度、高对比与强制颜色回退。字幕切轨不内置（单轨道开关；多语言可由宿主调用 `setSource` 替换 `tracks` 或自行管理 `textTracks`）。
+- **键盘快捷键**：焦点位于播放器内且不在输入/选择控件上时，`Space` / `K` 播放/暂停，`ArrowLeft` / `ArrowRight` 前后 5 秒，`ArrowUp` / `ArrowDown` 音量 ±5%，`M` 静音，`F` 全屏，`Home` / `End` 跳到开头/结尾，`Esc` 关闭倍速菜单；按钮自身保留原生 Enter/Space 激活，音量滑块保留原生方向键。
+- **无障碍**：根节点分组与含标题的 `aria-label`；视频元素带可读标签；所有图标按钮提供 `aria-label` 与 `title`，装饰 SVG `aria-hidden="true"`；等待区域 `role="status"`、错误层 `role="alert"`、状态变化经 `.ae-sr-only` `role="status"` 礼貌播报；重试与菜单项键盘可达；控制栏隐藏时 `visibility: hidden` 使其不可聚焦。
+- **视觉、降级与响应式**：玻璃控制层与标题胶囊使用 `--ae-fill-glass` / `--ae-filter-glass` 与柔彩染色，无实线边框、无内阴影；字幕层采用深色半透明玻璃且无边框；根节点 `.ae-card` 遵循 `data-ae-theme`、`data-ae-palette`、`data-ae-radius`、`data-ae-surface`、`data-ae-transparency`、`data-ae-container`，`surface: 'none'` 本地设置 `data-ae-container="off"` 并附加 `ae-video-player-surface-none`；内部使用 `--ae-video-radius` / `--ae-video-inner-radius` 跟随全局或局部圆角。按钮与滑块沿用 Aether 左下角 L 形焦点高光、按压回弹与拇指按压缩放；原生 `<video>`（`tabIndex=0`）经键盘聚焦时在舞台左下角绘制 Aether L 形焦点高光（`::after` 遮罩，鼠标点击不显示），高对比/强制颜色改为舞台可见系统实线轮廓，减少动效下即时显示；`prefers-reduced-motion: reduce` 归零过渡并停止旋转；`data-ae-transparency="reduced"`、`prefers-reduced-transparency: reduce`、`prefers-contrast: more` 回退实色无模糊；`forced-colors: active` 使用系统 `Canvas` / `CanvasText` / `ButtonText` / `Highlight` / `GrayText`；容器查询在 ≤520px 隐藏音量滑块与百分比、≤360px 缩小按钮并隐藏画中画，避免横向溢出。
+- **已知限制**：视频格式取决于浏览器原生 `<video>` 支持，不内置 HLS/DASH 或 DRM；字幕仅单轨开关与自绘字幕层，不内置多语言切换 UI；全屏与画中画取决于浏览器能力与权限，失败时 Promise 解析为 `false`；画中画按钮仅在支持时显示；`file://` 下 Chrome 等浏览器将本地文件视为独立源，会拦截 `<track src="本地文件">` 并输出控制台安全提示，离线字幕请使用 `data:text/vtt` 或 Blob URL（示例页 `showcase/examples/video-player.html` 在 `file:` 下自动切换为内嵌 WebVTT 数据地址，HTTP(S) 下读取 `media/aether-demo.vtt`）；错误态重试依赖来源恢复可用；字幕仅提供开关，不内置多语言切换 UI。
+
 - `Aether.media.mountList(root, player, options)`：通用媒体列表（搜索、分组、文件选择、当前项）；`variant: 'queue'` 为播放队列，标题、计数单位与文案可用选项覆盖。列表样式与通用 `.ae-list` 分开，组件自带磨砂卡片；卡片遵循 `data-ae-container` 容器表面开关，默认 `off` 时无容器表面，可在根级启用。
 
-播放器、控制条、列表与时间同步文本都沿用当前主题、色卡、圆角、表面和透明档位（容器卡片同样遵循 `data-ae-container`，默认关闭），并遵循减少动效、减少透明度、高对比与强制颜色回退。媒体组件的完整组合示例与音乐流媒体示例见 [通用媒体组件与音乐流媒体示例](music.md)；发行包内的组件目录与最小用法见 [COMPONENTS.md](../platforms/web/COMPONENTS.md)。
+播放器、控制条、列表、时间同步文本与视频播放器都沿用当前主题、色卡、圆角、表面和透明档位（容器卡片同样遵循 `data-ae-container`，默认关闭；视频播放器可用 `surface: 'none'` 局部关闭自身容器表面），并遵循减少动效、减少透明度、高对比与强制颜色回退。媒体组件的完整组合示例与音乐流媒体示例见 [通用媒体组件与音乐流媒体示例](music.md)；发行包内的组件目录与最小用法见 [COMPONENTS.md](../platforms/web/COMPONENTS.md)。
 
 ### Canonical examples 索引
 
@@ -579,6 +597,7 @@ Web 容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-
 | 媒体播放器组合：听音室、队列与时间同步文本 | <https://askaeth.github.io/AetherUI/showcase/examples/music-streaming/index.html> | [music-streaming/index.html](../showcase/examples/music-streaming/index.html) |
 | 异步歌词：空状态、纯文本与 `updateTrack` 热更新 | <https://askaeth.github.io/AetherUI/showcase/examples/timed-text.html> | [timed-text.html](../showcase/examples/timed-text.html) |
 | 内嵌底栏 dock：`surface: 'none'` 与 `.ae-bottombar` 单层表面 | <https://askaeth.github.io/AetherUI/showcase/examples/dock-bar.html> | [dock-bar.html](../showcase/examples/dock-bar.html) |
+| 视频播放器：自包含控件、字幕、事件状态与主题/色卡/圆角/容器切换 | <https://askaeth.github.io/AetherUI/showcase/examples/video-player.html> | [video-player.html](../showcase/examples/video-player.html) |
 | 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/showcase/examples/landing.html> | [landing.html](../showcase/examples/landing.html) |
 
 示例仅保留在源码仓库 `showcase/examples/`，不随发行包分发；页面均为响应式，可在桌面与窄屏视口查看。
