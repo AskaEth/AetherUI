@@ -1928,6 +1928,7 @@ public class AetherPathListEditor extends AetherComponent {
             double radius = effectiveRadius(RadiusShape.MICRO);
             RoundRectangle2D.Double shape = AetherPainter.rounded(0, 0, width, height, radius);
             Color textColor;
+            Color focusAccent = palette.color(ColorRole.PRIMARY);
             switch (kind) {
                 case PRIMARY -> {
                     Color base = palette.color(ColorRole.PRIMARY);
@@ -1940,6 +1941,7 @@ public class AetherPathListEditor extends AetherComponent {
                     AetherPainter.paintGlassSurface(g2, shape, theme(), style, base, base, base,
                             style.actionOpacity(), true);
                     textColor = palette.color(ColorRole.ON_PRIMARY);
+                    focusAccent = AetherPainter.focusHighlightColor(base, textColor);
                 }
                 case DANGER -> {
                     if (hovered || keyboardFocus) {
@@ -1960,8 +1962,7 @@ public class AetherPathListEditor extends AetherComponent {
             }
             AetherPainter.drawCenteredText(g2, getText(), buttonFont(), textColor, shape);
             if (keyboardFocus) {
-                AetherPainter.paintInsetFocusRing(g2, shape, radius,
-                        palette.color(ColorRole.PRIMARY), theme());
+                AetherPainter.paintInsetFocusRing(g2, shape, radius, focusAccent, theme());
             }
             g2.dispose();
         }

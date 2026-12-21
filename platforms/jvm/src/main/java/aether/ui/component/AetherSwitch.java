@@ -394,8 +394,10 @@ public class AetherSwitch extends AetherComponent {
         knobFill.dispose();
 
         if (isFocusRingVisible()) {
-            AetherPainter.paintFocusRing(g2, track, radius,
-                    palette.color(ColorRole.PRIMARY), theme());
+            Color focusAccent = progress > 0.0
+                    ? AetherPainter.focusHighlightColor(trackColor, palette.color(ColorRole.ON_PRIMARY))
+                    : palette.color(ColorRole.PRIMARY);
+            AetherPainter.paintFocusRing(g2, track, radius, focusAccent, theme());
         }
     }
 }

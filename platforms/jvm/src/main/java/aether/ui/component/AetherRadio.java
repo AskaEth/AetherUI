@@ -433,7 +433,10 @@ public class AetherRadio extends AetherComponent {
         }
 
         if (focusVisible) {
-            AetherPainter.paintFocusRing(g2, box, radius, accent, theme());
+            Color focusAccent = progress > 0.0
+                    ? AetherPainter.focusHighlightColor(fillColor, palette.color(ColorRole.ON_PRIMARY))
+                    : accent;
+            AetherPainter.paintFocusRing(g2, box, radius, focusAccent, theme());
         }
     }
 }

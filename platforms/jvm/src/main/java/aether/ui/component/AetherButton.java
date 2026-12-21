@@ -382,6 +382,7 @@ public class AetherButton extends AetherComponent {
 
         boolean focusVisible = isFocusRingVisible();
         Color accent = palette.color(ColorRole.PRIMARY);
+        Color focusAccent = accent;
 
         ShadowSpec directional = Tokens.shadowDirectional(mode);
         if (pressed) {
@@ -411,6 +412,7 @@ public class AetherButton extends AetherComponent {
                 tint = base;
                 pair = base;
                 fillOpacity = style.actionOpacity();
+                focusAccent = AetherPainter.focusHighlightColor(base, textColor);
             }
             case DANGER -> {
                 base = palette.color(ColorRole.DANGER);
@@ -424,6 +426,7 @@ public class AetherButton extends AetherComponent {
                 tint = base;
                 pair = base;
                 fillOpacity = style.actionOpacity();
+                focusAccent = AetherPainter.focusHighlightColor(base, textColor);
             }
             default -> {
                 base = palette.color(ColorRole.SURFACE);
@@ -449,7 +452,7 @@ public class AetherButton extends AetherComponent {
         AetherPainter.drawCenteredText(g2, text, Typography.Role.CONTROL.font(), textColor, shape);
 
         if (focusVisible) {
-            AetherPainter.paintFocusRing(g2, shape, radius, accent, theme());
+            AetherPainter.paintFocusRing(g2, shape, radius, focusAccent, theme());
         }
     }
 }
