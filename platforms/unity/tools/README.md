@@ -1,6 +1,6 @@
 # Aether UI · Unity 0.1.0 核心包、UI Toolkit 组件与验证说明
 
-Aether UI 的 Unity 包：UPM 包 `com.askaeth.aether-ui`（版本 `0.1.0`，Unity `2022.3`，对应设计语言 `language/v0.1.0`），零外部依赖，命名空间 `Aether.UI`。运行时包含 `AetherUI.Core`（token/色卡/主题/表面解析/圆角/动效）与 `AetherUI.Components`（UI Toolkit 视觉基础与首批组件）；测试程序集 `AetherUI.Tests.Editor` 同时覆盖两者。
+Aether UI 的 Unity 包：UPM 包 `com.askaeth.aether-ui`（版本 `0.1.0`，Unity `2022.3`，对应设计语言 `language/v0.1.0`），零外部依赖，命名空间 `Aether.UI`。运行时包含 `AetherUI.Core`（token/色卡/主题/表面解析/圆角/动效）与 `AetherUI.Components`（UI Toolkit 视觉基础与完整组件集）；测试程序集 `AetherUI.Tests.Editor` 同时覆盖两者。
 
 - 共享语义来自 `foundations/tokens.json` 与 `docs/cross-platform-design-foundation.md`；本包独立实现，不导入 Web / JVM / Go / Python 运行时。
 - 所有源文件保留 SPDX 版权头（`Aether UI · Unity 0.1.0` / `Copyright 2026 AskaEth` / `Apache-2.0`）。
@@ -33,13 +33,45 @@ platforms/unity/
 │   ├── AetherSwitch.cs / AetherCheckbox.cs / AetherRadio.cs（含 AetherRadioGroup）
 │   ├── AetherSlider.cs / AetherProgress.cs
 │   ├── AetherTextField.cs（含 AetherTextInputBase）/ AetherTextArea.cs / AetherSelect.cs
-│   └── AetherTabs.cs（含 AetherTabItem）/ AetherList.cs / AetherListItem.cs
+│   ├── AetherTabs.cs（含 AetherTabItem）/ AetherList.cs / AetherListItem.cs
+│   ├── Overlays/
+│   │   ├── AetherDialog.cs（AetherDialogAction / AetherDialogBackdrop）
+│   │   ├── AetherDrawer.cs（AetherDrawerAction / AetherDrawerSide）
+│   │   ├── AetherToast.cs（AetherToast / AetherToastRegion / AetherToastTone）
+│   │   └── AetherMenu.cs（AetherMenu / AetherMenuItem）
+│   ├── Layout/
+│   │   ├── AetherLayoutShell.cs（含 AetherLayoutItem）
+│   │   ├── AetherTopbar.cs / AetherBottombar.cs / AetherSidebar.cs
+│   ├── Loading/
+│   │   ├── AetherSkeleton.cs（AetherSkeletonKind / AetherSkeletonKinds）
+│   │   └── AetherSpinner.cs（AetherSpinnerVariant / AetherSpinnerVariants）
+│   ├── Data/
+│   │   ├── AetherTable.cs（AetherTableColumn / AetherTableRow / AetherTableAlign）
+│   │   ├── AetherCodeCard.cs
+│   │   ├── AetherChart.cs（AetherChartSeries / AetherChartLegendItem / AetherChartType）
+│   │   └── AetherMeshAccumulator.cs（internal）
+│   ├── Content/
+│   │   ├── AetherContentTypes.cs（AetherStatusTone / AetherEmptyStateIcon / AetherContentAlign / AetherSummaryMode / AetherContentLimitations）
+│   │   ├── AetherEmptyState.cs / AetherStat.cs / AetherSummary.cs（含 AetherSummaryItem）
+│   │   └── AetherDetailHeader.cs / AetherContentPanel.cs
+│   └── Path/
+│       └── AetherPathListEditor.cs
 ├── Tests/Editor/
 │   ├── AetherUI.Tests.Editor.asmdef      仅 Editor 程序集，引用 AetherUI.Core + AetherUI.Components，不依赖 Test Framework 包
 │   ├── MiniJson.cs                       测试用最小 JSON 读取器
 │   ├── AetherCoreTestRunner.cs           Core ExecuteMethod 入口与全部断言
-│   ├── AetherComponentsTestRunner.cs     UI Toolkit 组件/焦点高光/降级/覆盖断言
-│   └── AetherAllTestRunner.cs            组合入口：依次运行 Core 与 Components
+│   ├── AetherComponentsTestRunner.cs     首批控件/焦点高光/降级/覆盖断言
+│   ├── Overlays/AetherOverlaysTestRunner.cs      Dialog / Drawer / Toast / ToastRegion / Menu 断言
+│   ├── Overlays/AetherOverlaysAllTestRunner.cs   浮层/布局/加载组合入口
+│   ├── Overlays/AetherTestHarness.cs             浮层/布局/加载共享断言与样式读取工具
+│   ├── Layout/AetherLayoutTestRunner.cs          Topbar / Bottombar / Sidebar 断言
+│   ├── Loading/AetherLoadingTestRunner.cs        Skeleton / Spinner 断言
+│   ├── Data/AetherDataTestRunner.cs              Table / CodeCard / Chart 断言
+│   ├── Data/AetherTestSuite.cs                   数据/内容/路径共享断言
+│   ├── Data/AetherDataAllTestRunner.cs           数据/内容/路径组合入口
+│   ├── Content/AetherContentTestRunner.cs        内容表面组件与能力说明断言
+│   ├── Path/AetherPathTestRunner.cs              PathListEditor 断言
+│   └── AetherAllTestRunner.cs            完整组合入口：依次运行全部 8 个套件
 └── tools/
     ├── verify-unity.sh                  本地 bash：安全引号同步、远端批处理、回收日志、清理临时目录
     ├── run-verify.ps1                   远端 PowerShell：调用 Tuanjie -batchmode -nographics
@@ -80,11 +112,18 @@ platforms/unity/
 - 焦高光由 `AetherFocusRingElement` 的 `generateVisualContent` 网格绘制：2px 左下角 L（左下半 + 底左半，向中点渐隐），非填充控件 `primary`，非法输入 `danger`，填充控件按填充亮度自适应（深色填充浅色 95%，浅色填充深色半透明 55%）；按钮外置（Outside），输入类内置（Inside）；高对比回退 3px `text` 实线轮廓；减少动效保持静态且过渡归零；覆盖层 `pickingMode = Ignore`，绝对定位不影响布局或其他子元素。
 - 无实线边框、无内阴影；层级通过半透明填充、圆角和 `AetherSurfaceWashElement`（115° 雾蓝/浅粉洗色 + 左上高光网格）近似。UI Toolkit 无 CSS `box-shadow`，柔影层未绘制。
 
-### 首批组件
+### 组件覆盖
 
-`AetherCard`（ContainerMode，panel 圆角，可选标题与染色）、`AetherButton`（Primary/Secondary/Danger/Ghost/Soft/Icon，hover/pressed/focus/disabled，按压缩放 0.98 与回弹）、`AetherBadge`（Neutral/Success/Warning/Danger）、`AetherAlert`（Info/Success/Warning/Danger，标题/多行/状态点）、`AetherSwitch`、`AetherCheckbox`（含半选）、`AetherRadio` / `AetherRadioGroup`（互斥组）、`AetherSlider`（Min/Max/Step/Value、拖动与键盘、拇指 1.1 按压）、`AetherProgress`（0..1，slow 过渡）、`AetherTextField`（单行胶囊 default/subtle/none、非法/只读/禁用/占位）、`AetherTextArea`（多行 control 圆角）、`AetherSelect`（占位/禁用选项/开合/同树绝对定位下拉菜单）、`AetherTabs` / `AetherTabItem`（ContainerMode 标签栏 + 可选内容宿主）、`AetherList` / `AetherListItem`（ContainerMode 列表 + 选中/悬停/禁用项）。容器开关仅作用于 `AetherCard`、`AetherTabs` 标签栏、`AetherList`（默认 OFF、局部覆盖优先、不继承、不改变表面/透明/圆角/色卡）；其余控件与下拉菜单保持自身表面。
+- **首批控件**：`AetherCard`（ContainerMode，panel 圆角，可选标题与染色）、`AetherButton`（Primary/Secondary/Danger/Ghost/Soft/Icon，hover/pressed/focus/disabled，按压缩放 0.98 与回弹）、`AetherBadge`（Neutral/Success/Warning/Danger）、`AetherAlert`（Info/Success/Warning/Danger，标题/多行/状态点）、`AetherSwitch`、`AetherCheckbox`（含半选）、`AetherRadio` / `AetherRadioGroup`（互斥组）、`AetherSlider`（Min/Max/Step/Value、拖动与键盘、拇指 1.1 按压）、`AetherProgress`（0..1，slow 过渡）、`AetherTextField`（单行胶囊 default/subtle/none、非法/只读/禁用/占位）、`AetherTextArea`（多行 control 圆角）、`AetherSelect`（占位/禁用选项/开合/同树绝对定位下拉菜单）、`AetherTabs` / `AetherTabItem`（ContainerMode 标签栏 + 可选内容宿主）、`AetherList` / `AetherListItem`（ContainerMode 列表 + 选中/悬停/禁用项）。
+- **浮层**：`AetherDialog`（遮罩档位 default/subtle/strong/none/transparent、面板最大宽 520、标题/正文/自定义内容/操作/关闭按钮、开合进度与位移缩放、Escape/遮罩关闭、`OpenedChanged` 等事件，浮层保持自身表面）、`AetherDrawer`（宽 380、Right/Left、header/body/footer/操作、开合 slow 位移、`ContainerMode` 遵循）、`AetherToast` / `AetherToastRegion`（四档色调、状态点、定时进度、手动关闭、3 条可见队列、`AutoSchedule` 真实时间调度与 `Tick`/`Advance`、浮层保持自身表面）、`AetherMenu` / `AetherMenuItem`（选中/高亮/悬停/禁用、键盘导航、窗口化滚动、外部点击/Escape、`ContainerIndependent`）。
+- **布局外壳**：`AetherLayoutShell` 基类与 `AetherTopbar`（banner）、`AetherBottombar`（contentinfo）、`AetherSidebar`（complementary，默认宽 264、720px 宿主驱动窄屏堆叠）；子项 `AetherLayoutItem` 为轻量标签，可 `AddContent` 加入任意组件；根表面遵循 `ContainerMode`（默认 OFF）。
+- **加载**：`AetherSkeleton`（Text 192×12 / Block 240×120 / Circle 40×40、100° 网格扫光 `ShimmerProgress`、`ReducedMotion` 静态占位）与 `AetherSpinner`（Orbit/Prism/Fold/Echo、尺寸 16/24/32 自动匹配描边 2/3/4、`Angle`/`Progress` 宿主驱动、2D 网格折线近似）；均为平面元素，不读取容器轴（局部覆盖仍生效）。
+- **数据展示**：`AetherTable`（列/行增删、对齐、悬停/选中/斑马纹、禁用行、`ScrollView`、空状态、键盘选中与 `RowActivated`；根表面与表头/行填充遵循 `ContainerMode`）、`AetherCodeCard`（标题/语言徽章/元信息/行号/分隔线/奇偶条纹/换行与横向滚动/复制状态与宿主回调；纯文本无语法高亮；根表面遵循 `ContainerMode`）、`AetherChart`（Line/Area/Bar/Sparkline、最多 4 条系列、缺测断线/跳柱、网格/轴/图例/摘要/可展开数据表、键盘选点、刷新进度、显隐系列；生成网格绘制，无指针 tooltip；根表面遵循 `ContainerMode`）。
+- **内容表面**：`AetherEmptyState`（Prism/Inbox/Search/Alert/Check 生成几何图标 + 标题/描述/色调/操作）、`AetherStat`（标签/趋势胶囊/值/元信息/页脚）、`AetherSummary`（Grid/Rows 键值条目 + 状态胶囊）、`AetherDetailHeader`（眉题/标题/描述/元信息/操作/封面 `Texture2D` cover-fit + 淡入、436px 宽窄叠排）、`AetherContentPanel`（标题/正文/Left·Center·Right 对齐/操作行）；均遵循 `ContainerMode`（默认 OFF），`AetherContentLimitations` 记录能力差异。
+- **路径列表编辑器**：`AetherPathListEditor`（增改删、行内编辑、空状态、错误提示、禁用、宿主驱动或内置过渡进度、可访问状态播报；根表面遵循 `ContainerMode`，行使用平面填充）。
+- 容器开关仅作用于上述容器型组件与外壳（默认 OFF、局部覆盖优先、不继承、不改变表面/透明/圆角/色卡）；控件、下拉菜单、`AetherDialog`、`AetherToast`、`AetherMenu` 保持自身表面；`AetherSkeleton` / `AetherSpinner` 不读取容器轴。
 
-用法示例见 `platforms/unity/README.md`。组件均为纯 C# 构建 `VisualElement`，输入框/文本域包装 Unity 内置 `TextField` 保留原生输入/选区/IME；`AetherSelect` 菜单为同树绝对定位子元素。无障碍提供 `focusable`/`tabIndex`/文本与 `AccessibleName`/`AccessibleDescription`；Unity 2022.3 UI Toolkit 的读屏节点接入由宿主完成，高对比/减少动效/减少透明度由宿主通过 `AetherTheme.With...` 显式传入。首批未实现 Dialog/Toast/Menu/Table/CodeCard/Chart/Skeleton/Spinner/布局外壳/Drawer/内容表面组件/Spatial 2D。
+用法示例见 `platforms/unity/README.md`。组件均为纯 C# 构建 `VisualElement`，输入框/文本域/路径输入包装 Unity 内置 `TextField` 保留原生输入/选区/IME；`AetherSelect` 与菜单/对话框/Toast 为同树元素/绝对定位子元素。无障碍提供 `focusable`/`tabIndex`/文本、`AccessibleName`/`AccessibleDescription`/`AccessibleRole` 与键盘方法；Unity 2022.3 UI Toolkit 的读屏节点接入由宿主完成，高对比/减少动效/减少透明度由宿主通过 `AetherTheme.With...` 显式传入。
 
 ## 验证链路
 
@@ -95,7 +134,7 @@ platforms/unity/
 - `project/ProjectSettings/ProjectVersion.txt` 与仅启用内置 `com.unity.modules.uielements` 的 `project/Packages/manifest.json`（包 `dependencies` 仍为空）
 - `run-verify.ps1`：远端 PowerShell 入口（接收 `-Method`）
 
-远端执行（默认 `AETHER_UNITY_METHOD=Aether.UI.Tests.AetherAllTestRunner.Run`，顺序运行 Core 与 Components；可用环境变量覆盖为 `Aether.UI.Tests.AetherCoreTestRunner.Run` 或 `Aether.UI.Tests.AetherComponentsTestRunner.Run`）：
+远端执行（默认 `AETHER_UNITY_METHOD=Aether.UI.Tests.AetherAllTestRunner.Run`，依次运行全部 8 个套件；可用环境变量覆盖为任一单套件或组合入口）：
 
 ```powershell
 D:\TuanjieEditor\Tuanjie.exe -batchmode -nographics -projectPath D:\tmp\aether-unity-<id>\project `
@@ -107,12 +146,20 @@ D:\TuanjieEditor\Tuanjie.exe -batchmode -nographics -projectPath D:\tmp\aether-u
 ### 运行
 
 ```bash
-# 默认：host=ml、D:\TuanjieEditor\Tuanjie.exe、远端根 D:\tmp、Core + Components 组合入口
+# 默认：host=ml、D:\TuanjieEditor\Tuanjie.exe、远端根 D:\tmp、全部 8 个套件
 platforms/unity/tools/verify-unity.sh
 
-# 只运行组件测试或核心测试
-AETHER_UNITY_METHOD=Aether.UI.Tests.AetherComponentsTestRunner.Run platforms/unity/tools/verify-unity.sh
+# 只运行某个套件或中间组合入口
 AETHER_UNITY_METHOD=Aether.UI.Tests.AetherCoreTestRunner.Run platforms/unity/tools/verify-unity.sh
+AETHER_UNITY_METHOD=Aether.UI.Tests.AetherComponentsTestRunner.Run platforms/unity/tools/verify-unity.sh
+AETHER_UNITY_METHOD=Aether.UI.Tests.AetherOverlaysTestRunner.Run platforms/unity/tools/verify-unity.sh
+AETHER_UNITY_METHOD=Aether.UI.Tests.AetherLayoutTestRunner.Run platforms/unity/tools/verify-unity.sh
+AETHER_UNITY_METHOD=Aether.UI.Tests.AetherLoadingTestRunner.Run platforms/unity/tools/verify-unity.sh
+AETHER_UNITY_METHOD=Aether.UI.Tests.AetherDataTestRunner.Run platforms/unity/tools/verify-unity.sh
+AETHER_UNITY_METHOD=Aether.UI.Tests.AetherContentTestRunner.Run platforms/unity/tools/verify-unity.sh
+AETHER_UNITY_METHOD=Aether.UI.Tests.AetherPathTestRunner.Run platforms/unity/tools/verify-unity.sh
+AETHER_UNITY_METHOD=Aether.UI.Tests.AetherOverlaysAllTestRunner.Run platforms/unity/tools/verify-unity.sh
+AETHER_UNITY_METHOD=Aether.UI.Tests.AetherDataAllTestRunner.Run platforms/unity/tools/verify-unity.sh
 
 # 需要保留日志供排查时
 AETHER_UNITY_KEEP_LOG=.tmp/unity-verify.log platforms/unity/tools/verify-unity.sh
@@ -124,9 +171,9 @@ AETHER_UNITY_REMOTE_BASE='D:\tmp' \
 platforms/unity/tools/verify-unity.sh
 ```
 
-成功时日志逐个输出各套件的 `PASSED (N checks)`（Core 与 Components 各一行），失败时输出 `FAILED (...)` 与逐项 `FAIL:` 明细并以非零退出码结束。脚本要求 `ssh` / `scp` 可免密访问目标主机，且远端主机存在 Tuanjie/Unity 2022.3 与有效许可证。
+成功时日志逐个输出各套件的 `PASSED (N checks)`（共 8 行），失败时输出 `FAILED (...)` 与逐项 `FAIL:` 明细并以非零退出码结束。脚本要求 `ssh` / `scp` 可免密访问目标主机，且远端主机存在 Tuanjie/Unity 2022.3 与有效许可证。
 
-本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理导入并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志输出 Core `PASSED (4422 checks)` 与 Components `PASSED (958 checks)`（共 5380 checks）；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
+本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理导入并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 8 行 `PASSED (N checks)`：Core 4422、Components 958、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352，共 7966 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
 
 ## 测试覆盖
 
@@ -141,7 +188,6 @@ platforms/unity/tools/verify-unity.sh
 - 动效 token 与 `motion.dynamic`（enter 220 / exit 140 / enterEase / exitEase / rise 8 / scale .96）、减少动效时长与曲线、三次贝塞尔端点/单调性/回弹。
 - `AetherColor` 解析/转换/混色/合成/对比度基础工具。
 
-
 ### `AetherComponentsTestRunner`
 
 - tokens/theme 传入、表面应用与 UI Toolkit 模糊回退标记（默认 opaque fallback、宿主声明背景模糊的半透明填充回退、solid、减少透明度、高对比）。
@@ -149,3 +195,57 @@ platforms/unity/tools/verify-unity.sh
 - `ContainerMode` 默认 OFF、局部/主题/覆盖优先级、不改变表面解析、不向控件继承；`AetherCard`、`AetherTabs` 标签栏、`AetherList` 的 ON/OFF 与填充/洗色；控件自身表面不受影响。
 - 焦点 L 形网格几何（左下半+底左半、2px、端点渐隐、峰值 0.95、负 alpha 0.55）、填充亮度自适应、非法 danger、高对比 3px 轮廓、焦点环 Placement 与非拦截。
 - reduced-motion/高对比/减少透明度降级矩阵与局部覆盖不能绕过；主题传播到内部子组件；颜色/表面/透明/圆角/容器覆盖恢复。
+
+### `AetherOverlaysTestRunner`
+
+- `AetherDialog`：遮罩档位（default/subtle/strong/none/transparent）与精确不透明度覆盖、面板最大宽 520/PANEL 圆角/密度内边距、标题与正文、关闭按钮 L 高光与可访问名称、操作按钮与事件、自定义内容、开合进度/位移/缩放与事件、Escape/遮罩关闭与禁用抑制、`ContainerMode` 独立性、模糊回退/减少透明度/高对比/减少动效、主题与局部覆盖。
+- `AetherDrawer`：默认宽 380、Right/Left 切换与位移、标题/折行正文/页脚操作与事件、关闭按钮与 Escape、`ContainerMode` 默认 OFF/局部覆盖/主题传播/回退矩阵、圆角/密度、禁用与减少动效。
+- `AetherToast` / `AetherToastRegion`：四档色调、状态点与可访问角色/描述、手动关闭、计时进度与 `AdvanceTimer`、3 条可见与排队、`Dismiss`/`DismissAll`、`AutoSchedule` 调度器与真实时间边界（回退时间戳/等值时间戳/多次小步 tick）、容器独立、主题传播、禁用与减少动效。
+- `AetherMenu` / `AetherMenuItem`：条目增删/禁用、选中/高亮/悬停/选中指示条、键盘导航与循环、禁用项跳过、`MaxHeight` 窗口化滚动、开合进度/位移/缩放、外部点击与 Escape、`ContainerIndependent`、局部覆盖、主题传播、无障碍角色与键盘方法。
+
+### `AetherLayoutTestRunner`
+
+- `AetherTopbar` / `AetherBottombar`：横向换行居中、间距 12、最小高 56、内边距 12/16、子项默认尺寸/对齐/可访问角色、自定义内容、`RemoveItem`/`ClearItems`/`ClearChildren`、可访问角色 banner/contentinfo。
+- `AetherSidebar`：纵向堆叠、间距 12、内边距 16、默认宽 264、`SetSidebarWidth`、720px 窄屏阈值与 `SetAvailableWidth`/`SetNarrow` 全宽堆叠、角色 complementary。
+- `ContainerMode`：默认 OFF、局部/主题/`AetherOverrides` 优先级、ON 时填充与 wash、局部色调对、模糊回退/减少透明度/高对比、圆角档位、主题传播与响应式、禁用透明度与减少动效、覆盖组合与清除。
+
+### `AetherLoadingTestRunner`
+
+- `AetherSkeleton`：三种形态尺寸/圆角/填充、尺寸覆盖与重置、shimmer 进度/网格/显示、`ReducedMotion` 静态占位、高对比/减少透明度/模糊回退、容器轴独立与局部覆盖、无障碍角色/名称/说明、`pickingMode` 忽略、主题传播与禁用。
+- `AetherSpinner`：四种变体与尺寸/描边映射、角度/进度与网格生成、`ReducedMotion` 归零与静态轮廓、局部覆盖、容器轴独立、无障碍角色、主题传播、禁用与减少透明度。
+
+### `AetherDataTestRunner`
+
+- `AetherTable`：默认态/空状态、列与行增删/对齐/宽度/标题、表头/斑马纹/悬停/选中/禁用行颜色、`ScrollView` 与圆角、键盘导航/激活与事件、`ContainerMode` 默认 OFF/ON/OFF、模糊回退/高对比/减少透明度、主题/圆角/局部覆盖/禁用。
+- `AetherCodeCard`：默认态、标题/语言/元信息/代码/行号/条纹/分隔线、`Wrap` 切换与滚动模式、`Copied` 状态与 `CopyAction` 回调、`PerformCopy`/`ResetCopied`、行数/可视行、`ContainerMode` 与回退、主题传播/圆角/禁用/减少动效、局部覆盖。
+- `AetherChart`：默认态/空状态、标签/系列校验（最多 4 条/唯一/非空）、缺测处理、选中索引与键盘移动、摘要/读数/数据表行、`BuildSeriesSegments`/`BuildBarSlots`/`BuildGridMesh`/`BuildSeriesMesh`/`BuildPlotMesh`、Line/Area/Bar/Sparkline 几何、系列显隐与事件、数据表展开/进度、刷新进度、`ContainerMode` 与回退、主题/圆角/禁用/减少动效、局部覆盖与类型键值转换。
+
+### `AetherContentTestRunner`
+
+- `AetherContentLimitations` 能力说明常量（backdrop blur/SVG/font/box-shadow/文本排版/ScrollView/减少动效/路径编辑器）。
+- `AetherEmptyState`：默认态/图标/色调/操作增删与网格、色调进度与事件、`ContainerMode` 与回退、主题/圆角/禁用/减少动效、无障碍与局部覆盖。
+- `AetherStat`：标签/值/趋势/元信息/页脚、趋势色调与进度/事件、`ContainerMode`、模糊/高对比/减少透明度回退、主题/圆角/禁用/减少动效、无障碍。
+- `AetherSummary`：标题/备注/状态胶囊、Grid/Rows 模式、条目增删/色调/元信息、状态进度/事件、`ContainerMode`、回退矩阵、主题/圆角/禁用/减少动效、无障碍。
+- `AetherDetailHeader`：眉题/标题/描述/元信息/操作、封面占位网格与 bounds、`Texture2D` 封面 cover-fit/淡入/事件、`SetLayoutWidth` 436px 宽窄叠排（封面 160→112）、`ContainerMode`（封面始终保留）、回退矩阵、主题/圆角/禁用/减少动效、无障碍。
+- `AetherContentPanel`：标题/正文/三档对齐、操作增删与事件、内边距/容器开关/回退矩阵、主题/圆角/禁用/减少动效、无障碍与局部覆盖。
+
+### `AetherPathTestRunner`
+
+- 默认文案与初始状态（空列表、计数、编辑/移除/进度字段、容器 OFF、圆角、可访问名称/说明）。
+- 添加/输入校验/错误提示与进度、提交添加、行内编辑/保存/取消/Escape/Enter、`EditBuffer`/`EditInvalid`。
+- 移除、离场行、过渡进度与宿主驱动进度、`FinishTransitions`、禁用抑制。
+- `ItemsChanged`/`StatusChanged` 事件、主题与表面/透明/圆角/容器局部覆盖、模糊回退/高对比/减少透明度、圆角档位、主题传播、减少动效。
+
+## 已知限制（UI Toolkit）
+
+- 无真实背景模糊/背景采样：半透明表面只绘制解析后的半透明填充（模糊半径 0）并显式标记 `BackdropBlurFallbackActive` / `FallbackReason`；宿主关闭背景模糊、减少透明度或高对比时回退实色。
+- 无 CSS `box-shadow`/滤镜与内阴影，不绘制实线边框；层级以填充、半透明与 `AetherSurfaceWashElement` 洗色/高光近似。
+- 无 UXML/USS 或 `Runtime/Resources` 资源；无内置 SVG 渲染器（空状态图标与详情头封面占位为生成几何网格）；不打包等宽/代码/CJK 字体，代码卡片使用项目字体 14px；`line-height`/`letter-spacing`/`clamp()` 与省略号由字体/内边距/换行近似。
+- `AetherTextField` / `AetherTextArea` / 路径编辑器输入包装内置 `TextField` 以保留原生输入/光标/选区/IME；占位符为叠加 `Label`，极旧 Unity 内部输入子元素 USS 类变化时可能需宿主补充透明样式。
+- `AetherSelect` 菜单、`AetherDialog`、`AetherMenu`、`AetherToast` 为同树元素/绝对定位子元素，无原生弹层窗口；宿主需保证父级 `overflow` 可见与层级。`AetherSelect` 菜单无内置滚动/虚拟化；`AetherDialog` 不提供系统级焦点陷阱；`AetherToastRegion` 调度器依赖挂接 Panel（未挂接时由宿主 `Tick`/`Advance` 驱动）。
+- `AetherTabs` 仅标签栏与可选内容宿主，无固定页脚/懒加载/滚动容器与选中进度动画；布局外壳不提供 `sticky/fixed` 定位，侧栏窄屏堆叠需宿主调用 `SetAvailableWidth`/`SetNarrow`，子项默认轻量标签，交互内容经 `AddContent` 加入。
+- `AetherTable` 单元格单行文本，未实现换行、自定义单元格、排序、分页、列宽拖拽、固定表头与行内编辑；`AetherCodeCard` 无语法高亮，复制仅调用宿主 `CopyAction` 回调，无文本选择/光标；`AetherChart` 为网格绘制，无指针 tooltip/十字参考线、无缩放/平移、不自动计算刻度间隔、最多 4 条系列。
+- 内容组件为真实 UI Toolkit 元素树但无 SVG 占位，详情头封面由宿主提供 `Texture2D`，图标/封面占位为生成几何；加载骨架 shimmer 为裁剪网格带、指示器为 2D 网格折线近似，均无内置计时器（进度由宿主写入）；路径编辑器行仅平面填充、允许重复条目、默认中文文案可覆盖，无持久化/拖拽排序。
+- 无障碍：Unity 2022.3 UI Toolkit 未提供完整运行时读屏节点 API，仅提供 `focusable`/`tabIndex`/文本与 `AccessibleName`/`AccessibleDescription`/`AccessibleRole` 字段及键盘处理，读屏节点由宿主接入；高对比/减少动效/减少透明度由宿主读取系统偏好后通过 `AetherTheme.With...` 传入。
+- 动效：依赖 `IStyle.transitionDuration/transitionProperty` 与 UI Toolkit 调度器；减少动效时过渡时长 0、按压缩放 1；未挂接 Panel 时直接到达终态；未实现通用动态进出场工具类。
+- Spatial 2D、Web 通用媒体组件（播放器/媒体列表）、嵌套表面自动分层混色、CSS `letter-spacing`/`clamp()` 尚未实现；长度使用 UI Toolkit 逻辑像素，未实现系统字体缩放或安全区适配；仅侧栏提供 720px 窄屏切换与详情头 436px 宽窄叠排。
