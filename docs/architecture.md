@@ -45,7 +45,7 @@
 
 ## 平台实施与测试
 
-未来新增平台时按需创建 `platforms/<平台>/`，在其中管理源码、映射、原生示例、测试及包描述。各端从同一版规范实现，不跨目录导入另一端运行时。下表除 Web、JVM、Go 与 Python 外均是选型示例，具体平台和顺序待确认。
+未来新增平台时按需创建 `platforms/<平台>/`，在其中管理源码、映射、原生示例、测试及包描述。各端从同一版规范实现，不跨目录导入另一端运行时。下表除 Web、JVM、Go 与 Python 四个已实现平台外，是 Apple、Android、Windows、Flutter、Unity 与 Unreal Engine 4/5 六个规划平台的选型示例（已实现 4、规划中 6，共 4 / 10），具体平台和顺序待确认。
 
 | 平台 / 语言 | 原生映射与交付示例 | 平台专项验证 |
 | --- | --- | --- |
@@ -57,6 +57,8 @@
 | Android / Kotlin | Compose 颜色、dp / sp、`Switch` / `AlertDialog`，AAR | TalkBack、系统返回、48 dp 触控热区、系统字号、低性能设备实色回退 |
 | 桌面 / C# | WinUI 主题资源、有效像素、`Button` / `ContentDialog`，NuGet 包 | 键盘导航、讲述人、DPI 变化、系统高对比与透明效果开关 |
 | 跨端客户端 / Dart | Flutter `ThemeExtension`、逻辑像素、`Semantics`、`showDialog`，Dart 包 | 平台文本缩放、语义树、路由返回、不同像素密度的视觉快照 |
+| Unity / C# | UGUI 与 UI Toolkit 颜色 / 样式主题资产、Canvas Scaler / PanelSettings 逻辑像素、`Button` / `Toggle` / `VisualElement` 与自绘浮层、Shader Graph 柔彩材质，UPM 包（`platforms/unity/`，未来目录） | UGUI / UI Toolkit 可访问性节点与键盘焦点、屏幕阅读器、文本缩放、减少动效、Shader Graph 无背景采样时的实色回退 |
+| Unreal Engine 4/5 / C++、Blueprint、UMG / Slate | UMG 与 Slate 主题资产（`UDataAsset` / `FLinearColor` / `FSlateColor`）、DPI 缩放逻辑单位、`UButton` / `UUserWidget` / `SButton` / `SOverlay` 与材质 HLSL 柔彩 / 模糊近似，Unreal 插件 / 模块（`platforms/unreal/`，未来目录） | UIAccessibility / 屏幕阅读器、键盘与手柄焦点导航、DPI 与文本缩放、高对比与减少动效回退 |
 
 跨端令牌对齐由 [tools/token-check/check.py](../tools/token-check/check.py) 统一检查：在仓库根运行 `python3 tools/token-check/check.py`（仅 Python 3 标准库、只读、无网络、不生成临时文件），读取 `foundations/tokens.json` 比对 Web CSS 变量与色卡色值、JVM `Tokens.java` / `PaletteValues.java`、Go `tokens.go` / `palette_data.go`、Python `tokens.py` / `theme.py`；当前 Web 474 项、JVM 323 项、Go 471 项、Python 546 项，共 1814 项全部通过（退出码 0）。新增尚未实现校验器的平台目录会在报告中跳过，不阻断退出码。详见 [token-check 说明](../tools/token-check/README.md)。
 
@@ -85,6 +87,6 @@
 
 已交付[只读版 Aether Studio](../studio/index.html)（[使用说明](../studio/README.md)）：纯静态文件，可直接用浏览器通过 `file://` 打开，无需服务器、Node.js、构建步骤或网络，也没有 CDN、模块加载或 `fetch` 依赖。Studio 是独立的查看器，不进入任何平台运行时依赖，也不随 Web、JVM、Go 或 Python 发行包分发。
 
-- **四个视图**：概览（版本对应 `language/v0.1.0` → `web/v0.1.4` 与 JVM / Go / Python `0.1.0`、平台状态 4 / 8 已实现（Web / JVM / Go / Python，另 4 个规划中）、默认值与单位、独立外观控制轴与容器表面开关、阅读方式与只读边界）、令牌（颜色语义与主题扩展值、五套色卡、材质与光照、表面模式与嵌套/回退、透明度与 `reduced` 回退、圆角、密度、排版、间距与动效）、平台映射（平台状态总览与各实现详情；Web v0.1.4、JVM v0.1.0、Go v0.1.0、Python v0.1.0 的映射、容器表面开关、组件覆盖、验证方式与已知限制，以及 tools/token-check v0.1.0 的检查文件、项目数与范围（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过）；Apple / Android / Windows / Flutter 标注「规划中 · 未开发」并仅列映射方向示例）、差异与边界（共享语义契约与平台适配层、独立控制轴与优先级、容器表面开关四端语义、Web `data-ae-*` 与 CSS 变量映射、未实现平台边界、无障碍与降级差异、Spatial 与透明折砖折射实验边界、只读阶段范围）。
+- **四个视图**：概览（版本对应 `language/v0.1.0` → `web/v0.1.4` 与 JVM / Go / Python `0.1.0`、平台状态 4 / 10 已实现（Web / JVM / Go / Python，另 6 个规划中：Apple、Android、Windows、Flutter、Unity、Unreal Engine 4/5）、默认值与单位、独立外观控制轴与容器表面开关、阅读方式与只读边界）、令牌（颜色语义与主题扩展值、五套色卡、材质与光照、表面模式与嵌套/回退、透明度与 `reduced` 回退、圆角、密度、排版、间距与动效）、平台映射（平台状态总览与各实现详情；Web v0.1.4、JVM v0.1.0、Go v0.1.0、Python v0.1.0 的映射、容器表面开关、组件覆盖、验证方式与已知限制，以及 tools/token-check v0.1.0 的检查文件、项目数与范围（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过）；Apple / Android / Windows / Flutter / Unity / Unreal Engine 4/5 标注「规划中 · 未开发」并仅列映射方向示例）、差异与边界（共享语义契约与平台适配层、独立控制轴与优先级、容器表面开关四端语义、Web `data-ae-*` 与 CSS 变量映射、未实现平台边界、无障碍与降级差异、Spatial 与透明折砖折射实验边界、只读阶段范围）。
 - **查看状态**：顶部预览控制与色卡预览只改变根级 `data-ae-*` 查看状态，映射到 Aether Web 支持的属性；数据来自 `studio/studio-tokens.js` 的只读快照，不修改 `foundations/tokens.json`。页面根级另设置 `data-ae-container="on"`，仅用于保持 Studio 自身结构卡片、表格与表面预览可见，不改变 Web 容器表面开关默认 `off` 的共享语义，也不写入快照或共享 token。
 - **只读边界**：不提供编辑、对比度编辑、导出或 token 转换。编辑、导出与平台预览仍属后续规划，需在 Web 首版明确用户确认后按共享规范评审推进；变更通过评审后进入共享层，各端仍走各自发布流程。Studio 与各平台运行时保持独立。

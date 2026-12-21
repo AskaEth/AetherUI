@@ -116,7 +116,9 @@
       ['Apple / Swift、SwiftUI', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
       ['Android / Kotlin、Compose', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
       ['Windows / C#、WinUI', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
-      ['Flutter / Dart', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试']
+      ['Flutter / Dart', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
+      ['Unity / C#、UGUI / UI Toolkit', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例（含 Shader Graph 材质方向），无源码 / 包 / 版本 / 测试'],
+      ['Unreal Engine 4/5 / C++、Blueprint、UMG / Slate', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例（含材质 HLSL 方向），无源码 / 包 / 版本 / 测试']
     ].map(row => `<div class="tile platform-status-item">
       <div class="platform-status-main"><strong>${esc(row[0])}</strong>${row[1]}${row[2]}</div>
       <p class="small muted">${row[3]}</p>
@@ -146,8 +148,8 @@
         </div>
         <div class="tile">
           <p class="stat-label">已实现平台</p>
-          <p class="stat-value">4 / 8</p>
-          <p class="stat-note">Web v0.1.4、JVM v0.1.0、Go v0.1.0、Python v0.1.0；Apple、Android、Windows、Flutter 四个平台规划中、未开发。另有 tools/token-check 工具（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过）。</p>
+          <p class="stat-value">4 / 10</p>
+          <p class="stat-note">Web v0.1.4、JVM v0.1.0、Go v0.1.0、Python v0.1.0（已实现 4）；Apple、Android、Windows、Flutter、Unity、Unreal Engine 4/5 六个平台规划中、未开发。另有 tools/token-check 工具（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过）。</p>
         </div>
         <div class="tile">
           <p class="stat-label">嵌入快照内容</p>
@@ -193,7 +195,7 @@
         ${alertBox('只读阶段不提供编辑、导出或 token 转换。顶部的主题、色卡、表面、透明度、圆角与密度只切换本页查看状态（写入根级 <code>data-ae-*</code> 属性），不会修改嵌入快照、共享 token 或任何平台实现。')}
         <ul class="plain-list" style="margin-top:.8rem">
           <li><span>令牌</span><span>浏览颜色、五套色卡、材质与光照、表面模式、透明度档位、圆角、密度、字体排版与动效；点击色卡可立即预览。</span></li>
-          <li><span>平台映射</span><span>查看 Web v0.1.4、JVM v0.1.0、Go v0.1.0 与 Python v0.1.0 的已实现映射、组件覆盖、验证方式与已知限制，tools/token-check 对齐工具，以及 Apple / Android / Windows / Flutter 的规划方向示例与原生 API 对应，明确未开发状态。</span></li>
+          <li><span>平台映射</span><span>查看 Web v0.1.4、JVM v0.1.0、Go v0.1.0 与 Python v0.1.0 的已实现映射、组件覆盖、验证方式与已知限制，tools/token-check 对齐工具，以及 Apple / Android / Windows / Flutter / Unity / Unreal Engine 4/5 的规划方向示例与原生 API 对应，明确未开发状态。</span></li>
           <li><span>差异与边界</span><span>查看共享语义契约与平台适配层边界、容器表面开关四端语义、Web 属性与 CSS 变量映射、无障碍与降级差异、Spatial 与透明折砖实验轴，以及只读阶段范围。</span></li>
         </ul>
       </section>
@@ -525,6 +527,8 @@
     { name: 'Android / Kotlin、Compose', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
     { name: 'Windows / C#、WinUI', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
     { name: 'Flutter / Dart', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
+    { name: 'Unity / C#、UGUI / UI Toolkit', version: '—', status: 'planned', note: '仅设计方向映射示例（含 Shader Graph 材质方向）；未开发、未发布' },
+    { name: 'Unreal Engine 4/5 / C++、Blueprint、UMG / Slate', version: '—', status: 'planned', note: '仅设计方向映射示例（含材质 HLSL 方向）；未开发、未发布' },
     { name: 'tools/token-check / Python 3', version: 'v0.1.0', status: 'tool', note: '只读令牌对齐校验工具；Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过' }
   ];
 
@@ -703,6 +707,40 @@
         ['组件与弹层', '<code>FilledButton</code> / <code>Switch</code> / <code>showDialog</code> 等；平台路由与弹层；系统返回', '组件族按语义映射；示例未实现'],
         ['无障碍与验证', '<code>Semantics</code> 语义树、文本缩放、系统返回、像素密度与 golden 快照差异', '需多平台设备 / 模拟器验证；尚未执行']
       ]
+    },
+    {
+      id: 'unity',
+      name: 'Unity',
+      stack: 'C# · UGUI / UI Toolkit · Shader Graph',
+      meta: '方向示例来自《Aether 跨平台设计基础》与架构文档；尚未选定交付顺序，当前没有源码、包、版本或测试。',
+      delivery: '未来方向：UPM 包（Unity Package Manager，platforms/unity/，目录尚不存在）。',
+      checks: 'UGUI / UI Toolkit 可访问性节点与键盘焦点、屏幕阅读器、文本缩放、减少动效、Shader Graph 无背景采样时的实色回退',
+      rows: [
+        ['颜色语义角色', 'C# 语义角色常量与 <code>ScriptableObject</code> 主题资产（light / dark 成对）；UGUI <code>Graphic.color</code> 与 UI Toolkit USS 自定义属性', '共享角色 → 原生颜色资产；示例未实现'],
+        ['长度与排版', 'UGUI 与 UI Toolkit 逻辑像素（Canvas Scaler / PanelSettings 参考分辨率）；TextMeshPro / UI Toolkit 字体样式与动态字号', '保留 Canvas 缩放与文本缩放；示例未实现'],
+        ['圆角与间距', 'UGUI 9-slice Sprite / <code>RectMask2D</code> 与 UI Toolkit <code>border-radius</code> / <code>padding</code> / <code>gap</code>；按 radiusModes 映射 default / subtle / none', '局部覆盖优先；示例未实现'],
+        ['表面与透明度', 'UGUI 材质与自绘插图；UI Toolkit 无 <code>backdrop-filter</code> → Shader Graph 柔彩着色或实色回退；reduced → 不透明', '降低透明度 / 高对比 → 实色；Shader Graph 仅用于面板材质，不改变文字与控件不透明度；示例未实现'],
+        ['动效', '协程 / <code>Update</code> 驱动缓动、UI Toolkit <code>transition</code>；减少动效遵循 140 / 220 ms 与 0 ms 静态终态', '状态即时更新，减少动效保留静态终态；示例未实现'],
+        ['组件与弹层', '优先 UI Toolkit 自定义控件（<code>VisualElement</code> / UXML / USS），UGUI 兼容层使用 <code>Button</code> / <code>Toggle</code> / <code>Slider</code> / <code>Dropdown</code> 与自绘浮层；模态为 UI Toolkit 叠层', '组件族按语义映射；示例未实现'],
+        ['无障碍与验证', 'UI Toolkit 可访问性节点与焦点导航、屏幕阅读器、文本缩放；UGUI 需自建语义层；减少动效与高对比回退', '需 Unity 编辑器与至少一类目标运行时（桌面 / 移动）验证；尚未执行']
+      ]
+    },
+    {
+      id: 'unreal',
+      name: 'Unreal Engine 4/5',
+      stack: 'C++ · Blueprint · UMG / Slate',
+      meta: '方向示例来自《Aether 跨平台设计基础》与架构文档；尚未选定交付顺序，当前没有源码、包、版本或测试。',
+      delivery: '未来方向：Unreal 插件 / 模块（platforms/unreal/，目录尚不存在）。',
+      checks: 'UIAccessibility / 屏幕阅读器、键盘与手柄焦点导航、DPI 与文本缩放、高对比与减少动效回退',
+      rows: [
+        ['颜色语义角色', 'C++ / Blueprint 主题资产（<code>UDataAsset</code> / <code>FLinearColor</code>），light / dark 成对；UMG 样式集与 Slate <code>FSlateColor</code> 样式', '共享角色 → 原生颜色资产；示例未实现'],
+        ['长度与排版', 'Slate 与 UMG 逻辑单位（DPI Scale）；<code>SlateFontInfo</code> / <code>FSlateFontInfo</code> 字体样式与动态字号', '遵循 DPI 缩放与系统字号；示例未实现'],
+        ['圆角与间距', 'Slate <code>FSlateBrush</code> / <code>SBorder</code> 圆角与 <code>FMargin</code> / <code>UPanelSlot</code> 内边距；按 radiusModes 映射 default / subtle / none', '局部覆盖优先；示例未实现'],
+        ['表面与透明度', '材质 HLSL 柔彩与模糊近似（UI Material / PostProcess 采样）；移动渲染器或无法背景采样 → 实色回退；reduced → 不透明', '减少透明 / 高对比 → 实色；不伪称真实背景模糊；示例未实现'],
+        ['动效', '<code>UWidgetAnimation</code>、Slate <code>FCurveSequence</code>；减少动效时 140 / 220 ms 映射到 0 ms 直达终态', '状态即时更新；示例未实现'],
+        ['组件与弹层', 'UMG <code>UButton</code> / <code>UUserWidget</code> 与 Slate <code>SButton</code> / <code>STextBlock</code> / <code>SOverlay</code>；模态与浮层由 <code>UUserWidget</code> / Slate 窗口承载', '组件族按语义映射；示例未实现'],
+        ['无障碍与验证', 'UIAccessibility / 屏幕阅读器、路标、键盘与手柄焦点导航、DPI 与文本缩放、高对比与减少动效回退', '需 UE 4 / UE 5 目标平台（桌面 / 移动）验证；尚未执行']
+      ]
     }
   ];
 
@@ -784,12 +822,12 @@
     return `<div class="view-stack">
       <header class="view-head">
         <h2>平台映射</h2>
-        <p>各平台用自己的语言、工具链和系统原语实现共享语义。当前已交付并实测 Web v0.1.4、JVM v0.1.0、Go v0.1.0 与 Python v0.1.0 四个平台实现，并由 tools/token-check 统一核对四端令牌（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过）；Apple、Android、Windows、Flutter 仅列出设计方向示例与原生 API 对应，尚未开发。</p>
+        <p>各平台用自己的语言、工具链和系统原语实现共享语义。当前已交付并实测 Web v0.1.4、JVM v0.1.0、Go v0.1.0 与 Python v0.1.0 四个平台实现（4 / 10），并由 tools/token-check 统一核对四端令牌（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过）；Apple、Android、Windows、Flutter、Unity、Unreal Engine 4/5 六个平台仅列出设计方向示例与原生 API 对应，尚未开发。</p>
       </header>
       <section class="ae-card ae-tint-mist studio-section">
         <div class="section-heading"><h3>平台状态总览</h3><span class="ae-badge ae-success">已实现 ${IMPLEMENTED_PLATFORM_COUNT} / ${PLATFORM_TOTAL_COUNT} 平台 · 工具 1</span></div>
         <div class="platform-status-list" aria-label="平台实现状态">${summaryRows}</div>
-        ${alertBox('已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.1.4</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2317 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）与 Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））以及 Python 3 标准库 <code>v0.1.0</code>（零第三方依赖 <code>aether_ui</code>，<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> 133 tests 通过（含 <code>test_contentpanel.py</code> 12 项与焦点高光对比自适应校验），含 260 色值、输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件像素与状态字段 / 局部覆盖 / 浮层表面 / reduced 回退 / showcase 参数断言）；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过。Apple、Android、Windows、Flutter 的条目是设计方向示例，不代表已开发、已发布或已选定交付顺序。')}
+        ${alertBox('已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.1.4</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2317 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）与 Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））以及 Python 3 标准库 <code>v0.1.0</code>（零第三方依赖 <code>aether_ui</code>，<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> 133 tests 通过（含 <code>test_contentpanel.py</code> 12 项与焦点高光对比自适应校验），含 260 色值、输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件像素与状态字段 / 局部覆盖 / 浮层表面 / reduced 回退 / showcase 参数断言）；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过。Apple、Android、Windows、Flutter、Unity、Unreal Engine 4/5 的条目是设计方向示例，不代表已开发、已发布或已选定交付顺序。')}
       </section>
       <section class="ae-card studio-section platform-section">
         <div class="platform-top">
@@ -869,7 +907,9 @@
       ['Apple / SwiftUI', 'VoiceOver、动态字体（Dynamic Type）、Reduce Motion、Reduce Transparency、安全区与键盘焦点', 'Reduce Transparency → 实色系统颜色；Reduce Motion → 取消非必要位移 / 弹跳 / 循环；空间能力不足 → 平面版。'],
       ['Android / Compose', 'TalkBack、系统返回、触控热区（方向示例 48 dp）、系统字号缩放、低端设备降级', '模糊 / 透明不受支持 → 实色回退；减少透明 → 不透明；减少动效 → 直接呈现终态。'],
       ['Windows / WinUI', 'Narrator（讲述人）、高 DPI / 缩放、高对比、系统透明效果设置、键盘导航', '透明效果关闭或高对比 → 实色 / 系统画刷；减少动态效果 → 静态终态。'],
-      ['Flutter / Dart', '文本缩放、<code>Semantics</code> 语义树、系统返回、像素密度与 golden / 快照差异', '宿主渲染差异记录到发行说明；模糊 / 玻璃不可用 → 实色；语义树与返回行为保持一致。']
+      ['Flutter / Dart', '文本缩放、<code>Semantics</code> 语义树、系统返回、像素密度与 golden / 快照差异', '宿主渲染差异记录到发行说明；模糊 / 玻璃不可用 → 实色；语义树与返回行为保持一致。'],
+      ['Unity / C#、UGUI / UI Toolkit', '可访问性节点与键盘焦点（UGUI 需自建语义层）、屏幕阅读器、文本缩放、减少动效与高对比', 'Shader Graph / 材质无背景模糊或低端设备 → 实色回退；减少透明 → 不透明；减少动效 → 直接呈现终态。'],
+      ['Unreal Engine 4/5 / C++、Blueprint、UMG / Slate', 'UIAccessibility / 屏幕阅读器、键盘与手柄焦点导航、DPI 与文本缩放、高对比、减少动效', '材质 HLSL 模糊近似不可用或低性能 → 实色回退；减少透明 → 不透明；减少动效 → 直接呈现终态。']
     ].map(row => `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${esc(row[2])}</td></tr>`).join('');
 
     const plannedRows = PLANNED_PLATFORMS.map(platform =>
@@ -987,8 +1027,8 @@
       </section>
 
       <section class="ae-card studio-section">
-        <div class="section-heading"><h3>未实现平台边界</h3><span class="ae-badge ae-warning">4 个规划中平台</span></div>
-        <p class="section-intro">当前已落地并实测的实现为 Web、JVM、Go 与 Python 四个平台包，以及只读令牌对齐工具 <code>tools/token-check</code>；以下四个平台没有任何可导入的实现，设计方向示例不代表已开发或已选定交付顺序。</p>
+        <div class="section-heading"><h3>未实现平台边界</h3><span class="ae-badge ae-warning">6 个规划中平台</span></div>
+        <p class="section-intro">当前已落地并实测的实现为 Web、JVM、Go 与 Python 四个平台包（4 / 10 已实现），以及只读令牌对齐工具 <code>tools/token-check</code>；以下六个平台（Apple、Android、Windows、Flutter、Unity、Unreal Engine 4/5）没有任何可导入的实现，设计方向示例不代表已开发或已选定交付顺序。</p>
         <div class="table-wrap table-wrap--wide" role="region" aria-label="未实现平台清单" tabindex="0">
           <table class="ae-table">
             <thead><tr><th scope="col">平台 / 语言</th><th scope="col">状态</th><th scope="col">仓库与交付</th><th scope="col">现有资料</th></tr></thead>
