@@ -1,14 +1,14 @@
 (() => {
   'use strict';
   const records = [
-    { app: 'Aether Web', version: '0.1.2_b', env: '生产', status: '已发布', tone: 'success', owner: 'Aska', duration: '2 分 14 秒' },
+    { app: 'Aether Web', version: '0.1.3', env: '生产', status: '已发布', tone: 'success', owner: 'Aska', duration: '2 分 14 秒' },
     { app: 'Aether Studio', version: '0.4.0', env: '预发', status: '待审核', tone: 'warning', owner: 'Lin', duration: '3 分 02 秒' },
-    { app: 'Aether Docs', version: '0.1.2_b', env: '生产', status: '已发布', tone: 'success', owner: 'Mika', duration: '1 分 48 秒' },
+    { app: 'Aether Docs', version: '0.1.3', env: '生产', status: '已发布', tone: 'success', owner: 'Mika', duration: '1 分 48 秒' },
     { app: 'Aether Music', version: '0.3.2', env: '生产', status: '已发布', tone: 'success', owner: 'Aska', duration: '2 分 36 秒' },
     { app: 'Aether Gallery', version: '0.2.5', env: '测试', status: '失败', tone: 'danger', owner: 'Nori', duration: '4 分 10 秒' },
-    { app: 'Aether Tokens', version: '0.1.2_b', env: '生产', status: '已发布', tone: 'success', owner: 'Lin', duration: '1 分 12 秒' },
+    { app: 'Aether Tokens', version: '0.1.3', env: '生产', status: '已发布', tone: 'success', owner: 'Lin', duration: '1 分 12 秒' },
     { app: 'Aether Playground', version: '0.6.0', env: '预发', status: '待审核', tone: 'warning', owner: 'Mika', duration: '2 分 58 秒' },
-    { app: 'Aether Docs', version: '0.1.2_b', env: '测试', status: '已发布', tone: 'success', owner: 'Nori', duration: '1 分 55 秒' }
+    { app: 'Aether Docs', version: '0.1.3', env: '测试', status: '已发布', tone: 'success', owner: 'Nori', duration: '1 分 55 秒' }
   ];
   const rows = document.getElementById('rows');
   const count = document.getElementById('count');

@@ -1,6 +1,6 @@
 # Aether UI Web · 发行包使用说明
 
-`@askaeth/aether-ui` 是 Aether UI Web 平台的发行包，版本 `0.1.2_b` 对应 `web/v0.1.2_b` 与设计语言 `v0.1.0`。发行包只包含组件运行时、使用说明、更新日志与许可证：Web 运行时文件与通用媒体组件、本说明（`README.md`）、组件目录（`COMPONENTS.md`）、更新日志（[`CHANGELOG.md`](CHANGELOG.md)）、`LICENSE` 与 `NOTICE`。每次发版都会更新 `CHANGELOG.md` 并随 npm 包与静态发行包一同分发（npm 包 17 项、静态发行包 16 个文件）。所有 CSS/JS 文件顶部均带有统一的保留式 SPDX 版权头（`Aether UI · Web 0.1.2_b` / `Copyright 2026 AskaEth` / `SPDX-License-Identifier: Apache-2.0`），`NOTICE` 随 npm 包与静态发行包一同分发。可直接用于静态站点，不需要 Node.js 运行时、服务器、框架或构建步骤，无第三方依赖。
+`@askaeth/aether-ui` 是 Aether UI Web 平台的发行包，版本 `0.1.3` 对应 `web/v0.1.3` 与设计语言 `v0.1.0`。发行包只包含组件运行时、使用说明、更新日志与许可证：Web 运行时文件与通用媒体组件、本说明（`README.md`）、组件目录（`COMPONENTS.md`）、更新日志（[`CHANGELOG.md`](CHANGELOG.md)）、`LICENSE` 与 `NOTICE`。每次发版都会更新 `CHANGELOG.md` 并随 npm 包与静态发行包一同分发（npm 包 17 项、静态发行包 16 个文件）。所有 CSS/JS 文件顶部均带有统一的保留式 SPDX 版权头（`Aether UI · Web 0.1.3` / `Copyright 2026 AskaEth` / `SPDX-License-Identifier: Apache-2.0`），`NOTICE` 随 npm 包与静态发行包一同分发。可直接用于静态站点，不需要 Node.js 运行时、服务器、框架或构建步骤，无第三方依赖。
 
 npm 与静态 H5 发行包是同一 Web 平台的两种分发通道，共用同一份 `platforms/web/dist/` 运行时文件，版本同步，不单独引入新的平台版本。静态发行包采用扁平布局，归档根目录直接是 `aether.css`、`aether-tokens.css`、`aether-palettes.css`、`aether.js`、`media/`、`README.md`、`COMPONENTS.md`、`CHANGELOG.md`、`LICENSE` 与 `NOTICE`；npm 包中同样的运行时文件位于 `dist/` 下，说明、更新日志与许可文件位于包根目录。展示页、组件画廊、产品示例与快速上手页只保留在源码仓库的 `showcase/` 中，不随 npm 包或静态发行包分发。
 
@@ -183,7 +183,7 @@ import '@askaeth/aether-ui/aether.js';
 
 - 源码仓库：<https://github.com/AskaEth/AetherUI>
 - GitHub Pages：产品首页 <https://askaeth.github.io/AetherUI/>，展示中心 <https://askaeth.github.io/AetherUI/showcase/>
-- npm 包 `@askaeth/aether-ui@0.1.2_b` 与静态发行包 `web/v0.1.2_b` 同步，文件内容取自同一 `platforms/web/dist/`；回退时请整套切换到上一已验证版本，避免混用不同版本的 CSS 与脚本。
+- npm 包 `@askaeth/aether-ui@0.1.3` 与静态发行包 `web/v0.1.3` 同步，文件内容取自同一 `platforms/web/dist/`；回退时请整套切换到上一已验证版本，避免混用不同版本的 CSS 与脚本。
 - 各版本变更记录见 [CHANGELOG.md](CHANGELOG.md)；每次发版必须更新并随发行包携带该文件，历史发布说明保留于仓库 `docs/`。
 - 展示中心、组件画廊、快速上手页与产品示例仅保留在源码仓库的 `showcase/` 中，不随 npm 包或静态发行包分发。
 

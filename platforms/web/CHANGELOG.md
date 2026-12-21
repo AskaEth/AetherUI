@@ -3,9 +3,45 @@
 本文件记录 Aether UI Web 平台各发行版本的变更，最新版本在前。
 
 - **版本对应**：以下所有 Web 版本均对应设计语言 `v0.1.0`（`language/v0.1.0`）。
-- **标签与包名**：Web `X.Y.Z` 对应仓库标签 `web/vX.Y.Z`、静态发行包 `web/vX.Y.Z` 与 npm 包 `@askaeth/aether-ui@X.Y.Z`（例如 `0.1.2_b` ↔ `web/v0.1.2_b` ↔ `@askaeth/aether-ui@0.1.2_b`）。
+- **标签与包名**：Web `X.Y.Z` 对应仓库标签 `web/vX.Y.Z`、静态发行包 `web/vX.Y.Z` 与 npm 包 `@askaeth/aether-ui@X.Y.Z`（例如 `0.1.3` ↔ `web/v0.1.3` ↔ `@askaeth/aether-ui@0.1.3`）。
 - **发行包携带规则**：自本更新日志纳入发行包起，每次发版的 npm 包（17 项，含 `package.json`）与静态发行包（16 个文件）都必须包含本文件，不得遗漏。已发布的 `0.1.2_b` 历史资产不重打。
-- 历史发布说明见 [Web 0.1.2_b 发布说明](../../docs/release-web-v0.1.2_b.md)、[Web 0.1.2 发布说明](../../docs/release-web-v0.1.2.md)、[Web 0.1.1 发布说明](../../docs/release-web-v0.1.1.md) 与 [Web 0.1.0 首版确认验证记录](../../docs/verification-web-v0.1.0.md)。
+- 历史发布说明见 [Web 0.1.3 发布说明](../../docs/release-web-v0.1.3.md)、[Web 0.1.2_b 发布说明](../../docs/release-web-v0.1.2_b.md)、[Web 0.1.2 发布说明](../../docs/release-web-v0.1.2.md)、[Web 0.1.1 发布说明](../../docs/release-web-v0.1.1.md) 与 [Web 0.1.0 首版确认验证记录](../../docs/verification-web-v0.1.0.md)。
+
+## 0.1.3 — web/v0.1.3
+
+对应设计语言 `v0.1.0`；JVM / Java Swing、Go、Python 与 tools 版本保持 `0.1.0`。本次汇总 `web/v0.1.2_b` 以来的 Web 运行时修复、交互过渡审计与文档/Studio 同步，并记录仓库同期的跨平台进展。
+
+### 新增
+
+- Transport 嵌入式表面选项 `surface: 'card' | 'none'`：`'none'` 在生成的 `.ae-card.ae-transport` 根节点本地设置 `data-ae-container="off"` 并附加 `ae-transport-surface-none`，即使根级开启 `data-ae-container="on"` 也关闭自身容器背景、背景模糊与阴影，保留内部控制填充、进度轨道、焦点高光与无障碍状态；`full`、`mini`、`dock` 均支持。新增 `showcase/examples/dock-bar.html` / `dock-bar.css` / `dock-bar.js` 停靠底栏示例。
+- `dock` 变体 `sound` 槽稳定列结构与子槽位：静音按钮 `mute`、音量滑块 `volume`、百分比 `volume-value` 与队列按钮 `queue`（提供 `onOpenQueue` 时位于 `sound` 第 4 列）；静音 `auto`、音量滑块 `minmax(0, 1fr)`、百分比与队列 `auto`，所有子项 `min-width: 0` 且滑块 `width: 100%`，任意宽度保持同一水平基线、不换行不溢出。
+- Transport 进度与音量滑块三层轨道：已播放主色 `--ae-primary` → 已缓冲分段 `--buffered` / `--ae-buffer-ink` → 低对比连续底轨 `--ae-transport-base`（支持 `color-mix` 时 `--ae-line` 24% 透明混合，否则回退 `--ae-border`，深浅色自动适配）；零缓冲、分段缓冲与 100% 缓冲时未缓冲区始终保留连续底轨，三层可区分；`prefers-contrast: more` 将底轨加深至 48%，`forced-colors` 下已播放 / 已缓冲 / 底轨依次使用系统色 `Highlight` / `ButtonText` / `GrayText`。
+- 范围滑块（含 Transport 进度与音量滑块）键盘焦点改为拇指左下角 L 形高光，按填充明暗自适应；鼠标点击聚焦不显示。
+
+### 变更
+
+- 四端（Web / JVM / Go / Python）焦点高光重做：键盘焦点统一为左下角 L 形半边长高光（左边缘下半 50% + 底边缘左半 50%，向中点渐隐），取消虚线、整圈焦点环与四边阴影；非填充控件用 primary 主色，非法输入改用 danger，填充 primary/danger 的主色按钮与选中/开启的开关、复选框、单选等按填充明暗自适应——深色填充用浅色高光，浅色填充用深色半透明高光（约 55%）；非交互容器不绘制焦点框，高对比与强制颜色改用清晰系统实线轮廓。
+- Web 焦点与状态过渡细节（M127–M128、M132、M139–M140、M148–M149）：焦点高光以 `background-size` 等平滑渐显并去除点击底边闪现；按钮焦点 L 高光移至按钮外侧；非法输入焦点高光改用 danger；填充控件焦点高光按填充对比自适应；`a.ae-card` 在高对比下保留清晰焦点轮廓；核心控件、媒体列表、timed-text 与 Transport 的状态变化改用 `background-color` 等可动画属性并统一缓动；展示中心与色卡页焦点样式对齐 L 高光。
+- Spatial 2D（M144）：面板姿态改用 2D 仿射矩阵（侧栏水平压缩加轻微斜切、摘要卡向横纵轴倾斜、dock 纵向压缩）替代 `perspective` 与 `preserve-3d`，由浏览器按设备像素抗锯齿，消除斜边与圆角台阶；近层与远层改用 `data-ae-depth` 的 2D 位移（`near` 16、`far` 4 个逻辑单位沿姿态方向平移）保留视差；按面板姿态限定覆盖变量，展开菜单仍抬高堆叠层级；缺少 `translate` 属性或 `:has()` 时回退平面。
+- 核心 / 媒体 / showcase 过渡审计（M148–M150）：`showcase/examples/canonical.css`、`flow.css`、`monitoring.css`、`music-streaming/demo.css`、`gallery/gallery.css`、`home.css`、`palettes/palettes.html` 与中英文快速上手页统一 hover / click / focus 过渡，并避免无关偏好变更时重放主题图标动画。
+- 首页跨平台文案（M147）：`index.html` 刷新跨平台状态与入口说明，版本徽标、Release / 标签链接与本地发布说明链接同步为 0.1.3。
+- 文档与 Studio 同步（M136–M139、M145–M146）：`docs/design-language.md`、`docs/components.md`、`docs/cross-platform-design-foundation.md`、`platforms/web/README.md`、`platforms/web/COMPONENTS.md`、双语 README、`index.html` 与 Studio 同步焦点高光规则、容器开关、Transport 变体与平台验证计数（JVM 2317 checks、Python 133 tests、token-check 1814 项）。
+- 当前 Web 版本引用统一更新为 `0.1.3` / `web/v0.1.3` / `@askaeth/aether-ui@0.1.3`，包括 `platforms/web/package.json`（`version` 与 `description`）、`platforms/web/dist/` 下全部 11 个 CSS/JS 文件的 SPDX 版权头（`Aether UI · Web 0.1.3`）、发行包说明与组件目录、架构/组件/跨平台文档、双语 README、根首页 `index.html`、展示中心、色卡页与 Studio 的当前版本标注与链接；历史发布说明与旧更新日志章节保持原样，设计语言 `0.1.0`、JVM / Go / Python / tools `0.1.0` 与 `foundations/tokens.json` 版本未改。
+- 仓库同期跨平台进展（不进入 Web 发行包）：JVM / Java Swing 0.1.0 headless 验证 2317 项、Go 1.27 标准库零依赖包 0.1.0（`go vet` / `go test` 通过）与 Python 3 标准库零依赖包 0.1.0（`unittest` 133 tests 通过）补齐内容组件、内容面板、抽屉、骨架 / 加载指示器、布局外壳、数据展示与路径列表编辑器；四端同步焦点高光与容器表面开关语义；`tools/token-check/check.py` 覆盖 Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过。
+
+### 修复
+
+- FB-16：`dock` 变体 Transport `sound` 槽在窄容器与提供队列按钮时出现换行、挤压或溢出；改为稳定列结构 grid，子槽位 `mute` / `volume` / `volume-value` / `queue` 保持单行同一基线；≤759px 时 sound 列保留 190–230px，≤559px 时 sound 整行显示，不挤压进度与控制区。
+- FB-17：Transport 进度与音量轨道在零缓冲、分段缓冲或 100% 缓冲时缺少连续底轨，出现断线或漂浮条；新增 `--ae-transport-base` 三层轨道底轨。
+- 范围滑块原先以整条轨道虚线表示焦点，现改为拇指左下角 L 形高光（M127）。
+- Spatial 2D 3D 透视合成层导致斜边与圆角按 1× CSS 像素光栅化后放大产生锯齿，现改用 2D 仿射姿态恢复抗锯齿（M144）；姿态覆盖变量限定到对应面板，避免跨姿态泄漏。
+- 焦点高光状态切换生硬及点击时底边闪现（M148）；按钮焦点 L 高光位于按钮内部、状态过渡不统一（M149）；展示中心主题图标在无关偏好变更时重放动画（M150）。
+
+### 说明
+
+- 从 0.1.2_b 升级：运行时 API、文件结构与加载方式向后兼容，无共享设计语言变更；键盘焦点高光外观按新共享规则变化（左下角 L 形高光），原有虚线 / 整圈焦点环移除；如同时复制静态文件，请整套切换到 `0.1.3`，避免混用不同版本的 CSS 与脚本。
+- 已知限制：Web 首版明确用户确认仍未见记录；Aether Studio 仍为只读阶段，编辑、导出、对比度编辑与平台预览属于后续规划；Apple、Android、Windows、Flutter 等平台仍为规划中、未开发；媒体组件不内置音频资源、流媒体服务或歌词抓取，`mountTransport` 不负责固定定位与安全区；展示页、canonical examples、异步歌词示例与 Studio 仅保留在源码仓库，不随发行包分发。
+- 发行包携带：npm 包 17 项（含 `package.json`）、静态发行包 16 个文件，均包含本 `CHANGELOG.md`；`dist/` 下全部 11 个 CSS/JS 文件带 `Aether UI · Web 0.1.3` 版权头。已发布的 `0.1.2_b` 历史资产不重打。
 
 ## 0.1.2_b — web/v0.1.2_b
 
