@@ -108,7 +108,7 @@
 
     const versionRows = [
       ['设计语言', `<code>language/v${esc(T.version)}</code>`, '<span class="ae-badge ae-tint-mist">基线</span>', `<code>foundations/tokens.json</code>（${esc(T.name)}）与 <code>docs/</code> 语义契约`],
-      ['Web / HTML、CSS、JS', '<code>web/v0.1.3</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/web/dist/</code> 静态运行时（离线 file://）与 npm 包 <code>@askaeth/aether-ui@0.1.3</code>'],
+      ['Web / HTML、CSS、JS', '<code>web/v0.1.4</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/web/dist/</code> 静态运行时（离线 file://）与 npm 包 <code>@askaeth/aether-ui@0.1.4</code>'],
       ['JVM / Java 17、Swing', '<code>v0.1.0</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/jvm/</code> 零外部依赖源码包（包名 <code>aether.ui</code>），含 <code>AetherChart</code> / <code>AetherPathListEditor</code>、<code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code>、<code>AetherContentPanel</code> / <code>AetherDrawer</code> 与 <code>AetherSkeleton</code> / <code>AetherSpinner</code> 等组件，headless 验证 2317 项通过'],
       ['Go / Go 1.27 标准库', '<code>v0.1.0</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/go/</code> 零外部依赖源码包（包名 <code>aetherui</code>），含 <code>AetherDrawer</code> 等组件，<code>go vet</code> / <code>go test</code> 通过'],
       ['Python / Python 3 标准库', '<code>v0.1.0</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/python/aether_ui/</code> 零外部依赖源码包（包名 <code>aether_ui</code>，标准库即时绘制），含 <code>GlassCard</code> / <code>AetherButton</code> / <code>AetherBadge</code> / <code>AetherSwitch</code> / <code>AetherLabel</code> / <code>AetherCheckbox</code> / <code>AetherRadio</code> / <code>AetherRadioGroup</code> / <code>AetherSlider</code> / <code>AetherProgress</code> / <code>AetherAlert</code> / <code>AetherTabs</code> / <code>AetherTextField</code> / <code>AetherTextArea</code> / <code>AetherSelect</code> / <code>AetherDialog</code> / <code>AetherToast</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherPathListEditor</code> / <code>AetherMenu</code> / <code>AetherTable</code> / <code>AetherCodeCard</code> / <code>AetherChart</code> / <code>AetherTopbar</code> / <code>AetherBottombar</code> / <code>AetherSidebar</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>，133 tests 通过'],
@@ -141,13 +141,13 @@
       <div class="stat-grid">
         <div class="tile">
           <p class="stat-label">版本对应</p>
-          <p class="stat-value">language/v${esc(T.version)} → web/v0.1.3 · JVM/Go/Python 0.1.0</p>
+          <p class="stat-value">language/v${esc(T.version)} → web/v0.1.4 · JVM/Go/Python 0.1.0</p>
           <p class="stat-note">设计语言与平台库独立采用语义版本；Web 是首个参考实现，JVM、Go 与 Python 以 0.1.0 独立实现同一基线。</p>
         </div>
         <div class="tile">
           <p class="stat-label">已实现平台</p>
           <p class="stat-value">4 / 8</p>
-          <p class="stat-note">Web v0.1.3、JVM v0.1.0、Go v0.1.0、Python v0.1.0；Apple、Android、Windows、Flutter 四个平台规划中、未开发。另有 tools/token-check 工具（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过）。</p>
+          <p class="stat-note">Web v0.1.4、JVM v0.1.0、Go v0.1.0、Python v0.1.0；Apple、Android、Windows、Flutter 四个平台规划中、未开发。另有 tools/token-check 工具（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过）。</p>
         </div>
         <div class="tile">
           <p class="stat-label">嵌入快照内容</p>
@@ -163,7 +163,7 @@
 
       <section class="ae-card ae-tint-mist studio-section">
         <div class="section-heading"><h3>版本对应</h3><span class="ae-badge">language/v${esc(T.version)}</span></div>
-        <p class="section-intro">共享的设计语言版本与平台库版本分别声明，例如 <code>language/v${esc(T.version)}</code> 对应 <code>web/v0.1.3</code> 与 JVM / Go / Python 的 <code>0.1.0</code>；各端可按需采纳，不要求同时发布。仓库现有标签为 <code>language/v0.1.0</code>、<code>web/v0.1.2_b</code>，<code>web/v0.1.3</code> 将在发布时创建；JVM、Go、Python 与 tools 当前版本 <code>0.1.0</code> 以源码包交付。</p>
+        <p class="section-intro">共享的设计语言版本与平台库版本分别声明，例如 <code>language/v${esc(T.version)}</code> 对应 <code>web/v0.1.4</code> 与 JVM / Go / Python 的 <code>0.1.0</code>；各端可按需采纳，不要求同时发布。仓库现有标签为 <code>language/v0.1.0</code>、<code>web/v0.1.2_b</code>、<code>web/v0.1.3</code>，<code>web/v0.1.4</code> 将在发布时创建；JVM、Go、Python 与 tools 当前版本 <code>0.1.0</code> 以源码包交付。</p>
         <div class="platform-status-list" aria-label="版本对应与平台状态">${versionRows}</div>
       </section>
 
@@ -193,7 +193,7 @@
         ${alertBox('只读阶段不提供编辑、导出或 token 转换。顶部的主题、色卡、表面、透明度、圆角与密度只切换本页查看状态（写入根级 <code>data-ae-*</code> 属性），不会修改嵌入快照、共享 token 或任何平台实现。')}
         <ul class="plain-list" style="margin-top:.8rem">
           <li><span>令牌</span><span>浏览颜色、五套色卡、材质与光照、表面模式、透明度档位、圆角、密度、字体排版与动效；点击色卡可立即预览。</span></li>
-          <li><span>平台映射</span><span>查看 Web v0.1.3、JVM v0.1.0、Go v0.1.0 与 Python v0.1.0 的已实现映射、组件覆盖、验证方式与已知限制，tools/token-check 对齐工具，以及 Apple / Android / Windows / Flutter 的规划方向示例与原生 API 对应，明确未开发状态。</span></li>
+          <li><span>平台映射</span><span>查看 Web v0.1.4、JVM v0.1.0、Go v0.1.0 与 Python v0.1.0 的已实现映射、组件覆盖、验证方式与已知限制，tools/token-check 对齐工具，以及 Apple / Android / Windows / Flutter 的规划方向示例与原生 API 对应，明确未开发状态。</span></li>
           <li><span>差异与边界</span><span>查看共享语义契约与平台适配层边界、容器表面开关四端语义、Web 属性与 CSS 变量映射、无障碍与降级差异、Spatial 与透明折砖实验轴，以及只读阶段范围。</span></li>
         </ul>
       </section>
@@ -517,7 +517,7 @@
   /* ---------- Platform mappings ---------- */
 
   const PLATFORM_SUMMARY = [
-    { name: 'Web / HTML、CSS、JavaScript', version: 'web/v0.1.3', status: 'implemented', note: 'platforms/web/dist/ 静态分发与 npm 包 @askaeth/aether-ui@0.1.3，可直接 file:// 打开' },
+    { name: 'Web / HTML、CSS、JavaScript', version: 'web/v0.1.4', status: 'implemented', note: 'platforms/web/dist/ 静态分发与 npm 包 @askaeth/aether-ui@0.1.4，可直接 file:// 打开' },
     { name: 'JVM / Java 17、Swing', version: 'v0.1.0', status: 'implemented', note: 'platforms/jvm/ 零外部依赖源码包（aether.ui）；ContainerMode、布局外壳、Menu / Table / CodeCard / Chart / PathListEditor、EmptyState / Stat / Summary / DetailHeader、ContentPanel / Drawer、Skeleton / Spinner 与高级控件；headless 验证 2317 项通过' },
     { name: 'Go / Go 1.27 标准库', version: 'v0.1.0', status: 'implemented', note: 'platforms/go/ 零外部依赖源码包（aetherui）；ContainerMode、布局外壳、Menu、Table、CodeCard / Chart、EmptyState / Stat / Summary / DetailHeader / ContentPanel / Drawer / PathListEditor、Skeleton / Spinner 与基础/高级绘制控件；go vet / go test 通过' },
     { name: 'Python / Python 3 标准库', version: 'v0.1.0', status: 'implemented', note: 'platforms/python/aether_ui/ 零外部依赖源码包（aether_ui）；ContainerMode、tokens / theme / palette / surface / render / font / inputs / overlays / content / contentpanel / patheditor / menu / table / codecard / chart / layout / drawer / skeleton / spinner、GlassCard / Button / Badge / Switch / Label / Checkbox / Radio / RadioGroup / Slider / Progress / Alert / Tabs / TextField / TextArea / Select / Dialog / Toast / EmptyState / Stat / Summary / DetailHeader / ContentPanel / PathListEditor / Menu / Table / CodeCard / Chart / Topbar / Bottombar / Sidebar / Drawer / Skeleton / Spinner、showcase PNG 导出；133 tests 通过' },
@@ -784,17 +784,17 @@
     return `<div class="view-stack">
       <header class="view-head">
         <h2>平台映射</h2>
-        <p>各平台用自己的语言、工具链和系统原语实现共享语义。当前已交付并实测 Web v0.1.3、JVM v0.1.0、Go v0.1.0 与 Python v0.1.0 四个平台实现，并由 tools/token-check 统一核对四端令牌（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过）；Apple、Android、Windows、Flutter 仅列出设计方向示例与原生 API 对应，尚未开发。</p>
+        <p>各平台用自己的语言、工具链和系统原语实现共享语义。当前已交付并实测 Web v0.1.4、JVM v0.1.0、Go v0.1.0 与 Python v0.1.0 四个平台实现，并由 tools/token-check 统一核对四端令牌（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过）；Apple、Android、Windows、Flutter 仅列出设计方向示例与原生 API 对应，尚未开发。</p>
       </header>
       <section class="ae-card ae-tint-mist studio-section">
         <div class="section-heading"><h3>平台状态总览</h3><span class="ae-badge ae-success">已实现 ${IMPLEMENTED_PLATFORM_COUNT} / ${PLATFORM_TOTAL_COUNT} 平台 · 工具 1</span></div>
         <div class="platform-status-list" aria-label="平台实现状态">${summaryRows}</div>
-        ${alertBox('已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.1.3</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2317 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）与 Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））以及 Python 3 标准库 <code>v0.1.0</code>（零第三方依赖 <code>aether_ui</code>，<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> 133 tests 通过（含 <code>test_contentpanel.py</code> 12 项与焦点高光对比自适应校验），含 260 色值、输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件像素与状态字段 / 局部覆盖 / 浮层表面 / reduced 回退 / showcase 参数断言）；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过。Apple、Android、Windows、Flutter 的条目是设计方向示例，不代表已开发、已发布或已选定交付顺序。')}
+        ${alertBox('已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.1.4</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2317 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）与 Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））以及 Python 3 标准库 <code>v0.1.0</code>（零第三方依赖 <code>aether_ui</code>，<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> 133 tests 通过（含 <code>test_contentpanel.py</code> 12 项与焦点高光对比自适应校验），含 260 色值、输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件像素与状态字段 / 局部覆盖 / 浮层表面 / reduced 回退 / showcase 参数断言）；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过。Apple、Android、Windows、Flutter 的条目是设计方向示例，不代表已开发、已发布或已选定交付顺序。')}
       </section>
       <section class="ae-card studio-section platform-section">
         <div class="platform-top">
           <h3>Web <span class="muted small">HTML · CSS · JavaScript</span></h3>
-          <span class="ae-badge ae-success">已实现 · web/v0.1.3</span>
+          <span class="ae-badge ae-success">已实现 · web/v0.1.4</span>
         </div>
         <p class="platform-meta">对应设计语言 <code>language/v${esc(T.version)}</code>；交付为静态分发文件 <code>platforms/web/dist/</code>：<code>aether.css</code>、<code>aether-palettes.css</code>、<code>aether-tokens.css</code>、<code>aether.js</code>。无需 Node、构建步骤、CDN、服务器或模块加载；<code>aether-palettes.css</code> 在 <code>aether.css</code> 之后加载。</p>
         <div class="table-wrap table-wrap--wide" role="region" aria-label="Web 映射表" tabindex="0">
@@ -926,7 +926,7 @@
       </section>
 
       <section class="ae-card ae-tint-peach studio-section">
-        <div class="section-heading"><h3>Web 属性与 CSS 变量映射</h3><span class="ae-badge">Web v0.1.3</span></div>
+        <div class="section-heading"><h3>Web 属性与 CSS 变量映射</h3><span class="ae-badge">Web v0.1.4</span></div>
         <p class="section-intro">Web 参考实现通过根级与局部 <code>data-ae-*</code> 属性暴露共享控制轴；颜色角色与设计值以 <code>--ae-*</code> CSS 自定义属性提供。变量名规则：角色驼峰转短横线并加 <code>--ae-</code> 前缀（<code>onPrimary</code> → <code>--ae-on-primary</code>）。</p>
         <div class="table-wrap table-wrap--wide" role="region" aria-label="Web data-ae 属性映射" tabindex="0">
           <table class="ae-table">
@@ -952,7 +952,7 @@
             <thead><tr><th scope="col">平台</th><th scope="col">全局开关与默认</th><th scope="col">局部覆盖与继承</th><th scope="col">容器范围</th><th scope="col">控件与浮层例外 / 差异</th></tr></thead>
             <tbody>
               <tr>
-                <td>Web <span class="muted small">v0.1.3</span></td>
+                <td>Web <span class="muted small">v0.1.4</span></td>
                 <td><code>&lt;html data-ae-container="on|off"&gt;</code>；默认 <code>off</code></td>
                 <td>元素自身 <code>data-ae-container="on"</code> / <code>"off"</code> 覆盖根级；只作用于命中容器类或角色的元素自身，不向普通子元素继承</td>
                 <td><code>.ae-card</code>、<code>.ae-content-panel</code>、<code>.ae-topbar</code>、<code>.ae-bottombar</code>、<code>.ae-sidebar</code>、<code>.ae-stat</code>、<code>.ae-list</code>、<code>.ae-path-editor</code>、<code>.ae-empty-state</code>、<code>.ae-detail-header</code>、<code>.ae-summary</code>、<code>.ae-table</code>、<code>.ae-tabs [role="tablist"]</code>；表格表头/行填充与空间版 <code>.ae-spatial-panel.ae-card</code> 背景伪元素同步透明</td>

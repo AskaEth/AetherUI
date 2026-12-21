@@ -3,9 +3,35 @@
 本文件记录 Aether UI Web 平台各发行版本的变更，最新版本在前。
 
 - **版本对应**：以下所有 Web 版本均对应设计语言 `v0.1.0`（`language/v0.1.0`）。
-- **标签与包名**：Web `X.Y.Z` 对应仓库标签 `web/vX.Y.Z`、静态发行包 `web/vX.Y.Z` 与 npm 包 `@askaeth/aether-ui@X.Y.Z`（例如 `0.1.3` ↔ `web/v0.1.3` ↔ `@askaeth/aether-ui@0.1.3`）。
+- **标签与包名**：Web `X.Y.Z` 对应仓库标签 `web/vX.Y.Z`、静态发行包 `web/vX.Y.Z` 与 npm 包 `@askaeth/aether-ui@X.Y.Z`（例如 `0.1.4` ↔ `web/v0.1.4` ↔ `@askaeth/aether-ui@0.1.4`）。
 - **发行包携带规则**：自本更新日志纳入发行包起，每次发版的 npm 包（17 项，含 `package.json`）与静态发行包（16 个文件）都必须包含本文件，不得遗漏。已发布的 `0.1.2_b` 历史资产不重打。
-- 历史发布说明见 [Web 0.1.3 发布说明](../../docs/release-web-v0.1.3.md)、[Web 0.1.2_b 发布说明](../../docs/release-web-v0.1.2_b.md)、[Web 0.1.2 发布说明](../../docs/release-web-v0.1.2.md)、[Web 0.1.1 发布说明](../../docs/release-web-v0.1.1.md) 与 [Web 0.1.0 首版确认验证记录](../../docs/verification-web-v0.1.0.md)。
+- 历史发布说明见 [Web 0.1.4 发布说明](../../docs/release-web-v0.1.4.md)、[Web 0.1.3 发布说明](../../docs/release-web-v0.1.3.md)、[Web 0.1.2_b 发布说明](../../docs/release-web-v0.1.2_b.md)、[Web 0.1.2 发布说明](../../docs/release-web-v0.1.2.md)、[Web 0.1.1 发布说明](../../docs/release-web-v0.1.1.md) 与 [Web 0.1.0 首版确认验证记录](../../docs/verification-web-v0.1.0.md)。
+
+## 0.1.4 — web/v0.1.4
+
+对应设计语言 `v0.1.0`；JVM / Java Swing、Go、Python 与 tools 版本保持 `0.1.0`。本次汇总 `web/v0.1.3` 以来的全局 Aether 玻璃滚动条、滚动条按需显隐动画与大圆角容器防裁切（M152–M154）。
+
+### 新增
+
+- 全局 Aether 玻璃滚动条（M152）：页面根滚动条与所有 Aether 滚动容器（`.ae-sidebar`、`.ae-dialog`、`.ae-drawer-body`、`.ae-menu`、`.ae-tabs [role="tablist"]`、`.ae-data-scroll`（含图表与代码卡片横向滚动区）、`.ae-media-list-list`、`.ae-timed-text-view` 与 `.ae-textarea`）统一为透明轨道配圆角胶囊半透明柔色 thumb，无可见描边与内阴影。thumb 常态、悬停与激活颜色由 `--ae-primary` 与当前主题/色卡混色得到，随五套色卡与明暗主题自适应，悬停与激活时加深并略微加宽；`data-ae-radius="subtle"` 收至 3px 圆角，`none` 改为直角。WebKit/Chromium 使用 `::-webkit-scrollbar`、`::-webkit-scrollbar-track`、`::-webkit-scrollbar-thumb` 与 `::-webkit-scrollbar-corner` 伪元素；Firefox 在 `@supports not selector(::-webkit-scrollbar)` 中回退为标准 `scrollbar-width: thin` 与 `scrollbar-color`。`data-ae-transparency="reduced"` / `prefers-reduced-transparency: reduce` 提高 thumb 不透明度，`prefers-contrast: more` 提升对比，`forced-colors: active` 使用系统 `ButtonText` / `Highlight` / `Canvas` 颜色并始终显示系统滚动条；缺少 `color-mix` 时回退为明暗主题对应的半透明实色。设计值可通过 `--ae-scrollbar-size`、`--ae-scrollbar-radius`、`--ae-scrollbar-track`、`--ae-scrollbar-thumb`、`--ae-scrollbar-thumb-hover`、`--ae-scrollbar-thumb-active` 等根级变量修改。新增可选工具类 `.ae-scroll`（`overflow: auto`、`overscroll-behavior: contain` 与 `scrollbar-gutter: stable`）供自定义滚动区预留滚动槽位。
+- 滚动条按需显隐（M154）：滚动条默认隐藏且始终保留滚动槽位（不产生布局跳动）。`aether.js` 在捕获阶段监听页面根（`html`）与所有滚动容器的 `scroll` 事件，切换 `data-ae-scrollbar="visible"` / `"idle"`：触发滚动时 0.3s（`--ae-scrollbar-fade`）渐显，停止后暂留 1s（`--ae-scrollbar-hold`）再用 0.3s 渐隐；拖拽 thumb、键盘滚动与程序滚动均触发同一流程。WebKit/Chromium 通过宿主元素过渡已注册的 `@property --ae-scrollbar-visibility` 并在 thumb 的 `color-mix` 中调制透明度来重绘伪元素；`prefers-reduced-motion: reduce` 将显隐时长置为 0ms（即时显隐，仍保留 1s 停留），`forced-colors` 始终显示系统滚动条不参与自动隐藏，Firefox 使用标准属性以即时切换回退（无渐显渐隐动画）。
+- 大圆角防裁切（M154）：`::-webkit-scrollbar-track` 使用 `margin: var(--ae-scrollbar-track-inset)` 让轨道两端安全内缩，避免 thumb 在顶部 / 底部极端位置被大圆角容器裁切。面板容器继承 `--ae-scrollbar-panel-inset`（大圆角 14px、全局 `subtle` 4px、`none` 0），`.ae-menu`、`.ae-tabs [role="tablist"]` 与 `.ae-textarea` 使用 `--ae-scrollbar-control-inset`（4px）；局部 `data-ae-radius` 切换内缩量，全局与局部 3×3 圆角矩阵独立生效。恢复局部 `data-ae-radius="default"` 时 thumb 圆角与轨道内缩回到默认值。
+- 组件总览与首页标签（M153）：展示中心组件画廊（`showcase/gallery/gallery.js` / `gallery.css`）新增「滚动条 Scrollbar」示例，包含纵向 `.ae-scroll` 与横向 `.ae-data-scroll` 演示及显隐、内缩说明；根首页 `index.html` 布局与导航组件概览新增「滚动条 / 滚动容器」标签。
+
+### 变更
+
+- 文档同步（M152–M154）：`docs/design-language.md`、`docs/components.md`、`platforms/web/README.md` 与 `platforms/web/COMPONENTS.md` 补充全局滚动条外观、五套色卡与明暗 / 圆角自适应、无障碍与降级回退、按需显隐时序、大圆角轨道内缩、可覆盖变量与 `.ae-scroll` 工具类说明；`platforms/web/dist/aether-tokens.css` 新增滚动条设计变量。
+- 当前 Web 版本引用统一更新为 `0.1.4` / `web/v0.1.4` / `@askaeth/aether-ui@0.1.4`，包括 `platforms/web/package.json`（`version` 与 `description`）、`platforms/web/dist/` 下全部 11 个 CSS/JS 文件的 SPDX 版权头（`Aether UI · Web 0.1.4`）、发行包说明与组件目录、架构 / 组件 / 跨平台文档、双语 README、根首页 `index.html`、展示中心、色卡页、示例与 Studio 的当前版本标注与链接；设计语言 `0.1.0`、JVM / Go / Python / tools `0.1.0` 与 `foundations/tokens.json` 版本未改。
+
+### 修复
+
+- 局部 `data-ae-radius="default"` 时滚动条 thumb 圆角与轨道内缩未恢复默认值，现按全局与局部 3×3 圆角矩阵独立解析（M154）。
+
+### 说明
+
+- 从 0.1.3 升级：运行时 API、文件结构与加载方式向后兼容，无共享设计语言变更；视觉与交互变化集中在全局 Aether 玻璃滚动条外观与滚动时按需显隐。如同时复制静态文件，请整套切换到 `0.1.4`，避免混用不同版本的 CSS 与脚本。
+- 已知限制：Web 首版明确用户确认仍未见记录；Aether Studio 仍为只读阶段，编辑、导出、对比度编辑与平台预览属于后续规划；Apple、Android、Windows、Flutter 等平台仍为规划中、未开发；媒体组件不内置音频资源、流媒体服务或歌词抓取，`mountTransport` 不负责固定定位与安全区；Firefox 中滚动条显隐为即时切换；展示页、canonical examples、异步歌词示例与 Studio 仅保留在源码仓库，不随发行包分发。
+- 发行包携带：npm 包 17 项（含 `package.json`）、静态发行包 16 个文件，均包含本 `CHANGELOG.md`；`dist/` 下全部 11 个 CSS/JS 文件带 `Aether UI · Web 0.1.4` 版权头。已发布的 `0.1.2_b` 历史资产不重打。
 
 ## 0.1.3 — web/v0.1.3
 
