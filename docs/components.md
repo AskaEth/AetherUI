@@ -275,7 +275,7 @@ Web 容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-
 
 ## 滚动条与滚动容器
 
-`aether.css` 为页面根滚动条与所有 Aether 滚动容器提供统一滚动条：`.ae-sidebar`、`.ae-dialog`、`.ae-drawer-body`、`.ae-menu`、`.ae-tabs [role="tablist"]`、`.ae-data-scroll`（含图表与代码卡片横向滚动区）、`.ae-media-list-list`、`.ae-timed-text-view` 与 `.ae-textarea`。外观为透明轨道配圆角胶囊半透明柔色 thumb，不使用可见描边或内阴影；thumb 常态、悬停与激活颜色由 `--ae-primary` 与当前主题/色卡混色得到，悬停与激活时平滑加深并略微加宽；`data-ae-radius="subtle"` 时收至 3px 圆角、`none` 时改为直角。设计值可通过 `--ae-scrollbar-size`、`--ae-scrollbar-radius`、`--ae-scrollbar-track`、`--ae-scrollbar-thumb`、`--ae-scrollbar-thumb-hover`、`--ae-scrollbar-thumb-active`、`--ae-scrollbar-thumb-inset` 与 `--ae-scrollbar-thumb-*-opacity` 在根或局部覆盖。
+`aether.css` 为页面根滚动条与所有 Aether 滚动容器提供统一滚动条：`.ae-sidebar`、`.ae-dialog`、`.ae-drawer-body`、`.ae-menu`、`.ae-tabs [role="tablist"]`、`.ae-data-scroll`（含图表与代码卡片横向滚动区）、`.ae-media-list-list`、`.ae-timed-text-view` 与 `.ae-textarea`。外观为透明轨道配圆角胶囊半透明柔色 thumb，不使用可见描边或内阴影；thumb 常态、悬停与激活颜色由 `--ae-primary` 与当前主题/色卡混色得到，悬停与激活时平滑加深并略微加宽；`data-ae-radius="subtle"` 时收至 3px 圆角、`none` 时改为直角。设计值可通过 `--ae-scrollbar-size`、`--ae-scrollbar-radius`、`--ae-scrollbar-track`、`--ae-scrollbar-thumb`、`--ae-scrollbar-thumb-hover`、`--ae-scrollbar-thumb-active` 与 `--ae-scrollbar-thumb-inset` 在根或局部覆盖。`--ae-scrollbar-thumb-opacity` / `--ae-scrollbar-thumb-hover-opacity` / `--ae-scrollbar-thumb-active-opacity` 是在 `:root` 混色计算中使用的根级主题/降级变量，后代局部覆盖这些 opacity 变量不会改变已计算的 thumb 颜色；局部覆盖颜色请直接设置 `--ae-scrollbar-thumb` / `--ae-scrollbar-thumb-hover` / `--ae-scrollbar-thumb-active`。
 
 浏览器差异与降级：
 
