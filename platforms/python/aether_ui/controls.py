@@ -241,7 +241,7 @@ class AetherCheckbox(Component):
         )
         if box.w <= 0 or box.h <= 0:
             return
-        accent = palette.color(ColorRole.ACCENT)
+        focus_color = palette.color(ColorRole.PRIMARY)
         shadow = _state_shadow(shadows(mode)[0], self.hovered, self.pressed, self.disabled)
         paint_soft_shadow(layer, box, radius, shadow)
 
@@ -291,7 +291,7 @@ class AetherCheckbox(Component):
                 True,
             )
         if self.show_focus_ring:
-            paint_focus_ring(layer, box, radius, accent)
+            paint_focus_ring(layer, box, radius, focus_color)
 
 
 class AetherRadio(Component):
@@ -378,7 +378,7 @@ class AetherRadio(Component):
         if box.w <= 0 or box.h <= 0:
             return
         radius = self._box_radius()
-        accent = palette.color(ColorRole.ACCENT)
+        focus_color = palette.color(ColorRole.PRIMARY)
         shadow = _state_shadow(shadows(mode)[0], self.hovered, self.pressed, self.disabled)
         paint_soft_shadow(layer, box, radius, shadow)
 
@@ -414,7 +414,7 @@ class AetherRadio(Component):
                 True,
             )
         if self.show_focus_ring:
-            paint_focus_ring(layer, box, radius, accent)
+            paint_focus_ring(layer, box, radius, focus_color)
 
 
 class AetherRadioGroup:
@@ -668,7 +668,7 @@ class AetherSlider(Component):
                 layer,
                 thumb,
                 thumb_radius,
-                palette.color(ColorRole.ACCENT),
+                palette.color(ColorRole.PRIMARY),
             )
 
 
@@ -1064,7 +1064,6 @@ class AetherTabs(Component):
             focus_index = self.selected_index
         elif 0 <= self.hover_index < len(self.labels):
             focus_index = self.hover_index
-        accent = palette.color(ColorRole.ACCENT)
         primary = palette.color(ColorRole.PRIMARY)
         text_color = palette.color(ColorRole.TEXT)
         muted = palette.color(ColorRole.MUTED)
@@ -1136,7 +1135,7 @@ class AetherTabs(Component):
         if self.show_focus_ring and focus_index >= 0:
             focus_rect = self.tab_rect(focus_index, widths)
             focus_rect.h = tab_height
-            paint_focus_ring(layer, focus_rect, tab_radius, accent)
+            paint_focus_ring(layer, focus_rect, tab_radius, primary)
 
 
 # Go-style aliases kept for cross-platform documentation parity.

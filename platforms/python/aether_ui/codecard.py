@@ -505,7 +505,7 @@ class AetherCodeCard(Component):
             TypographyRole.CAPTION.weight >= 600,
         )
         if self.copy_focus or self.copied:
-            paint_focus_ring(layer, rect, radius, palette.color(ColorRole.ACCENT))
+            paint_focus_ring(layer, rect, radius, palette.color(ColorRole.PRIMARY))
 
     def _paint_code(self, layer: Canvas, viewport: Rect, palette, theme: Theme) -> None:
         if viewport.w <= 0 or viewport.h <= 0:

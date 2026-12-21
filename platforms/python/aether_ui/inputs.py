@@ -107,9 +107,9 @@ def _paint_field_surface(
     mode = theme.theme_mode
     radius = float(component.effective_radius(RadiusShape.CONTROL))
     shape = Rect(0, 0, width, height).inset(CONTROL_CHROME)
-    accent = palette.color(ColorRole.DANGER if invalid else ColorRole.ACCENT)
+    focus_color = palette.color(ColorRole.DANGER if invalid else ColorRole.PRIMARY)
     if shape.w <= 0 or shape.h <= 0:
-        return shape, style, palette, theme, accent
+        return shape, style, palette, theme, focus_color
 
     directional = shadow_directional(mode)
     if pressed:
@@ -157,7 +157,7 @@ def _paint_field_surface(
         fill_masked(
             layer, shape, radius, with_alpha(palette.color(ColorRole.MIST), overlay)
         )
-    return shape, style, palette, theme, accent
+    return shape, style, palette, theme, focus_color
 
 
 class AetherTextField(Component):
@@ -191,7 +191,7 @@ class AetherTextField(Component):
             dst.composite_layer(self.rect.x, self.rect.y, layer)
 
     def _paint_content(self, layer: Canvas) -> None:
-        shape, _style, palette, _theme, accent = _paint_field_surface(
+        shape, _style, palette, _theme, focus_color = _paint_field_surface(
             layer,
             self.rect.w,
             self.rect.h,
@@ -226,7 +226,7 @@ class AetherTextField(Component):
             )
         if self.show_focus_ring:
             paint_focus_ring(
-                layer, shape, float(self.effective_radius(RadiusShape.CONTROL)), accent
+                layer, shape, float(self.effective_radius(RadiusShape.CONTROL)), focus_color
             )
 
 
@@ -273,7 +273,7 @@ class AetherTextArea(Component):
             dst.composite_layer(self.rect.x, self.rect.y, layer)
 
     def _paint_content(self, layer: Canvas) -> None:
-        shape, _style, palette, _theme, accent = _paint_field_surface(
+        shape, _style, palette, _theme, focus_color = _paint_field_surface(
             layer,
             self.rect.w,
             self.rect.h,
@@ -321,7 +321,7 @@ class AetherTextArea(Component):
                 cursor_y += line_height
         if self.show_focus_ring:
             paint_focus_ring(
-                layer, shape, float(self.effective_radius(RadiusShape.CONTROL)), accent
+                layer, shape, float(self.effective_radius(RadiusShape.CONTROL)), focus_color
             )
 
 
@@ -552,7 +552,7 @@ class AetherSelect(Component):
             dst.composite_layer(self.rect.x, self.rect.y, layer)
 
     def _paint_content(self, layer: Canvas) -> None:
-        shape, _style, palette, _theme, accent = _paint_field_surface(
+        shape, _style, palette, _theme, focus_color = _paint_field_surface(
             layer,
             self.rect.w,
             self.rect.h,
@@ -616,7 +616,7 @@ class AetherSelect(Component):
 
         if self.show_focus_ring:
             paint_focus_ring(
-                layer, shape, float(self.effective_radius(RadiusShape.CONTROL)), accent
+                layer, shape, float(self.effective_radius(RadiusShape.CONTROL)), focus_color
             )
 
     def draw_menu(self, dst: Optional[Canvas]) -> None:

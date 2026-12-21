@@ -442,7 +442,7 @@ class ButtonRenderingTest(unittest.TestCase):
         focus_btn.show_focus_ring = True
         fi = new_canvas(fw, fh)
         focus_btn.draw(fi)
-        self.assertGreater(count_near(fi, theme.color(ColorRole.ACCENT), 45, 64), 10)
+        self.assertGreater(count_near(fi, theme.color(ColorRole.PRIMARY), 45, 64), 10)
 
         disabled = AetherButton(theme, "Disabled", ButtonVariant.SECONDARY)
         disabled.disabled = True
@@ -564,7 +564,7 @@ class SwitchRenderingTest(unittest.TestCase):
         focus_switch.show_focus_ring = True
         fi = new_canvas(w, h)
         focus_switch.draw(fi)
-        self.assertGreater(count_near(fi, theme.color(ColorRole.ACCENT), 45, 64), 5)
+        self.assertGreater(count_near(fi, theme.color(ColorRole.PRIMARY), 45, 64), 5)
 
         disabled = AetherSwitch(theme, True)
         disabled.disabled = True
@@ -724,12 +724,12 @@ class PNGEncoderTest(unittest.TestCase):
 
 
 class FocusHighlightTest(unittest.TestCase):
-    ACCENT = parse_hex("#77324e")
+    FOCUS_COLOR = parse_hex("#77324e")
 
     def _painted(self, radius):
         canvas = new_canvas(140, 90)
         rect = Rect(24, 20, 92, 50)
-        A.paint_focus_ring(canvas, rect, radius, self.ACCENT)
+        A.paint_focus_ring(canvas, rect, radius, self.FOCUS_COLOR)
         return canvas, rect
 
     def _region_max_alpha(self, canvas, x0, y0, x1, y1):
@@ -789,11 +789,11 @@ class FocusHighlightTest(unittest.TestCase):
         sharp_corner = sharp.get(rect.x, rect.y + rect.h - 1)
         rounded_corner = rounded.get(rect.x, rect.y + rect.h - 1)
         self.assertGreaterEqual(sharp_corner.a, 240)
-        self.assertTrue(near(sharp_corner, self.ACCENT, 2), sharp_corner)
+        self.assertTrue(near(sharp_corner, self.FOCUS_COLOR, 2), sharp_corner)
         self.assertEqual(rounded_corner.a, 0)
 
         blank = new_canvas(140, 90)
-        A.paint_focus_shadow(blank, Rect(24, 20, 92, 50), 14.0, self.ACCENT)
+        A.paint_focus_shadow(blank, Rect(24, 20, 92, 50), 14.0, self.FOCUS_COLOR)
         self.assertEqual(max_alpha(blank), 0)
 
     def test_focus_highlight_themes_palettes_and_reduced_motion(self):
@@ -807,21 +807,21 @@ class FocusHighlightTest(unittest.TestCase):
         for mode in (ThemeMode.LIGHT, ThemeMode.DARK):
             for palette in palettes:
                 theme = default_theme().with_theme_mode(mode).with_palette_name(palette)
-                accent = theme.color(ColorRole.ACCENT)
+                primary = theme.color(ColorRole.PRIMARY)
                 button = AetherButton(theme, "Focus", ButtonVariant.SECONDARY)
                 w, h = button.preferred_size()
                 button.rect = Rect(0, 0, w, h)
                 button.show_focus_ring = True
                 img = new_canvas(w, h)
                 button.draw(img)
-                self.assertGreater(count_near(img, accent, 45, 64), 5)
-                self.assertGreater(count_near(img, accent, 12, 240), 5)
+                self.assertGreater(count_near(img, primary, 45, 64), 5)
+                self.assertGreater(count_near(img, primary, 12, 240), 5)
                 for y in range(h // 2):
                     for x in range(w // 2, w):
                         pixel = img.get(x, y)
                         if pixel.a >= 240:
                             self.assertFalse(
-                                near(pixel, accent, 12), (mode, palette, x, y, pixel)
+                                near(pixel, primary, 12), (mode, palette, x, y, pixel)
                             )
 
                 reduced = AetherButton(
@@ -832,7 +832,7 @@ class FocusHighlightTest(unittest.TestCase):
                 reduced_img = new_canvas(w, h)
                 reduced.draw(reduced_img)
                 self.assertEqual(diff_pixels(img, reduced_img), 0)
-                self.assertGreater(count_near(reduced_img, accent, 45, 64), 5)
+                self.assertGreater(count_near(reduced_img, primary, 45, 64), 5)
 
 
 class ShowcaseArgsTest(unittest.TestCase):

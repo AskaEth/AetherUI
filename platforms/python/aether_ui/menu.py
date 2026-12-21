@@ -440,7 +440,7 @@ class AetherMenu(Component):
             if start_row <= focus_index < start_row + rows_visible:
                 row_y = shape.y + pad + (focus_index - start_row) * row_height
                 focus_rect = Rect(row_x, row_y, row_width, row_height)
-                paint_focus_ring(layer, focus_rect, row_radius, accent)
+                paint_focus_ring(layer, focus_rect, row_radius, primary)
 
         alpha = progress
         if self.disabled:

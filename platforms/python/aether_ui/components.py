@@ -281,7 +281,7 @@ class AetherButton(Component):
         if shape.w <= 0 or shape.h <= 0:
             return
         focus_visible = self.show_focus_ring
-        accent = palette.color(ColorRole.ACCENT)
+        focus_color = palette.color(ColorRole.PRIMARY)
 
         directional = shadow_directional(mode)
         if self.pressed:
@@ -344,7 +344,7 @@ class AetherButton(Component):
             TypographyRole.CONTROL.weight >= 600,
         )
         if focus_visible:
-            paint_focus_ring(layer, shape, radius, accent)
+            paint_focus_ring(layer, shape, radius, focus_color)
 
 
 class AetherBadge(Component):
@@ -532,7 +532,7 @@ class AetherSwitch(Component):
         paint_highlight(layer, knob, k_rad, theme)
 
         if self.show_focus_ring:
-            paint_focus_ring(layer, track, radius, palette.color(ColorRole.ACCENT))
+            paint_focus_ring(layer, track, radius, palette.color(ColorRole.PRIMARY))
 
 
 class AetherLabel(Component):

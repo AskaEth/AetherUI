@@ -330,7 +330,7 @@ class DialogTest(unittest.TestCase):
         dialog.show_focus_ring = True
         focus_img = new_canvas(w, h)
         dialog.draw(focus_img)
-        self.assertGreater(count_near(focus_img, theme.color(ColorRole.ACCENT), 45, 64), 5)
+        self.assertGreater(count_near(focus_img, theme.color(ColorRole.PRIMARY), 45, 64), 5)
         dialog.show_focus_ring = False
 
         dialog.hovered = True

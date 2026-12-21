@@ -522,7 +522,7 @@ class DrawerTest(unittest.TestCase):
         d.show_focus_ring = True
         focus = new_canvas(w, h)
         d.draw(focus)
-        self.assertGreater(count_near(focus, theme.color(ColorRole.ACCENT), 45, 64), 5)
+        self.assertGreater(count_near(focus, theme.color(ColorRole.PRIMARY), 45, 64), 5)
         d.show_focus_ring = False
 
         d.set_open_progress(0.5)
