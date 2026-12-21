@@ -34,6 +34,8 @@
   --ae-action-ink: var(--ae-primary);
   --ae-shadow-directional: 2px 6px 16px -8px rgb(42 72 112 / 22%);
   --ae-focus-shadow: none;
+  --ae-focus-on-primary: var(--ae-on-primary);
+  --ae-focus-on-danger: var(--ae-on-danger);
 }
 
 :root[data-ae-theme="dark"] {
@@ -65,6 +67,8 @@
   --ae-data-rose: #f0afc7;
   --ae-data-teal: #96d9ca;
   --ae-data-slate: #c5c2e5;
+  --ae-focus-on-primary: rgb(9 27 42 / 55%);
+  --ae-focus-on-danger: rgb(52 21 28 / 55%);
 }
 
 :root[data-ae-palette="ice"] {
@@ -119,6 +123,7 @@
   --ae-line: #d4c0d0;
   --ae-primary: #fac3db;
   --ae-on-primary: #32121f;
+  --ae-focus-on-primary: rgb(50 18 31 / 55%);
   --ae-accent: #e8ceff;
   --ae-soft: #30232d;
   --ae-mist: #314958;
@@ -154,6 +159,7 @@
   --ae-line: #bdc7df;
   --ae-primary: #b2ceff;
   --ae-on-primary: #102036;
+  --ae-focus-on-primary: rgb(16 32 54 / 55%);
   --ae-accent: #ffcbc7;
   --ae-soft: #242b39;
   --ae-mist: #354b67;
@@ -189,6 +195,7 @@
   --ae-line: #bdcad8;
   --ae-primary: #ffbcd5;
   --ae-on-primary: #2a1320;
+  --ae-focus-on-primary: rgb(42 19 32 / 55%);
   --ae-accent: #bbdfff;
   --ae-soft: #182530;
   --ae-mist: #23465f;

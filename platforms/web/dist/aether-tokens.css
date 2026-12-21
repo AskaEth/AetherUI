@@ -40,6 +40,8 @@
   --ae-light: radial-gradient(ellipse at top left, var(--ae-highlight), transparent 56%);
   --ae-edge: 0 0 transparent;
   --ae-focus-ring: var(--ae-primary);
+  --ae-focus-on-primary: var(--ae-on-primary);
+  --ae-focus-on-danger: var(--ae-on-danger);
   --ae-focus-edge-h: linear-gradient(to right, var(--ae-focus-ring), transparent);
   --ae-focus-edge-v: linear-gradient(to top, var(--ae-focus-ring), transparent);
   --ae-focus-shadow: none;
@@ -158,6 +160,8 @@
   --ae-action-tint: #d3edff;
   --ae-action-ink: var(--ae-primary);
   --ae-danger-ink: var(--ae-danger);
+  --ae-focus-on-primary: rgb(9 27 42 / 55%);
+  --ae-focus-on-danger: rgb(52 21 28 / 55%);
 }
 
 html[data-ae-radius="subtle"] {
