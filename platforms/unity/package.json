@@ -1,0 +1,27 @@
+{
+  "name": "com.askaeth.aether-ui",
+  "version": "0.1.0",
+  "displayName": "Aether UI Core",
+  "description": "Aether UI design language core for Unity: tokens, five paired palettes, theme, surface resolution, easing and radius modes. Zero external dependencies.",
+  "unity": "2022.3",
+  "keywords": [
+    "aether",
+    "ui",
+    "design-system",
+    "tokens",
+    "theme",
+    "palette",
+    "surface"
+  ],
+  "author": {
+    "name": "AskaEth",
+    "url": "https://github.com/AskaEth/AetherUI"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {},
+  "aether": {
+    "language": "language/v0.1.0",
+    "package": "unity/0.1.0",
+    "tokens": "foundations/tokens.json"
+  }
+}
