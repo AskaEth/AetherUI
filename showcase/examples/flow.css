@@ -27,7 +27,30 @@ h2 { font-size: 18px; }
 p, small { color: var(--ae-muted); }
 small, .note { font-size: 13px; }
 a { text-decoration: none; color: inherit; }
-a:focus-visible { outline: none; box-shadow: var(--ae-shadow-directional); background-image: var(--ae-light), linear-gradient(145deg, color-mix(in srgb, var(--ae-mist) 28%, transparent), color-mix(in srgb, var(--ae-fill-frosted) 72%, transparent) 56%, color-mix(in srgb, var(--ae-peach) 16%, transparent)); transition-duration: 0ms; }
+a:not(.ae-btn):focus-visible {
+  position: relative;
+  outline: none;
+  outline-offset: 0;
+  transition-duration: 0ms;
+}
+a:not(.ae-btn):focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 0 solid transparent;
+  border-left: 2px solid var(--ae-focus-ring);
+  border-bottom: 2px solid var(--ae-focus-ring);
+  border-bottom-left-radius: inherit;
+  -webkit-mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+                      linear-gradient(to right, #000 0 38%, transparent 50%);
+  mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+              linear-gradient(to right, #000 0 38%, transparent 50%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
 .pair, .actions, .brand, .bar nav { display: flex; align-items: center; gap: 12px; }
 .pair { justify-content: space-between; }
 .actions { flex-wrap: wrap; }
@@ -164,7 +187,8 @@ aside .note { margin-top: 36px; }
   .heading .ae-btn { padding-inline: 12px; }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
-  a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  a:not(.ae-btn):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  a:not(.ae-btn):focus-visible::after { content: none; }
   .bar nav [aria-current] { text-decoration: underline; }
 }
 

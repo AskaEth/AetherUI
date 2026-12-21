@@ -82,9 +82,27 @@ body::after {
 .ae-card.ae-glass { --ae-elevation: var(--ae-shadow-directional); }
 :is(.ae-card, .ae-btn):is(:hover, :active, :focus) { box-shadow: var(--ae-shadow-directional); }
 a:not(.ae-btn):focus-visible, button:not(.ae-btn):focus-visible {
-  outline: 2px dashed var(--ae-accent);
-  outline-offset: 2px;
-  border-radius: var(--ae-radius-sm);
+  position: relative;
+  outline: none;
+  outline-offset: 0;
+}
+a:not(.ae-btn):focus-visible::after, button:not(.ae-btn):focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 0 solid transparent;
+  border-left: 2px solid var(--ae-focus-ring);
+  border-bottom: 2px solid var(--ae-focus-ring);
+  border-bottom-left-radius: inherit;
+  -webkit-mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+                      linear-gradient(to right, #000 0 38%, transparent 50%);
+  mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+              linear-gradient(to right, #000 0 38%, transparent 50%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 
 /* Header */
@@ -532,4 +550,5 @@ header nav a:hover { color: var(--ae-accent); background: var(--ae-fill-soft); b
   }
   .entry, .cap, .component-card, .hero, .footer-inner, .specimen-card, .specimen-float, .surface-item.ae-card { outline: 2px solid currentColor; }
   a:not(.ae-btn):focus-visible, button:not(.ae-btn):focus-visible { outline: 3px solid var(--ae-text); outline-offset: 3px; }
+  a:not(.ae-btn):focus-visible::after, button:not(.ae-btn):focus-visible::after { content: none; }
 }
