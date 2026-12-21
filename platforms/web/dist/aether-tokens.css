@@ -39,7 +39,10 @@
   --ae-shadow-float: 3px 9px 18px -8px rgb(39 44 95 / 26%);
   --ae-light: radial-gradient(ellipse at top left, var(--ae-highlight), transparent 56%);
   --ae-edge: 0 0 transparent;
-  --ae-focus-shadow: 2px 3px 0 -1px var(--ae-accent);
+  --ae-focus-ring: var(--ae-primary);
+  --ae-focus-edge-h: linear-gradient(to right, var(--ae-focus-ring), transparent);
+  --ae-focus-edge-v: linear-gradient(to top, var(--ae-focus-ring), transparent);
+  --ae-focus-shadow: none;
   --ae-modal-backdrop-alpha: 42%;
   --ae-modal-backdrop-ink: 17 21 45;
   --ae-radius-sm: 8px;
