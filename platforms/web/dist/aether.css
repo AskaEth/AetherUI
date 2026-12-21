@@ -3282,14 +3282,26 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
 :is(.ae-card, .ae-content-panel, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state,
     .ae-detail-header, .ae-summary, .ae-dialog, .ae-spatial-panel, .ae-radius-panel)[data-ae-radius="subtle"] {
   --ae-scrollbar-track-inset: 4px;
+  --ae-scrollbar-radius: var(--ae-radius-subtle-micro);
 }
 :is(.ae-card, .ae-content-panel, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state,
     .ae-detail-header, .ae-summary, .ae-dialog, .ae-spatial-panel, .ae-radius-panel,
     .ae-menu, .ae-tabs [role="tablist"], .ae-textarea)[data-ae-radius="none"] {
   --ae-scrollbar-track-inset: 0px;
+  --ae-scrollbar-radius: var(--ae-radius-none);
 }
 :is(.ae-menu, .ae-tabs [role="tablist"], .ae-textarea)[data-ae-radius="subtle"] {
   --ae-scrollbar-track-inset: 4px;
+  --ae-scrollbar-radius: var(--ae-radius-subtle-micro);
+}
+:is(.ae-card, .ae-content-panel, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state,
+    .ae-detail-header, .ae-summary, .ae-dialog, .ae-spatial-panel, .ae-radius-panel)[data-ae-radius="default"] {
+  --ae-scrollbar-track-inset: 14px;
+  --ae-scrollbar-radius: 999px;
+}
+:is(.ae-menu, .ae-tabs [role="tablist"], .ae-textarea)[data-ae-radius="default"] {
+  --ae-scrollbar-track-inset: 4px;
+  --ae-scrollbar-radius: 999px;
 }
 .ae-tabs [role="tablist"],
 .ae-menu,
