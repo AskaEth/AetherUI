@@ -183,6 +183,29 @@ small { margin-left: 10px; font: 500 14px/1 var(--ae-font); color: var(--ae-mute
 .preview .ae-content-panel[data-ae-align="left"] .ae-content-panel-actions { justify-content: flex-start; }
 .preview .ae-content-panel[data-ae-align="center"] .ae-content-panel-actions { justify-content: center; }
 .preview .ae-content-panel[data-ae-align="right"] .ae-content-panel-actions { justify-content: flex-end; }
+.preview > .scroll-demo { max-width: 100%; }
+.scroll-demo .scroll-frame { position: relative; }
+.scroll-demo .scroll-frame:has(:is(.ae-scroll, .ae-data-scroll):focus-visible) { box-shadow: var(--ae-shadow-directional); }
+.scroll-demo .scroll-frame:has(:is(.ae-scroll, .ae-data-scroll):focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 0 solid transparent;
+  border-left: 2px solid var(--ae-focus-ring);
+  border-bottom: 2px solid var(--ae-focus-ring);
+  border-bottom-left-radius: inherit;
+  -webkit-mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+                      linear-gradient(to right, #000 0 38%, transparent 50%);
+  mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+              linear-gradient(to right, #000 0 38%, transparent 50%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.scroll-demo :is(.ae-scroll, .ae-data-scroll):focus-visible { outline: none; }
+.scroll-demo .scroll-frame .ae-data-scroll:focus-visible { background-image: none; }
 .preview .ae-tabs { max-width: 100%; text-align: center; }
 .preview [role="tabpanel"] { color: var(--ae-muted); font-size: 14px; }
 .preview input { vertical-align: middle; }
@@ -371,6 +394,7 @@ footer { padding-block: 42px; text-align: center; font-size: 13px; color: var(--
   :is(.ae-card, .ae-btn, .brand, header nav a, .filters button, .corners label, .containers, .quickstart, .example) {
     transition-duration: 0ms;
   }
+  .scroll-demo :is(.ae-scroll, .ae-data-scroll) { transition-duration: 0ms; }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
   html :is(a, button, .ae-card, .ae-input, .ae-select, .ae-textarea, .ae-menu > button, .ae-dropdown > summary, .ae-tabs [role="tabpanel"]):focus-visible,
@@ -378,6 +402,9 @@ footer { padding-block: 42px; text-align: center; font-size: 13px; color: var(--
   a:not(.ae-btn):focus-visible::after, button:not(.ae-btn):focus-visible::after { content: none; }
   .corners label:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 3px; }
   .corners label:has(:checked), .filters [aria-pressed="true"], header nav [aria-current] { text-decoration: underline; }
+  .scroll-demo .scroll-frame:has(:is(.ae-scroll, .ae-data-scroll):focus-visible) { outline: 3px solid CanvasText; outline-offset: 3px; box-shadow: none; }
+  .scroll-demo .scroll-frame:has(:is(.ae-scroll, .ae-data-scroll):focus-visible)::after { content: none; }
+  .scroll-demo :is(.ae-scroll, .ae-data-scroll):focus-visible { outline: none; box-shadow: none; }
 }
 
 header.ae-card, .lookup, .lookup input, kbd, .tool, .ae-badge, .swatch i {
