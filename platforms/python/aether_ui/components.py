@@ -21,6 +21,7 @@ from .render import (
     Canvas,
     Rect,
     fill_masked,
+    focus_highlight_color,
     paint_focus_ring,
     paint_glass_surface,
     paint_highlight,
@@ -309,14 +310,17 @@ class AetherButton(Component):
             if self.variant == ButtonVariant.PRIMARY:
                 base = palette.color(ColorRole.PRIMARY)
                 text_color = palette.color(ColorRole.ON_PRIMARY)
+                on_fill = text_color
             else:
                 base = palette.color(ColorRole.DANGER)
                 text_color = palette.color(ColorRole.ON_DANGER)
+                on_fill = text_color
             if self.pressed:
                 base = mix(base, white, 0.06)
             elif self.hovered and not self.disabled:
                 hover_mix = 0.06 if mode == ThemeMode.DARK else 0.08
                 base = mix(base, white, hover_mix)
+            focus_color = focus_highlight_color(base, on_fill)
             tint = base
             pair = base
             fill_opacity = style.action_opacity
@@ -532,7 +536,12 @@ class AetherSwitch(Component):
         paint_highlight(layer, knob, k_rad, theme)
 
         if self.show_focus_ring:
-            paint_focus_ring(layer, track, radius, palette.color(ColorRole.PRIMARY))
+            focus_color = palette.color(ColorRole.PRIMARY)
+            if self.checked or progress >= 0.5:
+                focus_color = focus_highlight_color(
+                    on_color, palette.color(ColorRole.ON_PRIMARY)
+                )
+            paint_focus_ring(layer, track, radius, focus_color)
 
 
 class AetherLabel(Component):

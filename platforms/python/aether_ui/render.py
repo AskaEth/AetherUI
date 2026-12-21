@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Optional
 
-from .color import Color, clamp01, round_go
+from .color import Color, clamp01, relative_luminance, round_go, with_alpha
 from .tokens import (
     HIGHLIGHT_END,
     ColorRole,
@@ -763,6 +763,26 @@ def paint_capsule_line(
 
 
 FOCUS_HIGHLIGHT_WIDTH = 2.0
+FOCUS_CONTRAST_ALPHA = 0.55
+FOCUS_DARK_FILL_THRESHOLD = 0.5
+
+
+def focus_highlight_color(fill: Color, on_fill: Color) -> Color:
+    """Contrast-adaptive focus highlight for a filled control.
+
+    Dark fills pair with an opaque light highlight; light fills pair with the dark
+    on-fill ink at ~55% alpha. on_fill is the palette on-primary/on-danger colour; a
+    white/black fallback is used when it does not oppose the fill.
+    """
+    fill_luminance = relative_luminance(fill)
+    on_luminance = relative_luminance(on_fill)
+    if fill_luminance < FOCUS_DARK_FILL_THRESHOLD:
+        if on_luminance > FOCUS_DARK_FILL_THRESHOLD:
+            return Color(on_fill.r, on_fill.g, on_fill.b, 255)
+        return Color(255, 255, 255, 255)
+    if on_luminance < FOCUS_DARK_FILL_THRESHOLD:
+        return with_alpha(on_fill, FOCUS_CONTRAST_ALPHA)
+    return Color(0, 0, 0, round_go(FOCUS_CONTRAST_ALPHA * 255.0))
 
 
 def _focus_fade(t: float) -> float:
