@@ -1,8 +1,8 @@
 {
   "name": "com.askaeth.aether-ui",
   "version": "0.1.0",
-  "displayName": "Aether UI Core",
-  "description": "Aether UI design language core for Unity: tokens, five paired palettes, theme, surface resolution, easing and radius modes. Zero external dependencies.",
+  "displayName": "Aether UI",
+  "description": "Aether UI design language for Unity: core tokens, five paired palettes, theme, surface resolution, easing and radius modes plus UI Toolkit components (AetherCard, AetherButton, AetherBadge, AetherAlert, AetherSwitch, AetherCheckbox, AetherRadio, AetherSlider, AetherProgress, AetherTextField, AetherTextArea, AetherSelect, AetherTabs, AetherList) with accessibility and container-switch semantics. UI Toolkit has no backdrop blur; translucent or opaque fill fallback is marked explicitly. Zero external dependencies.",
   "unity": "2022.3",
   "keywords": [
     "aether",
@@ -11,7 +11,11 @@
     "tokens",
     "theme",
     "palette",
-    "surface"
+    "surface",
+    "unity",
+    "ui-toolkit",
+    "components",
+    "accessibility"
   ],
   "author": {
     "name": "AskaEth",
