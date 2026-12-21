@@ -352,7 +352,7 @@
     percent.setAttribute('data-ae-slot', 'volume-value');
     volumeGroup.append(muteBtn, volumeRange, percent);
 
-    const captionsBtn = iconButton('captions', '字幕', 'ae-video-player-captions');
+    const captionsBtn = iconButton('captions', '字幕', 'ae-video-player-captions-toggle');
     captionsBtn.setAttribute('data-ae-slot', 'captions');
     captionsBtn.setAttribute('aria-pressed', 'false');
     captionsBtn.hidden = tracks.length === 0;

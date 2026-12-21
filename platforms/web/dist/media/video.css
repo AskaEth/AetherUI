@@ -63,7 +63,40 @@ html[data-ae-radius="none"] .ae-video-player:not([data-ae-radius]) {
   cursor: pointer;
   outline: none;
 }
-.ae-video-player-video:focus-visible { outline: none; }
+.ae-video-player-video:focus-visible {
+  outline: 2px solid var(--ae-focus-ring);
+  outline-offset: -2px;
+}
+.ae-video-player-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 0 solid transparent;
+  border-left: 2px solid var(--ae-focus-ring);
+  border-bottom: 2px solid var(--ae-focus-ring);
+  border-bottom-left-radius: inherit;
+  -webkit-mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+                      linear-gradient(to right, #000 0 38%, transparent 50%);
+  mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+              linear-gradient(to right, #000 0 38%, transparent 50%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  opacity: 0;
+  transform: scale(.94);
+  transform-origin: left bottom;
+  transition: opacity var(--ae-slow) var(--ae-state-ease),
+              transform var(--ae-slow) var(--ae-release-ease);
+}
+@supports selector(:has(*)) {
+  .ae-video-player-video:focus-visible { outline: none; }
+  .ae-video-player-stage:has(> .ae-video-player-video:focus-visible)::after {
+    opacity: 1;
+    transform: none;
+  }
+}
 
 .ae-video-player-top {
   position: absolute;
@@ -517,7 +550,26 @@ html[data-ae-radius="none"] .ae-video-player:not([data-ae-radius]) {
   .ae-video-player-center,
   .ae-video-player-menu,
   .ae-video-player-captions,
+  .ae-video-player-stage::after,
   .ae-video-player-rate-toggle svg { transition-duration: 0ms; }
+}
+
+@media (prefers-contrast: more) {
+  .ae-video-player-video:focus-visible {
+    outline: 3px solid var(--ae-text);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  .ae-video-player-stage:has(> .ae-video-player-video:focus-visible) {
+    outline: 3px solid var(--ae-text);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  .ae-video-player-stage:has(> .ae-video-player-video:focus-visible)::after { content: none; }
+  @supports selector(:has(*)) {
+    .ae-video-player-stage:has(> .ae-video-player-video:focus-visible) { outline: 3px solid var(--ae-text); }
+    .ae-video-player-video:focus-visible { outline: none; }
+  }
 }
 
 @media (forced-colors: active) {
@@ -540,6 +592,21 @@ html[data-ae-radius="none"] .ae-video-player:not([data-ae-radius]) {
     box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  .ae-video-player-video:focus-visible {
+    outline: 3px solid CanvasText;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  .ae-video-player-stage:has(> .ae-video-player-video:focus-visible) {
+    outline: 3px solid CanvasText;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  .ae-video-player-stage:has(> .ae-video-player-video:focus-visible)::after { content: none; }
+  @supports selector(:has(*)) {
+    .ae-video-player-stage:has(> .ae-video-player-video:focus-visible) { outline: 3px solid CanvasText; }
+    .ae-video-player-video:focus-visible { outline: none; }
   }
   .ae-video-player .ae-video-player-btn { color: ButtonText; }
   .ae-video-player .ae-video-player-btn[aria-pressed="true"] { color: Highlight; }
