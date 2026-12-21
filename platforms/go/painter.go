@@ -212,45 +212,153 @@ func paintHighlightMasked(dst *image.NRGBA, rect Rect, mask *image.Alpha, theme 
 	draw.DrawMask(dst, rect.Bounds(), layer, image.Point{}, mask, image.Point{}, draw.Over)
 }
 
-// PaintFocusShadow paints the short directional accent underlay used with the focus ring.
+// PaintFocusShadow is retained for API compatibility.
+//
+// Deprecated: Aether focus indicators use PaintFocusRing and draw no focus shadow.
 func PaintFocusShadow(dst *image.NRGBA, rect Rect, radius float64, accent color.NRGBA) {
 	r := Rect{rect.X + 2, rect.Y + 3, rect.W, rect.H}
 	drawMaskedUniform(dst, r, WithAlpha(accent, 0.55), RoundedMask(r.W, r.H, radius))
 }
 
-// PaintFocusRing draws a dashed accent focus outline offset outside the surface.
-func PaintFocusRing(dst *image.NRGBA, rect Rect, radius float64, accent color.NRGBA) {
-	if dst == nil {
+// Aether focus highlight metrics. The focus indicator is a 2 px accent L along the lower
+// half of the bottom-left edge (half of each edge, meeting at the rounded corner and fading
+// toward the edge midpoints), with no four-sided ring, outline or glow. High contrast keeps
+// a clear solid outline (3 px offset 3 px, matching the Web high-contrast focus outline).
+const (
+	focusHighlightWidth     = 2.0
+	focusHighlightAlpha     = 0.92
+	focusHighContrastOffset = 3.0
+	focusHighContrastWidth  = 3.0
+)
+
+// focusBandCoverage returns the anti-aliased coverage of a band between distances a and b
+// from the shape edge. Positive distances are outside the surface.
+func focusBandCoverage(d, a, b float64) float64 {
+	if d <= a-0.5 || d >= b+0.5 {
+		return 0
+	}
+	return clamp01(math.Min(d-a+0.5, b-d+0.5))
+}
+
+// focusHighlightFade returns the bottom-left L highlight intensity (0..1) for a point in
+// local shape coordinates and whether the point belongs to the L region. It is brightest
+// at the bottom-left rounded corner and fades to zero at the left-edge and bottom-edge
+// midpoints. Points outside the lower-left L return (0, false).
+func focusHighlightFade(px, py, w, h, r float64) (float64, bool) {
+	arcLen := math.Pi * r / 2.0
+	leftLeg := math.Max(0, h/2.0-r)
+	bottomLeg := math.Max(0, w/2.0-r)
+	var s float64
+	switch {
+	case px <= r && py >= h-r:
+		// Bottom-left rounded corner: parameterise from left tangent to bottom tangent.
+		dx := r - px
+		dy := py - (h - r)
+		if dx < 0 {
+			dx = 0
+		}
+		if dy < 0 {
+			dy = 0
+		}
+		q := math.Atan2(dy, dx) / (math.Pi / 2.0)
+		s = (q - 0.5) * arcLen
+	case px <= r && py < h-r:
+		if py < h/2.0 {
+			return 0, false
+		}
+		sd := (h - r) - py
+		s = -(arcLen/2.0 + sd)
+	case py >= h-r && px > r:
+		if px > w/2.0 {
+			return 0, false
+		}
+		sd := px - r
+		s = arcLen/2.0 + sd
+	default:
+		return 0, false
+	}
+	var length float64
+	if s <= 0 {
+		length = arcLen/2.0 + leftLeg
+		s = -s
+	} else {
+		length = arcLen/2.0 + bottomLeg
+	}
+	if length <= 0 {
+		return 0, false
+	}
+	return clamp01(1 - s/length), true
+}
+
+// PaintFocusRing draws the Aether focus indicator: a crisp 2 px accent L highlight along
+// the lower half of the bottom-left edges, meeting at the rounded corner and fading toward
+// the edge midpoints. It follows the component radius, has no dashes, no full ring and no
+// glow. ReducedTransparency renders the L solid at full opacity; HighContrast renders a
+// clear 3 px solid outline; ReducedMotion keeps the same static highlight.
+func PaintFocusRing(dst *image.NRGBA, rect Rect, radius float64, accent color.NRGBA, theme *Theme) {
+	if dst == nil || rect.W <= 0 || rect.H <= 0 {
 		return
 	}
-	offset := 3
-	outer := Rect{rect.X - offset, rect.Y - offset, rect.W + offset*2, rect.H + offset*2}
+	if theme == nil {
+		theme = DefaultTheme()
+	}
+	highContrast := theme.HighContrast
+	reducedTransparency := theme.ReducedTransparency
+	ringColor := accent
+	ringAlpha := focusHighlightAlpha
+	extent := focusHighlightWidth
+	if highContrast {
+		ringColor = theme.Color(ColorText)
+		ringAlpha = 1.0
+		extent = focusHighContrastOffset + focusHighContrastWidth
+	} else if reducedTransparency {
+		ringAlpha = 1.0
+	}
+	pad := int(math.Ceil(extent))
+	if pad < 1 {
+		pad = 1
+	}
+	outer := Rect{rect.X - pad, rect.Y - pad, rect.W + pad*2, rect.H + pad*2}
 	if outer.W <= 0 || outer.H <= 0 {
 		return
 	}
 	mask := image.NewAlpha(image.Rect(0, 0, outer.W, outer.H))
-	rad := radius + float64(offset)
-	hw := float64(outer.W) / 2.0
-	hh := float64(outer.H) / 2.0
-	if rad > math.Min(hw, hh) {
-		rad = math.Min(hw, hh)
+	w := float64(rect.W)
+	h := float64(rect.H)
+	r := math.Max(0, radius)
+	if r > math.Min(w, h)/2.0 {
+		r = math.Min(w, h) / 2.0
 	}
+	hw := w / 2.0
+	hh := h / 2.0
 	for y := 0; y < outer.H; y++ {
+		py := float64(y) + 0.5 - float64(pad)
 		for x := 0; x < outer.W; x++ {
-			qx := math.Abs(float64(x)+0.5-hw) - (hw - rad)
-			qy := math.Abs(float64(y)+0.5-hh) - (hh - rad)
-			d := math.Hypot(math.Max(qx, 0), math.Max(qy, 0)) + math.Min(math.Max(qx, qy), 0) - rad
-			if math.Abs(d) > 1.1 {
+			px := float64(x) + 0.5 - float64(pad)
+			qx := math.Abs(px-hw) - (hw - r)
+			qy := math.Abs(py-hh) - (hh - r)
+			d := math.Hypot(math.Max(qx, 0), math.Max(qy, 0)) + math.Min(math.Max(qx, qy), 0) - r
+			var cov float64
+			if highContrast {
+				cov = focusBandCoverage(d, focusHighContrastOffset, focusHighContrastOffset+focusHighContrastWidth)
+			} else {
+				cov = focusBandCoverage(d, 0, focusHighlightWidth)
+				if cov > 0 {
+					fade, inL := focusHighlightFade(px, py, w, h, r)
+					if !inL {
+						cov = 0
+					} else if !reducedTransparency {
+						cov *= fade
+					}
+				}
+			}
+			if cov <= 0 {
 				continue
 			}
-			if ((x+y)/4)%2 != 0 {
-				continue
-			}
-			cov := clamp01(1.1 - math.Abs(d))
-			mask.SetAlpha(x, y, color.Alpha{A: uint8(math.Round(cov * 255))})
+			mask.SetAlpha(x, y, color.Alpha{A: uint8(math.Round(clamp01(cov) * 255))})
 		}
 	}
-	drawMaskedUniform(dst, outer, WithAlpha(accent, 0.95), mask)
+	drawMaskedUniform(dst, outer, WithAlpha(ringColor, ringAlpha), mask)
 }
 
 // PaintAmbientBackground paints the theme background with soft mist/peach ambient glows.

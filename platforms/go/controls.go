@@ -255,9 +255,6 @@ func (c *AetherCheckbox) paintContent(g *image.NRGBA) {
 		shadow = ShadowSpec{shadow.X, shadow.Y + 1, shadow.Blur + 2, shadow.Spread, math.Min(1.0, shadow.Opacity*1.4), shadow.Color}
 	}
 	PaintSoftShadow(g, box, radius, shadow)
-	if focusVisible {
-		PaintFocusShadow(g, box, radius, accent)
-	}
 
 	offColor := TrackInk(mode)
 	onColor := palette.Color(ColorPrimary)
@@ -307,7 +304,7 @@ func (c *AetherCheckbox) paintContent(g *image.NRGBA) {
 			box.X+checkboxBoxSize+checkboxLabelGap, Rect{0, 0, c.Rect.W, c.Rect.H}, true)
 	}
 	if focusVisible {
-		PaintFocusRing(g, box, radius, accent)
+		PaintFocusRing(g, box, radius, accent, theme)
 	}
 }
 
@@ -439,9 +436,6 @@ func (r *AetherRadio) paintContent(g *image.NRGBA) {
 		shadow = ShadowSpec{shadow.X, shadow.Y + 1, shadow.Blur + 2, shadow.Spread, math.Min(1.0, shadow.Opacity*1.4), shadow.Color}
 	}
 	PaintSoftShadow(g, box, radius, shadow)
-	if focusVisible {
-		PaintFocusShadow(g, box, radius, accent)
-	}
 
 	offColor := TrackInk(mode)
 	onColor := palette.Color(ColorPrimary)
@@ -478,7 +472,7 @@ func (r *AetherRadio) paintContent(g *image.NRGBA) {
 			box.X+radioBoxSize+radioLabelGap, Rect{0, 0, r.Rect.W, r.Rect.H}, true)
 	}
 	if focusVisible {
-		PaintFocusRing(g, box, radius, accent)
+		PaintFocusRing(g, box, radius, accent, theme)
 	}
 }
 
@@ -790,7 +784,7 @@ func (s *AetherSlider) paintContent(g *image.NRGBA) {
 		focusRadius := float64(s.EffectiveRadius(ShapeControl))
 		focusShape := (Rect{0, 0, s.Rect.W, s.Rect.H}).Inset(ControlChrome)
 		if focusShape.W > 0 && focusShape.H > 0 {
-			PaintFocusRing(g, focusShape, focusRadius, palette.Color(ColorAccent))
+			PaintFocusRing(g, focusShape, focusRadius, palette.Color(ColorAccent), theme)
 		}
 	}
 }
@@ -1278,12 +1272,6 @@ func (t *AetherTabs) paintContent(g *image.NRGBA) {
 	primary := palette.Color(ColorPrimary)
 	textColor := palette.Color(ColorText)
 	muted := palette.Color(ColorMuted)
-	if t.ShowFocusRing && focusIndex >= 0 {
-		focusRect := t.tabRect(focusIndex, widths)
-		focusRect.H = tabHeight
-		PaintFocusShadow(g, focusRect, tabRadius, accent)
-	}
-
 	progress := clamp01(t.SelectionProgress)
 	for i, label := range t.Labels {
 		rect := t.tabRect(i, widths)
@@ -1336,6 +1324,6 @@ func (t *AetherTabs) paintContent(g *image.NRGBA) {
 	if t.ShowFocusRing && focusIndex >= 0 {
 		focusRect := t.tabRect(focusIndex, widths)
 		focusRect.H = tabHeight
-		PaintFocusRing(g, focusRect, tabRadius, accent)
+		PaintFocusRing(g, focusRect, tabRadius, accent, theme)
 	}
 }

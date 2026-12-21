@@ -1936,3 +1936,32 @@ func TestDetailContentLoadingTokens(t *testing.T) {
 		}
 	}
 }
+
+func TestFocusRingTokenAlignment(t *testing.T) {
+	base := DefaultTheme()
+	if base.HighContrast {
+		t.Fatalf("default theme must not enable high contrast")
+	}
+	hc := base.WithHighContrast(true)
+	if !hc.HighContrast || base.HighContrast {
+		t.Fatalf("WithHighContrast must return a copy without mutating the receiver")
+	}
+	if hc.WithHighContrast(false).HighContrast {
+		t.Fatalf("WithHighContrast(false) must clear the flag")
+	}
+	if want := float64(Spacing[0]) / 2.0; focusHighlightWidth != want {
+		t.Fatalf("focus highlight width = %v, want spacing[0]/2 = %v", focusHighlightWidth, want)
+	}
+	if focusHighContrastWidth < 3 {
+		t.Fatalf("high contrast focus outline width = %v, want >= 3 px", focusHighContrastWidth)
+	}
+	if focusHighContrastOffset+focusHighContrastWidth > float64(ControlChrome) {
+		t.Fatalf("high contrast focus outline must fit inside ControlChrome")
+	}
+	if focusHighlightWidth > float64(ControlChrome) {
+		t.Fatalf("focus highlight must fit inside ControlChrome")
+	}
+	if NewTextField(base, "EMAIL").theme().HighContrast {
+		t.Fatalf("component theme lookup must keep HighContrast default false")
+	}
+}

@@ -492,7 +492,7 @@ func (m *AetherMenu) Draw(dst *image.NRGBA) {
 		if focusIndex >= startRow && focusIndex < startRow+rowsVisible {
 			rowY := shape.Y + pad + (focusIndex-startRow)*rowHeight
 			focusRect := Rect{rowX, rowY, rowWidth, rowHeight}
-			PaintFocusRing(layer, focusRect, rowRadius, accent)
+			PaintFocusRing(layer, focusRect, rowRadius, accent, theme)
 		}
 	}
 
