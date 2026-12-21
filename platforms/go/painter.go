@@ -220,16 +220,43 @@ func PaintFocusShadow(dst *image.NRGBA, rect Rect, radius float64, accent color.
 	drawMaskedUniform(dst, r, WithAlpha(accent, 0.55), RoundedMask(r.W, r.H, radius))
 }
 
-// Aether focus highlight metrics. The focus indicator is a 2 px primary L along the lower
-// half of the bottom-left edge (half of each edge, meeting at the rounded corner and fading
-// toward the edge midpoints), with no four-sided ring, outline or glow. High contrast keeps
-// a clear solid outline (3 px offset 3 px, matching the Web high-contrast focus outline).
+// Aether focus highlight metrics. The focus indicator is a 2 px L along the lower half of
+// the bottom-left edge (half of each edge, meeting at the rounded corner and fading toward
+// the edge midpoints), with no four-sided ring, outline or glow. Unfilled controls use
+// primary/danger; filled controls use a light highlight on dark fills and a 55% dark
+// highlight on light fills. High contrast keeps a clear solid outline (3 px offset 3 px,
+// matching the Web high-contrast focus outline).
 const (
 	focusHighlightWidth     = 2.0
 	focusHighlightAlpha     = 0.92
+	focusFillDarkAlpha      = 0.55
+	focusFillDarkThreshold  = 0.5
 	focusHighContrastOffset = 3.0
 	focusHighContrastWidth  = 3.0
 )
+
+var (
+	focusHighlightLight = color.NRGBA{R: 0xff, G: 0xff, B: 0xff, A: 0xff}
+	focusHighlightDark  = color.NRGBA{R: 0x00, G: 0x00, B: 0x00, A: 0xff}
+)
+
+// focusHighlightForFill picks the contrast-adaptive focus highlight colour and opacity for a
+// filled control: dark fills use the fill's light on-colour, light fills use its dark
+// on-colour at reduced opacity. The choice depends only on the fill luminance, matching in
+// light and dark themes; a white/black fallback applies when the on-colour does not oppose.
+func focusHighlightForFill(fill, onFill color.NRGBA) (color.NRGBA, float64) {
+	onLuminance := RelativeLuminance(onFill)
+	if RelativeLuminance(fill) < focusFillDarkThreshold {
+		if onLuminance > focusFillDarkThreshold {
+			return color.NRGBA{R: onFill.R, G: onFill.G, B: onFill.B, A: 0xff}, focusHighlightAlpha
+		}
+		return focusHighlightLight, focusHighlightAlpha
+	}
+	if onLuminance < focusFillDarkThreshold {
+		return color.NRGBA{R: onFill.R, G: onFill.G, B: onFill.B, A: 0xff}, focusFillDarkAlpha
+	}
+	return focusHighlightDark, focusFillDarkAlpha
+}
 
 // focusBandCoverage returns the anti-aliased coverage of a band between distances a and b
 // from the shape edge. Positive distances are outside the surface.
@@ -290,12 +317,22 @@ func focusHighlightFade(px, py, w, h, r float64) (float64, bool) {
 	return clamp01(1 - s/length), true
 }
 
-// PaintFocusRing draws the Aether focus indicator: a crisp 2 px primary-colour L highlight along
-// the lower half of the bottom-left edges, meeting at the rounded corner and fading toward
-// the edge midpoints. It follows the component radius, has no dashes, no full ring and no
-// glow. ReducedTransparency renders the L solid at full opacity; HighContrast renders a
-// clear 3 px solid outline; ReducedMotion keeps the same static highlight.
+// PaintFocusRing draws the Aether focus indicator: a crisp 2 px L highlight along the lower
+// half of the bottom-left edges, meeting at the rounded corner and fading toward the edge
+// midpoints. It follows the component radius, has no dashes, no full ring and no glow.
+// ReducedTransparency renders the L solid at full opacity; HighContrast renders a clear
+// 3 px solid outline; ReducedMotion keeps the same static highlight.
 func PaintFocusRing(dst *image.NRGBA, rect Rect, radius float64, focusColor color.NRGBA, theme *Theme) {
+	paintFocusRing(dst, rect, radius, focusColor, focusHighlightAlpha, theme)
+}
+
+// paintFocusRingOnFill draws the contrast-adaptive focus L highlight for a filled control.
+func paintFocusRingOnFill(dst *image.NRGBA, rect Rect, radius float64, fill, onFill color.NRGBA, theme *Theme) {
+	focusColor, focusAlpha := focusHighlightForFill(fill, onFill)
+	paintFocusRing(dst, rect, radius, focusColor, focusAlpha, theme)
+}
+
+func paintFocusRing(dst *image.NRGBA, rect Rect, radius float64, focusColor color.NRGBA, baseAlpha float64, theme *Theme) {
 	if dst == nil || rect.W <= 0 || rect.H <= 0 {
 		return
 	}
@@ -305,7 +342,7 @@ func PaintFocusRing(dst *image.NRGBA, rect Rect, radius float64, focusColor colo
 	highContrast := theme.HighContrast
 	reducedTransparency := theme.ReducedTransparency
 	ringColor := focusColor
-	ringAlpha := focusHighlightAlpha
+	ringAlpha := baseAlpha
 	extent := focusHighlightWidth
 	if highContrast {
 		ringColor = theme.Color(ColorText)

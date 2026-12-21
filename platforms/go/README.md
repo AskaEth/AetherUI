@@ -332,12 +332,12 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 ## 控件与状态
 
 - `GlassCard`：玻璃卡片/面板，支持 `Tint`/`Pair` 染色、`Elevated` 浮起阴影、`NestingDepth` 嵌套分层（0..3）；容器外壳遵循 `ContainerMode`，OFF 时不绘制背景/渐变/阴影但保留布局与状态。
-- `AetherButton`：`ButtonPrimary` / `ButtonSecondary` / `ButtonDanger`，支持 `Hovered`、`Pressed`、`Disabled`、`ShowFocusRing`、`PressScale`（0.98）与 `Press()`/`Release()`。
+- `AetherButton`：`ButtonPrimary` / `ButtonSecondary` / `ButtonDanger`，支持 `Hovered`、`Pressed`、`Disabled`、`ShowFocusRing`、`PressScale`（0.98）与 `Press()`/`Release()`；`ButtonPrimary` / `ButtonDanger` 填充按钮的 `ShowFocusRing` 按实际填充对比度自适应（深色填充配浅色 `onPrimary`/`onDanger` 高光、浅色填充配深色半透明 `onPrimary`/`onDanger` 高光），`ButtonSecondary` 保持 primary 主色高光。
 - `AetherBadge`：`BadgeNeutral` / `BadgeSuccess` / `BadgeWarning` / `BadgeDanger`，微圆角与柔和状态底色。
-- `AetherSwitch`：`Checked`、`KnobProgress`（0..1）、`Hovered`、`Disabled`、`ShowFocusRing`，轨道与滑块颜色随进度混合。
+- `AetherSwitch`：`Checked`、`KnobProgress`（0..1）、`Hovered`、`Disabled`、`ShowFocusRing`，轨道与滑块颜色随进度混合；`Checked` 开启态的焦点 L 高光按轨道填充对比度自适应，未开启保持 primary 主色高光。
 - `AetherLabel`：按 `TypographyRole` 与语义色角色绘制文本，`Bold` 可加粗。
-- `AetherCheckbox` / `AetherCheck`：20px 复选框 + 可选标签；`Checked` / `Indeterminate` / `CheckProgress` 控制 `trackInk` 到主色（半透明档 `controlGlass.actionInk`）填充与 `onPrimary` 勾线/半选横线；支持 `Hovered`、`Pressed`、`Disabled`、`ShowFocusRing`，`Toggle()`/`Check()`/`Uncheck()`/`Press()`/`Release()`；圆角走 MICRO 桶（8/3/0），`Disabled` 整体 55% 并忽略 `Toggle`/`Press`。
-- `AetherRadio` / `AetherRadioGroup`：20px 单选控件 + 可选标签；默认/Subtle 为圆形、`none` 直角；`Selected` / `SelectionProgress` 驱动 `onPrimary` 8px 内点缩放；支持 `Hovered`、`Pressed`、`Disabled`、`ShowFocusRing`；`AetherRadioGroup.Add` / `Select` / `Selected` 保证互斥选中。
+- `AetherCheckbox` / `AetherCheck`：20px 复选框 + 可选标签；`Checked` / `Indeterminate` / `CheckProgress` 控制 `trackInk` 到主色（半透明档 `controlGlass.actionInk`）填充与 `onPrimary` 勾线/半选横线；支持 `Hovered`、`Pressed`、`Disabled`、`ShowFocusRing`（`Checked` 或 `Indeterminate` 的 primary 填充态焦点 L 高光按填充对比度自适应，未选中保持 primary 主色高光），`Toggle()`/`Check()`/`Uncheck()`/`Press()`/`Release()`；圆角走 MICRO 桶（8/3/0），`Disabled` 整体 55% 并忽略 `Toggle`/`Press`。
+- `AetherRadio` / `AetherRadioGroup`：20px 单选控件 + 可选标签；默认/Subtle 为圆形、`none` 直角；`Selected` / `SelectionProgress` 驱动 `onPrimary` 8px 内点缩放；支持 `Hovered`、`Pressed`、`Disabled`、`ShowFocusRing`（`Selected` 选中态的 primary 填充焦点 L 高光按填充对比度自适应，未选中保持 primary 主色高光）；`AetherRadioGroup.Add` / `Select` / `Selected` 保证互斥选中。
 - `AetherSlider`：透明容器（不放填充/阴影）+ 6px 轨道 + 14×18 拇指；`Min`/`Max`/`Step`/`Value` 支持裁剪与步进取整，`DisplayedFraction` 驱动渲染进度；轨道未播放段用 `trackInk`，已播放段与拇指用主色及 `trackOpacity`/`actionOpacity`；`Press()` 将拇指放大 1.1（减少动效保持 1），`Release()` 复位；提供 `SetValue`/`SetRange`/`SetStep`/`Adjust`/`Increment`/`Decrement`/`PageUp`/`PageDown`/`Home`/`End`，支持 `Hovered`、`Disabled`、`ShowFocusRing`。
 - `AetherProgress`：8px 进度条，轨道 `trackInk`、已播放主色；`Value`/`DisplayedValue` 裁剪到 0..1，圆角取 MICRO 桶并封顶半高，支持 `Disabled` 与局部覆盖。
 - `AetherAlert`：`AlertInfo` / `AlertSuccess` / `AlertWarning` / `AlertDanger` 四档提示条，使用 `surface` 或 `successSoft`/`warningSoft`/`dangerSoft` 柔色底、对应语义文字色与前置状态圆点；支持可选 `Title`、`Text` 内 `\n` 多行、最小 48px 高、12/16px 内边距、控制圆角与单向柔影；无边框、无内阴影。
@@ -367,7 +367,7 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 
 - 全部绘制基于 `image`、`image/draw`、`image/color`、`image/png` 标准库，无第三方字体或图形库。
 - 圆角通过抗锯齿 SDF 蒙版 + `draw.DrawMask` 合成；柔影按 `ShadowSpec` 多层扩展圆角矩形叠加，只向右下外扩；玻璃面先铺基础填充，再叠加 115° 三停靠 wash 渐变与左上角高光；不绘制实线边框与内阴影。
-- 焦点高光：`PaintFocusRing(dst, rect, radius, focusColor, theme)` 绘制 Aether 左下角 L 形柔光高光——沿左侧边从下往上 50% 与沿底边从左往右 50% 的两段 2px 主色线在左下角圆角处相接，向各自边缘中点渐隐，随组件形状与圆角（radio 圆形、checkbox MICRO 圆角等）绘制；无虚线、无整圈 ring/outline、无四边投影/光晕。颜色取当前色卡与浅/深主题的主色（`ColorPrimary`，输入非法状态用 `ColorDanger`）。`ReducedTransparency` 回退为不透明实线 L；`ReducedMotion` 保持静态高光；`HighContrast`（`Theme.WithHighContrast(true)`）改用 3px 偏移 3px 的清晰文字色实线轮廓。所有 `ShowFocusRing` 控件（按钮、开关、复选框、单选、滑块、标签页、菜单、对话框/抽屉关闭按钮、代码卡片复制胶囊、输入/文本域/选择框）统一使用该高光，控件不因此增加实线边框、内阴影或焦点专用方向阴影。
+- 焦点高光：`PaintFocusRing(dst, rect, radius, focusColor, theme)` 绘制 Aether 左下角 L 形柔光高光——沿左侧边从下往上 50% 与沿底边从左往右 50% 的两段 2px 线在左下角圆角处相接，向各自边缘中点渐隐，随组件形状与圆角（radio 圆形、checkbox MICRO 圆角等）绘制；无虚线、无整圈 ring/outline、无四边投影/光晕。非填充控件与未选中/未开启状态的颜色取当前色卡与浅/深主题的主色（`ColorPrimary`，输入非法状态用 `ColorDanger`）。`ButtonPrimary` / `ButtonDanger` 填充按钮，以及 `AetherSwitch.Checked`（或 `KnobProgress ≥ 0.5`）、`AetherCheckbox.Checked`/`Indeterminate`（或 `CheckProgress ≥ 0.5`）、`AetherRadio.Selected`（或 `SelectionProgress ≥ 0.5`）等选中/开启 primary 填充控件的焦点高光按实际填充色自适应：填充相对亮度 `< 0.5` 的深色填充配不透明浅色 `onPrimary`/`onDanger` 高光，亮度 `≥ 0.5` 的浅色填充配 55% 不透明度的深色 `onPrimary`/`onDanger` 半透明高光（on-colour 对比方向不符时回退白/黑），深浅主题规则一致；跨五套色卡与两套主题保持高对比。`ReducedTransparency` 回退为不透明实线 L；`ReducedMotion` 保持静态高光；`HighContrast`（`Theme.WithHighContrast(true)`）改用 3px 偏移 3px 的清晰文字色实线轮廓，不随填充色变化。所有 `ShowFocusRing` 控件（按钮、开关、复选框、单选、滑块、标签页、菜单、对话框/抽屉关闭按钮、代码卡片复制胶囊、输入/文本域/选择框）统一使用该 L 形高光，控件不因此增加实线边框、内阴影或焦点专用方向阴影。
 - Go 标准库不含字体光栅器，文本使用内置 5×7 位图字体（ASCII，小写映射为大写）；非 ASCII 字符渲染为占位方框，仅保证布局稳定。展示示例因此采用英文文本，中文说明见本 README。
 - 标准库无法对背景做真实高斯模糊，`BlurRadius` 作为逻辑参考值保留；宿主可选择开启 `WithBackdropBlurAvailable(true)` 将半透明填充静态叠加到自绘环境背景上，库默认采用实色无障碍回退。
 
