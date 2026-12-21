@@ -994,16 +994,16 @@ public class AetherMenu extends AetherComponent {
         rowsGraphics.dispose();
 
         if (focusVisible) {
-            Color accent = palette.color(ColorRole.ACCENT);
+            Color accent = palette.color(ColorRole.PRIMARY);
             if (highlightedIndex >= 0 && highlightedIndex < items.size()
                     && highlightedIndex >= startRow && highlightedIndex < endRow) {
                 double rowY = shape.getY() + MENU_PADDING
                         + highlightedIndex * ROW_HEIGHT - scrollOffset;
                 RoundRectangle2D.Double focusRow = AetherPainter.rounded(rowX, rowY,
                         rowWidth, ROW_HEIGHT, rowRadius);
-                AetherPainter.paintFocusRing(g2, focusRow, rowRadius, accent);
+                AetherPainter.paintFocusRing(g2, focusRow, rowRadius, accent, theme());
             } else {
-                AetherPainter.paintFocusRing(g2, shape, radius, accent);
+                AetherPainter.paintFocusRing(g2, shape, radius, accent, theme());
             }
         }
         g2.dispose();

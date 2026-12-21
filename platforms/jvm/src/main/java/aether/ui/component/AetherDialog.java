@@ -450,7 +450,7 @@ public class AetherDialog extends AetherComponent {
     }
 
     public boolean isFocusRingVisible() {
-        return showFocusRing;
+        return showFocusRing || (isOpen() && isFocusOwner());
     }
 
     public void addDialogListener(DialogListener listener) {
@@ -709,6 +709,9 @@ public class AetherDialog extends AetherComponent {
         paintTitle(g2, layout, palette);
         paintMessage(g2, layout, palette);
         paintCloseButton(g2, layout, palette, style);
+        if (isFocusRingVisible()) {
+            AetherPainter.paintFocusRing(g2, shape, radius, palette.color(ColorRole.PRIMARY), theme());
+        }
         g2.dispose();
     }
 

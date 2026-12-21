@@ -1960,9 +1960,8 @@ public class AetherPathListEditor extends AetherComponent {
             }
             AetherPainter.drawCenteredText(g2, getText(), buttonFont(), textColor, shape);
             if (keyboardFocus) {
-                RoundRectangle2D.Double ringShape = AetherPainter.rounded(
-                        3, 3, width - 6, height - 6, Math.max(0, radius - 1));
-                AetherPainter.paintFocusRing(g2, ringShape, radius, palette.color(ColorRole.ACCENT));
+                AetherPainter.paintInsetFocusRing(g2, shape, radius,
+                        palette.color(ColorRole.PRIMARY), theme());
             }
             g2.dispose();
         }

@@ -324,7 +324,7 @@ public class AetherSlider extends AetherComponent {
                 || (scaleTimer != null && scaleTimer.isRunning());
     }
 
-    /** Explicit focus ring for rendering/tests; keyboard focus also shows the ring. */
+    /** Explicit focus highlight for rendering/tests; keyboard focus also shows the highlight. */
     public void setShowFocusRing(boolean show) {
         this.showFocusRing = show;
         repaint();
@@ -584,7 +584,7 @@ public class AetherSlider extends AetherComponent {
                     new Rectangle2D.Double(0, 0, width, height), AetherPainter.CONTROL_CHROME,
                     focusRadius);
             AetherPainter.paintFocusRing(g2, focusShape, focusRadius,
-                    palette.color(ColorRole.ACCENT));
+                    palette.color(ColorRole.PRIMARY), theme());
         }
     }
 }
