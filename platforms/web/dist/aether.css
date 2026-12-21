@@ -131,6 +131,11 @@
   --ae-scrollbar-thumb-hover-opacity: 46%;
   --ae-scrollbar-thumb-active-opacity: 62%;
   --ae-scrollbar-thumb-inset: 2px;
+  --ae-scrollbar-track-inset: 0px;
+  --ae-scrollbar-panel-inset: 14px;
+  --ae-scrollbar-control-inset: 4px;
+  --ae-scrollbar-fade: 300ms;
+  --ae-scrollbar-hold: 1000ms;
 }
 
 :root[data-ae-theme="dark"] {
@@ -185,12 +190,15 @@ html[data-ae-radius="subtle"] {
   --ae-page-control-radius: var(--ae-radius-subtle-control);
   --ae-page-micro-radius: var(--ae-radius-subtle-micro);
   --ae-scrollbar-radius: var(--ae-radius-subtle-micro);
+  --ae-scrollbar-panel-inset: 4px;
 }
 html[data-ae-radius="none"] {
   --ae-page-panel-radius: var(--ae-radius-none);
   --ae-page-control-radius: var(--ae-radius-none);
   --ae-page-micro-radius: var(--ae-radius-none);
   --ae-scrollbar-radius: var(--ae-radius-none);
+  --ae-scrollbar-panel-inset: 0px;
+  --ae-scrollbar-control-inset: 0px;
 }
 
 :root[data-ae-density="compact"] {
@@ -458,6 +466,7 @@ html[data-ae-radius="none"] {
     --ae-slow: 0ms;
     --ae-press-scale: 1;
     --ae-press-duration: 0ms;
+    --ae-scrollbar-fade: 0ms;
   }
 }
 
@@ -548,6 +557,9 @@ html[data-ae-radius="none"] {
     --ae-scrollbar-thumb-inset: 0px;
     --ae-scrollbar-radius: 0px;
     --ae-scrollbar-size: 14px;
+    --ae-scrollbar-track-inset: 0px;
+    --ae-scrollbar-panel-inset: 0px;
+    --ae-scrollbar-control-inset: 0px;
   }
 }
 
@@ -901,7 +913,8 @@ html[data-ae-radius="none"] {
               opacity var(--ae-slow) var(--ae-state-ease),
               transform var(--ae-slow) var(--ae-release-ease),
               scale var(--ae-slow) var(--ae-release-ease),
-              filter var(--ae-slow) var(--ae-state-ease);
+              filter var(--ae-slow) var(--ae-state-ease),
+              --ae-scrollbar-visibility var(--ae-scrollbar-fade) var(--ae-state-ease);
 }
 :is(.ae-input, .ae-select, .ae-textarea):is(:where(:hover:not(:disabled)), :focus) {
   --ae-field-color: var(--ae-primary);
@@ -1390,7 +1403,8 @@ html[data-ae-radius="none"] {
   transform-origin: top left;
   transition: opacity var(--ae-slow) var(--ae-state-ease),
               transform var(--ae-slow) var(--ae-release-ease),
-              visibility 0s linear calc(var(--ae-slow) + 1ms);
+              visibility 0s linear calc(var(--ae-slow) + 1ms),
+              --ae-scrollbar-visibility var(--ae-scrollbar-fade) var(--ae-state-ease);
 }
 .ae-dropdown[open] > .ae-menu {
   opacity: 1;
@@ -1681,7 +1695,8 @@ a.ae-card { position: relative; }
   background-size: 0px 2px, 2px 0px;
   background-position: left bottom, left bottom;
   background-repeat: no-repeat;
-  transition: background-size var(--ae-slow) var(--ae-state-ease);
+  transition: background-size var(--ae-slow) var(--ae-state-ease),
+              --ae-scrollbar-visibility var(--ae-scrollbar-fade) var(--ae-state-ease);
 }
 .ae-chart .ae-data-scroll {
   box-sizing: border-box;
@@ -3242,17 +3257,69 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
 }
 
 
-/* 滚动条：透明轨道 + 半透明柔色胶囊 thumb；透明边框仅做内缩留白，不绘制可见描边或内阴影。WebKit/Chromium 用伪元素，Firefox 用标准属性。 */
+/* 滚动条：透明轨道 + 半透明柔色胶囊 thumb；默认隐藏，滚动时 0.3s 渐显，停止 1s 后 0.3s 渐隐。
+   WebKit/Chromium 用伪元素与 @property 过渡（伪元素自身的 transition 不生效，需由宿主元素过渡变量）；
+   轨道 margin 让 thumb 在圆角容器内安全内缩；Firefox 用标准属性回退。 */
+@property --ae-scrollbar-visibility {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 .ae-scroll {
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
+}
+/* 滚动条贴着大圆角容器边缘时，轨道两端内缩，避免 thumb 在顶部/底部被圆角裁切。 */
+:is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list,
+    .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-dialog, .ae-chart,
+    .ae-code-card, .ae-spatial-panel, .ae-radius-panel) {
+  --ae-scrollbar-track-inset: var(--ae-scrollbar-panel-inset);
+}
+:is(.ae-menu, .ae-tabs [role="tablist"], .ae-textarea) {
+  --ae-scrollbar-track-inset: var(--ae-scrollbar-control-inset);
+}
+:is(.ae-card, .ae-content-panel, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state,
+    .ae-detail-header, .ae-summary, .ae-dialog, .ae-spatial-panel, .ae-radius-panel)[data-ae-radius="subtle"] {
+  --ae-scrollbar-track-inset: 4px;
+  --ae-scrollbar-radius: var(--ae-radius-subtle-micro);
+}
+:is(.ae-card, .ae-content-panel, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state,
+    .ae-detail-header, .ae-summary, .ae-dialog, .ae-spatial-panel, .ae-radius-panel,
+    .ae-menu, .ae-tabs [role="tablist"], .ae-textarea)[data-ae-radius="none"] {
+  --ae-scrollbar-track-inset: 0px;
+  --ae-scrollbar-radius: var(--ae-radius-none);
+}
+:is(.ae-menu, .ae-tabs [role="tablist"], .ae-textarea)[data-ae-radius="subtle"] {
+  --ae-scrollbar-track-inset: 4px;
+  --ae-scrollbar-radius: var(--ae-radius-subtle-micro);
+}
+:is(.ae-card, .ae-content-panel, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state,
+    .ae-detail-header, .ae-summary, .ae-dialog, .ae-spatial-panel, .ae-radius-panel)[data-ae-radius="default"] {
+  --ae-scrollbar-track-inset: 14px;
+  --ae-scrollbar-radius: 999px;
+}
+:is(.ae-menu, .ae-tabs [role="tablist"], .ae-textarea)[data-ae-radius="default"] {
+  --ae-scrollbar-track-inset: 4px;
+  --ae-scrollbar-radius: 999px;
 }
 .ae-tabs [role="tablist"],
 .ae-menu,
 .ae-code-card .ae-data-scroll {
   --ae-scrollbar-size: 10px;
   --ae-scrollbar-thumb-inset: 2px;
+}
+/* 用 body 后代重置隐藏状态，不重置根元素或 body：根滚动条会继承根元素的可见性变量并随其过渡重绘。 */
+body * {
+  --ae-scrollbar-visibility: 0;
+}
+html[data-ae-scrollbar="visible"],
+[data-ae-scrollbar="visible"] {
+  --ae-scrollbar-visibility: 1;
+}
+:where(html, .ae-scroll, .ae-sidebar, .ae-dialog, .ae-drawer-body, .ae-menu,
+    .ae-tabs [role="tablist"], .ae-media-list-list, [data-ae-scrollbar]) {
+  transition: --ae-scrollbar-visibility var(--ae-scrollbar-fade) var(--ae-state-ease);
 }
 ::-webkit-scrollbar {
   width: var(--ae-scrollbar-size);
@@ -3261,6 +3328,9 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
 ::-webkit-scrollbar-track,
 ::-webkit-scrollbar-corner {
   background-color: var(--ae-scrollbar-track);
+}
+::-webkit-scrollbar-track {
+  margin: var(--ae-scrollbar-track-inset);
 }
 ::-webkit-scrollbar-button {
   display: none;
@@ -3286,6 +3356,18 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
   background-color: var(--ae-scrollbar-thumb-active);
   border-width: max(0px, calc(var(--ae-scrollbar-thumb-inset) - 2px));
 }
+/* 用继承的已注册变量调制 thumb 透明度：宿主元素过渡该变量时，浏览器会逐帧重绘伪元素。 */
+@supports (color: color-mix(in srgb, blue, white)) {
+  ::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--ae-scrollbar-thumb) calc(var(--ae-scrollbar-visibility, 1) * 100%), transparent);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--ae-scrollbar-thumb-hover) calc(var(--ae-scrollbar-visibility, 1) * 100%), transparent);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background-color: color-mix(in srgb, var(--ae-scrollbar-thumb-active) calc(var(--ae-scrollbar-visibility, 1) * 100%), transparent);
+  }
+}
 @supports not selector(::-webkit-scrollbar) {
   :root,
   .ae-scroll,
@@ -3298,8 +3380,16 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
   .ae-code-card .ae-data-scroll,
   .ae-media-list-list,
   .ae-timed-text-view,
-  .ae-textarea {
+  .ae-textarea,
+  [data-ae-scrollbar] {
     scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  :is(:root, .ae-scroll, .ae-sidebar, .ae-dialog, .ae-drawer-body, .ae-menu,
+      .ae-tabs [role="tablist"], .ae-data-scroll, .ae-code-card .ae-data-scroll,
+      .ae-media-list-list, .ae-timed-text-view, .ae-textarea,
+      [data-ae-scrollbar])[data-ae-scrollbar="visible"],
+  [data-ae-scrollbar="visible"] {
     scrollbar-color: var(--ae-scrollbar-thumb) var(--ae-scrollbar-track);
   }
 }
@@ -3340,7 +3430,9 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
     .ae-code-card .ae-data-scroll,
     .ae-media-list-list,
     .ae-timed-text-view,
-    .ae-textarea {
+    .ae-textarea,
+    [data-ae-scrollbar],
+    [data-ae-scrollbar="visible"] {
       scrollbar-width: auto;
       scrollbar-color: auto;
     }

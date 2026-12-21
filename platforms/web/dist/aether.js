@@ -259,6 +259,30 @@
     });
   }
 
+  function setupScrollbarAutoHide() {
+    const root = document.documentElement;
+    const timers = new WeakMap();
+    const hold = cssMilliseconds(root, '--ae-scrollbar-hold', 1000);
+    function reveal(host) {
+      if (host.getAttribute('data-ae-scrollbar') !== 'visible') {
+        host.setAttribute('data-ae-scrollbar', 'visible');
+      }
+      const pending = timers.get(host);
+      if (pending) window.clearTimeout(pending);
+      timers.set(host, window.setTimeout(() => {
+        timers.delete(host);
+        host.setAttribute('data-ae-scrollbar', 'idle');
+      }, hold));
+    }
+    document.addEventListener('scroll', event => {
+      const target = event.target;
+      const host = target === document || target === root
+        ? root
+        : target instanceof Element ? target : null;
+      if (host) reveal(host);
+    }, { capture: true, passive: true });
+  }
+
   function setupDialogs() {
     document.querySelectorAll('button[data-ae-open]').forEach(trigger => {
       const dialog = document.getElementById(trigger.dataset.aeOpen);
@@ -431,6 +455,7 @@
     document.querySelectorAll('input.ae-switch[type="checkbox"]:not([role])').forEach(input => input.setAttribute('role', 'switch'));
     setupRangeProgress();
     setupRangePressFeedback();
+    setupScrollbarAutoHide();
     setupDialogs();
   }
   window.Aether = window.Aether || {};

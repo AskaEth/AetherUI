@@ -99,7 +99,8 @@
     left 0 bottom var(--ae-focus-corner),
     0 0, 0 0;
   background-repeat: no-repeat;
-  transition: background-size var(--ae-slow) var(--ae-state-ease);
+  transition: background-size var(--ae-slow) var(--ae-state-ease),
+              --ae-scrollbar-visibility var(--ae-scrollbar-fade) var(--ae-state-ease);
 }
 .ae-timed-text :where(.ae-timed-text-view, .ae-timed-text-line) {
   border-radius: var(--ae-radius-md);

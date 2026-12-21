@@ -131,6 +131,11 @@
   --ae-scrollbar-thumb-hover-opacity: 46%;
   --ae-scrollbar-thumb-active-opacity: 62%;
   --ae-scrollbar-thumb-inset: 2px;
+  --ae-scrollbar-track-inset: 0px;
+  --ae-scrollbar-panel-inset: 14px;
+  --ae-scrollbar-control-inset: 4px;
+  --ae-scrollbar-fade: 300ms;
+  --ae-scrollbar-hold: 1000ms;
 }
 
 :root[data-ae-theme="dark"] {
@@ -185,12 +190,15 @@ html[data-ae-radius="subtle"] {
   --ae-page-control-radius: var(--ae-radius-subtle-control);
   --ae-page-micro-radius: var(--ae-radius-subtle-micro);
   --ae-scrollbar-radius: var(--ae-radius-subtle-micro);
+  --ae-scrollbar-panel-inset: 4px;
 }
 html[data-ae-radius="none"] {
   --ae-page-panel-radius: var(--ae-radius-none);
   --ae-page-control-radius: var(--ae-radius-none);
   --ae-page-micro-radius: var(--ae-radius-none);
   --ae-scrollbar-radius: var(--ae-radius-none);
+  --ae-scrollbar-panel-inset: 0px;
+  --ae-scrollbar-control-inset: 0px;
 }
 
 :root[data-ae-density="compact"] {
@@ -458,6 +466,7 @@ html[data-ae-radius="none"] {
     --ae-slow: 0ms;
     --ae-press-scale: 1;
     --ae-press-duration: 0ms;
+    --ae-scrollbar-fade: 0ms;
   }
 }
 
@@ -548,5 +557,8 @@ html[data-ae-radius="none"] {
     --ae-scrollbar-thumb-inset: 0px;
     --ae-scrollbar-radius: 0px;
     --ae-scrollbar-size: 14px;
+    --ae-scrollbar-track-inset: 0px;
+    --ae-scrollbar-panel-inset: 0px;
+    --ae-scrollbar-control-inset: 0px;
   }
 }
