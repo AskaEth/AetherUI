@@ -17,7 +17,8 @@
 #   AETHER_UNITY_VERSION        ProjectVersion m_EditorVersion (default: 2022.3.62t20)
 #   AETHER_UNITY_REVISION       ProjectVersion revision (default: cb1d03ff0a43)
 #   AETHER_UNITY_METHOD         Editor ExecuteMethod (default: Aether.UI.Tests.AetherAllTestRunner.Run,
-#                               which runs both AetherCoreTestRunner and AetherComponentsTestRunner)
+#                               which runs all 8 suites: Core, Components, Overlays, Layout,
+#                               Loading, Data, Content and Path)
 
 set -euo pipefail
 
