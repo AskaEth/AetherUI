@@ -135,7 +135,7 @@ import '@askaeth/aether-ui/aether.js';
 | [studio/README.md](studio/README.md) | [Aether Studio 只读版](studio/index.html)说明：打开方式、四个视图、查看控制与只读边界 |
 | [showcase/](showcase/) | 离线展示中心、组件总览、色卡预览、产品示例与[中英文快速上手页](showcase/quickstart.html)；用于 GitHub Pages 展示和组合验证，不进入发行包 |
 
-单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web v0.1.4、JVM / Java Swing 包 v0.1.0、Go 标准库零依赖包 v0.1.0、Python 3 标准库零依赖包 v0.1.0、Aether Studio 只读版与 token-check 工具（Web / JVM / Go / Python 共 1814 项校验通过）；Apple、Android、Windows、Flutter 等其余平台仍在规划中。Web 首版明确用户确认待完成；Aether Studio 的编辑、导出与平台预览属于后续规划。
+单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web v0.1.4、JVM / Java Swing 包 v0.1.0、Go 标准库零依赖包 v0.1.0、Python 3 标准库零依赖包 v0.1.0、Aether Studio 只读版与 token-check 工具（Web / JVM / Go / Python 共 1814 项校验通过）；Apple、Android、Windows、Flutter、Unity、Unreal Engine 4/5 等其余平台仍在规划中。Web 首版明确用户确认待完成；Aether Studio 的编辑、导出与平台预览属于后续规划。
 
 ## 许可
 
