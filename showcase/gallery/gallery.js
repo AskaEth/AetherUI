@@ -261,6 +261,7 @@
   <button class="ae-btn" type="button" onclick="Aether.toast('设置已保存')">保存偏好</button>
 </aside>`, '侧边栏 Sidebar 侧栏 纵向 aside 导航栏 布局');
   sample('滚动条', 'Scrollbar', '布局', `<div class="scroll-demo" style="display:grid;gap:10px;width:100%;max-width:100%;min-width:0">
+  <small style="margin:0;color:var(--ae-muted)">滚动时 0.3s 渐显，停止 1s 后 0.3s 渐隐；大圆角容器内轨道两端自动内缩，避免 thumb 被圆角裁切（Firefox 以即时显隐回退）。</small>
   <div style="display:grid;gap:5px;min-width:0">
     <small style="margin:0">纵向滚动 · Vertical</small>
     <div class="ae-card ae-tint-mist scroll-frame" style="padding:0;overflow:hidden">
@@ -292,7 +293,7 @@
       </div>
     </div>
   </div>
-</div>`, '滚动 滚动条 scrollbar scroll 滚动容器 滚动区域 纵向 横向 vertical horizontal');
+</div>`, '滚动 滚动条 scrollbar scroll 滚动容器 滚动区域 纵向 横向 vertical horizontal 自动隐藏 渐显 渐隐 内缩 圆角 裁切 0.3s 1s Firefox');
   sample('抽屉', 'Drawer', '弹出', `<button class="ae-btn ae-btn-primary" type="button" data-ae-open="demo-drawer">打开抽屉</button>
 <dialog class="ae-dialog ae-drawer" id="demo-drawer" aria-labelledby="demo-drawer-title">
   <div class="ae-drawer-header">
