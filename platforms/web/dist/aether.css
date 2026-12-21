@@ -756,7 +756,22 @@ html[data-ae-radius="none"] {
   border-radius: var(--ae-radius-md);
   --ae-field-color: var(--ae-line);
   --ae-focus-corner: var(--ae-radius-md);
-  background-image: var(--ae-light), var(--ae-wash);
+  background-image:
+    radial-gradient(circle at 100% 0,
+      transparent calc(var(--ae-focus-corner) - 2px),
+      var(--ae-focus-ring) calc(var(--ae-focus-corner) - 2px),
+      var(--ae-focus-ring) var(--ae-focus-corner),
+      transparent var(--ae-focus-corner)),
+    var(--ae-focus-edge-h),
+    var(--ae-focus-edge-v),
+    var(--ae-light),
+    var(--ae-wash);
+  background-size: 0px 0px, 0px 2px, 2px 0px, auto, auto;
+  background-position:
+    left bottom,
+    left var(--ae-focus-corner) bottom 0,
+    left 0 bottom var(--ae-focus-corner),
+    0 0, 0 0;
   background-repeat: no-repeat;
   --ae-elevation: 2px 5px 12px -8px var(--ae-field-shadow, rgb(81 84 119 / 22%));
   box-shadow: var(--ae-elevation);
@@ -768,6 +783,7 @@ html[data-ae-radius="none"] {
 :is(.ae-input, .ae-textarea)[readonly] { background-color: var(--ae-bg); }
 :is(.ae-input, .ae-select, .ae-textarea):is(.ae-input, .ae-select, .ae-textarea) {
   transition: background-color var(--ae-fast) var(--ae-state-ease),
+              background-size var(--ae-slow) var(--ae-state-ease),
               color var(--ae-fast) var(--ae-state-ease),
               border-color var(--ae-fast) var(--ae-state-ease),
               box-shadow var(--ae-fast) var(--ae-state-ease),
@@ -778,7 +794,6 @@ html[data-ae-radius="none"] {
 }
 :is(.ae-input, .ae-select, .ae-textarea):is(:where(:hover:not(:disabled)), :focus) {
   --ae-field-color: var(--ae-primary);
-  box-shadow: var(--ae-elevation), 2px 4px 0 -2px var(--ae-field-color);
 }
 :is(.ae-input, .ae-select, .ae-textarea):is([aria-invalid="true"], :user-invalid) {
   --ae-field-color: var(--ae-danger);
@@ -790,7 +805,6 @@ html[data-ae-radius="none"] {
   --ae-fill: var(--ae-danger-soft);
   --ae-surface-role-paint: var(--ae-danger-soft);
   --ae-surface-paint: var(--ae-danger-soft);
-  --ae-elevation: 2px 4px 0 -2px var(--ae-danger);
 }
 
 .ae-switch, .ae-check, .ae-radio, .ae-progress {
@@ -873,24 +887,58 @@ html[data-ae-radius="none"] {
   margin-top: -6px;
   width: 14px;
   height: 18px;
-  background: var(--ae-light), var(--ae-action-fill, var(--ae-primary));
+  background-color: var(--ae-action-fill, var(--ae-primary));
+  background-image:
+    radial-gradient(circle at 100% 0,
+      transparent calc(var(--ae-part-radius, 5px) - 2px),
+      var(--ae-focus-on-primary) calc(var(--ae-part-radius, 5px) - 2px),
+      var(--ae-focus-on-primary) var(--ae-part-radius, 5px),
+      transparent var(--ae-part-radius, 5px)),
+    linear-gradient(to right, var(--ae-focus-on-primary), transparent),
+    linear-gradient(to top, var(--ae-focus-on-primary), transparent),
+    var(--ae-light);
+  background-size: 0px 0px, 0px 2px, 2px 0px, auto;
+  background-position:
+    left bottom,
+    left var(--ae-part-radius, 5px) bottom 0,
+    left 0 bottom var(--ae-part-radius, 5px),
+    0 0;
+  background-repeat: no-repeat;
   border: 0;
   border-radius: var(--ae-part-radius, 5px);
   box-shadow: none;
   transform-origin: center;
   transition: transform var(--ae-slow) var(--ae-release-ease),
-              background-color var(--ae-fast) var(--ae-state-ease);
+              background-color var(--ae-fast) var(--ae-state-ease),
+              background-size var(--ae-slow) var(--ae-state-ease);
 }
 .ae-range::-moz-range-thumb {
   width: 14px;
   height: 18px;
-  background: var(--ae-light), var(--ae-action-fill, var(--ae-primary));
+  background-color: var(--ae-action-fill, var(--ae-primary));
+  background-image:
+    radial-gradient(circle at 100% 0,
+      transparent calc(var(--ae-part-radius, 5px) - 2px),
+      var(--ae-focus-on-primary) calc(var(--ae-part-radius, 5px) - 2px),
+      var(--ae-focus-on-primary) var(--ae-part-radius, 5px),
+      transparent var(--ae-part-radius, 5px)),
+    linear-gradient(to right, var(--ae-focus-on-primary), transparent),
+    linear-gradient(to top, var(--ae-focus-on-primary), transparent),
+    var(--ae-light);
+  background-size: 0px 0px, 0px 2px, 2px 0px, auto;
+  background-position:
+    left bottom,
+    left var(--ae-part-radius, 5px) bottom 0,
+    left 0 bottom var(--ae-part-radius, 5px),
+    0 0;
+  background-repeat: no-repeat;
   border: 0;
   border-radius: var(--ae-part-radius, 5px);
   box-shadow: none;
   transform-origin: center;
   transition: transform var(--ae-slow) var(--ae-release-ease),
-              background-color var(--ae-fast) var(--ae-state-ease);
+              background-color var(--ae-fast) var(--ae-state-ease),
+              background-size var(--ae-slow) var(--ae-state-ease);
 }
 .ae-range:not(:disabled, [aria-disabled="true"]):active::-webkit-slider-thumb,
 .ae-range:not(:disabled, [aria-disabled="true"])[data-ae-pressed]::-webkit-slider-thumb { transform: scale(1.1); }
@@ -899,51 +947,19 @@ html[data-ae-radius="none"] {
 .ae-range:focus-visible { outline: none; box-shadow: none; }
 .ae-range:focus-visible::-webkit-slider-thumb {
   box-shadow: none;
-  background-image:
-    radial-gradient(circle at 100% 0,
-      transparent calc(var(--ae-part-radius, 5px) - 2px),
-      var(--ae-focus-on-primary) calc(var(--ae-part-radius, 5px) - 2px),
-      var(--ae-focus-on-primary) var(--ae-part-radius, 5px),
-      transparent var(--ae-part-radius, 5px)),
-    linear-gradient(to right, var(--ae-focus-on-primary), transparent),
-    linear-gradient(to top, var(--ae-focus-on-primary), transparent),
-    var(--ae-light);
   background-size:
     var(--ae-part-radius, 5px) var(--ae-part-radius, 5px),
     calc(50% - var(--ae-part-radius, 5px)) 2px,
     2px calc(50% - var(--ae-part-radius, 5px)),
     auto;
-  background-position:
-    left bottom,
-    left var(--ae-part-radius, 5px) bottom 0,
-    left 0 bottom var(--ae-part-radius, 5px),
-    0 0;
-  background-repeat: no-repeat;
-  background-color: var(--ae-action-fill, var(--ae-primary));
 }
 .ae-range:focus-visible::-moz-range-thumb {
   box-shadow: none;
-  background-image:
-    radial-gradient(circle at 100% 0,
-      transparent calc(var(--ae-part-radius, 5px) - 2px),
-      var(--ae-focus-on-primary) calc(var(--ae-part-radius, 5px) - 2px),
-      var(--ae-focus-on-primary) var(--ae-part-radius, 5px),
-      transparent var(--ae-part-radius, 5px)),
-    linear-gradient(to right, var(--ae-focus-on-primary), transparent),
-    linear-gradient(to top, var(--ae-focus-on-primary), transparent),
-    var(--ae-light);
   background-size:
     var(--ae-part-radius, 5px) var(--ae-part-radius, 5px),
     calc(50% - var(--ae-part-radius, 5px)) 2px,
     2px calc(50% - var(--ae-part-radius, 5px)),
     auto;
-  background-position:
-    left bottom,
-    left var(--ae-part-radius, 5px) bottom 0,
-    left 0 bottom var(--ae-part-radius, 5px),
-    0 0;
-  background-repeat: no-repeat;
-  background-color: var(--ae-action-fill, var(--ae-primary));
 }
 @media (prefers-reduced-motion: reduce) {
   .ae-range:not(:disabled, [aria-disabled="true"]):active::-webkit-slider-thumb { transform: scale(1) !important; }
@@ -1092,6 +1108,7 @@ html[data-ae-radius="none"] {
   transition: opacity var(--ae-slow) var(--ae-state-ease),
               transform var(--ae-slow) var(--ae-release-ease),
               background-color var(--ae-fast) var(--ae-state-ease),
+              background-size var(--ae-slow) var(--ae-state-ease),
               box-shadow var(--ae-fast) var(--ae-state-ease);
 }
 .ae-tab::before {
@@ -1099,20 +1116,30 @@ html[data-ae-radius="none"] {
   inset: 1px;
   border-radius: inherit;
   background-color: var(--ae-tab-surface, var(--ae-tab-hover, var(--ae-surface)));
+  background-image: linear-gradient(118deg, transparent 8%, var(--ae-primary) 9% 91%, transparent 92%);
+  background-repeat: no-repeat;
+  background-position: center bottom 1px;
+  background-size: 0 3px;
   opacity: 0;
   transform: translateY(3px) scale(.94);
 }
 .ae-tab::after {
-  left: 50%;
-  bottom: 2px;
-  z-index: 0;
-  width: 18px;
-  height: 3px;
-  border-radius: 999px;
-  background: linear-gradient(118deg, transparent 8%, var(--ae-primary) 9% 91%, transparent 92%);
+  z-index: 2;
+  inset: 0;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  border-left: 2px solid var(--ae-focus-ring);
+  border-bottom: 2px solid var(--ae-focus-ring);
+  border-bottom-left-radius: inherit;
+  -webkit-mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+                      linear-gradient(to right, #000 0 38%, transparent 50%);
+  mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+              linear-gradient(to right, #000 0 38%, transparent 50%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
   opacity: 0;
-  transform: translateX(-50%) scaleX(.35);
-  transform-origin: center;
+  transform: scale(.94);
+  transform-origin: left bottom;
 }
 .ae-tab:hover,
 .ae-tab:focus-visible { color: var(--ae-text); }
@@ -1130,31 +1157,9 @@ html[data-ae-radius="none"] {
 .ae-tab[aria-selected="true"]::before {
   opacity: 1;
   transform: none;
+  background-size: 18px 3px;
 }
-.ae-tab[aria-selected="true"]::after {
-  opacity: 1;
-  transform: translateX(-50%) scaleX(1);
-}
-.ae-tab:focus-visible::after,
-.ae-tab[aria-selected="true"]:focus-visible::after {
-  inset: 0;
-  left: 0;
-  bottom: 0;
-  z-index: 2;
-  width: auto;
-  height: auto;
-  border-radius: 0 0 0 inherit;
-  background: none;
-  border: 0 solid transparent;
-  border-left: 2px solid var(--ae-focus-ring);
-  border-bottom: 2px solid var(--ae-focus-ring);
-  border-bottom-left-radius: inherit;
-  -webkit-mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
-                      linear-gradient(to right, #000 0 38%, transparent 50%);
-  mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
-              linear-gradient(to right, #000 0 38%, transparent 50%);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
+.ae-tab:focus-visible::after {
   opacity: 1;
   transform: none;
 }
@@ -1454,20 +1459,8 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 @keyframes ae-toast-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* 焦点最后绘制，覆盖 hover/active；交互控件统一使用左下角半边长 L 形高光，容器不绘制焦点框。 */
-:is(.ae-btn, .ae-check, .ae-switch, .ae-radio, :where(.ae-dropdown) > summary, .ae-chart-data-toggle):focus-visible,
-:is(:where(.ae-menu) > button, .ae-list-item, .ae-chart-plot):focus-visible,
-a.ae-card:focus-visible {
-  outline: none;
-  outline-offset: 0;
-  transition: background-color var(--ae-fast) var(--ae-state-ease),
-              color var(--ae-fast) var(--ae-state-ease),
-              border-color var(--ae-fast) var(--ae-state-ease),
-              box-shadow var(--ae-fast) var(--ae-state-ease),
-              transform var(--ae-slow) var(--ae-release-ease),
-              scale var(--ae-slow) var(--ae-release-ease);
-}
-:is(.ae-btn, .ae-check, .ae-switch, .ae-radio, :where(.ae-dropdown) > summary, .ae-chart-data-toggle):focus-visible::before,
-:is(:where(.ae-menu) > button, .ae-list-item, .ae-chart-plot, a.ae-card):focus-visible::after {
+:is(.ae-btn, .ae-check, .ae-switch, .ae-radio, :where(.ae-dropdown) > summary, .ae-chart-data-toggle)::before,
+:is(:where(.ae-menu) > button, .ae-list-item, .ae-chart-plot, a.ae-card)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1484,38 +1477,44 @@ a.ae-card:focus-visible {
               linear-gradient(to right, #000 0 38%, transparent 50%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
+  opacity: 0;
+  transform: scale(.94);
+  transform-origin: left bottom;
+  transition: opacity var(--ae-slow) var(--ae-state-ease),
+              transform var(--ae-slow) var(--ae-release-ease);
+}
+:is(.ae-btn, .ae-check, .ae-switch, .ae-radio, :where(.ae-dropdown) > summary, .ae-chart-data-toggle):focus-visible,
+:is(:where(.ae-menu) > button, .ae-list-item, .ae-chart-plot):focus-visible,
+a.ae-card:focus-visible {
+  outline: none;
+  outline-offset: 0;
+  transition: background-color var(--ae-fast) var(--ae-state-ease),
+              color var(--ae-fast) var(--ae-state-ease),
+              border-color var(--ae-fast) var(--ae-state-ease),
+              box-shadow var(--ae-fast) var(--ae-state-ease),
+              transform var(--ae-slow) var(--ae-release-ease),
+              scale var(--ae-slow) var(--ae-release-ease);
+}
+:is(.ae-btn, .ae-check, .ae-switch, .ae-radio, :where(.ae-dropdown) > summary, .ae-chart-data-toggle):focus-visible::before,
+:is(:where(.ae-menu) > button, .ae-list-item, .ae-chart-plot, a.ae-card):focus-visible::after {
+  opacity: 1;
+  transform: none;
 }
 :is(.ae-input, .ae-select, .ae-textarea):focus-visible {
   outline: none;
   outline-offset: 0;
   box-shadow: var(--ae-elevation);
-  background-image:
-    radial-gradient(circle at 100% 0,
-      transparent calc(var(--ae-focus-corner) - 2px),
-      var(--ae-focus-ring) calc(var(--ae-focus-corner) - 2px),
-      var(--ae-focus-ring) var(--ae-focus-corner),
-      transparent var(--ae-focus-corner)),
-    var(--ae-focus-edge-h),
-    var(--ae-focus-edge-v),
-    var(--ae-light),
-    var(--ae-wash);
   background-size:
     var(--ae-focus-corner) var(--ae-focus-corner),
     calc(50% - var(--ae-focus-corner)) 2px,
     2px calc(50% - var(--ae-focus-corner)),
     auto, auto;
-  background-position:
-    left bottom,
-    left var(--ae-focus-corner) bottom 0,
-    left 0 bottom var(--ae-focus-corner),
-    0 0, 0 0;
-  background-repeat: no-repeat;
 }
 /* 非交互容器获得焦点时不绘制焦点框；链接卡片保留 L 形高光。 */
 :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-table, .ae-dialog, .ae-menu, .ae-tabs [role="tablist"], .ae-tabs [role="tabpanel"]):not(a, button, summary):focus-visible {
   outline: none;
 }
-a.ae-card:focus-visible { position: relative; }
+a.ae-card { position: relative; }
 
 .ae-chart, .ae-code-card {
   min-width: 0;
@@ -1528,7 +1527,16 @@ a.ae-card:focus-visible { position: relative; }
   :is(.ae-chart, .ae-code-card).ae-card { --ae-fill: var(--ae-fill-frosted); }
 }
 .ae-data-title { display: block; min-width: 0; overflow-wrap: anywhere; font-size: 1rem; font-weight: 650; }
-.ae-data-scroll { max-width: 100%; max-height: 24rem; overflow: auto; }
+.ae-data-scroll {
+  max-width: 100%;
+  max-height: 24rem;
+  overflow: auto;
+  background-image: var(--ae-focus-edge-h), var(--ae-focus-edge-v);
+  background-size: 0px 2px, 2px 0px;
+  background-position: left bottom, left bottom;
+  background-repeat: no-repeat;
+  transition: background-size var(--ae-slow) var(--ae-state-ease);
+}
 .ae-chart .ae-data-scroll {
   box-sizing: border-box;
   padding: 16px;
@@ -1585,10 +1593,7 @@ a.ae-card:focus-visible { position: relative; }
 .ae-data-scroll:focus-visible {
   outline: none;
   outline-offset: 0;
-  background-image: var(--ae-focus-edge-h), var(--ae-focus-edge-v);
   background-size: 50% 2px, 2px 50%;
-  background-position: left bottom, left bottom;
-  background-repeat: no-repeat;
 }
 .ae-chart-legend, .ae-code-header, .ae-chart-value {
   display: flex;
@@ -2772,6 +2777,10 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
   }
   :is(.ae-tab, .ae-tabs [role="tabpanel"], .ae-dropdown > .ae-menu, .ae-toast)::before,
   :is(.ae-tab, .ae-tabs [role="tabpanel"], .ae-dropdown > .ae-menu, .ae-toast)::after {
+    transition-duration: 0ms;
+  }
+  :is(.ae-btn, .ae-check, .ae-switch, .ae-radio, :where(.ae-dropdown) > summary, .ae-chart-data-toggle)::before,
+  :is(:where(.ae-menu) > button, .ae-list-item, .ae-chart-plot, a.ae-card)::after {
     transition-duration: 0ms;
   }
 }

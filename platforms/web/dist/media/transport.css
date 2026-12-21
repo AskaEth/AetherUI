@@ -108,12 +108,7 @@
   background: transparent;
 }
 .ae-transport-open:is(:disabled, [aria-disabled="true"]) { cursor: default; }
-.ae-transport-open:focus-visible {
-  outline: none;
-  outline-offset: 0;
-  border-radius: var(--ae-radius-md);
-}
-.ae-transport-open:focus-visible::after {
+.ae-transport-open::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -130,6 +125,20 @@
               linear-gradient(to right, #000 0 38%, transparent 50%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
+  opacity: 0;
+  transform: scale(.94);
+  transform-origin: left bottom;
+  transition: opacity var(--ae-slow) var(--ae-state-ease),
+              transform var(--ae-slow) var(--ae-release-ease);
+}
+.ae-transport-open:focus-visible {
+  outline: none;
+  outline-offset: 0;
+  border-radius: var(--ae-radius-md);
+}
+.ae-transport-open:focus-visible::after {
+  opacity: 1;
+  transform: none;
 }
 .ae-transport-info.ae-transport-open:is(:hover:not(:disabled, [aria-disabled="true"]), :focus-visible) .ae-transport-title {
   text-decoration: underline;
@@ -320,6 +329,9 @@
   }
   .ae-transport-dock .ae-transport-cover { width: 44px; }
   .ae-transport-dock .ae-transport-sound { justify-self: stretch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ae-transport-open::after { transition-duration: 0ms; }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
   .ae-transport-open:focus-visible,
