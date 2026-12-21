@@ -806,6 +806,58 @@ namespace Aether.UI.Tests
             EqualBool(h, "region.autoSchedule.default", auto.AutoSchedule, true);
             auto.AutoSchedule = false;
             EqualBool(h, "region.autoSchedule.off", auto.AutoSchedule, false);
+
+            // Scheduler path: real elapsed time from the scheduler clock, not frame deltaTime.
+            AetherToastRegion scheduledRegion = new AetherToastRegion(light);
+            AetherToast scheduledToast = scheduledRegion.Show("调度", AetherToastTone.Info, 4000);
+            scheduledRegion.ResetSchedulerClock(100f);
+            Close(h, "region.scheduler.deltaFirst", scheduledRegion.AdvanceSchedulerClock(100.1f), 0.1, 0.001);
+            Close(h, "region.scheduler.lastTime", scheduledRegion.LastSchedulerTime, 100.1, 0.001);
+            Close(h, "region.scheduler.timerFirst", scheduledToast.TimerProgress, 0.025, 0.001);
+            Close(h, "region.scheduler.deltaTwoSeconds", scheduledRegion.AdvanceSchedulerClock(102.1f), 2.0, 0.001);
+            Close(h, "region.scheduler.timerTwoSeconds", scheduledToast.TimerProgress, 0.525, 0.001);
+            EqualBool(h, "region.scheduler.stillActive", scheduledToast.IsActive, true);
+            Close(h, "region.scheduler.deltaBackwards", scheduledRegion.AdvanceSchedulerClock(101f), 0.0);
+            Close(h, "region.scheduler.deltaEqual", scheduledRegion.AdvanceSchedulerClock(102.1f), 0.0);
+            Close(h, "region.scheduler.timerAfterIgnored", scheduledToast.TimerProgress, 0.525, 0.001);
+            Close(h, "region.scheduler.deltaFinish", scheduledRegion.AdvanceSchedulerClock(104.1f), 2.0, 0.001);
+            EqualBool(h, "region.scheduler.autoDismissed", scheduledToast.IsActive, false);
+            EqualInt(h, "region.scheduler.visibleZero", scheduledRegion.VisibleCount, 0);
+
+            AetherToastRegion ticksRegion = new AetherToastRegion(light);
+            AetherToast ticksToast = ticksRegion.Show("四十次", AetherToastTone.Info, 4000);
+            ticksRegion.ResetSchedulerClock(0f);
+            for (int i = 1; i <= 39; i++)
+            {
+                ticksRegion.AdvanceSchedulerClock(i * 0.1f);
+            }
+            EqualBool(h, "region.scheduler.39TicksActive", ticksToast.IsActive, true);
+            Check(h, "region.scheduler.39TicksProgress",
+                ticksToast.TimerProgress > 0.95f && ticksToast.TimerProgress < 1f,
+                "progress=" + ticksToast.TimerProgress);
+            ticksRegion.AdvanceSchedulerClock(4.05f);
+            EqualBool(h, "region.scheduler.expiredNearFourSeconds", ticksToast.IsActive, false);
+            EqualInt(h, "region.scheduler.visibleAfterTicks", ticksRegion.VisibleCount, 0);
+
+            AetherToastRegion initRegion = new AetherToastRegion(light);
+            AetherToast initToast = initRegion.Show("初始", AetherToastTone.Info, 4000);
+            Close(h, "region.scheduler.firstCallDelta", initRegion.AdvanceSchedulerClock(50f), 0.0);
+            Close(h, "region.scheduler.firstCallTimer", initToast.TimerProgress, 0.0);
+            Close(h, "region.scheduler.secondCallDelta", initRegion.AdvanceSchedulerClock(50.1f), 0.1, 0.001);
+            Close(h, "region.scheduler.secondCallTimer", initToast.TimerProgress, 0.025, 0.001);
+
+            AetherToastRegion schedQueue = new AetherToastRegion(light);
+            AetherToast sq1 = schedQueue.Show("一", AetherToastTone.Info, 4000);
+            AetherToast sq2 = schedQueue.Show("二", AetherToastTone.Info, 4000);
+            AetherToast sq3 = schedQueue.Show("三", AetherToastTone.Info, 4000);
+            AetherToast sq4 = schedQueue.Show("四", AetherToastTone.Info, 4000);
+            schedQueue.ResetSchedulerClock(0f);
+            schedQueue.AdvanceSchedulerClock(4.05f);
+            EqualInt(h, "region.scheduler.queueVisible", schedQueue.VisibleCount, 1);
+            EqualInt(h, "region.scheduler.queueQueued", schedQueue.QueuedCount, 0);
+            EqualBool(h, "region.scheduler.queuePromotedT4", schedQueue.VisibleToasts[0] == sq4);
+            EqualBool(h, "region.scheduler.queuePromotedActive", sq4.IsActive, true);
+            EqualBool(h, "region.scheduler.queueExpired", !sq1.IsActive && !sq2.IsActive && !sq3.IsActive);
         }
 
         private static void TestMenu(AetherTestHarness h)

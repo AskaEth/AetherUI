@@ -481,7 +481,10 @@ namespace Aether.UI
     /// Floating toast queue region: shows up to three toasts at a time and queues the rest
     /// FIFO, promoting the next toast when one expires or is dismissed manually. Timing is
     /// host-driven via Tick(deltaSeconds) or optionally by a UI Toolkit scheduler when Attached
-    /// (AutoSchedule). The region itself is a transparent floating host: toasts keep their own
+    /// (AutoSchedule). The scheduler uses real elapsed time (Time.realtimeSinceStartup deltas,
+    /// or a manually driven clock via AdvanceSchedulerClock) instead of frame deltaTime, so
+    /// 100 ms callbacks still expire a 4 s toast in about 4 s and Editor non-play mode advances
+    /// normally. The region itself is a transparent floating host: toasts keep their own
     /// surfaces and ContainerMode never affects the region or its toasts. Reduced motion
     /// zeroes toast transitions while preserving visibility and auto-dismiss behavior.
     /// </summary>
@@ -494,6 +497,8 @@ namespace Aether.UI
         private IVisualElementScheduledItem _tickItem;
         private bool _autoSchedule = true;
         private bool _suppressPromote;
+        private float _lastSchedulerTime;
+        private bool _schedulerClockInitialized;
 
         public AetherToastRegion(AetherTheme theme = null)
             : base(theme)
@@ -562,6 +567,11 @@ namespace Aether.UI
                     StopScheduler();
                 }
             }
+        }
+
+        public float LastSchedulerTime
+        {
+            get { return _lastSchedulerTime; }
         }
 
         public string AccessibleRole { get; private set; }
@@ -728,13 +738,58 @@ namespace Aether.UI
             }
         }
 
+        /// <summary>
+        /// Initializes or re-bases the scheduler clock used to compute real elapsed deltas.
+        /// Exposed so hosts/tests can drive the scheduler deterministically.
+        /// </summary>
+        public void ResetSchedulerClock(float nowSeconds)
+        {
+            _lastSchedulerTime = nowSeconds;
+            _schedulerClockInitialized = true;
+        }
+
+        /// <summary>
+        /// Advances the scheduler clock to nowSeconds and feeds the elapsed real time into
+        /// Tick(deltaSeconds), returning the consumed delta (0 when not yet initialized, or
+        /// when the timestamp is equal/earlier). The UI Toolkit scheduler calls this with
+        /// Time.realtimeSinceStartup on each 100 ms callback.
+        /// </summary>
+        public float AdvanceSchedulerClock(float nowSeconds)
+        {
+            if (!_schedulerClockInitialized)
+            {
+                _lastSchedulerTime = nowSeconds;
+                _schedulerClockInitialized = true;
+                return 0f;
+            }
+            float delta = nowSeconds - _lastSchedulerTime;
+            if (delta <= 0f)
+            {
+                return 0f;
+            }
+            _lastSchedulerTime = nowSeconds;
+            Tick(delta);
+            return delta;
+        }
+
         private void StartScheduler()
         {
             if (!_autoSchedule || panel == null || _tickItem != null)
             {
                 return;
             }
-            _tickItem = schedule.Execute(() => Tick(Time.deltaTime)).Every(100);
+            _lastSchedulerTime = Time.realtimeSinceStartup;
+            _schedulerClockInitialized = true;
+            _tickItem = schedule.Execute(OnSchedulerTick).Every(100);
+        }
+
+        private void OnSchedulerTick()
+        {
+            if (!_autoSchedule || _tickItem == null)
+            {
+                return;
+            }
+            AdvanceSchedulerClock(Time.realtimeSinceStartup);
         }
 
         private void StopScheduler()
