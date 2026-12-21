@@ -99,8 +99,8 @@
         <ol id="log" class="event-log" role="log" aria-live="polite" aria-relevant="additions"></ol>
       </aside>
     </section>
-    <p class="note">离线 <code>file://</code> 下浏览器会拦截跨文件字幕轨道，示例以内嵌 WebVTT 数据地址提供字幕，HTTP(S) 下直接读取 <code>media/aether-demo.vtt</code>；视频与海报始终来自本地 <code>media/</code>。</p>
-    <p class="note">调用核心：<code>Aether.media.mountVideoPlayer(host, { src, poster, title, tracks, autoHide, surface, onPlay, onPause, … })</code>，返回带 <code>play / pause / toggle / seek / seekBy / setVolume / setMuted / toggleMute / setPlaybackRate / requestFullscreen / exitFullscreen / toggleFullscreen / requestPictureInPicture / setSource / getSnapshot / subscribe / destroy</code> 的控制器。播放器只依赖 <code>aether.css + aether.js + video.css + video.js</code>，可离线打开。返回<a class="link ae-radius-control" href="index.html"> 示例索引</a>查看其他组合。</p>
+    <p class="note">演示视频同时提供 <code>media/aether-demo.webm</code>（VP9 + Opus）与 <code>media/aether-demo.mp4</code>（H.264 Baseline + AAC-LC，faststart），通过 <code>sources</code> 数组标注 <code>type</code> 由浏览器选择支持的格式；浏览器依次尝试，只有所有来源都失败后才显示错误层。离线 <code>file://</code> 下浏览器会拦截跨文件字幕轨道，示例以内嵌 WebVTT 数据地址提供字幕，HTTP(S) 下直接读取 <code>media/aether-demo.vtt</code>；视频、海报与字幕始终来自页面相对目录的本地 <code>media/</code>，在 <code>file://</code>、本地 HTTP 与子路径部署下路径一致。</p>
+    <p class="note">调用核心：<code>Aether.media.mountVideoPlayer(host, { sources: [{ src, type }, …], poster, title, tracks, autoHide, surface, onPlay, onPause, … })</code>，返回带 <code>play / pause / toggle / seek / seekBy / setVolume / setMuted / toggleMute / setPlaybackRate / requestFullscreen / exitFullscreen / toggleFullscreen / requestPictureInPicture / setSource / getSnapshot / subscribe / destroy</code> 的控制器。播放器只依赖 <code>aether.css + aether.js + video.css + video.js</code>，可离线打开。返回<a class="link ae-radius-control" href="index.html"> 示例索引</a>查看其他组合。</p>
   </main>
   <script>
   document.addEventListener('DOMContentLoaded', () => {
@@ -125,6 +125,12 @@
     const demoTrack = () => location.protocol === 'file:'
       ? 'data:text/vtt;charset=utf-8,' + encodeURIComponent(vttText)
       : 'media/aether-demo.vtt';
+    const demoMediaBase = new URL('media/', document.baseURI).href;
+    const demoSources = () => [
+      { src: demoMediaBase + 'aether-demo.webm', type: 'video/webm' },
+      { src: demoMediaBase + 'aether-demo.mp4', type: 'video/mp4' }
+    ];
+    const demoPoster = new URL('media/aether-demo-poster.svg', document.baseURI).href;
     let player = null;
     let lastSecond = -1;
     let lastCaptions = null;
@@ -174,8 +180,8 @@
 
     function baseOptions() {
       return {
-        src: 'media/aether-demo.mp4',
-        poster: 'media/aether-demo-poster.svg',
+        sources: demoSources(),
+        poster: demoPoster,
         title: 'Aether 柔彩演示片',
         tracks: [{ src: demoTrack(), kind: 'subtitles', srclang: 'zh', label: '中文', default: true }],
         initialVolume: 0.8,
@@ -243,15 +249,22 @@
     $('break-source').addEventListener('click', () => {
       if (!player) return;
       errorLogged = false;
-      player.setSource({ src: 'media/missing-video.mp4', title: '失效地址示例', tracks: [] });
+      player.setSource({
+        sources: [
+          { src: 'media/missing-video.webm', type: 'video/webm' },
+          { src: 'media/missing-video.mp4', type: 'video/mp4' }
+        ],
+        title: '失效地址示例',
+        tracks: []
+      });
       log('setSource', '已切换到失效地址');
     });
     $('restore-source').addEventListener('click', () => {
       if (!player) return;
       errorLogged = false;
       player.setSource({
-        src: 'media/aether-demo.mp4',
-        poster: 'media/aether-demo-poster.svg',
+        sources: demoSources(),
+        poster: demoPoster,
         title: 'Aether 柔彩演示片',
         tracks: [{ src: demoTrack(), kind: 'subtitles', srclang: 'zh', label: '中文', default: true }]
       });
