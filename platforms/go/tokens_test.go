@@ -1964,4 +1964,11 @@ func TestFocusRingTokenAlignment(t *testing.T) {
 	if NewTextField(base, "EMAIL").theme().HighContrast {
 		t.Fatalf("component theme lookup must keep HighContrast default false")
 	}
+	for _, palette := range []PaletteName{PaletteDefault, PaletteIce, PaletteBlush, PaletteTwilight, PaletteMidnight} {
+		for _, mode := range []ThemeMode{ThemeLight, ThemeDark} {
+			if PaletteColor(palette, mode, ColorPrimary) == PaletteColor(palette, mode, ColorAccent) {
+				t.Fatalf("focus ring primary colour must differ from accent for %s/%s", mode.Key(), palette.Key())
+			}
+		}
+	}
 }

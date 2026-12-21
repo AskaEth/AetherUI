@@ -320,7 +320,7 @@ func (b *AetherButton) paintContent(g *image.NRGBA) {
 		return
 	}
 	focusVisible := b.focusRingVisible()
-	accent := palette.Color(ColorAccent)
+	primary := palette.Color(ColorPrimary)
 
 	directional := ShadowDirectional(mode)
 	if b.Pressed {
@@ -372,7 +372,7 @@ func (b *AetherButton) paintContent(g *image.NRGBA) {
 	}
 	DrawTextCentered(g, b.Text, RoleControl.Size(), textColor, shape, RoleControl.Weight() >= 600)
 	if focusVisible {
-		PaintFocusRing(g, shape, radius, accent, theme)
+		PaintFocusRing(g, shape, radius, primary, theme)
 	}
 }
 
@@ -597,7 +597,7 @@ func (s *AetherSwitch) paintContent(g *image.NRGBA) {
 	paintHighlightMasked(g, knob, knobMask, theme)
 
 	if s.ShowFocusRing {
-		PaintFocusRing(g, track, radius, palette.Color(ColorAccent), theme)
+		PaintFocusRing(g, track, radius, palette.Color(ColorPrimary), theme)
 	}
 }
 

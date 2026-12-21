@@ -90,11 +90,11 @@ func paintFieldSurface(g *image.NRGBA, rect Rect, c *Component, hovered, pressed
 	radius := float64(c.EffectiveRadius(ShapeControl))
 	shape := rect.Inset(ControlChrome)
 	if shape.W <= 0 || shape.H <= 0 {
-		return shape, style, palette, theme, palette.Color(ColorAccent)
+		return shape, style, palette, theme, palette.Color(ColorPrimary)
 	}
-	accent := palette.Color(ColorAccent)
+	focusColor := palette.Color(ColorPrimary)
 	if invalid {
-		accent = palette.Color(ColorDanger)
+		focusColor = palette.Color(ColorDanger)
 	}
 
 	directional := ShadowDirectional(mode)
@@ -126,7 +126,7 @@ func paintFieldSurface(g *image.NRGBA, rect Rect, c *Component, hovered, pressed
 		mask := RoundedMask(shape.W, shape.H, radius)
 		drawMaskedUniform(g, shape, WithAlpha(palette.Color(ColorMist), overlay), mask)
 	}
-	return shape, style, palette, theme, accent
+	return shape, style, palette, theme, focusColor
 }
 
 // AetherTextField is a single-line input surface with placeholder, value, hover, focus,
@@ -170,7 +170,7 @@ func (f *AetherTextField) Draw(dst *image.NRGBA) {
 
 func (f *AetherTextField) paintContent(g *image.NRGBA) {
 	local := Rect{0, 0, f.Rect.W, f.Rect.H}
-	shape, _, palette, _, accent := paintFieldSurface(g, local, &f.Component,
+	shape, _, palette, _, focusColor := paintFieldSurface(g, local, &f.Component,
 		f.Hovered, f.Pressed, f.ShowFocusRing, f.Invalid)
 	if shape.W <= 0 || shape.H <= 0 {
 		return
@@ -188,7 +188,7 @@ func (f *AetherTextField) paintContent(g *image.NRGBA) {
 			RoleControl.Size(), textColor, textRect.X, textRect, true)
 	}
 	if f.ShowFocusRing {
-		PaintFocusRing(g, shape, float64(f.EffectiveRadius(ShapeControl)), accent, f.theme())
+		PaintFocusRing(g, shape, float64(f.EffectiveRadius(ShapeControl)), focusColor, f.theme())
 	}
 }
 
@@ -248,7 +248,7 @@ func (a *AetherTextArea) Draw(dst *image.NRGBA) {
 
 func (a *AetherTextArea) paintContent(g *image.NRGBA) {
 	local := Rect{0, 0, a.Rect.W, a.Rect.H}
-	shape, _, palette, _, accent := paintFieldSurface(g, local, &a.Component,
+	shape, _, palette, _, focusColor := paintFieldSurface(g, local, &a.Component,
 		a.Hovered, a.Pressed, a.ShowFocusRing, a.Invalid)
 	if shape.W <= 0 || shape.H <= 0 {
 		return
@@ -279,7 +279,7 @@ func (a *AetherTextArea) paintContent(g *image.NRGBA) {
 		}
 	}
 	if a.ShowFocusRing {
-		PaintFocusRing(g, shape, float64(a.EffectiveRadius(ShapeControl)), accent, a.theme())
+		PaintFocusRing(g, shape, float64(a.EffectiveRadius(ShapeControl)), focusColor, a.theme())
 	}
 }
 
@@ -549,7 +549,7 @@ func (s *AetherSelect) Draw(dst *image.NRGBA) {
 
 func (s *AetherSelect) paintContent(g *image.NRGBA) {
 	local := Rect{0, 0, s.Rect.W, s.Rect.H}
-	shape, _, palette, _, accent := paintFieldSurface(g, local, &s.Component,
+	shape, _, palette, _, focusColor := paintFieldSurface(g, local, &s.Component,
 		s.Hovered, s.Pressed, s.ShowFocusRing, false)
 	if shape.W <= 0 || shape.H <= 0 {
 		return
@@ -589,7 +589,7 @@ func (s *AetherSelect) paintContent(g *image.NRGBA) {
 	paintCapsuleLine(g, x2, y2, x3, y3, selectChevronStroke, chevronColor, 1.0)
 
 	if s.ShowFocusRing {
-		PaintFocusRing(g, shape, float64(s.EffectiveRadius(ShapeControl)), accent, s.theme())
+		PaintFocusRing(g, shape, float64(s.EffectiveRadius(ShapeControl)), focusColor, s.theme())
 	}
 }
 

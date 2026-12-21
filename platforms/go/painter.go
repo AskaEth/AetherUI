@@ -220,7 +220,7 @@ func PaintFocusShadow(dst *image.NRGBA, rect Rect, radius float64, accent color.
 	drawMaskedUniform(dst, r, WithAlpha(accent, 0.55), RoundedMask(r.W, r.H, radius))
 }
 
-// Aether focus highlight metrics. The focus indicator is a 2 px accent L along the lower
+// Aether focus highlight metrics. The focus indicator is a 2 px primary L along the lower
 // half of the bottom-left edge (half of each edge, meeting at the rounded corner and fading
 // toward the edge midpoints), with no four-sided ring, outline or glow. High contrast keeps
 // a clear solid outline (3 px offset 3 px, matching the Web high-contrast focus outline).
@@ -290,12 +290,12 @@ func focusHighlightFade(px, py, w, h, r float64) (float64, bool) {
 	return clamp01(1 - s/length), true
 }
 
-// PaintFocusRing draws the Aether focus indicator: a crisp 2 px accent L highlight along
+// PaintFocusRing draws the Aether focus indicator: a crisp 2 px primary-colour L highlight along
 // the lower half of the bottom-left edges, meeting at the rounded corner and fading toward
 // the edge midpoints. It follows the component radius, has no dashes, no full ring and no
 // glow. ReducedTransparency renders the L solid at full opacity; HighContrast renders a
 // clear 3 px solid outline; ReducedMotion keeps the same static highlight.
-func PaintFocusRing(dst *image.NRGBA, rect Rect, radius float64, accent color.NRGBA, theme *Theme) {
+func PaintFocusRing(dst *image.NRGBA, rect Rect, radius float64, focusColor color.NRGBA, theme *Theme) {
 	if dst == nil || rect.W <= 0 || rect.H <= 0 {
 		return
 	}
@@ -304,7 +304,7 @@ func PaintFocusRing(dst *image.NRGBA, rect Rect, radius float64, accent color.NR
 	}
 	highContrast := theme.HighContrast
 	reducedTransparency := theme.ReducedTransparency
-	ringColor := accent
+	ringColor := focusColor
 	ringAlpha := focusHighlightAlpha
 	extent := focusHighlightWidth
 	if highContrast {
