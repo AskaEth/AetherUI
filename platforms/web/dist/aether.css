@@ -777,6 +777,9 @@ html[data-ae-radius="none"] {
 }
 :is(.ae-input, .ae-select, .ae-textarea):is([aria-invalid="true"], :user-invalid) {
   --ae-field-color: var(--ae-danger);
+  --ae-focus-ring: var(--ae-danger);
+  --ae-focus-edge-h: linear-gradient(to right, var(--ae-focus-ring), transparent);
+  --ae-focus-edge-v: linear-gradient(to top, var(--ae-focus-ring), transparent);
   --ae-tint: var(--ae-danger-soft);
   --ae-pair: var(--ae-danger-soft);
   --ae-fill: var(--ae-danger-soft);
