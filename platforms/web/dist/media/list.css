@@ -74,13 +74,19 @@
   min-height: 44px;
   margin: 0;
   color: var(--ae-text);
-  background: transparent;
+  background-color: transparent;
+  background-image: var(--ae-light);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 0 0;
   border: 0;
   border-radius: var(--ae-radius-md);
   font: inherit;
   text-align: start;
   cursor: pointer;
-  transition: background-color var(--ae-fast), color var(--ae-fast);
+  transition: background-color var(--ae-fast) var(--ae-state-ease),
+              background-size var(--ae-fast) var(--ae-state-ease),
+              color var(--ae-fast) var(--ae-state-ease);
 }
 .ae-media-list-open {
   gap: 12px;
@@ -93,6 +99,7 @@
   justify-content: center;
   padding: 0;
   color: var(--ae-muted);
+  background-image: none;
 }
 .ae-media-list-copy { display: grid; gap: 2px; min-width: 0; flex: 1; }
 .ae-media-list-copy > *, .ae-media-list-back span {
@@ -127,15 +134,27 @@
 .ae-media-list-art svg { position: relative; width: 48%; height: 48%; }
 .ae-media-list-art img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
 .ae-media-list-queue .ae-media-list-art { width: 36px; }
-.ae-media-list-action { color: var(--ae-muted); padding: 4px; }
-.ae-media-list-action svg:last-child { display: none; stroke-width: 4; }
-.ae-media-list-open.is-playing .ae-media-list-action svg:first-child { display: none; }
-.ae-media-list-open.is-playing .ae-media-list-action svg:last-child { display: block; }
+.ae-media-list-action {
+  color: var(--ae-muted);
+  display: inline-grid;
+  place-items: center;
+  padding: 4px;
+  transition: color var(--ae-fast) var(--ae-state-ease);
+}
+.ae-media-list-action svg {
+  grid-area: 1 / 1;
+  transition: fill var(--ae-fast) var(--ae-state-ease),
+              opacity var(--ae-fast) var(--ae-state-ease),
+              transform var(--ae-fast) var(--ae-release-ease);
+}
+.ae-media-list-action svg:last-child { stroke-width: 4; opacity: 0; transform: scale(.7); }
+.ae-media-list-open.is-playing .ae-media-list-action svg:first-child { opacity: 0; transform: scale(.7); }
+.ae-media-list-open.is-playing .ae-media-list-action svg:last-child { opacity: 1; transform: none; }
 .ae-media-list-open:hover, .ae-media-list-open:active { background-color: var(--ae-fill-glass); }
 .ae-media-list-remove:is(:hover, :active) { background-color: var(--ae-danger-soft); color: var(--ae-danger); }
 .ae-media-list-open[aria-current] {
-  background: var(--ae-light), var(--ae-mist);
   background-color: color-mix(in srgb, var(--ae-mist) var(--ae-status-opacity), transparent);
+  background-size: 100% 100%;
 }
 .ae-media-list-open[aria-current] strong { font-weight: 750; }
 .ae-media-list-open[aria-current] .ae-media-list-action svg { fill: currentColor; }
@@ -188,7 +207,6 @@
 }
 .ae-media-list-grid .ae-media-list-art { width: 100%; }
 .ae-media-list-current {
-  display: none;
   position: absolute;
   top: 12px;
   left: 12px;
@@ -197,9 +215,24 @@
   font-weight: 650;
   background: var(--ae-surface);
   border-radius: var(--ae-radius-sm);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(.9);
+  transform-origin: left top;
+  pointer-events: none;
+  transition: opacity var(--ae-fast) var(--ae-state-ease),
+              transform var(--ae-fast) var(--ae-release-ease),
+              visibility 0s linear calc(var(--ae-fast) + 1ms);
 }
-.ae-media-list-open[aria-current] .ae-media-list-current { display: block; }
+.ae-media-list-open[aria-current] .ae-media-list-current {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
 @media (prefers-reduced-motion: reduce) {
+  .ae-media-list-open, .ae-media-list-remove, .ae-media-list-current,
+  .ae-media-list-action, .ae-media-list-action svg,
   .ae-media-list-open::after, .ae-media-list-remove::after { transition-duration: 0ms; }
 }
 @media (prefers-contrast: more), (forced-colors: active) {

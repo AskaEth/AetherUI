@@ -35,6 +35,7 @@
 .ae-timed-text .ae-timed-text-header .ae-btn {
   min-height: 44px;
   color: var(--ae-action-ink, var(--ae-accent));
+  background-image: none;
 }
 .ae-timed-text .ae-timed-text-mode {
   font-size: .8125rem;
@@ -115,15 +116,18 @@
   padding: 12px min(4%, 12px);
   margin: 0;
   border: 0;
-  background: transparent;
+  background-color: transparent;
   color: inherit;
   font: 500 1rem/1.55 var(--ae-font);
   text-align: left;
   overflow-wrap: anywhere;
   opacity: 1;
   filter: none;
-  transition: background-color var(--ae-fast), box-shadow var(--ae-fast), color var(--ae-fast),
-              opacity var(--ae-slow) var(--ae-ease), filter var(--ae-slow) var(--ae-ease),
+  transition: background-color var(--ae-fast) var(--ae-state-ease),
+              box-shadow var(--ae-fast) var(--ae-state-ease),
+              color var(--ae-fast) var(--ae-state-ease),
+              opacity var(--ae-slow) var(--ae-state-ease),
+              filter var(--ae-slow) var(--ae-state-ease),
               z-index 0ms;
   cursor: pointer;
 }
@@ -186,14 +190,15 @@
   unicode-bidi: plaintext;
 }
 .ae-timed-text .ae-timed-text-words {
-  transition: font-size var(--ae-slow) var(--ae-ease), color var(--ae-fast);
+  transition: font-size var(--ae-slow) var(--ae-ease),
+              color var(--ae-fast) var(--ae-state-ease);
 }
 @media (hover: hover) {
-  .ae-timed-text .ae-timed-text-line:hover { background: var(--ae-fill-glass); color: var(--ae-text); }
+  .ae-timed-text .ae-timed-text-line:hover { background-color: var(--ae-fill-glass); color: var(--ae-text); }
 }
 .ae-timed-text .ae-timed-text-line[aria-current] {
   z-index: 1;
-  background: transparent;
+  background-color: transparent;
   color: var(--ae-text);
   box-shadow: none;
 }
@@ -254,7 +259,6 @@
   outline: none;
   opacity: 1;
   filter: none;
-  transition-duration: 0ms;
 }
 .ae-timed-text .ae-timed-text-line:focus-visible::after {
   opacity: 1;
