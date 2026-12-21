@@ -590,8 +590,10 @@
 
       return new Promise(resolve => {
         const current = readState(el);
+        const prior = records.get(el);
+        const priorSettled = Boolean(prior && prior.settled);
         const previous = cancelRecord(el);
-        if (kind === 'exit' && previous && previous.kind === 'exit' && previous.settled) {
+        if (kind === 'exit' && previous && previous.kind === 'exit' && priorSettled) {
           resolve();
           return;
         }
