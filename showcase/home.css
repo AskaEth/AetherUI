@@ -65,6 +65,7 @@ body::after {
   left: .5rem;
   z-index: 100;
   transform: translateY(-200%);
+  transition: transform var(--ae-fast) var(--ae-ease);
 }
 .skip-link:focus { transform: translateY(0); }
 .icon {
@@ -80,6 +81,9 @@ body::after {
 
 /* Unified soft outer elevation for every glass card on this page. */
 .ae-card.ae-glass { --ae-elevation: var(--ae-shadow-directional); }
+.ae-card {
+  transition: color var(--ae-fast) var(--ae-ease), background-color var(--ae-fast) var(--ae-ease), box-shadow var(--ae-fast) var(--ae-ease), opacity var(--ae-slow) var(--ae-ease), transform var(--ae-fast) var(--ae-ease);
+}
 :is(.ae-card, .ae-btn):is(:hover, :active, :focus) { box-shadow: var(--ae-shadow-directional); }
 a:not(.ae-btn):focus-visible, button:not(.ae-btn):focus-visible {
   position: relative;
@@ -142,10 +146,11 @@ header nav a {
 }
 header nav a:hover { color: var(--ae-accent); background: var(--ae-fill-soft); box-shadow: var(--ae-shadow-directional); }
 .header-actions { gap: 6px; margin-left: auto; }
-#theme { color: var(--ae-text); }
-#theme .icon-sun { display: none; }
-[data-ae-theme="dark"] #theme .icon-moon { display: none; }
-[data-ae-theme="dark"] #theme .icon-sun { display: block; }
+#theme { color: var(--ae-text); position: relative; }
+#theme .icon { position: absolute; inset: 0; margin: auto; transition: opacity var(--ae-slow) var(--ae-state-ease), transform var(--ae-slow) var(--ae-release-ease); }
+#theme .icon-sun { opacity: 0; transform: rotate(-45deg) scale(.7); }
+[data-ae-theme="dark"] #theme .icon-moon { opacity: 0; transform: rotate(45deg) scale(.7); }
+[data-ae-theme="dark"] #theme .icon-sun { opacity: 1; transform: none; }
 
 /* Hero */
 .hero {
@@ -296,8 +301,12 @@ header nav a:hover { color: var(--ae-accent); background: var(--ae-fill-soft); b
   font-size: 14px;
   line-height: 1.7;
 }
+.inline-link, .entry-links a, .footer-nav a {
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px;
+  transition: color var(--ae-fast) var(--ae-ease), text-decoration-color var(--ae-fast) var(--ae-ease);
+}
 .inline-link { color: var(--ae-accent); font-weight: 650; white-space: nowrap; }
-.inline-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.inline-link:hover, .entry-links a:hover, .footer-nav a:hover { text-decoration-color: currentColor; }
 
 /* Entry cards */
 .entry-grid {
@@ -341,7 +350,6 @@ header nav a:hover { color: var(--ae-accent); background: var(--ae-fill-soft); b
   font-weight: 650;
   line-height: 1.6;
 }
-.entry-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Capability cards */
 .cap-grid {
@@ -486,7 +494,7 @@ header nav a:hover { color: var(--ae-accent); background: var(--ae-fill-soft); b
 .footer-brand span { display: block; color: var(--ae-muted); font-size: 12px; }
 .footer-nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .footer-nav a { color: var(--ae-muted); font-size: 13px; font-weight: 550; }
-.footer-nav a:hover { color: var(--ae-accent); text-decoration: underline; text-underline-offset: 3px; }
+.footer-nav a:hover { color: var(--ae-accent); }
 
 /* Responsive */
 @media (max-width: 980px) {

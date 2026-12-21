@@ -648,7 +648,6 @@ ${content}
   $('#theme').addEventListener('click', () => {
     const dark = root.dataset.aeTheme !== 'dark';
     root.dataset.aeTheme = dark ? 'dark' : 'light';
-    $('#theme use').setAttribute('href', dark ? '#sun' : '#moon');
     $('#theme').title = dark ? '切换至浅色模式' : '切换至深色模式';
     $('#theme').setAttribute('aria-label', $('#theme').title);
     palette();

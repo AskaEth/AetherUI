@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../platforms/web/dist/aether.css">
   <script src="../platforms/web/dist/aether.js" defer></script>
   <style>
+    a:not(.ae-btn) { text-underline-offset: 3px; transition: color var(--ae-fast) var(--ae-state-ease), text-decoration-color var(--ae-fast) var(--ae-state-ease); }
     body { margin: 0; padding: clamp(16px, 4vw, 48px); color: var(--ae-text); background: var(--ae-bg); font: 16px/1.7 var(--ae-font); }
     body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse at 0 15%, var(--ae-mist), transparent 48%), radial-gradient(ellipse at 100% 60%, var(--ae-peach), transparent 42%); }
     main { max-width: 48rem; margin: auto; overflow-wrap: anywhere; }
@@ -15,6 +16,7 @@
     .row p { margin: 0; }
     .ae-card { margin-block: 16px; }
     .ae-select { display: inline-block; width: auto; }
+    @media (prefers-reduced-motion: reduce) { a:not(.ae-btn) { transition-duration: 0ms; } }
   </style>
 </head>
 <body>
