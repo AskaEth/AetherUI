@@ -3,9 +3,39 @@
 本文件记录 Aether UI Web 平台各发行版本的变更，最新版本在前。
 
 - **版本对应**：以下所有 Web 版本均对应设计语言 `v0.1.0`（`language/v0.1.0`）。
-- **标签与包名**：Web `X.Y.Z` 对应仓库标签 `web/vX.Y.Z`、静态发行包 `web/vX.Y.Z` 与 npm 包 `@askaeth/aether-ui@X.Y.Z`（例如 `0.1.4` ↔ `web/v0.1.4` ↔ `@askaeth/aether-ui@0.1.4`）。
-- **发行包携带规则**：自本更新日志纳入发行包起，每次发版的 npm 包（17 项，含 `package.json`）与静态发行包（16 个文件）都必须包含本文件，不得遗漏。已发布的 `0.1.2_b` 历史资产不重打。
-- 历史发布说明见 [Web 0.1.4 发布说明](../../docs/release-web-v0.1.4.md)、[Web 0.1.3 发布说明](../../docs/release-web-v0.1.3.md)、[Web 0.1.2_b 发布说明](../../docs/release-web-v0.1.2_b.md)、[Web 0.1.2 发布说明](../../docs/release-web-v0.1.2.md)、[Web 0.1.1 发布说明](../../docs/release-web-v0.1.1.md) 与 [Web 0.1.0 首版确认验证记录](../../docs/verification-web-v0.1.0.md)。
+- **标签与包名**：Web `X.Y.Z` 对应仓库标签 `web/vX.Y.Z`、静态发行包 `web/vX.Y.Z` 与 npm 包 `@askaeth/aether-ui@X.Y.Z`（例如 `0.1.5` ↔ `web/v0.1.5` ↔ `@askaeth/aether-ui@0.1.5`）。
+- **发行包携带规则**：自本更新日志纳入发行包起，每次发版的 npm 包（19 项，含 `package.json`）与静态发行包（18 个文件）都必须包含本文件，不得遗漏。已发布的 `0.1.2_b` 历史资产不重打。
+- 历史发布说明见 [Web 0.1.5 发布说明](../../docs/release-web-v0.1.5.md)、[Web 0.1.4 发布说明](../../docs/release-web-v0.1.4.md)、[Web 0.1.3 发布说明](../../docs/release-web-v0.1.3.md)、[Web 0.1.2_b 发布说明](../../docs/release-web-v0.1.2_b.md)、[Web 0.1.2 发布说明](../../docs/release-web-v0.1.2.md)、[Web 0.1.1 发布说明](../../docs/release-web-v0.1.1.md) 与 [Web 0.1.0 首版确认验证记录](../../docs/verification-web-v0.1.0.md)。
+
+## 0.1.5 — web/v0.1.5
+
+对应设计语言 `v0.1.0`；JVM / Java Swing、Go、Python、Unity 与 tools 版本保持 `0.1.0`。本次汇总 `web/v0.1.4` 以来的通用视频播放器、统一动态动效层、Unity 0.1.0 平台交付与登记及文档同步（M156–M165），发行包运行时文件由 11 个增至 13 个。
+
+### 新增
+
+- 通用视频播放器组件（M164–M165）：新增自包含的 `media/video.css` 与 `media/video.js`，注册 `Aether.media.mountVideoPlayer(host, options)`。组件生成 `.ae-card.ae-video-player` 根节点与原生 `<video>`，内建磨砂玻璃控制栏（播放 / 暂停、中央大播放按钮、可选标题、等待加载与错误层）、三层进度轨道（已播放主色 `--played`、分段缓冲 `--buffered`、低对比连续底轨）、时间显示、音量 / 静音滑块、倍速玻璃菜单（0.5 / 0.75 / 1 / 1.25 / 1.5 / 2，`Esc` 或点击外部关闭）、有 `tracks` 时的单轨字幕开关与自绘玻璃字幕层、全屏、支持时的画中画、`autoHide` 自动隐藏（默认约 2600ms）、键盘快捷键（`Space`/`K`、`←`/`→`、`↑`/`↓`、`M`、`F`、`Home`/`End`、`Esc`）、等待指示、错误提示与重试按钮；控制器提供 `root`、`video`、`play`、`pause`、`toggle`、`seek`、`seekBy`、`setVolume`、`setMuted`、`toggleMute`、`setPlaybackRate`、`requestFullscreen`、`exitFullscreen`、`toggleFullscreen`、`requestPictureInPicture`、`setSource`、`retry`、`getSnapshot`、`subscribe`、`destroy`。仅需 `aether.css` + `aether.js` + `video.css` + `video.js`，不依赖 `player.js`，遵循主题、色卡、圆角、表面 / 透明度与 `data-ae-container`、减少动效 / 透明度、高对比与强制颜色降级；`surface: 'none'` 可局部关闭自身卡片表面。离线演示提供 WebM（VP9 + Opus）与 MP4（H.264 Constrained Baseline + AAC-LC、`yuv420p`、`+faststart`）双源回退，浏览器按 `type` 与顺序自动选择，仅在全部来源失败或最终 media error 时显示错误层；错误层与「重试」按钮使用顺时针刷新箭头图标。组件总览新增视频播放器卡片，源码仓库新增 `showcase/examples/video-player.html` 示例页。
+- 统一动态动效层（M156）：`foundations/tokens.json` 新增 `motion.dynamic` 设计值，`aether-tokens.css` 提供 `--ae-motion-enter-duration`、`--ae-motion-exit-duration`、`--ae-motion-enter-ease`、`--ae-motion-exit-ease`、`--ae-motion-rise` 与 `--ae-motion-scale`；`aether.css` 新增 opt-in 工具类 `.ae-enter-fade` / `.ae-enter-rise` / `.ae-enter-scale` 与 `.ae-exit-fade` / `.ae-exit-rise` / `.ae-exit-scale`；`aether.js` 新增 `Aether.motion.enter` / `exit` / `remove`（返回 `Promise<void>`，基于 WAAPI，支持 `fade` / `rise` / `scale` / `collapse` 变体与 `duration` / `easing` / `delay` / `distance` / `scale` 选项）。进入约 220ms 先快后慢、退出约 140ms 先慢后快，位移约 8px、缩放约 0.96；只作用于被加类或被传入的元素自身，不选择后代，不自动接入或改写 Dialog、Toast、Drawer、Tabs、PathListEditor、Chart、Skeleton / Spinner 等既有动画与关键帧；`prefers-reduced-motion: reduce` 下时长归零、立即完成并保留最终可见性，重复调用会取消并接续当前状态。
+- Unity 0.1.0 平台交付与登记（M157–M163）：新增 `platforms/unity/` UPM 包 `com.askaeth.aether-ui`（Unity 2022.3，零外部依赖，命名空间 `Aether.UI`，对应 `language/v0.1.0`）：`Runtime/Core/` 提供 token、五套配对色卡（260 色值）、主题与局部覆盖、表面解析、圆角与动效；`Runtime/Components/` 提供 UI Toolkit 视觉基础与完整组件集（首批控件、浮层、布局外壳、加载、数据展示、内容表面与路径 `AetherPathListEditor`，含 L 形焦点高光、`ContainerMode` 与无障碍字段）；经 `tools/verify-unity.sh` 在 Tuanjie 2022.3 批处理验证 8 个套件共 7966 checks 通过（Core 4422 + Components 958 + Overlays 714 + Layout 184 + Loading 187 + Data 569 + Content 580 + Path 352）。同步登记 Unity 与 Unreal Engine 4/5 后，当前平台状态为 5 / 10 已实现（Web / JVM / Go / Python / Unity），Apple / Android / Windows / Flutter / Unreal Engine 4/5 为五个规划平台、未开发；`tools/token-check` 仍校验 Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过，Unity 目录暂无校验器、动态跳过并报告。
+
+### 变更
+
+- 全局 Aether 玻璃滚动条（0.1.4 起随发行包提供，0.1.5 继续保持）：页面根滚动条与全部 Aether 滚动容器统一为透明轨道配圆角胶囊半透明柔色 thumb，WebKit/Chromium 使用 `::-webkit-scrollbar` 伪元素、Firefox 使用 `scrollbar-width` / `scrollbar-color` 回退；thumb 随主题、五套色卡与圆角档位自适应，并在 `data-ae-transparency="reduced"` / 减少透明度、高对比与强制颜色下回退；新增可选工具类 `.ae-scroll`（`overflow: auto`、`overscroll-behavior: contain` 与 `scrollbar-gutter: stable`）。
+- 滚动条按需显隐与大圆角轨道内缩（0.1.4 起随发行包提供，0.1.5 继续保持）：滚动条默认隐藏并保留滚动槽位，触发滚动时 0.3s 渐显（`--ae-scrollbar-fade`）、停止后暂留 1s（`--ae-scrollbar-hold`）再 0.3s 渐隐；大圆角容器内轨道两端按 `--ae-scrollbar-track-inset` 安全内缩，避免 thumb 在顶部 / 底部被容器圆角裁切；组件总览的「滚动条 Scrollbar」示例（纵向 `.ae-scroll` 与横向 `.ae-data-scroll`）保留在展示中心。
+- 文档 / Studio / 首页同步（M156–M166）：`docs/design-language.md`、`docs/components.md`、`docs/cross-platform-design-foundation.md`、`docs/architecture.md`、`platforms/web/README.md`、`platforms/web/COMPONENTS.md`、双语 README、根首页 `index.html`、展示中心与 `studio/` 同步动态动效层、视频播放器、Unity 0.1.0 平台状态（5 / 10 已实现、Unity 7966 checks）以及仓库标签说明（加入 `web/v0.1.4`，注明 `web/v0.1.5` 将在发布时创建）。
+- 发行包文件由 11 个运行时增加到 13 个：新增 `media/video.css` 与 `media/video.js`；当前 npm 白名单 19 项（含 `package.json`），静态发行包 18 个文件（0.1.4 归档为 17 项 / 16 个文件）。
+- 当前 Web 版本引用统一更新为 `0.1.5` / `web/v0.1.5` / `@askaeth/aether-ui@0.1.5`，包括 `platforms/web/package.json`（`version` 与 `description`）、`platforms/web/dist/` 下全部 13 个 CSS/JS 文件的 SPDX 版权头（`Aether UI · Web 0.1.5`）、发行包说明与组件目录、架构 / 组件 / 跨平台文档、双语 README、根首页 `index.html`、展示中心、色卡页、示例与 Studio 的当前版本标注与链接；设计语言 `0.1.0`、JVM / Go / Python / Unity / tools `0.1.0` 与 `foundations/tokens.json` 版本未改。
+
+### 修复
+
+- 视频播放器字幕开关类名与视频焦点高光（M164）：修正字幕按钮切换的类名；原生 `<video>` 经键盘聚焦时在舞台左下角绘制 Aether L 形焦点高光（鼠标点击不显示），高对比 / 强制颜色下改用可见系统轮廓。
+- 演示媒体编解码兼容与重试图标（M165）：离线演示新增 WebM（VP9 + Opus）与 MP4（H.264 Constrained Baseline、`yuv420p`、`+faststart`）双源，单源失败时不提前弹出错误层；错误层与重试按钮图标改为顺时针重试箭头。
+- 动态动效重复调用时保留退出终态（M156）。
+
+### 说明
+
+- 从 0.1.4 升级：运行时 API、文件结构与加载方式向后兼容，无共享设计语言版本变更；`media/video.css` 与 `media/video.js` 为可选新增运行时，仅在页面显式加载时生效；`motion.dynamic` token、`.ae-enter-*` / `.ae-exit-*` 工具类与 `Aether.motion` 为纯 opt-in，不自动改动既有动画。如同时复制静态文件，请整套切换到 `0.1.5`，避免混用不同版本的 CSS 与脚本。
+- 已知限制：Web 首版明确用户确认仍未见记录；Aether Studio 仍为只读阶段，编辑、导出、对比度编辑与平台预览属于后续规划；Apple、Android、Windows、Flutter、Unreal Engine 4/5 平台仍为规划中、未开发（Unity 0.1.0 已交付，Spatial 2D 与通用媒体组件尚未实现）；视频格式取决于浏览器原生 `<video>` 支持，不内置 HLS/DASH 或 DRM；字幕仅单轨开关与自绘字幕层，不内置多语言切换 UI；全屏与画中画取决于浏览器能力与权限（失败返回 `false`）；`file://` 下浏览器会拦截本地 `<track src>` 加载并输出控制台安全提示，离线字幕请使用 `data:` 或 Blob URL；错误态重试依赖来源恢复可用；媒体组件不内置音频资源、流媒体服务或歌词抓取，`mountTransport` 不负责固定定位与安全区；Firefox 中滚动条显隐为即时切换；展示页、canonical examples、异步歌词示例与 Studio 仅保留在源码仓库，不随发行包分发。
+- 发行包携带：npm 包 19 项（含 `package.json`）、静态发行包 18 个文件，均包含本 `CHANGELOG.md`；`dist/` 下全部 13 个 CSS/JS 文件带 `Aether UI · Web 0.1.5` 版权头。已发布的 `0.1.2_b` 历史资产不重打。
 
 ## 0.1.4 — web/v0.1.4
 
