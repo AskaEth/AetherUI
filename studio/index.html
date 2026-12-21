@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aether Studio · 只读预览</title>
-  <meta name="description" content="Aether Studio 只读版：本地离线浏览跨端设计语义、平台映射与差异边界，涵盖 4 个已实现平台与 6 个规划中平台（含 Unity 与 Unreal Engine 4/5）的映射方向示例。">
+  <meta name="description" content="Aether Studio 只读版：本地离线浏览跨端设计语义、平台映射与差异边界，涵盖 5 个已实现平台与 5 个规划中平台（含 Unreal Engine 4/5）的映射方向示例。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2320577f'/%3E%3Cpath d='M16 7 25 16 16 25 7 16Z' fill='%23ffffff'/%3E%3Cpath d='M16 11 21 16 16 21 11 16Z' fill='%23cbe7f5'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../platforms/web/dist/aether.css">
   <link rel="stylesheet" href="../platforms/web/dist/aether-palettes.css">
@@ -34,7 +34,7 @@
       <div class="header-side">
         <span class="ae-badge ae-success">只读阶段</span>
         <span class="ae-badge">不编辑 · 不导出</span>
-        <p class="header-note">Studio 是独立查看器，不参与 Web、JVM、Go、Python 或 token-check 的运行时依赖。</p>
+        <p class="header-note">Studio 是独立查看器，不参与 Web、JVM、Go、Python、Unity 或 token-check 的运行时依赖。</p>
       </div>
     </header>
 
@@ -116,7 +116,7 @@
 
     <footer class="studio-footer">
       <p>只读数据快照：<code>foundations/tokens.json</code>（版本 <span id="footer-version">v0.1.0</span>）· 公共运行时：<code>platforms/web/dist/</code> Aether Web v0.1.4。</p>
-      <p>已实现平台：Web v0.1.4、JVM v0.1.0（headless 验证 2317 项通过）、Go v0.1.0（含 <code>AetherDrawer</code> 侧边抽屉）、Python v0.1.0（<code>aether_ui</code> 标准库零依赖，含输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件，133 tests 通过）；令牌对齐工具：<code>tools/token-check</code>（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过）。规划中平台（4 / 10 已实现，6 个规划中、未开发、无源码 / 包 / 版本 / 测试）：Apple、Android、Windows、Flutter、Unity、Unreal Engine 4/5。Studio 只读阶段不提供编辑、导出或运行时转换；对共享语义的变更仍需规范评审后进入共享层。</p>
+      <p>已实现平台：Web v0.1.4、JVM v0.1.0（headless 验证 2317 项通过）、Go v0.1.0（含 <code>AetherDrawer</code> 侧边抽屉）、Python v0.1.0（<code>aether_ui</code> 标准库零依赖，含输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件，133 tests 通过）、Unity / C# UPM 包 v0.1.0（<code>com.askaeth.aether-ui</code>，Unity 2022.3，Core 令牌 / 色卡 / 主题 / 表面解析 + 首批 UI Toolkit 组件，Tuanjie 2022.3 批处理验证 Core 4422 + Components 958 = 5380 checks 通过）；令牌对齐工具：<code>tools/token-check</code>（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过；Unity 目录暂无校验器，动态跳过并报告）。规划中平台（5 / 10 已实现，5 个规划中、未开发、无源码 / 包 / 版本 / 测试）：Apple、Android、Windows、Flutter、Unreal Engine 4/5。Studio 只读阶段不提供编辑、导出或运行时转换；对共享语义的变更仍需规范评审后进入共享层。</p>
     </footer>
   </div>
 </body>
