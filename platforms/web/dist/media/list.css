@@ -56,7 +56,8 @@
   list-style: none;
   overflow: auto;
   scroll-padding-block: 6px;
-  scrollbar-width: thin;
+  --ae-scrollbar-size: 10px;
+  --ae-scrollbar-thumb-inset: 2px;
 }
 .ae-media-list-queue .ae-media-list-list { max-height: var(--ae-media-list-height, 24rem); }
 .ae-media-list-item {
