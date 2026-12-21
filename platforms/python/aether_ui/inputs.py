@@ -25,7 +25,6 @@ from .render import (
     fill_masked,
     paint_capsule_line,
     paint_focus_ring,
-    paint_focus_shadow,
     paint_glass_surface,
     paint_shadows,
     paint_soft_shadow,
@@ -97,10 +96,10 @@ def _paint_field_surface(
     focus_visible: bool,
     invalid: bool,
 ):
-    """Shared single-line field chrome: directional shadow, focus shadow and glass surface.
+    """Shared single-line field chrome: directional shadow and glass surface.
 
     No solid border and no inner shadow are drawn. Invalid fields fill with dangerSoft and
-    switch the focus ring to danger.
+    switch the bottom-left L focus highlight to danger.
     """
     style = component.resolve_surface_style()
     palette = component.palette()
@@ -141,8 +140,6 @@ def _paint_field_surface(
             directional.color,
         )
     paint_soft_shadow(layer, shape, radius, directional)
-    if focus_visible:
-        paint_focus_shadow(layer, shape, radius, accent)
 
     if invalid:
         base = palette.color(ColorRole.DANGER_SOFT)

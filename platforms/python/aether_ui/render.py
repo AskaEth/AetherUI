@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """Pure-stdlib raster core: RGBA canvas, rounded masks, soft shadows, glass wash/highlight,
-focus rings, ambient background and a PNG encoder built on zlib/struct.
+focus highlights, ambient background and a PNG encoder built on zlib/struct.
 """
 
 from __future__ import annotations
@@ -762,58 +762,112 @@ def paint_capsule_line(
             di += 4
 
 
-def paint_focus_shadow(dst: Optional[Canvas], rect: Rect, radius: float, accent: Color) -> None:
-    """Paint the short directional accent underlay used with the focus ring."""
-    shifted = Rect(rect.x + 2, rect.y + 3, rect.w, rect.h)
-    fill_masked(dst, shifted, radius, accent, 0.55)
+FOCUS_HIGHLIGHT_WIDTH = 2.0
+
+
+def _focus_fade(t: float) -> float:
+    t = clamp01(t)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _focus_segment_distance_param(
+    px: float, py: float, x1: float, y1: float, x2: float, y2: float
+):
+    dx = x2 - x1
+    dy = y2 - y1
+    length_sq = dx * dx + dy * dy
+    if length_sq <= 1e-12:
+        return math.hypot(px - x1, py - y1), 0.0
+    t = clamp01(((px - x1) * dx + (py - y1) * dy) / length_sq)
+    return math.hypot(px - (x1 + dx * t), py - (y1 + dy * t)), t
 
 
 def paint_focus_ring(dst: Optional[Canvas], rect: Rect, radius: float, accent: Color) -> None:
-    """Draw a dashed accent focus outline offset outside the surface."""
-    if dst is None:
+    """Draw the Aether focus highlight: a bottom-left half-edge L on the shape boundary.
+
+    Only the lower half of the left edge and the left half of the bottom edge are painted,
+    joined across the bottom-left rounded corner. The stroke is about 2 px wide and fades
+    toward both edge midpoints. No full ring, outline, four-side shadow or glow is drawn; the
+    static highlight stays visible without motion.
+    """
+    if dst is None or rect.w <= 0 or rect.h <= 0 or accent.a == 0:
         return
-    offset = 3
-    outer = Rect(rect.x - offset, rect.y - offset, rect.w + offset * 2, rect.h + offset * 2)
-    if outer.w <= 0 or outer.h <= 0:
-        return
-    x0 = max(0, outer.x)
-    y0 = max(0, outer.y)
-    x1 = min(dst.width, outer.x + outer.w)
-    y1 = min(dst.height, outer.y + outer.h)
+    w = float(rect.w)
+    h = float(rect.h)
+    left = float(rect.x)
+    top = float(rect.y)
+    bottom = top + h
+    cx = left + w / 2.0
+    cy = top + h / 2.0
+    r = max(0.0, min(float(radius), min(w, h) / 2.0))
+    arc_cx = left + r
+    arc_cy = bottom - r
+    bottom_arm = max(0.0, cx - arc_cx)
+    left_arm = max(0.0, arc_cy - cy)
+    half_width = FOCUS_HIGHLIGHT_WIDTH / 2.0
+    margin = half_width + 1.0
+    x0 = max(0, int(math.floor(left - margin)))
+    y0 = max(0, int(math.floor(cy - margin)))
+    x1 = min(dst.width, int(math.ceil(cx + margin)))
+    y1 = min(dst.height, int(math.ceil(bottom + margin)))
     if x1 <= x0 or y1 <= y0:
         return
-    hw = outer.w / 2.0
-    hh = outer.h / 2.0
-    rad = min(float(radius) + offset, min(hw, hh))
+    arc_start_fade = 1.0 if bottom_arm > 0.0 else 0.0
+    arc_end_fade = 1.0 if left_arm > 0.0 else 0.0
     data = dst.data
     width = dst.width
     ar, ag, ab = accent.r, accent.g, accent.b
+    alpha_factor = accent.a / 255.0
+    half_pi = math.pi / 2.0
     for gy in range(y0, y1):
-        ly = gy - outer.y
-        py = ly + 0.5
-        qy = abs(py - hh) - (hh - rad)
+        py = gy + 0.5
+        di = (gy * width + x0) * 4
         for gx in range(x0, x1):
-            lx = gx - outer.x
-            px = lx + 0.5
-            qx = abs(px - hw) - (hw - rad)
-            if qx > 0.0:
-                if qy > 0.0:
-                    d = math.hypot(qx, qy) - rad
-                else:
-                    d = qx - rad
-            elif qy > 0.0:
-                d = qy - rad
-            else:
-                d = (qx if qx > qy else qy) - rad
-            ad = abs(d)
-            if ad > 1.1:
+            px = gx + 0.5
+            best = 1.0e9
+            fade = 0.0
+            if bottom_arm > 0.0:
+                d, t = _focus_segment_distance_param(px, py, cx, bottom, arc_cx, bottom)
+                if d < best:
+                    best = d
+                    fade = _focus_fade(t)
+            if left_arm > 0.0:
+                d, t = _focus_segment_distance_param(px, py, left, cy, left, arc_cy)
+                if d < best:
+                    best = d
+                    fade = _focus_fade(t)
+            if r > 0.0:
+                dx = px - arc_cx
+                dy = py - arc_cy
+                if dx <= 0.0 and dy >= 0.0:
+                    d = abs(math.hypot(dx, dy) - r)
+                    if d < best:
+                        angle = math.atan2(dy, dx)
+                        arc_t = clamp01((angle - half_pi) / half_pi)
+                        if arc_start_fade == 0.0 and arc_end_fade == 0.0:
+                            arc_fade = math.sin(math.pi * arc_t)
+                        else:
+                            arc_fade = arc_start_fade + (
+                                arc_end_fade - arc_start_fade
+                            ) * _focus_fade(arc_t)
+                        best = d
+                        fade = arc_fade
+            if fade <= 0.0:
+                di += 4
                 continue
-            if ((lx + ly) // 4) % 2 != 0:
-                continue
-            cov = 1.1 - ad
-            if cov > 1.0:
-                cov = 1.0
-            _blend(data, (gy * width + gx) * 4, ar, ag, ab, 0.95 * cov)
+            cov = half_width + 0.5 - best
+            if cov > 0.0:
+                if cov > 1.0:
+                    cov = 1.0
+                a = alpha_factor * fade * cov
+                if a > 0.0:
+                    _blend(data, di, ar, ag, ab, a)
+            di += 4
+
+
+def paint_focus_shadow(dst: Optional[Canvas], rect: Rect, radius: float, accent: Color) -> None:
+    """Compatibility shim: Aether focus has no shadow layer; use paint_focus_ring."""
+    return
 
 
 def _quantize_alpha(alpha: float) -> float:
