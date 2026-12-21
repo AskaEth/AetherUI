@@ -6381,3 +6381,241 @@ func TestFocusRingStyling(t *testing.T) {
 		t.Fatalf("high contrast text field focus outline must be clearly visible")
 	}
 }
+
+func TestFillFocusHighlightAdaptive(t *testing.T) {
+	palettes := []PaletteName{PaletteDefault, PaletteIce, PaletteBlush, PaletteTwilight, PaletteMidnight}
+	white := color.NRGBA{R: 0xff, G: 0xff, B: 0xff, A: 0xff}
+	black := color.NRGBA{R: 0x00, G: 0x00, B: 0x00, A: 0xff}
+
+	// Five palettes x light/dark: dark fills pair with the light on-colour, light fills
+	// pair with the dark on-colour at reduced opacity, independent of the theme mode.
+	for _, mode := range []ThemeMode{ThemeLight, ThemeDark} {
+		for _, palette := range palettes {
+			th := DefaultTheme().WithThemeMode(mode).WithPaletteName(palette)
+			for _, pair := range []struct {
+				fill, on ColorRole
+			}{
+				{ColorPrimary, ColorOnPrimary},
+				{ColorDanger, ColorOnDanger},
+			} {
+				fill := th.Color(pair.fill)
+				onFill := th.Color(pair.on)
+				c, alpha := focusHighlightForFill(fill, onFill)
+				if mode == ThemeLight {
+					if !near(c, white, 0) || c.A != 0xff || alpha != focusHighlightAlpha {
+						t.Fatalf("%s/%s %s fill wants light highlight: color=%+v alpha=%v",
+							mode.Key(), palette.Key(), pair.fill.JSONKey(), c, alpha)
+					}
+					if ContrastRatio(c, fill) < 3 {
+						t.Fatalf("%s/%s %s light highlight contrast too low", mode.Key(), palette.Key(), pair.fill.JSONKey())
+					}
+				} else {
+					want := color.NRGBA{R: onFill.R, G: onFill.G, B: onFill.B, A: 0xff}
+					if c != want || alpha != focusFillDarkAlpha {
+						t.Fatalf("%s/%s %s fill wants dark translucent on-colour highlight: color=%+v alpha=%v want=%+v",
+							mode.Key(), palette.Key(), pair.fill.JSONKey(), c, alpha, want)
+					}
+					if alpha <= 0 || alpha >= 1 {
+						t.Fatalf("%s/%s %s dark highlight must be translucent: alpha=%v",
+							mode.Key(), palette.Key(), pair.fill.JSONKey(), alpha)
+					}
+					comp := CompositeOver(WithAlpha(c, alpha), fill)
+					if ContrastRatio(comp, fill) < 3 {
+						t.Fatalf("%s/%s %s dark highlight contrast too low", mode.Key(), palette.Key(), pair.fill.JSONKey())
+					}
+				}
+			}
+		}
+	}
+	if c, alpha := focusHighlightForFill(color.NRGBA{R: 0xff, G: 0xff, B: 0xff, A: 0xff}, white); !near(c, black, 0) || alpha != focusFillDarkAlpha {
+		t.Fatalf("light fill with light on-colour must fall back to dark highlight: %+v %v", c, alpha)
+	}
+	if c, alpha := focusHighlightForFill(color.NRGBA{R: 0x10, G: 0x10, B: 0x10, A: 0xff}, color.NRGBA{R: 0x10, G: 0x10, B: 0x10, A: 0xff}); !near(c, white, 0) || alpha != focusHighlightAlpha {
+		t.Fatalf("dark fill with dark on-colour must fall back to light highlight: %+v %v", c, alpha)
+	}
+
+	// Primary/danger filled buttons adapt the L highlight to their fill across five palettes
+	// and both themes.
+	for _, mode := range []ThemeMode{ThemeLight, ThemeDark} {
+		for _, palette := range palettes {
+			th := DefaultTheme().WithThemeMode(mode).WithPaletteName(palette)
+			for _, variant := range []ButtonVariant{ButtonPrimary, ButtonDanger} {
+				btn := NewButton(th, "GO", variant)
+				w, h := btn.PreferredSize()
+				btn.Rect = Rect{0, 0, w, h}
+				base := newImage(w, h)
+				btn.Draw(base)
+				btn.ShowFocusRing = true
+				focus := newImage(w, h)
+				btn.Draw(focus)
+				shape := (Rect{0, 0, w, h}).Inset(ControlChrome)
+				radius := int(btn.EffectiveRadius(ShapeControl))
+				x := shape.X + radius + 4
+				y := shape.Y + shape.H
+				onFill := th.Color(ColorOnPrimary)
+				if variant == ButtonDanger {
+					onFill = th.Color(ColorOnDanger)
+				}
+				bp, fp := base.NRGBAAt(x, y), focus.NRGBAAt(x, y)
+				if mode == ThemeLight && !near(onFill, white, 0) {
+					t.Fatalf("%s/%s light button on-colour must be light: %+v", mode.Key(), palette.Key(), onFill)
+				}
+				if mode == ThemeDark && RelativeLuminance(onFill) >= focusFillDarkThreshold {
+					t.Fatalf("%s/%s dark button on-colour must be dark: %+v", mode.Key(), palette.Key(), onFill)
+				}
+				if !near(fp, onFill, 40) {
+					t.Fatalf("%s/%s filled button %d focus must use fill on-colour: base=%+v focus=%+v want=%+v",
+						mode.Key(), palette.Key(), variant, bp, fp, onFill)
+				}
+			}
+		}
+	}
+
+	// Secondary button keeps the original primary highlight.
+	light := DefaultTheme()
+	secondary := NewButton(light, "EDIT", ButtonSecondary)
+	sw, sh := secondary.PreferredSize()
+	secondary.Rect = Rect{0, 0, sw, sh}
+	secondary.ShowFocusRing = true
+	secImg := newImage(sw, sh)
+	secondary.Draw(secImg)
+	secShape := (Rect{0, 0, sw, sh}).Inset(ControlChrome)
+	secRadius := int(secondary.EffectiveRadius(ShapeControl))
+	secPx := secImg.NRGBAAt(secShape.X+secRadius+4, secShape.Y+secShape.H)
+	if !near(secPx, light.Color(ColorPrimary), 12) {
+		t.Fatalf("secondary button focus must keep primary highlight: got %+v", secPx)
+	}
+
+	// Checked switch uses the adaptive highlight; unchecked keeps primary.
+	for _, mode := range []ThemeMode{ThemeLight, ThemeDark} {
+		th := DefaultTheme().WithThemeMode(mode)
+		for _, checked := range []bool{true, false} {
+			sw := NewSwitch(th, checked)
+			w, h := sw.PreferredSize()
+			sw.Rect = Rect{0, 0, w, h}
+			base := newImage(w, h)
+			sw.Draw(base)
+			sw.ShowFocusRing = true
+			focus := newImage(w, h)
+			sw.Draw(focus)
+			trackX := (w - switchTrackWidth) / 2
+			trackY := (h - switchTrackHeight) / 2
+			radius := int(sw.EffectiveRadius(ShapeMicro))
+			x := trackX + radius + 3
+			y := trackY + switchTrackHeight
+			bp, fp := base.NRGBAAt(x, y), focus.NRGBAAt(x, y)
+			if checked {
+				if !near(fp, th.Color(ColorOnPrimary), 35) {
+					t.Fatalf("%s checked switch focus must use fill on-colour: base=%+v focus=%+v", mode.Key(), bp, fp)
+				}
+			} else if !near(fp, th.Color(ColorPrimary), 70) {
+				t.Fatalf("%s unchecked switch focus must keep primary highlight: base=%+v focus=%+v", mode.Key(), bp, fp)
+			}
+		}
+	}
+
+	// Checked/indeterminate checkbox uses adaptive highlight; unchecked keeps primary.
+	for _, mode := range []ThemeMode{ThemeLight, ThemeDark} {
+		th := DefaultTheme().WithThemeMode(mode)
+		for _, state := range []struct {
+			name          string
+			checked       bool
+			indeterminate bool
+		}{
+			{"checked", true, false},
+			{"indeterminate", false, true},
+			{"unchecked", false, false},
+		} {
+			cb := NewCheckbox(th, "", false)
+			if state.indeterminate {
+				cb.SetIndeterminate(true)
+			} else {
+				cb.SetChecked(state.checked)
+			}
+			w, h := cb.PreferredSize()
+			cb.Rect = Rect{0, 0, w, h}
+			base := newImage(w, h)
+			cb.Draw(base)
+			cb.ShowFocusRing = true
+			focus := newImage(w, h)
+			cb.Draw(focus)
+			boxX := ControlChrome
+			boxY := (h - checkboxBoxSize) / 2
+			x := boxX + 2
+			y := boxY + checkboxBoxSize - 2
+			bp, fp := base.NRGBAAt(x, y), focus.NRGBAAt(x, y)
+			if state.checked || state.indeterminate {
+				if !near(fp, th.Color(ColorOnPrimary), 35) {
+					t.Fatalf("%s %s checkbox focus must use fill on-colour: base=%+v focus=%+v",
+						mode.Key(), state.name, bp, fp)
+				}
+			} else if !near(fp, th.Color(ColorPrimary), 25) {
+				t.Fatalf("%s unchecked checkbox focus must keep primary highlight: base=%+v focus=%+v",
+					mode.Key(), bp, fp)
+			}
+		}
+	}
+
+	// Selected radio uses adaptive highlight; unselected keeps primary.
+	for _, mode := range []ThemeMode{ThemeLight, ThemeDark} {
+		th := DefaultTheme().WithThemeMode(mode)
+		for _, selected := range []bool{true, false} {
+			radio := NewRadio(th, "", selected)
+			w, h := radio.PreferredSize()
+			radio.Rect = Rect{0, 0, w, h}
+			base := newImage(w, h)
+			radio.Draw(base)
+			radio.ShowFocusRing = true
+			focus := newImage(w, h)
+			radio.Draw(focus)
+			boxX := ControlChrome
+			boxY := (h - radioBoxSize) / 2
+			x := boxX + 2
+			y := boxY + radioBoxSize - 2
+			bp, fp := base.NRGBAAt(x, y), focus.NRGBAAt(x, y)
+			if selected {
+				if !near(fp, th.Color(ColorOnPrimary), 25) {
+					t.Fatalf("%s selected radio focus must use fill on-colour: base=%+v focus=%+v", mode.Key(), bp, fp)
+				}
+			} else if !near(fp, th.Color(ColorPrimary), 25) {
+				t.Fatalf("%s unselected radio focus must keep primary highlight: base=%+v focus=%+v", mode.Key(), bp, fp)
+			}
+		}
+	}
+
+	// Adaptive fallbacks: a light fill over the dark theme renders a translucent dark
+	// onPrimary highlight normally, solid under ReducedTransparency, static under
+	// ReducedMotion, and uses the text-colour outline under HighContrast.
+	dark := DarkTheme()
+	shape := Rect{40, 40, 160, 48}
+	radius := 12.0
+	x := shape.X + int(radius) + 3
+	y := shape.Y + shape.H
+	darkOnPrimary := dark.Color(ColorOnPrimary)
+	normal := newImage(240, 140)
+	paintFocusRingOnFill(normal, shape, radius, dark.Color(ColorPrimary), darkOnPrimary, dark)
+	px := normal.NRGBAAt(x, y)
+	if !near(px, darkOnPrimary, 0) || px.A == 0 || px.A >= 220 {
+		t.Fatalf("dark highlight must be translucent dark onPrimary, got %+v", px)
+	}
+	reduced := newImage(240, 140)
+	paintFocusRingOnFill(reduced, shape, radius, dark.Color(ColorPrimary), darkOnPrimary, dark.WithReducedTransparency(true))
+	if rpx := reduced.NRGBAAt(x, y); !near(rpx, darkOnPrimary, 0) || rpx.A < 240 {
+		t.Fatalf("reduced transparency must keep a solid L, got %+v", rpx)
+	}
+	still := newImage(240, 140)
+	paintFocusRingOnFill(still, shape, radius, dark.Color(ColorPrimary), darkOnPrimary, dark.WithReducedMotion(true))
+	if diffPixels(normal, still) != 0 {
+		t.Fatalf("ReducedMotion must keep the same static adaptive highlight")
+	}
+	hc := newImage(240, 140)
+	paintFocusRingOnFill(hc, shape, radius, dark.Color(ColorPrimary), darkOnPrimary, dark.WithHighContrast(true))
+	hcRef := newImage(240, 140)
+	PaintFocusRing(hcRef, shape, radius, dark.Color(ColorPrimary), dark.WithHighContrast(true))
+	if diffPixels(hc, hcRef) != 0 {
+		t.Fatalf("HighContrast must keep the same solid outline independent of fill")
+	}
+	if c := hc.NRGBAAt(shape.X+shape.W/2, shape.Y-4); int(c.A) < 240 || !near(c, dark.Color(ColorText), 12) {
+		t.Fatalf("high contrast adaptive fill outline = %+v, want text colour", c)
+	}
+}

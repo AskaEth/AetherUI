@@ -304,7 +304,11 @@ func (c *AetherCheckbox) paintContent(g *image.NRGBA) {
 			box.X+checkboxBoxSize+checkboxLabelGap, Rect{0, 0, c.Rect.W, c.Rect.H}, true)
 	}
 	if focusVisible {
-		PaintFocusRing(g, box, radius, primary, theme)
+		if c.Checked || c.Indeterminate || progress >= 0.5 {
+			paintFocusRingOnFill(g, box, radius, fillColor, markColor, theme)
+		} else {
+			PaintFocusRing(g, box, radius, primary, theme)
+		}
 	}
 }
 
@@ -472,7 +476,11 @@ func (r *AetherRadio) paintContent(g *image.NRGBA) {
 			box.X+radioBoxSize+radioLabelGap, Rect{0, 0, r.Rect.W, r.Rect.H}, true)
 	}
 	if focusVisible {
-		PaintFocusRing(g, box, radius, primary, theme)
+		if r.Selected || progress >= 0.5 {
+			paintFocusRingOnFill(g, box, radius, fillColor, palette.Color(ColorOnPrimary), theme)
+		} else {
+			PaintFocusRing(g, box, radius, primary, theme)
+		}
 	}
 }
 

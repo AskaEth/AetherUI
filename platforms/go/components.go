@@ -372,7 +372,11 @@ func (b *AetherButton) paintContent(g *image.NRGBA) {
 	}
 	DrawTextCentered(g, b.Text, RoleControl.Size(), textColor, shape, RoleControl.Weight() >= 600)
 	if focusVisible {
-		PaintFocusRing(g, shape, radius, primary, theme)
+		if b.Variant == ButtonPrimary || b.Variant == ButtonDanger {
+			paintFocusRingOnFill(g, shape, radius, base, textColor, theme)
+		} else {
+			PaintFocusRing(g, shape, radius, primary, theme)
+		}
 	}
 }
 
@@ -597,7 +601,11 @@ func (s *AetherSwitch) paintContent(g *image.NRGBA) {
 	paintHighlightMasked(g, knob, knobMask, theme)
 
 	if s.ShowFocusRing {
-		PaintFocusRing(g, track, radius, palette.Color(ColorPrimary), theme)
+		if s.Checked || progress >= 0.5 {
+			paintFocusRingOnFill(g, track, radius, trackColor, palette.Color(ColorOnPrimary), theme)
+		} else {
+			PaintFocusRing(g, track, radius, palette.Color(ColorPrimary), theme)
+		}
 	}
 }
 
