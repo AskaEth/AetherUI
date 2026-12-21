@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Aether UI · 柔彩磨砂玻璃设计语言</title>
-  <meta name="description" content="Aether UI：共享柔彩磨砂玻璃设计语言的跨平台组件库，已提供 Web、JVM（Java Swing）、Go 与 Python 四端零依赖实现，支持明暗主题、五套柔彩色卡、四档表面与三档圆角；Web 端可离线直接使用。">
+  <meta name="description" content="Aether UI：共享柔彩磨砂玻璃设计语言的跨平台组件库，已提供 Web、JVM（Java Swing）、Go、Python 与 Unity（C# UPM 包）五端实现，支持明暗主题、五套柔彩色卡、四档表面与三档圆角；Web 端可离线直接使用。">
   <link rel="icon" href="showcase/gallery/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="platforms/web/dist/aether.css">
   <link rel="stylesheet" href="platforms/web/dist/aether-palettes.css">
@@ -63,10 +63,10 @@
           <span class="hero-dot" aria-hidden="true">·</span>
           <span class="hero-title-text">柔彩磨砂玻璃设计语言</span>
         </h1>
-        <p class="hero-lead">雾蓝与浅粉透入玻璃，左上漫射光与柔和外投影勾勒层次；无实线边框、无内阴影，所有状态保持平整。Aether UI 是以同一套柔彩磨砂玻璃设计语言构建的跨平台组件库，已提供 Web、JVM（Java Swing）、Go 与 Python 四端零依赖实现；Web 端可经 <code>file://</code> 离线直接使用。</p>
+        <p class="hero-lead">雾蓝与浅粉透入玻璃，左上漫射光与柔和外投影勾勒层次；无实线边框、无内阴影，所有状态保持平整。Aether UI 是以同一套柔彩磨砂玻璃设计语言构建的跨平台组件库，已提供 Web、JVM（Java Swing）、Go、Python 与 Unity（C# UPM 包 0.1.0）五端实现；Web 端可经 <code>file://</code> 离线直接使用。</p>
         <div class="hero-badges" aria-label="版本与特性">
           <span class="ae-badge ae-tint-mist">设计语言 v0.1.0</span>
-          <span class="ae-badge ae-tint-mist">Web / JVM / Go / Python 四端</span>
+          <span class="ae-badge ae-tint-mist">Web / JVM / Go / Python / Unity 五端</span>
           <span class="ae-badge ae-tint-mist">原生实现 · 零依赖</span>
         </div>
         <div class="actions">
@@ -133,10 +133,11 @@
         <article class="entry ae-card ae-glass ae-tint-mint" data-ae-container="on">
           <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-book"/></svg></span>
           <h3>快速上手</h3>
-          <p>Web 端快速入门：从复制静态文件开始，试用可操作卡片、查看完整示例代码，并调整整页圆角、表面与透明度；JVM、Go 与 Python 的接入说明见各端 README。</p>
+          <p>Web 端快速入门：从复制静态文件开始，试用可操作卡片、查看完整示例代码，并调整整页圆角、表面与透明度；JVM、Go、Python 与 Unity 0.1.0（UPM 包）的接入说明见各端 README。</p>
           <ul class="entry-links">
             <li><a href="showcase/quickstart.html">中文快速上手 <span aria-hidden="true">→</span></a></li>
             <li><a href="showcase/quickstart.en.html">English quickstart <span aria-hidden="true">→</span></a></li>
+            <li><a href="platforms/unity/README.md">Unity 包说明 <span aria-hidden="true">↗</span></a></li>
           </ul>
         </article>
         <article class="entry ae-card ae-glass ae-tint-peach" data-ae-container="on">
@@ -162,11 +163,12 @@
         <article class="entry ae-card ae-glass ae-tint-iris" data-ae-container="on">
           <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-repo"/></svg></span>
           <h3>GitHub 与 Release</h3>
-          <p>查看源码、发行说明与版本标签。设计语言 v0.1.0 对应 Web v0.1.4（标签 <code>web/v0.1.4</code>）与 JVM / Go / Python 0.1.0 源码包。</p>
+          <p>查看源码、发行说明与版本标签。设计语言 v0.1.0 对应 Web v0.1.4（标签 <code>web/v0.1.4</code>）与 JVM / Go / Python 0.1.0 源码包以及 Unity 0.1.0 UPM 包（<code>com.askaeth.aether-ui</code>）。</p>
           <ul class="entry-links">
             <li><a href="https://github.com/AskaEth/AetherUI" target="_blank" rel="noopener noreferrer">GitHub 仓库 <span aria-hidden="true">↗</span></a></li>
             <li><a href="https://github.com/AskaEth/AetherUI/releases/tag/web/v0.1.4" target="_blank" rel="noopener noreferrer">v0.1.4 Release <span aria-hidden="true">↗</span></a></li>
             <li><a href="docs/release-web-v0.1.4.md">本地发布说明 <span aria-hidden="true">↗</span></a></li>
+            <li><a href="platforms/unity/README.md">Unity 包说明 <span aria-hidden="true">↗</span></a></li>
           </ul>
         </article>
       </div>
@@ -234,8 +236,9 @@
             <li><span class="ae-badge ae-success">已交付</span><div><strong>JVM / Java Swing 0.1.0</strong><span>零外部依赖的 aether.ui 基础组件，无真实背景模糊</span></div></li>
             <li><span class="ae-badge ae-success">已交付</span><div><strong>Go 标准库 0.1.0</strong><span>零外部依赖的 aetherui 包，提供绘制核心、控件、表格、图表与 PNG 示例</span></div></li>
             <li><span class="ae-badge ae-success">已交付</span><div><strong>Python 标准库 0.1.0</strong><span>零第三方依赖的 aether_ui 包，提供绘制核心、控件、图表与 PNG 示例</span></div></li>
+            <li><span class="ae-badge ae-success">已交付</span><div><strong>Unity / C# UPM 0.1.0</strong><span>零外部依赖的 com.askaeth.aether-ui 包（Unity 2022.3）：Core 令牌 / 色卡 / 主题 / 表面解析与首批 UI Toolkit 组件，Tuanjie 2022.3 批处理验证 4422 + 958 = 5380 项通过，无真实背景模糊与阴影</span></div></li>
             <li><span class="ae-badge ae-tint-mist">只读</span><div><strong>Aether Studio 只读版</strong><span>离线浏览跨端语义、令牌、映射与边界</span></div></li>
-            <li><span class="ae-badge">规划中</span><div><strong>Apple / Android / Windows / Flutter / Unity / Unreal Engine 4/5</strong><span>其余六个平台仍为规划中、未开发，映射表仅为设计方向示例（Unity：C#、UGUI / UI Toolkit；Unreal Engine 4/5：C++、Blueprint、UMG / Slate）</span></div></li>
+            <li><span class="ae-badge">规划中</span><div><strong>Apple / Android / Windows / Flutter / Unreal Engine 4/5</strong><span>其余五个平台仍为规划中、未开发，映射表仅为设计方向示例（Unreal Engine 4/5：C++、Blueprint、UMG / Slate）</span></div></li>
           </ul>
           <ul class="entry-links">
             <li><a href="docs/architecture.md">架构与平台说明 <span aria-hidden="true">↗</span></a></li>
@@ -243,6 +246,7 @@
             <li><a href="platforms/jvm/README.md">JVM 基础包说明 <span aria-hidden="true">↗</span></a></li>
             <li><a href="platforms/go/README.md">Go 基础包说明 <span aria-hidden="true">↗</span></a></li>
             <li><a href="platforms/python/README.md">Python 基础包说明 <span aria-hidden="true">↗</span></a></li>
+            <li><a href="platforms/unity/README.md">Unity 基础包说明 <span aria-hidden="true">↗</span></a></li>
           </ul>
         </article>
       </div>
@@ -295,7 +299,7 @@
         <img src="showcase/gallery/mark.svg" alt="" width="34" height="34">
         <div>
           <strong>Aether UI</strong>
-          <span>设计语言 v0.1.0 · Web v0.1.4 · JVM 0.1.0 · Go 0.1.0 · Python 0.1.0</span>
+          <span>设计语言 v0.1.0 · Web v0.1.4 · JVM 0.1.0 · Go 0.1.0 · Python 0.1.0 · Unity 0.1.0</span>
         </div>
       </div>
       <nav class="footer-nav" aria-label="页脚链接">
