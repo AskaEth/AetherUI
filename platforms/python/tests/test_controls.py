@@ -229,7 +229,7 @@ class CheckboxTest(unittest.TestCase):
         focus.show_focus_ring = True
         fw, fh = focus.preferred_size()
         focus_img = draw_component(focus, fw, fh)
-        self.assertGreater(count_near(focus_img, theme.color(ColorRole.ACCENT), 45, 64), 5)
+        self.assertGreater(count_near(focus_img, theme.color(ColorRole.PRIMARY), 45, 64), 5)
 
     def test_radius_surface_and_transparency_overrides(self):
         theme = default_theme()
@@ -356,7 +356,7 @@ class RadioTest(unittest.TestCase):
         focus.show_focus_ring = True
         fw, fh = focus.preferred_size()
         self.assertGreater(
-            count_near(draw_component(focus, fw, fh), theme.color(ColorRole.ACCENT), 45, 64), 5
+            count_near(draw_component(focus, fw, fh), theme.color(ColorRole.PRIMARY), 45, 64), 5
         )
 
         translucent = theme.with_backdrop_blur_available(True)
@@ -462,11 +462,13 @@ class SliderTest(unittest.TestCase):
         hovered_img = draw_component(hover, w, h)
         self.assertGreater(diff_pixels(hover_img, hovered_img), 20)
 
+        base_slider = AetherSlider(theme, 0, 100, 50)
+        base_img = draw_component(base_slider, w, h)
         focus = AetherSlider(theme, 0, 100, 50)
         focus.show_focus_ring = True
         focus_img = draw_component(focus, w, h)
-        self.assertGreater(count_near(focus_img, theme.color(ColorRole.ACCENT), 45, 64), 5)
-        accent = theme.color(ColorRole.ACCENT)
+        focus_color = theme.color(ColorRole.PRIMARY)
+        self.assertGreater(count_near(focus_img, focus_color, 45, 64), 5)
         track_inset = CONTROL_CHROME + C.SLIDER_THUMB_WIDTH / 2
         center_x = track_inset + (w - track_inset * 2) * 0.5
         thumb_x = round(center_x - C.SLIDER_THUMB_WIDTH / 2)
@@ -475,7 +477,9 @@ class SliderTest(unittest.TestCase):
             (x, y)
             for y in range(h)
             for x in range(w)
-            if focus_img.get(x, y).a >= 64 and near(focus_img.get(x, y), accent, 45)
+            if focus_img.get(x, y).a >= 64
+            and focus_img.get(x, y) != base_img.get(x, y)
+            and near(focus_img.get(x, y), focus_color, 45)
         ]
         self.assertTrue(highlight_points)
         for x, y in highlight_points:
@@ -815,7 +819,7 @@ class TabsTest(unittest.TestCase):
 
         tabs.show_focus_ring = True
         focused = draw_component(tabs, w, h)
-        self.assertGreater(count_near(focused, theme.color(ColorRole.ACCENT), 45, 64), 5)
+        self.assertGreater(count_near(focused, theme.color(ColorRole.PRIMARY), 45, 64), 5)
         tabs.show_focus_ring = False
 
         disabled = self.make_tabs(theme)

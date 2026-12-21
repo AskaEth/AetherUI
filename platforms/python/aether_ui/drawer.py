@@ -537,7 +537,7 @@ class AetherDrawer(Component):
             1.0,
         )
         if self.show_focus_ring:
-            paint_focus_ring(layer, rect, radius, palette.color(ColorRole.ACCENT))
+            paint_focus_ring(layer, rect, radius, palette.color(ColorRole.PRIMARY))
 
     def _paint_footer(
         self,

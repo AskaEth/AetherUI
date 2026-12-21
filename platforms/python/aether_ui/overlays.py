@@ -417,7 +417,7 @@ class AetherDialog(Component):
             focus_layer = Canvas(self.rect.w, self.rect.h)
             close_radius = float(self.effective_radius(RadiusShape.MICRO))
             paint_focus_ring(
-                focus_layer, layout.close, close_radius, palette.color(ColorRole.ACCENT)
+                focus_layer, layout.close, close_radius, palette.color(ColorRole.PRIMARY)
             )
             alpha = DISABLED_ALPHA if self.disabled else 1.0
             dst.composite_layer(self.rect.x, self.rect.y, focus_layer, alpha)

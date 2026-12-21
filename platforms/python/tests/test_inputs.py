@@ -212,7 +212,7 @@ class TextFieldTest(unittest.TestCase):
 
         field.show_focus_ring = True
         focus_img = draw_component(field, w, h)
-        self.assertGreater(count_near(focus_img, theme.color(ColorRole.ACCENT), 45, 64), 5)
+        self.assertGreater(count_near(focus_img, theme.color(ColorRole.PRIMARY), 45, 64), 5)
         field.show_focus_ring = False
 
         field.invalid = True
@@ -340,7 +340,7 @@ class TextAreaTest(unittest.TestCase):
 
         area.show_focus_ring = True
         focus_img = draw_component(area, w, h)
-        self.assertGreater(count_near(focus_img, theme.color(ColorRole.ACCENT), 45, 64), 5)
+        self.assertGreater(count_near(focus_img, theme.color(ColorRole.PRIMARY), 45, 64), 5)
 
         area.invalid = True
         area.text = "BAD"
@@ -530,7 +530,7 @@ class SelectTest(unittest.TestCase):
 
         select.show_focus_ring = True
         focus_img = draw_component(select, w, h)
-        self.assertGreater(count_near(focus_img, theme.color(ColorRole.ACCENT), 45, 64), 5)
+        self.assertGreater(count_near(focus_img, theme.color(ColorRole.PRIMARY), 45, 64), 5)
         select.show_focus_ring = False
 
         select.open_progress = 1.0
