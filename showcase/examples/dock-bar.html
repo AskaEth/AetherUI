@@ -47,6 +47,7 @@
           <li>根级 <code>data-ae-container="on"</code> 只作用于容器型组件自身，普通子元素不继承。</li>
           <li><code>surface: 'none'</code> 在生成的 <code>.ae-card.ae-transport</code> 根节点本地设置 <code>data-ae-container="off"</code>，关闭 Transport 自身的背景、模糊与阴影。</li>
           <li>内部按钮、音量与进度轨道、焦点轮廓和 <code>aria</code> 状态全部保留。</li>
+          <li>dock 的 <code>sound</code> 槽为稳定列结构 grid：<code>mute</code> / <code>volume</code> / <code>volume-value</code> / 可选 <code>queue</code>（<code>data-ae-slot</code>），窄容器由容器查询整行折行，不换行溢出。</li>
         </ul>
         <pre class="dock-code"><code>&lt;footer class="ae-bottombar" data-ae-container="on"&gt;
   &lt;div id="dock"&gt;&lt;/div&gt;
@@ -54,13 +55,14 @@
 &lt;script&gt;
   Aether.media.mountTransport(document.getElementById('dock'), player, {
     variant: 'dock',
-    surface: 'none'
+    surface: 'none',
+    onOpenQueue: player => openQueue(player)
   });
 &lt;/script&gt;</code></pre>
       </article>
       <article class="ae-card ae-glass ae-tint-mist dock-panel" data-ae-container="on">
         <h2>对照：默认 <code>surface: 'card'</code></h2>
-        <p>默认 dock 自身仍绘制卡片容器表面，适合独立使用；嵌入已经绘制背景的宿主容器时传入 <code>surface: 'none'</code> 即可避免双层底板。</p>
+        <p>默认 dock 自身仍绘制卡片容器表面，适合独立使用；嵌入已经绘制背景的宿主容器时传入 <code>surface: 'none'</code> 即可避免双层底板。两个 dock 均传入 <code>onOpenQueue</code>，用于核对 <code>queue</code> 子槽位在桌面、175% 缩放与窄容器下的基线对齐。</p>
         <div id="card-dock"></div>
       </article>
     </section>

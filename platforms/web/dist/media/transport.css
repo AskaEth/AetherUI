@@ -218,12 +218,28 @@
 .ae-transport-dock .ae-btn-primary svg { width: 22px; height: 22px; }
 .ae-transport-dock .ae-transport-time { gap: 8px; }
 .ae-transport-dock .ae-transport-sound {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  align-items: center;
+  justify-content: stretch;
   width: 100%;
   min-width: 0;
   gap: 4px;
 }
-.ae-transport-dock .ae-transport-sound .ae-range { min-width: 48px; }
-.ae-transport-dock .ae-transport-percent { min-width: 4ch; }
+.ae-transport-dock .ae-transport-sound:has(> .ae-transport-queue) {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+.ae-transport-dock .ae-transport-sound > * { min-width: 0; }
+.ae-transport-dock .ae-transport-sound .ae-range {
+  width: 100%;
+  min-width: 0;
+}
+.ae-transport-dock .ae-transport-percent {
+  min-width: 4ch;
+  white-space: nowrap;
+}
 .ae-transport-queue:focus-visible {
   outline: 2px dashed var(--ae-accent);
   outline-offset: 2px;
@@ -260,7 +276,7 @@
 }
 @container ae-transport (max-width: 759px) {
   .ae-transport-dock .ae-transport-deck {
-    grid-template-columns: 48px minmax(0, 1fr) minmax(160px, 210px);
+    grid-template-columns: 48px minmax(0, 1fr) minmax(190px, 230px);
     grid-template-areas:
       'cover info sound'
       'time time time'
@@ -283,6 +299,7 @@
     column-gap: 10px;
   }
   .ae-transport-dock .ae-transport-cover { width: 44px; }
+  .ae-transport-dock .ae-transport-sound { justify-self: stretch; }
 }
 @media (forced-colors: active) {
   .ae-transport-controls .ae-btn::after { forced-color-adjust: none; background: ButtonText; }

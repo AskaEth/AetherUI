@@ -520,7 +520,7 @@ Web 容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-
 ### Transport 变体、槽位与队列动作
 
 - `Aether.media.mountTransport(root, player, { variant?, compact?, surface?, onOpenTrack?, trackHref?, onOpenQueue?, queueLabel? })`：封面、进度、音量、上下一条、循环与随机；未提供导航选项时保持原非交互 DOM。
-- **布局变体**：`variant` 支持 `'full'`（默认）、`'mini'`、`'dock'`，非法值回退 `'full'`；`compact: true` 保留为 `'mini'` 的兼容别名，同时提供时显式 `variant` 优先。`full` 为默认卡片，容器宽度 ≥520px 时封面居左、状态/信息/进度/控制/音量居右；`mini` 为单行迷你条（`cover info controls`，下方进度与状态，≥580px 时进度并入首行，≤245px 折行），不渲染随机、循环与音量，非错误/等待时隐藏状态；`dock` 为桌面停靠长条（左侧封面/标题/状态、中间控制与进度、右侧音量与队列），通过 CSS grid 区域与容器查询在 ≤759px、≤559px 自动折行重排。
+- **布局变体**：`variant` 支持 `'full'`（默认）、`'mini'`、`'dock'`，非法值回退 `'full'`；`compact: true` 保留为 `'mini'` 的兼容别名，同时提供时显式 `variant` 优先。`full` 为默认卡片，容器宽度 ≥520px 时封面居左、状态/信息/进度/控制/音量居右；`mini` 为单行迷你条（`cover info controls`，下方进度与状态，≥580px 时进度并入首行，≤245px 折行），不渲染随机、循环与音量，非错误/等待时隐藏状态；`dock` 为桌面停靠长条（左侧封面/标题/状态、中间控制与进度、右侧音量与队列），通过 CSS grid 区域与容器查询在 ≤759px、≤559px 自动折行重排；其 `sound` 槽采用稳定列结构 grid（静音 `auto` / 体积滑块 `minmax(0, 1fr)` / 百分比 `auto` / 提供 `onOpenQueue` 时队列按钮第 4 列 `auto`），子项 `min-width: 0` 且滑块 `width: 100%`，不换行、不溢出；≤759px 时保留 `cover info sound` 行（sound 列 190–230px），≤559px 时 sound 整行显示，不挤压进度与控制区。
 - **嵌入式表面**：`surface` 支持 `'card'`（默认）与 `'none'`，非法值回退 `'card'`；`full`、`mini`、`dock` 均支持。`'card'` 保持原有卡片容器表面；`'none'` 在生成的根节点 `.ae-card.ae-transport` 本地设置 `data-ae-container="off"` 并附加 `ae-transport-surface-none` 标记，即使根元素启用 `data-ae-container="on"` 也关闭自身容器的背景、背景模糊与阴影，保留内部控制填充、进度轨道、焦点轮廓与无障碍状态。根级 `data-ae-container` 只作用于容器型组件自身且不向普通子元素继承；脚本生成的 Transport 卡片可在挂载时用该选项局部关闭，无需查询或覆盖内部节点。
   ```html
   <footer class="ae-bottombar" data-ae-container="on">
@@ -531,7 +531,7 @@ Web 容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-
   </script>
   ```
   此时只有外层 `.ae-bottombar` 绘制背景、模糊与阴影，内嵌 Transport 根节点透明、无模糊、无阴影；完整示例见 `showcase/examples/dock-bar.html`。
-- **稳定槽位**：生成节点带 `data-ae-slot`：`cover`、`info`、`status`（`role="status"`）、`progress`、`controls`、`sound`（非 mini）与 `queue`（仅在提供 `onOpenQueue` 且为 `mini`/`dock` 时渲染；mini 位于 `controls` 内，dock 位于 `sound` 内）。宿主优先使用这些槽位与公开选项，不要依赖其他内部 class。
+- **稳定槽位**：生成节点带 `data-ae-slot`：`cover`、`info`、`status`（`role="status"`）、`progress`、`controls`、`sound`（非 mini），以及 `sound` 内子槽位 `mute`（静音按钮）、`volume`（音量滑块）、`volume-value`（百分比）与 `queue`（仅在提供 `onOpenQueue` 且为 `mini`/`dock` 时渲染；mini 位于 `controls` 内，dock 位于 `sound` 内第 4 列）。宿主优先使用这些槽位与公开选项，不要依赖其他内部 class。
 - **队列动作**：提供 `onOpenQueue(player)` 时在 `mini`（含 `compact`）与 `dock` 渲染语义 `<button type="button">` 队列按钮（键盘可达、焦点样式、`aria-label`/`title` 取 `queueLabel`，默认 `'播放队列'`），点击调用 `onOpenQueue(player)`；未提供时不渲染。`full` 不渲染队列按钮，相邻槽位组合仍可作为替代方案。
 - **导航钩子**：提供 `trackHref(track)` 时，封面与曲目信息渲染为语义 `<a href>`（优先于 `onOpenTrack`）；仅提供 `onOpenTrack(track)` 时渲染为 `<button type="button">`。两种模式均支持键盘激活与读屏，`aria-label` 含当前曲目名；无当前条目时按钮禁用、链接移除 `href` 并设 `aria-disabled="true"`。宿主无需在挂载后查询内部 class。
 - **相邻槽位组合**：播放队列或详情入口仍可由宿主在自己的容器/相邻插槽中放置语义按钮或链接并自行绑定，再把同一个播放器 `player` 传给 `mountTransport`。

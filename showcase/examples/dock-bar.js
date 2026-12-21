@@ -59,5 +59,8 @@
     surface: 'none',
     onOpenQueue: () => Aether.toast('播放队列入口（示例）')
   });
-  Aether.media.mountTransport($('card-dock'), player, { variant: 'dock' });
+  Aether.media.mountTransport($('card-dock'), player, {
+    variant: 'dock',
+    onOpenQueue: () => Aether.toast('播放队列入口（示例）')
+  });
 })();

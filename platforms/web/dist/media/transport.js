@@ -194,7 +194,9 @@
       sound.setAttribute('data-ae-slot', 'sound');
       const volume = range('音量', 100, 1);
       pointerRange(volume);
+      volume.setAttribute('data-ae-slot', 'volume');
       const percent = element('span', 'ae-transport-percent');
+      percent.setAttribute('data-ae-slot', 'volume-value');
       function changeVolume(value) {
         if (typeof player.setVolume === 'function') player.setVolume(value);
         else audio.volume = value;
@@ -209,6 +211,7 @@
           changeMuted(false);
         } else changeMuted(!audio.muted);
       });
+      mute.setAttribute('data-ae-slot', 'mute');
       sound.dir = 'ltr';
       sound.append(mute, volume, percent);
       deck.append(sound);
