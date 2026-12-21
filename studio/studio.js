@@ -163,7 +163,7 @@
 
       <section class="ae-card ae-tint-mist studio-section">
         <div class="section-heading"><h3>版本对应</h3><span class="ae-badge">language/v${esc(T.version)}</span></div>
-        <p class="section-intro">共享的设计语言版本与平台库版本分别声明，例如 <code>language/v${esc(T.version)}</code> 对应 <code>web/v0.1.3</code> 与 JVM / Go / Python 的 <code>0.1.0</code>；各端可按需采纳，不要求同时发布。仓库已打标签为 <code>language/v0.1.0</code>、<code>web/v0.1.3</code>；JVM、Go、Python 与 tools 当前版本 <code>0.1.0</code> 以源码包交付。</p>
+        <p class="section-intro">共享的设计语言版本与平台库版本分别声明，例如 <code>language/v${esc(T.version)}</code> 对应 <code>web/v0.1.3</code> 与 JVM / Go / Python 的 <code>0.1.0</code>；各端可按需采纳，不要求同时发布。仓库现有标签为 <code>language/v0.1.0</code>、<code>web/v0.1.2_b</code>，<code>web/v0.1.3</code> 将在发布时创建；JVM、Go、Python 与 tools 当前版本 <code>0.1.0</code> 以源码包交付。</p>
         <div class="platform-status-list" aria-label="版本对应与平台状态">${versionRows}</div>
       </section>
 
