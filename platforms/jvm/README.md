@@ -6,7 +6,7 @@ Aether UI 的第二个语言/平台包：Java 17 + Swing，**零外部依赖**�
 - 共享语义来自 `foundations/tokens.json` 与 `docs/design-language.md`；本包独立实现，不导入 Web 运行时。
 - 所有数值在 Java 常量中标注 token 来源路径；`src/verify` 会解析 `foundations/tokens.json` 逐项校验对齐。
 - 无内阴影、无实线边框；柔彩磨砂通过面内雾蓝/浅粉洗色、左上受光和单向柔影表达。
-- 键盘焦点统一为左下角 L 形主色渐隐高光（左侧边与底边各半边长，沿组件圆角衔接，2px，无整圈环/四边描边/柔光阴影）；高对比模式回退为清晰实线轮廓。
+- 键盘焦点统一为左下角 L 形渐隐高光（左侧边与底边各半边长，沿组件圆角衔接，2px，无整圈环/四边描边/柔光阴影）：非填充控件保持 primary/danger 焦点色，主/危险填充按钮与选中/开启时 primary 填充的控件按填充亮度自适应高光（深色填充用浅色 `onPrimary`/`onDanger` 高光，浅色填充用深色约 55% 半透明高光）；高对比模式回退为清晰实线轮廓。
 - 容器表面开关 `ContainerMode` 对齐 Web `data-ae-container`：**默认 OFF**，只有容器型组件（`GlassCard`、`AetherTabs` 标签栏、`AetherTopbar` / `AetherBottombar` / `AetherSidebar`、`AetherTable`、`AetherCodeCard`、`AetherChart`、`AetherPathListEditor`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`、`AetherDrawer`）在 ON 时绘制容器背景/渐变/模糊/阴影（表格 OFF 时表头与行填充同为透明）；控件与菜单/对话框/Toast 浮层保持自身表面。配套 `AetherTopbar`、`AetherBottombar`、`AetherSidebar` 布局外壳。
 
 ## 文件结构
@@ -355,17 +355,17 @@ Aether.applyTheme(card, theme.withThemeMode(ThemeMode.DARK).withPaletteName(Pale
 - **GlassCard**：容器型组件，遵循 `ContainerMode`（默认 OFF）：OFF 时不绘制背景/渐变/模糊/阴影，但保留内边距、布局、PANEL 圆角变量、染色状态与子组件；ON 时绘制 `solid/mica/frosted/ultra` 表面、mica/peach 染色、左上高光、外向柔影；圆角走 PANEL 桶（24/10/0）；无边框、无内阴影。
 - **AetherTopbar / AetherBottombar**：横向换行布局外壳（行内居中、默认内边距 12/16、间距 12、最小表面高 56px、PANEL 圆角、可调 `setPadding` / `setGap`）；支持 `ContainerMode` 与局部 surface/transparency/radius 覆盖，默认 OFF 不绘制表面但保留布局与子项；ON 时绘制磨砂容器与单向柔影；无实线边框、无内阴影。宿主负责放置位置（如 `BorderLayout.NORTH/SOUTH`），不内置粘性/固定定位。
 - **AetherSidebar**：纵向侧栏布局外壳（子项纵向堆叠并横向拉伸、默认内边距 16、间距 12、默认宽 264px、PANEL 圆角、可调 `setPadding` / `setGap` / `setSidebarWidth`）；支持 `ContainerMode` 与局部 surface/transparency/radius 覆盖，默认 OFF 不绘制表面；ON 时绘制磨砂容器与单向柔影；无实线边框、无内阴影。窄屏堆叠由宿主布局决定。
-- **AetherButton**：主/次/危险；默认、悬停、按压（scale .98，松开按 releaseEase 回弹）、键盘焦点（左下角半边长 L 形主色渐隐高光，2px，无整圈环/阴影）、禁用（整层 55% 不透明度，不响应事件）；主/危险保留语义色。鼠标/键盘 Space、Enter 激活，支持 `ActionListener`。
+- **AetherButton**：主/次/危险；默认、悬停、按压（scale .98，松开按 releaseEase 回弹）、键盘焦点（左下角半边长 L 形渐隐高光，2px，无整圈环/阴影；主/危险填充按填充明暗自适应：深色填充用浅色 `onPrimary`/`onDanger` 高光，浅色填充用深色约 55% 半透明高光；次按钮保持 primary 高光）、禁用（整层 55% 不透明度，不响应事件）；主/危险保留语义色。鼠标/键盘 Space、Enter 激活，支持 `ActionListener`。
 - **AetherBadge**：中性/成功/警告/危险；状态色文字配 `successSoft/warningSoft/dangerSoft` 柔色底，微型圆角（8/3/0），无边框。
-- **AetherSwitch**：原生绘制 44×24 轨道 + 18px 滑块，状态变化时轨道颜色与位置按 fast 140ms + `Motion.EASE` 平滑过渡，快速反向从当前位置继续；`setCheckedImmediate` / `setKnobProgress` 供确定性渲染；减少动效直接到终态；鼠标点击、Space 切换，支持 `ChangeListener`。
+- **AetherSwitch**：原生绘制 44×24 轨道 + 18px 滑块，状态变化时轨道颜色与位置按 fast 140ms + `Motion.EASE` 平滑过渡，快速反向从当前位置继续；`setCheckedImmediate` / `setKnobProgress` 供确定性渲染；减少动效直接到终态；鼠标点击、Space 切换，支持 `ChangeListener`；键盘焦点为左下角 L 形渐隐高光，开启时随 primary 填充明暗自适应（深色填充浅色高光，浅色填充深色约 55% 半透明高光），关闭时保持 primary 高光。
 - **AetherLabel**：按排版角色与语义色绘制文本（辅助组件）。
 - **AetherTextField**：单行输入框，内部包装透明 `JTextField` 以保留原生编辑与中文输入法；支持占位、`setInvalid`（`dangerSoft` 底 + 危险色焦点高光）、可编辑切换、禁用（55% 不透明度）；悬停/聚焦强调按 fast 140ms + `Motion.EASE` 过渡，焦点显示左下角 L 形主色渐隐高光（2px，无整圈环/阴影）；暴露 `textField()` 供宿主绑定文档监听。
 - **AetherTextArea**：多行文本域，内部包装透明 `JTextArea` 与透明滚动面板（垂直滚动条按需出现且自绘无箭头），保留原生编辑、换行与中文输入法；最小高度为控制高度 × 2.5（与 Web `.ae-textarea` 一致），`setRows` 可增加可见行数；支持占位、`setInvalid`（`dangerSoft` 底 + 危险色焦点高光）、`setEditable` 与禁用（55% 不透明度）；悬停/聚焦强调按 fast 140ms + `Motion.EASE` 过渡，焦点显示左下角 L 形主色渐隐高光（2px，无整圈环/阴影）；默认圆角走 CONTROL 桶（圆角矩形而非胶囊），支持局部 surface/transparency/radius 覆盖，暴露 `textArea()`/`scrollPane()`。
 - **AetherSelect**：选项选择器，闭合态自绘磨砂表面、占位或当前值文本与旋转箭头（打开过渡按 slow 220ms + `Motion.EASE`，减少动效直接到位）；下拉列表沿用同一组表面/透明/圆角解析，使用浮起柔影、最小宽 192px、最大高 320px、行高 36px 与 3px 主色选中条，超出可滚轮滚动；支持鼠标点击开关与选项、方向键/Home/End 循环浏览（跳过禁用项）、Enter/Space 提交、Escape 关闭、`ChangeListener` 与禁用态（55% 不透明度）；`dropdownComponent()` 可在 headless 或宿主叠层中直接渲染，在真实窗口中通过无边框 `JPopupMenu` 轻量弹层展开。
 - **AetherDialog**：浮层组件，保持自身表面，不受 `ContainerMode` 全局开关或局部覆盖影响；模态对话框叠层容器（宿主可放入 `JLayeredPane` 等覆盖层），绘制居中 PANEL 圆角（24/10/0）浮起卡片与可配置背景遮罩：`Backdrop.SUBTLE` / `DEFAULT` / `STRONG` / `NONE` 分别对应 24% / 当前透明档（云母 42%、磨砂 34%、超高 26%）/ 62% / 0%，也可用 `setBackdropOpacity(0..1)` 逐实例覆盖（0 为不启用遮罩）；包含标题、始终可见的关闭按钮、多行正文/自定义内容区（`setContent`）与右对齐操作区（`addAction`）；点击关闭按钮、Escape 或遮罩关闭（`setDismissOnEscape` / `setDismissOnBackdrop` 可分别关闭），打开/关闭按 slow 220ms 过渡遮罩透明度、8px 位移与 0.98→1 缩放，减少动效直接到达终态；无实线边框/内阴影，遵守四档表面与局部覆盖。
 - **AetherToast**：浮层组件，保持自身表面，不受 `ContainerMode` 全局开关或局部覆盖影响；轻提示，支持 `INFO/SUCCESS/WARNING/DANGER` 四档语义（柔色状态底 + 状态圆点 + 对应状态文字，配色沿用提示条）；CONTROL 圆角与浮起柔影；显示/退场按 slow 220ms 对透明度、8px 位移与 0.98 缩放过渡（减少动效直接终态）；默认 4 秒自动消失（`setDuration` / `setAutoDismiss`），提供 `showToast()` / `dismiss()` / `showImmediate()` 与 `transitionProgress()` / `setTransitionProgress()` 供 headless 验证；`AetherToast.Queue` 默认最多同时显示 3 条，溢出按 FIFO 排队，并在活动提示退场后自动补位。
-- **AetherCheckbox**：20px 复选框 + 可选标签；未选中 `trackInk`、选中主色（半透明档使用 `controlGlass.actionInk`），`onPrimary` 勾线按 fast 过渡缩放；支持半选横线、左下角 L 形主色焦点高光、禁用与键盘 Space、点击切换；圆角走 MICRO 桶（default 8 / subtle 3 / none 0）。
-- **AetherRadio / AetherRadioGroup**：20px 单选控件 + 可选标签，默认/Subtle 为圆形、`none` 为直角；`onPrimary` 内点 8px 按 fast 过渡缩放；`AetherRadioGroup` 保证互斥选中，支持点击、Space、焦点高光与禁用。
+- **AetherCheckbox**：20px 复选框 + 可选标签；未选中 `trackInk`、选中主色（半透明档使用 `controlGlass.actionInk`），`onPrimary` 勾线按 fast 过渡缩放；支持半选横线、左下角 L 形焦点高光（选中/半选填充 primary 时随填充明暗自适应：深色填充浅色高光，浅色填充深色约 55% 半透明高光；未选中保持 primary 高光）、禁用与键盘 Space、点击切换；圆角走 MICRO 桶（default 8 / subtle 3 / none 0）。
+- **AetherRadio / AetherRadioGroup**：20px 单选控件 + 可选标签，默认/Subtle 为圆形、`none` 为直角；`onPrimary` 内点 8px 按 fast 过渡缩放；`AetherRadioGroup` 保证互斥选中，支持点击、Space、焦点高光（选中时随 primary 填充明暗自适应，未选中保持 primary 高光）与禁用。
 - **AetherSlider**：透明容器 + 6px 轨道 + 14×18 拇指；已播放轨道与拇指使用主色与 `controlGlass` / 透明度档不透明度，轨道未播放段使用 `trackInk`；值变化按 fast 过渡，按压拇指缩放 1.1、松开按 `releaseEase` 回弹（减少动效直接终态）；支持点击/拖动、方向键、PageUp/PageDown、Home/End 与步进取整。
 - **AetherProgress**：8px 进度条，轨道 `trackInk`、已播放主色；`setValue` 按 slow 220ms + `Motion.EASE` 过渡，减少动效直接到达；支持 0..1 裁剪与可访问百分比描述。
 - **AetherAlert**：信息/成功/警告/危险四档提示条，使用 `surface` 或 `successSoft/warningSoft/dangerSoft` 柔色底与对应状态文字色，带前置状态圆点、控制圆角、单向柔影与可选标题/多行文本；无边框、无内阴影。
@@ -395,7 +395,7 @@ Aether.applyTheme(card, theme.withThemeMode(ThemeMode.DARK).withPaletteName(Pale
   - 透明档同时决定洗色 `washOpacity` 与 soft/track 等面填充。
 - **Swing 回退**：Swing 没有背景采样/模糊能力，`AetherTheme.defaults()` 中 `backdropBlurAvailable=false`，表面按 `reducedTransparency` 规则回退为**实色填充、模糊 0**，仍保留面内雾蓝/浅粉洗色、左上高光、语义色和状态反馈。`withBackdropBlurAvailable(true)` 仅作为宿主提供可控环境背景时的静态透出近似（alpha 填充叠在宿主背景上，无真实模糊）。`reducedTransparency(true)`、`TransparencyLevel.REDUCED` 与 `SurfaceMode.SOLID` 始终强制实色回退，局部覆盖不能绕过。
 - **高对比回退**：`AetherTheme.withHighContrast(true)` 由宿主设置（对应 Web `prefers-contrast: more` / 强制颜色）：表面/容器强制实色填充（fill 1）、模糊 0、洗色 0，并关闭左上高光与所有柔影；焦点回退为 3px `text` 色完整实线轮廓（不绘制主色 L 高光或柔光）；语义色、文字、布局、内边距与圆角保持不变。`reducedTransparency` 同样强制实色与模糊 0（保留洗色）；两者都不能绕过容器 `OFF` 的透明语义。
-- **焦点高光**：所有组件的键盘焦点统一使用 `AetherPainter.paintFocusRing` 绘制**左下角 L 形半边长主色高光**：沿左侧边自下而上约 50% 与沿底边自左向右约 50% 的两段 2px 主色柔光线在左下圆角处衔接，随组件圆角/形状绘制，向两条边的中点渐隐；不绘制整圈环/四边描边/虚线/柔光阴影。正常与非法输入分别取当前色卡 `primary` 与 `danger` 作焦点色；深色/浅色与五套色卡均使用对应 `primary`。紧凑控件（代码卡片复制按钮、抽屉关闭按钮、路径列表编辑器行按钮）以相同 L 高光内嵌 1px 绘制避免被组件边界裁切；对话框在卡片获得焦点或显式 `setShowFocusRing(true)` 时绘制卡片左下角高光。高对比模式回退为完整 `text` 色实线轮廓。
+- **焦点高光**：所有组件的键盘焦点统一使用 `AetherPainter.paintFocusRing` 绘制**左下角 L 形半边长渐隐高光**：沿左侧边自下而上约 50% 与沿底边自左向右约 50% 的两段 2px 柔光线在左下圆角处衔接，随组件圆角/形状绘制，向两条边的中点渐隐；不绘制整圈环/四边描边/虚线/柔光阴影。正常与非法输入分别取当前色卡 `primary` 与 `danger` 作焦点色；深色/浅色与五套色卡的非填充控件均使用对应 `primary`。主/危险填充按钮与选中/开启时 primary 填充的控件通过 `AetherPainter.focusHighlightColor` 按填充亮度自适应焦点色：填充为深色时使用浅色 `onPrimary`/`onDanger` 高光（95%），填充为浅色时使用深色 `onPrimary`/`onDanger` 半透明高光（约 55%），深浅模式一致；覆盖 `AetherButton` 主/危险、选中/半选的 `AetherCheckbox`、选中的 `AetherRadio`、开启的 `AetherSwitch` 与路径列表编辑器主色保存按钮。紧凑控件（代码卡片复制按钮、抽屉关闭按钮、路径列表编辑器行按钮）以相同 L 高光内嵌 1px 绘制避免被组件边界裁切；对话框在卡片获得焦点或显式 `setShowFocusRing(true)` 时绘制卡片左下角高光。高对比模式回退为完整 `text` 色实线轮廓。
 - **无边框/无内阴影**：`border` 只作为低对比轨道色角色保留；所有组件不画实线描边或内阴影。
 
 ## 最小验证记录
@@ -409,7 +409,7 @@ mkdir -p build/classes build/verify-classes
 javac -encoding UTF-8 -Xlint:all -d build/classes $(find src/main/java -name '*.java')
 javac -encoding UTF-8 -Xlint:all -cp build/classes -d build/verify-classes $(find src/verify/java -name '*.java')
 java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.verify.AetherUiVerification
-# 结果：Aether UI JVM verification PASSED (2255 checks)
+# 结果：Aether UI JVM verification PASSED (2317 checks)
 ```
 
 验证内容：
@@ -417,12 +417,12 @@ java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.v
 1. **token 对齐**：解析 `foundations/tokens.json`，核对版本、默认值、两主题颜色/高光/阴影、五套色卡全部 260 个语义色、圆角/圆角模式、间距、密度、排版、三次贝塞尔动效、四档 surface、嵌套层、三档 transparency 与 reduced 回退、`controlGlass`、环境洗色与单向投影。
 2. **无头渲染**（`BufferedImage`）：
    - 卡片：实色回退 alpha 255、半透明 `mica > frosted > ultra` alpha 顺序、reduced 回退不透明、单向柔影存在、默认圆角 vs `none` 圆角、局部/全局圆角优先级、嵌套层提升、tint 变化、深浅主题、无实线边框色。
-   - 焦点高光：左下角两条半边长 L 形主色渐隐高光存在、顶部/右侧保持无整圈环、底边连续无虚线、向左/底边中点渐隐、五套色卡×深浅主题主色高光、高对比回退为完整 `text` 实线轮廓且无主色高光/柔光。
-   - 按钮：主/次/危险语义色与文字色、悬停/按压/焦点/禁用状态绘制差异与事件、按压缩放 0.98 与回弹、键盘激活、禁用不触发、语义控制面在四档表面下的 alpha 顺序。
+   - 焦点高光：左下角两条半边长 L 形渐隐高光存在、顶部/右侧保持无整圈环、底边连续无虚线、向左/底边中点渐隐、五套色卡×深浅主题非填充控件主色高光、主/危险填充按钮与选中/开启的复选框、单选、开关按填充亮度自适应（深色填充浅色高光、浅色填充约 55% 深色半透明高光）、高对比回退为完整 `text` 实线轮廓且无主色高光/柔光。
+   - 按钮：主/次/危险语义色与文字色、悬停/按压/焦点（主/危险填充对比自适应 L 高光，次按钮 primary 高光）/禁用状态绘制差异与事件、按压缩放 0.98 与回弹、键盘激活、禁用不触发、语义控制面在四档表面下的 alpha 顺序。
    - 徽标：四档状态软底与语义文字色、深浅主题、圆角与无边框。
-   - 开关：off/on/中间态轨道混合与滑块位置、主色焦点 L 高光、禁用 alpha、动画过渡完成、减少动效立即到达、鼠标切换。
+   - 开关：off/on/中间态轨道混合与滑块位置、off 主色焦点 L 高光与 on 对比自适应 L 高光、禁用 alpha、动画过渡完成、减少动效立即到达、鼠标切换。
    - 输入框：密度高度、占位色、焦点/非法状态高光（正常主色、非法危险色）、`dangerSoft` 底、文本色与占位替换、动作事件转发、悬停强调过渡与回落、可编辑切换、禁用 alpha、圆角覆盖、local/global 表面与半透明 alpha。
-   - 复选框/单选：未选中 `trackInk` 与选中主色/`onPrimary` 勾线或内点、半选横线、过渡完成与减少动效、鼠标与键盘切换、主色焦点 L 高光、禁用忽略点击/alpha、MICRO 圆角与单选 none 直角、单选组互斥与 `setSelectedImmediate`、半透明 box alpha。
+   - 复选框/单选：未选中 `trackInk` 与选中主色/`onPrimary` 勾线或内点、半选横线、过渡完成与减少动效、鼠标与键盘切换、选中/半选填充对比自适应焦点 L 高光与未选中 primary 焦点 L 高光、禁用忽略点击/alpha、MICRO 圆角与单选 none 直角、单选组互斥与 `setSelectedImmediate`、半透明 box alpha。
    - 滑块/进度条：播放/未播放轨道颜色与无边框、值过渡与减少动效、步进取整与上下限裁剪、键盘方向键/Home/End、鼠标点击与拖动、拇指 1.1 缩放与回弹、主色焦点 L 高光、禁用、半透明 alpha、密度高度；进度条 slow 过渡、可访问百分比描述与禁用 alpha。
    - 提示条：四档底色/文字色/状态圆点、无边框、标题与多行增高、切换 tone 重绘、深色主题状态色、最小 48px 高度。
    - 标签页：密度高度与控制圆角、选中主色下划线、切换过渡/中间态/减少动效、方向键循环与 Home/End、鼠标点击、主色焦点 L 高光、禁用忽略键盘/alpha、内容面板可见性与布局切换、圆角 none、半透明表面、`Aether.applyTheme` 递归联动。

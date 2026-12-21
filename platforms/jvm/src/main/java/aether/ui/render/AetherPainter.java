@@ -193,11 +193,28 @@ public final class AetherPainter {
     private static final double FOCUS_INSET = 1.0;
     private static final float FOCUS_HIGHLIGHT_STROKE = 2f;
     private static final double FOCUS_HIGHLIGHT_ALPHA = 0.95;
+    private static final double FOCUS_LIGHT_FILL_HIGHLIGHT_ALPHA = 0.55;
+    private static final double FOCUS_FILL_LUMINANCE_THRESHOLD = 0.5;
     private static final double FOCUS_HIGH_CONTRAST_OFFSET = 2.5;
     private static final float FOCUS_HIGH_CONTRAST_STROKE = 3f;
 
     /**
-     * Paints the Aether focus highlight: a bright 2px primary L along the bottom-left corner,
+     * Resolves a contrast-adaptive L highlight for filled controls: dark fills get a light
+     * highlight (the fill's on-colour at 95%), light fills get a dark translucent highlight
+     * (the fill's on-colour at 55%). Non-filled controls keep the primary/danger accent.
+     */
+    public static Color focusHighlightColor(Color fill, Color onFill) {
+        if (fill == null || onFill == null) {
+            return onFill;
+        }
+        if (AetherColors.relativeLuminance(fill) < FOCUS_FILL_LUMINANCE_THRESHOLD) {
+            return AetherColors.withAlpha(onFill, FOCUS_HIGHLIGHT_ALPHA);
+        }
+        return AetherColors.withAlpha(onFill, FOCUS_LIGHT_FILL_HIGHLIGHT_ALPHA);
+    }
+
+    /**
+     * Paints the Aether focus highlight: a bright 2px L along the bottom-left corner,
      * half the height of the left edge and half the width of the bottom edge, fading toward
      * both edge midpoints and following the component's rounded shape. No full ring, no
      * four-sided outline and no shadow. High-contrast themes fall back to a solid outline.
@@ -294,7 +311,9 @@ public final class AetherPainter {
         Point2D.Float peak = new Point2D.Float((float) cornerX, (float) cornerY);
         Point2D.Float end = new Point2D.Float((float) bottomMidX, (float) maxY);
         Color clear = AetherColors.withAlpha(accent, 0.0);
-        Color solid = AetherColors.withAlpha(accent, FOCUS_HIGHLIGHT_ALPHA);
+        Color solid = accent.getAlpha() < 255
+                ? accent
+                : AetherColors.withAlpha(accent, FOCUS_HIGHLIGHT_ALPHA);
         gg.setStroke(new BasicStroke(FOCUS_HIGHLIGHT_STROKE, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         if (start.distance(peak) > 0.01) {
             gg.setPaint(new LinearGradientPaint(start, peak, new float[] {0f, 1f},

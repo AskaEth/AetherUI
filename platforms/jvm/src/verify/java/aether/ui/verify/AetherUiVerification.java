@@ -1184,11 +1184,70 @@ public final class AetherUiVerification {
         check(countDiffNear(hcFocus, hcBase, hcPrimary, 12, 64) == 0,
                 "high contrast focus drops the primary L highlight and glow");
 
-        // Every palette/theme pair keeps the primary L highlight visible.
+        // Filled primary/danger buttons swap the L highlight to the fill's on-colour.
+        Color primaryHighlight = AetherPainter.focusHighlightColor(primary,
+                theme.color(ColorRole.ON_PRIMARY));
+        check(AetherColors.relativeLuminance(primary) < 0.5
+                        && alpha(primaryHighlight.getRGB()) == (int) Math.round(0.95 * 255),
+                "dark primary fill resolves to light highlight");
+        AetherButton primaryFocus = new AetherButton(theme, "聚焦", AetherButton.Variant.PRIMARY);
+        Dimension primaryPref = primaryFocus.getPreferredSize();
+        BufferedImage primaryBase = render(primaryFocus, primaryPref.width, primaryPref.height);
+        primaryFocus.setShowFocusRing(true);
+        BufferedImage primaryFocused = render(primaryFocus, primaryPref.width, primaryPref.height);
+        check(countDiffComposite(primaryFocused, primaryBase, primaryHighlight, 40, 200) > 5,
+                "primary filled button focus uses light onPrimary highlight");
+
+        Color dangerHighlight = AetherPainter.focusHighlightColor(theme.color(ColorRole.DANGER),
+                theme.color(ColorRole.ON_DANGER));
+        check(AetherColors.relativeLuminance(theme.color(ColorRole.DANGER)) < 0.5
+                        && alpha(dangerHighlight.getRGB()) == (int) Math.round(0.95 * 255),
+                "dark danger fill resolves to light highlight");
+        AetherButton dangerFocus = new AetherButton(theme, "聚焦", AetherButton.Variant.DANGER);
+        BufferedImage dangerBase = render(dangerFocus, primaryPref.width, primaryPref.height);
+        dangerFocus.setShowFocusRing(true);
+        BufferedImage dangerFocused = render(dangerFocus, primaryPref.width, primaryPref.height);
+        check(countDiffComposite(dangerFocused, dangerBase, dangerHighlight, 40, 200) > 5,
+                "danger filled button focus uses light onDanger highlight");
+
+        // Dark theme: light primary/danger fills get a dark translucent (~55%) highlight.
+        AetherTheme darkTheme = theme.withThemeMode(ThemeMode.DARK);
+        Color darkPrimaryFill = darkTheme.color(ColorRole.PRIMARY);
+        Color darkPrimaryHighlight = AetherPainter.focusHighlightColor(darkPrimaryFill,
+                darkTheme.color(ColorRole.ON_PRIMARY));
+        check(AetherColors.relativeLuminance(darkPrimaryFill) >= 0.5
+                        && alpha(darkPrimaryHighlight.getRGB()) == (int) Math.round(0.55 * 255),
+                "light primary fill resolves to 55% dark highlight");
+        AetherButton darkPrimary = new AetherButton(darkTheme, "聚焦", AetherButton.Variant.PRIMARY);
+        BufferedImage darkPrimaryBase = render(darkPrimary, primaryPref.width, primaryPref.height);
+        darkPrimary.setShowFocusRing(true);
+        BufferedImage darkPrimaryFocused = render(darkPrimary, primaryPref.width, primaryPref.height);
+        check(countDiffComposite(darkPrimaryFocused, darkPrimaryBase, darkPrimaryHighlight, 40, 200) > 5,
+                "dark theme primary filled button focus uses dark translucent highlight");
+        Color darkDangerFill = darkTheme.color(ColorRole.DANGER);
+        Color darkDangerHighlight = AetherPainter.focusHighlightColor(darkDangerFill,
+                darkTheme.color(ColorRole.ON_DANGER));
+        AetherButton darkDanger = new AetherButton(darkTheme, "聚焦", AetherButton.Variant.DANGER);
+        BufferedImage darkDangerBase = render(darkDanger, primaryPref.width, primaryPref.height);
+        darkDanger.setShowFocusRing(true);
+        BufferedImage darkDangerFocused = render(darkDanger, primaryPref.width, primaryPref.height);
+        check(alpha(darkDangerHighlight.getRGB()) == (int) Math.round(0.55 * 255)
+                        && countDiffComposite(darkDangerFocused, darkDangerBase, darkDangerHighlight, 40, 200) > 5,
+                "dark theme danger filled button focus uses dark translucent highlight");
+
+        AetherButton hcPrimaryButton = new AetherButton(highContrast, "主", AetherButton.Variant.PRIMARY);
+        BufferedImage hcPrimaryBase = render(hcPrimaryButton, primaryPref.width, primaryPref.height);
+        hcPrimaryButton.setShowFocusRing(true);
+        BufferedImage hcPrimaryFocus = render(hcPrimaryButton, primaryPref.width, primaryPref.height);
+        check(countDiffNear(hcPrimaryFocus, hcPrimaryBase, hcText, 12, 200) > 30,
+                "high contrast filled button focus falls back to text outline");
+
+        // Every palette/theme pair keeps the primary L on non-filled controls and adapts on fills.
         for (PaletteName paletteName : PaletteName.values()) {
             for (ThemeMode mode : ThemeMode.values()) {
                 AetherTheme pair = AetherTheme.defaults()
                         .withPaletteName(paletteName).withThemeMode(mode);
+                String pairKey = paletteName.key() + "/" + mode.key();
                 AetherButton pairButton = new AetherButton(pair, "聚焦",
                         AetherButton.Variant.SECONDARY);
                 Dimension pairPref = pairButton.getPreferredSize();
@@ -1196,8 +1255,49 @@ public final class AetherUiVerification {
                 pairButton.setShowFocusRing(true);
                 BufferedImage pairFocus = render(pairButton, pairPref.width, pairPref.height);
                 check(countDiffNear(pairFocus, pairBase, pair.color(ColorRole.PRIMARY), 30, 64) > 5,
-                        "focus highlight uses palette primary in "
-                                + paletteName.key() + "/" + mode.key());
+                        "focus highlight uses palette primary in " + pairKey);
+
+                Color pairPrimaryFill = pair.color(ColorRole.PRIMARY);
+                Color pairDangerFill = pair.color(ColorRole.DANGER);
+                Color pairPrimaryHl = AetherPainter.focusHighlightColor(pairPrimaryFill,
+                        pair.color(ColorRole.ON_PRIMARY));
+                Color pairDangerHl = AetherPainter.focusHighlightColor(pairDangerFill,
+                        pair.color(ColorRole.ON_DANGER));
+                boolean darkFill = AetherColors.relativeLuminance(pairPrimaryFill) < 0.5;
+                int expectedAlpha = (int) Math.round((darkFill ? 0.95 : 0.55) * 255);
+                check(alpha(pairPrimaryHl.getRGB()) == expectedAlpha
+                                && alpha(pairDangerHl.getRGB()) == expectedAlpha,
+                        "filled focus highlight alpha adapts to fill luminance in " + pairKey);
+
+                AetherButton pairPrimary = new AetherButton(pair, "聚焦",
+                        AetherButton.Variant.PRIMARY);
+                BufferedImage pairPrimaryBase = render(pairPrimary, pairPref.width, pairPref.height);
+                pairPrimary.setShowFocusRing(true);
+                BufferedImage pairPrimaryFocus = render(pairPrimary, pairPref.width, pairPref.height);
+                check(countDiffComposite(pairPrimaryFocus, pairPrimaryBase, pairPrimaryHl, 40, 200) > 5,
+                        "primary filled focus uses contrast-adaptive highlight in " + pairKey);
+                AetherButton pairDanger = new AetherButton(pair, "聚焦",
+                        AetherButton.Variant.DANGER);
+                BufferedImage pairDangerBase = render(pairDanger, pairPref.width, pairPref.height);
+                pairDanger.setShowFocusRing(true);
+                BufferedImage pairDangerFocus = render(pairDanger, pairPref.width, pairPref.height);
+                check(countDiffComposite(pairDangerFocus, pairDangerBase, pairDangerHl, 40, 200) > 5,
+                        "danger filled focus uses contrast-adaptive highlight in " + pairKey);
+
+                AetherCheckbox pairCheck = new AetherCheckbox(pair, "选", true);
+                pairCheck.setCheckProgress(1.0);
+                BufferedImage pairCheckBase = render(pairCheck);
+                pairCheck.setShowFocusRing(true);
+                BufferedImage pairCheckFocus = render(pairCheck);
+                check(countDiffComposite(pairCheckFocus, pairCheckBase, pairPrimaryHl, 40, 200) > 3,
+                        "checked checkbox focus adapts to primary fill in " + pairKey);
+                AetherSwitch pairSwitch = new AetherSwitch(pair, true);
+                pairSwitch.setKnobProgress(1.0);
+                BufferedImage pairSwitchBase = render(pairSwitch);
+                pairSwitch.setShowFocusRing(true);
+                BufferedImage pairSwitchFocus = render(pairSwitch);
+                check(countDiffComposite(pairSwitchFocus, pairSwitchBase, pairPrimaryHl, 40, 200) > 3,
+                        "on switch focus adapts to primary fill in " + pairKey);
             }
         }
     }
@@ -1306,8 +1406,18 @@ public final class AetherUiVerification {
         sw.setShowFocusRing(true);
         BufferedImage focusImg = render(sw, pref.width, pref.height);
         check(countDiffNear(focusImg, switchRestImg, theme.color(ColorRole.PRIMARY), 12, 64) > 5,
-                "switch focus highlight uses primary colour");
+                "off switch focus highlight uses primary colour");
         sw.setShowFocusRing(false);
+        sw.setKnobProgress(1.0);
+        BufferedImage switchOnRestImg = render(sw, pref.width, pref.height);
+        sw.setShowFocusRing(true);
+        BufferedImage switchOnFocusImg = render(sw, pref.width, pref.height);
+        Color switchHighlight = AetherPainter.focusHighlightColor(
+                theme.color(ColorRole.PRIMARY), theme.color(ColorRole.ON_PRIMARY));
+        check(countDiffComposite(switchOnFocusImg, switchOnRestImg, switchHighlight, 40, 200) > 3,
+                "on switch focus highlight adapts to primary fill contrast");
+        sw.setShowFocusRing(false);
+        sw.setKnobProgress(0.0);
 
         // Disabled.
         sw.setEnabled(false);
@@ -1655,14 +1765,25 @@ public final class AetherUiVerification {
         check(countNearOpaque(indetImg, theme.color(ColorRole.ON_PRIMARY), 40) > 3,
                 "indeterminate checkbox draws onPrimary dash");
 
-        // Focus highlight.
+        // Focus highlight: checked fills primary with a contrast-adaptive L; unchecked keeps primary.
         checkbox.setShowFocusRing(false);
+        checkbox.setCheckProgress(1.0);
         BufferedImage checkboxRestImg = render(checkbox);
         checkbox.setShowFocusRing(true);
         BufferedImage focusImg = render(checkbox);
-        check(countDiffNear(focusImg, checkboxRestImg, theme.color(ColorRole.PRIMARY), 12, 64) > 5,
-                "checkbox focus highlight uses primary colour");
+        Color checkboxHighlight = AetherPainter.focusHighlightColor(
+                theme.color(ColorRole.PRIMARY), theme.color(ColorRole.ON_PRIMARY));
+        check(countDiffComposite(focusImg, checkboxRestImg, checkboxHighlight, 40, 200) > 3,
+                "checked checkbox focus highlight adapts to primary fill contrast");
         checkbox.setShowFocusRing(false);
+        checkbox.setCheckProgress(0.0);
+        BufferedImage uncheckedRestImg = render(checkbox);
+        checkbox.setShowFocusRing(true);
+        BufferedImage uncheckedFocusImg = render(checkbox);
+        check(countDiffNear(uncheckedFocusImg, uncheckedRestImg, theme.color(ColorRole.PRIMARY), 12, 64) > 5,
+                "unchecked checkbox focus highlight keeps primary colour");
+        checkbox.setShowFocusRing(false);
+        checkbox.setCheckProgress(1.0);
 
         // Reduced motion jumps immediately.
         AetherCheckbox reduced = new AetherCheckbox(theme.withReducedMotion(true), "减少动效", false);
@@ -1774,7 +1895,16 @@ public final class AetherUiVerification {
         radioFocus.setShowFocusRing(true);
         BufferedImage radioFocusImg = render(radioFocus);
         check(countDiffNear(radioFocusImg, radioRestImg, theme.color(ColorRole.PRIMARY), 12, 64) > 5,
-                "radio focus highlight uses primary colour");
+                "unselected radio focus highlight uses primary colour");
+        AetherRadio radioSelectedFocus = new AetherRadio(theme, "已选焦点", true);
+        radioSelectedFocus.setSelectionProgress(1.0);
+        BufferedImage radioSelectedRestImg = render(radioSelectedFocus);
+        radioSelectedFocus.setShowFocusRing(true);
+        BufferedImage radioSelectedFocusImg = render(radioSelectedFocus);
+        Color radioHighlight = AetherPainter.focusHighlightColor(
+                theme.color(ColorRole.PRIMARY), theme.color(ColorRole.ON_PRIMARY));
+        check(countDiffComposite(radioSelectedFocusImg, radioSelectedRestImg, radioHighlight, 40, 200) > 3,
+                "selected radio focus highlight adapts to primary fill contrast");
 
         // Radio default is circular; radius none squares corners.
         AetherRadio radioCircle = new AetherRadio(theme, "圆", false);
@@ -4543,6 +4673,21 @@ public final class AetherUiVerification {
         BufferedImage editingImg = render(editor, rowsPref.width, rowsPref.height);
         check(diffPixels(rowsImg, editingImg) > 20, "inline editing changes row render");
 
+        BufferedImage saveRestImg = render(editor, rowsPref.width, rowsPref.height);
+        FocusEvent saveGain = new FocusEvent(editor.saveButton(), FocusEvent.FOCUS_GAINED);
+        for (java.awt.event.FocusListener listener : editor.saveButton().getFocusListeners()) {
+            listener.focusGained(saveGain);
+        }
+        BufferedImage saveFocusImg = render(editor, rowsPref.width, rowsPref.height);
+        Color saveHighlight = AetherPainter.focusHighlightColor(theme.color(ColorRole.PRIMARY),
+                theme.color(ColorRole.ON_PRIMARY));
+        check(countDiffComposite(saveFocusImg, saveRestImg, saveHighlight, 40, 180) > 2,
+                "path editor primary save button draws contrast-adaptive inset focus highlight");
+        FocusEvent saveLost = new FocusEvent(editor.saveButton(), FocusEvent.FOCUS_LOST);
+        for (java.awt.event.FocusListener listener : editor.saveButton().getFocusListeners()) {
+            listener.focusLost(saveLost);
+        }
+
         editor.editInput().setText("   ");
         check(!editor.commitEdit() && editor.isEditing() && editor.editInput().isInvalid()
                         && editor.items().get(0).equals("/data/library")
@@ -6510,6 +6655,28 @@ public final class AetherUiVerification {
                 int argb = focused.getRGB(x, y);
                 if (argb != base.getRGB(x, y) && alpha(argb) >= minAlpha
                         && nearRgb(argb, target, tolerance)) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    private static int countDiffComposite(BufferedImage focused, BufferedImage base, Color highlight,
+                                          int tolerance, int minAlpha) {
+        int maxX = Math.min(focused.getWidth(), base.getWidth());
+        int maxY = Math.min(focused.getHeight(), base.getHeight());
+        int count = 0;
+        for (int y = 0; y < maxY; y++) {
+            for (int x = 0; x < maxX; x++) {
+                int argb = focused.getRGB(x, y);
+                int baseArgb = base.getRGB(x, y);
+                if (argb == baseArgb || alpha(argb) < minAlpha) {
+                    continue;
+                }
+                Color under = new Color(baseArgb, true);
+                Color expected = AetherColors.compositeOver(highlight, under);
+                if (nearRgb(argb, expected, tolerance)) {
                     count++;
                 }
             }
