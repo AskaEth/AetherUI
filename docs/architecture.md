@@ -86,7 +86,7 @@
 
 ## Aether Studio · 只读版
 
-已交付[只读版 Aether Studio](../studio/index.html)（[使用说明](../studio/README.md)）：纯静态文件，可直接用浏览器通过 `file://` 打开，无需服务器、Node.js、构建步骤或网络，也没有 CDN、模块加载或 `fetch` 依赖。Studio 是独立的查看器，不进入任何平台运行时依赖，也不随 Web、JVM、Go 或 Python 发行包分发。
+已交付[只读版 Aether Studio](../studio/index.html)（[使用说明](../studio/README.md)）：纯静态文件，可直接用浏览器通过 `file://` 打开，无需服务器、Node.js、构建步骤或网络，也没有 CDN、模块加载或 `fetch` 依赖。Studio 是独立的查看器，不进入任何平台运行时依赖，也不随 Web、JVM、Go、Python 或 Unity UPM 包分发。
 
 - **四个视图**：概览（版本对应 `language/v0.1.0` → `web/v0.1.4` 与 JVM / Go / Python / Unity `0.1.0`、平台状态 5 / 10 已实现（Web / JVM / Go / Python / Unity，另 5 个规划中：Apple、Android、Windows、Flutter、Unreal Engine 4/5）、默认值与单位、独立外观控制轴与容器表面开关、阅读方式与只读边界）、令牌（颜色语义与主题扩展值、五套色卡、材质与光照、表面模式与嵌套/回退、透明度与 `reduced` 回退、圆角、密度、排版、间距与动效）、平台映射（平台状态总览与各实现详情；Web v0.1.4、JVM v0.1.0、Go v0.1.0、Python v0.1.0、Unity v0.1.0 的映射、容器表面开关、组件覆盖、验证方式与已知限制，以及 tools/token-check v0.1.0 的检查文件、项目数与范围（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过；Unity 暂无校验器，动态跳过并报告）；Apple / Android / Windows / Flutter / Unreal Engine 4/5 标注「规划中 · 未开发」并仅列映射方向示例）、差异与边界（共享语义契约与平台适配层、独立控制轴与优先级、容器表面开关五端语义、Web `data-ae-*` 与 CSS 变量映射、未实现平台边界、无障碍与降级差异、Spatial 与透明折砖折射实验边界、只读阶段范围）。
 - **查看状态**：顶部预览控制与色卡预览只改变根级 `data-ae-*` 查看状态，映射到 Aether Web 支持的属性；数据来自 `studio/studio-tokens.js` 的只读快照，不修改 `foundations/tokens.json`。页面根级另设置 `data-ae-container="on"`，仅用于保持 Studio 自身结构卡片、表格与表面预览可见，不改变 Web 容器表面开关默认 `off` 的共享语义，也不写入快照或共享 token。

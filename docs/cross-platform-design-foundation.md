@@ -90,7 +90,7 @@ JVM 包（`platforms/jvm/`，Java 17 + Swing，包名 `aether.ui`）与 Go 包�
 
 ### 4.1 Token 类型与转换
 
-`foundations/tokens.json` 是跨平台值和命名语义的源头。当前 Web、JVM、Go 与 Python 均采用人工映射，并由平台测试与 `tools/token-check` 对照 `foundations/tokens.json` 校验；以后可建设生成工具，但生成结果必须能追溯到语义角色和版本。
+`foundations/tokens.json` 是跨平台值和命名语义的源头。当前 Web、JVM、Go、Python 与 Unity 均采用人工映射，并由各平台测试（Unity 为 `AetherCoreTestRunner`）与 `tools/token-check`（Unity 目录暂无校验器，动态跳过并报告）对照 `foundations/tokens.json` 校验；以后可建设生成工具，但生成结果必须能追溯到语义角色和版本。
 
 - **颜色**使用 sRGB 语义角色，不把某一端生成的变量名当共享规范。至少区分背景、表面、正文、次级正文、边界/轨道、主操作/主文字、强调色、成功/警告/危险和数据系列。
 - **尺寸**使用平台无关逻辑长度；适配器映射到 CSS px、point、dp 或有效像素，并尊重系统字体缩放和安全区。
@@ -199,7 +199,7 @@ Surface 只控制填充/背景滤镜等表面处理，不控制业务状态、�
 
 ## 9. 版本、演进与 Aether Studio
 
-- 设计语言和每个平台库独立采用语义版本，并在发行说明中声明对应关系，例如 `language/v0.1.0` 与 `web/v0.1.4`、JVM / Go / Python `0.1.0`、tools `0.1.0`。
+- 设计语言和每个平台库独立采用语义版本，并在发行说明中声明对应关系，例如 `language/v0.1.0` 与 `web/v0.1.4`、JVM / Go / Python / Unity `0.1.0`、tools `0.1.0`。
 - 语义不变的修复升级补丁；新增兼容角色/组件升级次版本；含义、默认值、优先级或行为的破坏性变化必须给出迁移说明，并按当前主版本阶段适当升级。
 - 修改共享契约前列出受影响平台；适配层可独立采纳，但不得悄悄重定义共享语义。未更新平台继续声明其所实现的语言版本。
 - Aether Studio 已交付只读版，先只读展示跨端语义、平台映射和差异（含容器表面开关轴与五端映射）；编辑、对比、导出 token 与平台预览仍属后续规划，需按共享规范评审推进。Studio 本身不成为运行时依赖，也不替代各原生库的发布和验证。
