@@ -16,6 +16,8 @@
 #   AETHER_UNITY_KEEP_LOG       path to keep the Unity log locally (optional)
 #   AETHER_UNITY_VERSION        ProjectVersion m_EditorVersion (default: 2022.3.62t20)
 #   AETHER_UNITY_REVISION       ProjectVersion revision (default: cb1d03ff0a43)
+#   AETHER_UNITY_METHOD         Editor ExecuteMethod (default: Aether.UI.Tests.AetherAllTestRunner.Run,
+#                               which runs both AetherCoreTestRunner and AetherComponentsTestRunner)
 
 set -euo pipefail
 
@@ -33,6 +35,7 @@ REMOTE_DIR_WIN="${REMOTE_BASE_WIN}\\aether-unity-${RUN_ID}"
 REMOTE_DIR_POSIX="${REMOTE_BASE_POSIX}/aether-unity-${RUN_ID}"
 UNITY_VERSION="${AETHER_UNITY_VERSION:-2022.3.62t20}"
 UNITY_REVISION="${AETHER_UNITY_REVISION:-cb1d03ff0a43}"
+METHOD="${AETHER_UNITY_METHOD:-Aether.UI.Tests.AetherAllTestRunner.Run}"
 
 LOCAL_WORK="${TMPDIR:-${REPO_ROOT}/.tmp}"
 mkdir -p "${LOCAL_WORK}"
@@ -77,7 +80,9 @@ cp "${SCRIPT_DIR}/run-verify.ps1" "${LOCAL_STAGE}/run-verify.ps1"
 
 cat > "${PROJECT_STAGE}/Packages/manifest.json" <<'JSON'
 {
-  "dependencies": {}
+  "dependencies": {
+    "com.unity.modules.uielements": "1.0.0"
+  }
 }
 JSON
 
@@ -98,7 +103,7 @@ scp -q -r "${LOCAL_STAGE}/." "${HOST}:${REMOTE_DIR_POSIX}/"
 echo "verify-unity: running Tuanjie batchmode tests on ${HOST}"
 set +e
 ssh -o ConnectTimeout=20 "${HOST}" \
-    "powershell -NoProfile -ExecutionPolicy Bypass -File '${REMOTE_DIR_POSIX}/run-verify.ps1' -ProjectPath '${REMOTE_DIR_POSIX}/project' -LogPath '${REMOTE_DIR_POSIX}/unity.log' -Tuanjie '${TUANJIE_POSIX}'"
+    "powershell -NoProfile -ExecutionPolicy Bypass -File '${REMOTE_DIR_POSIX}/run-verify.ps1' -ProjectPath '${REMOTE_DIR_POSIX}/project' -LogPath '${REMOTE_DIR_POSIX}/unity.log' -Tuanjie '${TUANJIE_POSIX}' -Method '${METHOD}'"
 REMOTE_STATUS=$?
 set -e
 
@@ -111,7 +116,7 @@ if [ -f "${LOCAL_LOG}" ]; then
         echo "verify-unity: saved log to ${AETHER_UNITY_KEEP_LOG}"
     fi
     if grep -qE 'PASSED \([0-9]+ checks\)' "${LOCAL_LOG}" && ! grep -q 'FAILED (' "${LOCAL_LOG}"; then
-        grep -oE 'PASSED \([0-9]+ checks\)' "${LOCAL_LOG}" | tail -n 1 | sed 's/^/verify-unity: /'
+        grep -oE 'PASSED \([0-9]+ checks\)' "${LOCAL_LOG}" | sed 's/^/verify-unity: /'
     else
         echo "verify-unity: test run failed; relevant log lines:" >&2
         grep -E 'FAIL:|FAILED \(|error CS|Exception|Aborting batchmode|Scripts have compiler errors' "${LOCAL_LOG}" | tail -n 80 >&2 || true
@@ -123,7 +128,7 @@ fi
 if [ "${REMOTE_STATUS}" -ne 0 ] || [ "${SCP_COPY_STATUS}" -ne 0 ]; then
     exit 1
 fi
-if [ -f "${LOCAL_LOG}" ] && ! grep -qE 'PASSED \([0-9]+ checks\)' "${LOCAL_LOG}"; then
+if [ -f "${LOCAL_LOG}" ] && (! grep -qE 'PASSED \([0-9]+ checks\)' "${LOCAL_LOG}" || grep -q 'FAILED (' "${LOCAL_LOG}"); then
     exit 1
 fi
 exit 0

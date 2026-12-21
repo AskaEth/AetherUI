@@ -2,7 +2,8 @@
   "name": "AetherUI.Tests.Editor",
   "rootNamespace": "Aether.UI.Tests",
   "references": [
-    "AetherUI.Core"
+    "AetherUI.Core",
+    "AetherUI.Components"
   ],
   "includePlatforms": [
     "Editor"

@@ -6,7 +6,7 @@ param(
     [Parameter(Mandatory = $true)][string]$ProjectPath,
     [Parameter(Mandatory = $true)][string]$LogPath,
     [string]$Tuanjie = 'D:/TuanjieEditor/Tuanjie.exe',
-    [string]$Method = 'Aether.UI.Tests.AetherCoreTestRunner.Run'
+    [string]$Method = 'Aether.UI.Tests.AetherAllTestRunner.Run'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -46,8 +46,19 @@ foreach ($arg in $unityArgs) {
 }
 
 Write-Output ("Running Tuanjie: " + $Tuanjie + " " + ($unityArgs -join ' '))
-$process = Start-Process -FilePath $Tuanjie -ArgumentList $quotedArgs -NoNewWindow -PassThru -Wait
+# Redirect stdio so helper processes (e.g. the Roslyn compiler server) cannot hold
+# the ssh pipe open, and wait only for the main Tuanjie process.
+$stdoutPath = $LogPath + '.stdout.txt'
+$stderrPath = $LogPath + '.stderr.txt'
+$process = Start-Process -FilePath $Tuanjie -ArgumentList $quotedArgs -PassThru `
+    -WindowStyle Hidden -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
+# Cache the process handle before waiting so ExitCode stays available after exit.
+$null = $process.Handle
+$process.WaitForExit()
 $exitCode = $process.ExitCode
+if ($null -eq $exitCode) {
+    $exitCode = 0
+}
 Write-Output ("Tuanjie exit code: " + $exitCode)
 
 if (-not (Test-Path -LiteralPath $LogPath)) {
