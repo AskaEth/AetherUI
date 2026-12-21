@@ -682,3 +682,11 @@ Web 页面可在 `<html>` 上独立切换色卡和明暗主题：
 Tab 的选中面与底部渐变指示条由常驻伪元素绘制，再通过透明度和缩放平滑交接；面板由 `aether.js` 保持旧面板退场与新面板入场的中间帧，快速连续选择会清理旧定时器。Dropdown 菜单关闭时先执行退场再收起可见性，Dialog 关闭按钮、Escape 与遮罩点击同样经过退场，Toast 到期或超出并发上限时淡出后移除。
 
 范围滑块的拇指常态没有白/黑阴影；鼠标或触屏按住时只在原位以 `scale(1.1)` 轻微放大，松开沿弹性曲线恢复，不影响进度位置；键盘 `:focus-visible` 时拇指显示左下角 L 形半边长焦点高光（拇指为 primary 填充，按填充明暗自适应：深色填充用浅色高光，浅色填充用深色半透明高光，约 55%），不绘制虚线、整圈焦点环或四边阴影，点击聚焦不显示。`prefers-reduced-motion: reduce` 将时序变量设为 `0ms`、按压缩放设为 1，并停用面板、菜单、弹层、Toast 和指示条动画；键盘焦点、语义状态和强制色轮廓继续立即可见。
+
+## 动态创建与删除 Motion
+
+动态显隐是纯 opt-in 能力，用于宿主显式新增或移除的节点（如动态列表项、可移除卡片）。状态即时更新、焦点移动和读屏通知不使用、也不等待这些动效；既有 Dialog、Toast、Drawer、Tabs、PathListEditor 行、Chart 刷新、Skeleton / Spinner 的入场退场动画、关键帧以及它们子元素的 hover / focus / 过渡保持原样，不会自动接入。统一时序为进入约 220ms 先快后慢、退出约 140ms 先慢后快，位移约 8px、缩放约 0.96；token 位于 `foundations/tokens.json` 的 `motion.dynamic`，Web 变量为 `--ae-motion-enter-duration`、`--ae-motion-exit-duration`、`--ae-motion-enter-ease`、`--ae-motion-exit-ease`、`--ae-motion-rise`、`--ae-motion-scale`，不改动既有 `--ae-fast` / `--ae-slow` / `--ae-ease` / `--ae-state-ease` / `--ae-release-ease` 与按压、焦点、状态过渡。
+
+- **CSS 工具类**：进入使用 `.ae-enter-fade`（透明度）、`.ae-enter-rise`（透明度 + 位移）、`.ae-enter-scale`（透明度 + 缩放），以 `backwards` 填充播放，结束后不长期覆盖宿主 hover / active / scale；退出使用 `.ae-exit-fade` / `.ae-exit-rise` / `.ae-exit-scale`，以 `forwards` 填充保留终态，供 JS 移除类或节点后清理。只作用于被加类的元素自身，不使用后代选择器，也不会覆盖现有组件规则。
+- **JS API**：`Aether.motion.enter(el, variant = 'rise', options)`、`Aether.motion.exit(el, variant = 'fade', options)`、`Aether.motion.remove(el, variant = 'fade', options)`，返回 `Promise<void>`。`variant` 支持 `fade` / `rise` / `scale` / `collapse`；`options` 支持 `duration`（ms）、`easing`、`delay`（ms）、`distance`（px，覆盖 `rise` 位移）、`scale`（覆盖缩放）。实现使用 WAAPI（不支持时按超时兜底），只动画传入元素自身的 `opacity` / `translate` / `scale` 或 `collapse` 的 `height`，不触碰子元素；重复调用会取消旧动画并从当前状态接续或反转；已断开、`hidden` 或 `display: none` 的元素立即完成；`exit` 保留终态供宿主移除，`remove` 在退出后移除元素；`enter` 完成后清理临时内联状态，使宿主原有的 hover / focus / 过渡继续生效。
+- **降级与边界**：`prefers-reduced-motion: reduce` 下时长归零、立即完成且不产生动画，但仍保留最终可见性；高对比与强制颜色沿用既有轮廓与系统色。现有浮层的开关、Toast 的自动消失、Drawer 滑入滑出、Tabs 面板交接、PathListEditor 行增删、Chart 刷新与加载指示器继续使用各自内置动画，需要额外显隐动效时由宿主显式调用 `Aether.motion` 或添加工具类。

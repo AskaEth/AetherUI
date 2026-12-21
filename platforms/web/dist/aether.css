@@ -70,6 +70,12 @@
   --ae-slow: 220ms;
   --ae-ease: cubic-bezier(.2, .8, .2, 1);
   --ae-state-ease: cubic-bezier(.2, .8, .2, 1);
+  --ae-motion-enter-duration: 220ms;
+  --ae-motion-exit-duration: 140ms;
+  --ae-motion-enter-ease: cubic-bezier(.2, .8, .2, 1);
+  --ae-motion-exit-ease: cubic-bezier(.4, 0, 1, 1);
+  --ae-motion-rise: 8px;
+  --ae-motion-scale: .96;
   --ae-control-height: 40px;
   --ae-card-padding: 24px;
   --ae-blur-soft: 0px;
@@ -467,6 +473,8 @@ html[data-ae-radius="none"] {
     --ae-press-scale: 1;
     --ae-press-duration: 0ms;
     --ae-scrollbar-fade: 0ms;
+    --ae-motion-enter-duration: 0ms;
+    --ae-motion-exit-duration: 0ms;
   }
 }
 
@@ -3436,5 +3444,54 @@ html[data-ae-scrollbar="visible"],
       scrollbar-width: auto;
       scrollbar-color: auto;
     }
+  }
+}
+
+/* 可选动态显隐工具类：仅作用于被加类的元素自身，不选择后代，也不改写既有组件动画。 */
+.ae-enter-fade {
+  animation: ae-motion-enter-fade var(--ae-motion-enter-duration, 220ms) var(--ae-motion-enter-ease, cubic-bezier(.2, .8, .2, 1)) backwards;
+}
+.ae-enter-rise {
+  animation: ae-motion-enter-rise var(--ae-motion-enter-duration, 220ms) var(--ae-motion-enter-ease, cubic-bezier(.2, .8, .2, 1)) backwards;
+}
+.ae-enter-scale {
+  animation: ae-motion-enter-scale var(--ae-motion-enter-duration, 220ms) var(--ae-motion-enter-ease, cubic-bezier(.2, .8, .2, 1)) backwards;
+}
+.ae-exit-fade {
+  animation: ae-motion-exit-fade var(--ae-motion-exit-duration, 140ms) var(--ae-motion-exit-ease, cubic-bezier(.4, 0, 1, 1)) forwards;
+}
+.ae-exit-rise {
+  animation: ae-motion-exit-rise var(--ae-motion-exit-duration, 140ms) var(--ae-motion-exit-ease, cubic-bezier(.4, 0, 1, 1)) forwards;
+}
+.ae-exit-scale {
+  animation: ae-motion-exit-scale var(--ae-motion-exit-duration, 140ms) var(--ae-motion-exit-ease, cubic-bezier(.4, 0, 1, 1)) forwards;
+}
+@keyframes ae-motion-enter-fade {
+  from { opacity: 0; }
+}
+@keyframes ae-motion-enter-rise {
+  from { opacity: 0; translate: 0 var(--ae-motion-rise, 8px); }
+}
+@keyframes ae-motion-enter-scale {
+  from { opacity: 0; scale: var(--ae-motion-scale, .96); }
+}
+@keyframes ae-motion-exit-fade {
+  to { opacity: 0; }
+}
+@keyframes ae-motion-exit-rise {
+  to { opacity: 0; translate: 0 calc(-1 * var(--ae-motion-rise, 8px)); }
+}
+@keyframes ae-motion-exit-scale {
+  to { opacity: 0; scale: var(--ae-motion-scale, .96); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ae-enter-fade,
+  .ae-enter-rise,
+  .ae-enter-scale,
+  .ae-exit-fade,
+  .ae-exit-rise,
+  .ae-exit-scale {
+    animation-duration: 0ms;
+    animation-delay: 0ms;
   }
 }

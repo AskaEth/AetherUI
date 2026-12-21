@@ -70,6 +70,12 @@
   --ae-slow: 220ms;
   --ae-ease: cubic-bezier(.2, .8, .2, 1);
   --ae-state-ease: cubic-bezier(.2, .8, .2, 1);
+  --ae-motion-enter-duration: 220ms;
+  --ae-motion-exit-duration: 140ms;
+  --ae-motion-enter-ease: cubic-bezier(.2, .8, .2, 1);
+  --ae-motion-exit-ease: cubic-bezier(.4, 0, 1, 1);
+  --ae-motion-rise: 8px;
+  --ae-motion-scale: .96;
   --ae-control-height: 40px;
   --ae-card-padding: 24px;
   --ae-blur-soft: 0px;
@@ -467,6 +473,8 @@ html[data-ae-radius="none"] {
     --ae-press-scale: 1;
     --ae-press-duration: 0ms;
     --ae-scrollbar-fade: 0ms;
+    --ae-motion-enter-duration: 0ms;
+    --ae-motion-exit-duration: 0ms;
   }
 }
 

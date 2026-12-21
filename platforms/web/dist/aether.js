@@ -464,6 +464,271 @@
   window.Aether.toast = toast;
   window.Aether.confirm = confirmDialog;
 
+  const motion = (() => {
+    const variants = ['fade', 'rise', 'scale', 'collapse'];
+    const defaults = { enter: 'rise', exit: 'fade', remove: 'fade' };
+    const tracked = ['opacity', 'translate', 'scale', 'height', 'overflow'];
+    const records = new WeakMap();
+    const bases = new WeakMap();
+
+    const reducedMotion = () => typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function readMs(el, property, fallback) {
+      const raw = getComputedStyle(el).getPropertyValue(property).trim();
+      if (!raw) return fallback;
+      const value = Number.parseFloat(raw);
+      if (!Number.isFinite(value)) return fallback;
+      if (raw.endsWith('ms')) return value;
+      return raw.endsWith('s') ? value * 1000 : fallback;
+    }
+
+    function readNumber(el, property, fallback) {
+      const raw = getComputedStyle(el).getPropertyValue(property).trim();
+      if (!raw) return fallback;
+      const value = Number.parseFloat(raw);
+      return Number.isFinite(value) ? value : fallback;
+    }
+
+    function readEase(el, property, fallback) {
+      return getComputedStyle(el).getPropertyValue(property).trim() || fallback;
+    }
+
+    function snapshotBase(el) {
+      if (bases.has(el)) return;
+      const snapshot = {};
+      for (const property of tracked) {
+        snapshot[property] = [el.style.getPropertyValue(property), el.style.getPropertyPriority(property)];
+      }
+      bases.set(el, snapshot);
+    }
+
+    function restoreBase(el) {
+      const snapshot = bases.get(el);
+      if (!snapshot) return;
+      for (const property of tracked) {
+        const [value, priority] = snapshot[property];
+        if (value) el.style.setProperty(property, value, priority);
+        else el.style.removeProperty(property);
+      }
+      bases.delete(el);
+    }
+
+    function cancelRecord(el) {
+      const record = records.get(el);
+      if (!record) return null;
+      records.delete(el);
+      if (record.timer) window.clearTimeout(record.timer);
+      if (record.animation) {
+        try { record.animation.cancel(); } catch (error) { /* ignore */ }
+      }
+      record.settled = true;
+      record.resolve();
+      return record;
+    }
+
+    function normalize(kind, variant, options) {
+      if (variant && typeof variant === 'object') {
+        options = variant;
+        variant = undefined;
+      }
+      return {
+        variant: variants.includes(variant) ? variant : defaults[kind],
+        options: options && typeof options === 'object' ? options : {}
+      };
+    }
+
+    function timingFor(el, kind, options) {
+      const entering = kind === 'enter';
+      const duration = options.duration != null && Number.isFinite(Number(options.duration))
+        ? Math.max(0, Number(options.duration))
+        : readMs(el, entering ? '--ae-motion-enter-duration' : '--ae-motion-exit-duration', entering ? 220 : 140);
+      const easing = typeof options.easing === 'string' && options.easing.trim()
+        ? options.easing.trim()
+        : readEase(el, entering ? '--ae-motion-enter-ease' : '--ae-motion-exit-ease', entering ? 'cubic-bezier(.2, .8, .2, 1)' : 'cubic-bezier(.4, 0, 1, 1)');
+      const delay = options.delay != null && Number.isFinite(Number(options.delay))
+        ? Math.max(0, Number(options.delay))
+        : 0;
+      return { duration, easing, delay };
+    }
+
+    function readState(el) {
+      const cs = getComputedStyle(el);
+      const opacity = Number.isFinite(Number.parseFloat(cs.opacity)) ? cs.opacity : '1';
+      const translate = cs.translate && cs.translate !== 'none' ? cs.translate : '0px 0px';
+      const scale = cs.scale && cs.scale !== 'none' ? cs.scale : '1';
+      return { opacity, translate, scale, height: cs.height };
+    }
+
+    function isHidden(el) {
+      if (!el.isConnected) return true;
+      if (el.hidden || el.hasAttribute('hidden')) return true;
+      return getComputedStyle(el).display === 'none';
+    }
+
+    function applyTerminal(el, variant, rise, scale) {
+      snapshotBase(el);
+      if (variant === 'collapse') {
+        el.style.setProperty('height', '0px');
+        el.style.setProperty('overflow', 'hidden');
+        return;
+      }
+      el.style.setProperty('opacity', '0');
+      if (variant === 'rise') el.style.setProperty('translate', `0px ${-rise}px`);
+      else if (variant === 'scale') el.style.setProperty('scale', String(scale));
+    }
+
+    function start(kind, el, variantInput, optionsInput) {
+      const { variant, options } = normalize(kind, variantInput, optionsInput);
+      const timing = timingFor(el, kind, options);
+      const rise = options.distance != null && Number.isFinite(Number(options.distance))
+        ? Math.max(0, Number(options.distance))
+        : readNumber(el, '--ae-motion-rise', 8);
+      const scale = options.scale != null && Number.isFinite(Number(options.scale)) && Number(options.scale) > 0
+        ? Number(options.scale)
+        : readNumber(el, '--ae-motion-scale', 0.96);
+
+      return new Promise(resolve => {
+        const current = readState(el);
+        const previous = cancelRecord(el);
+        if (kind === 'exit' && previous && previous.kind === 'exit' && previous.settled) {
+          resolve();
+          return;
+        }
+
+        const immediate = reducedMotion() || timing.duration <= 0;
+        if (immediate || isHidden(el)) {
+          if (kind === 'enter') {
+            restoreBase(el);
+          } else if (kind === 'exit') {
+            if (el.isConnected) {
+              restoreBase(el);
+              applyTerminal(el, variant, rise, scale);
+            }
+          } else {
+            restoreBase(el);
+            if (el.isConnected) el.remove();
+          }
+          resolve();
+          return;
+        }
+
+        restoreBase(el);
+        const natural = readState(el);
+        const useCurrent = kind === 'enter'
+          ? Boolean(previous && previous.kind === 'exit')
+          : true;
+        let keyframes;
+        if (kind === 'enter') {
+          if (variant === 'fade') {
+            keyframes = [
+              { opacity: useCurrent ? current.opacity : '0' },
+              { opacity: natural.opacity }
+            ];
+          } else if (variant === 'rise') {
+            keyframes = [
+              { opacity: useCurrent ? current.opacity : '0', translate: useCurrent ? current.translate : `0px ${rise}px` },
+              { opacity: natural.opacity, translate: natural.translate }
+            ];
+          } else if (variant === 'scale') {
+            keyframes = [
+              { opacity: useCurrent ? current.opacity : '0', scale: useCurrent ? current.scale : String(scale) },
+              { opacity: natural.opacity, scale: natural.scale }
+            ];
+          } else {
+            keyframes = [
+              { height: useCurrent ? current.height : '0px', overflow: 'hidden' },
+              { height: natural.height, overflow: 'hidden' }
+            ];
+          }
+        } else if (variant === 'fade') {
+          keyframes = [{ opacity: current.opacity }, { opacity: '0' }];
+        } else if (variant === 'rise') {
+          keyframes = [
+            { opacity: current.opacity, translate: current.translate },
+            { opacity: '0', translate: `0px ${-rise}px` }
+          ];
+        } else if (variant === 'scale') {
+          keyframes = [
+            { opacity: current.opacity, scale: current.scale },
+            { opacity: '0', scale: String(scale) }
+          ];
+        } else {
+          keyframes = [
+            { height: current.height, overflow: 'hidden' },
+            { height: '0px', overflow: 'hidden' }
+          ];
+        }
+
+        const animationOptions = {
+          duration: timing.duration,
+          delay: timing.delay,
+          easing: timing.easing,
+          fill: kind === 'enter' ? 'backwards' : 'both'
+        };
+
+        const record = { kind, variant, settled: false, resolve, animation: null, timer: null };
+        function finish() {
+          if (record.settled || records.get(el) !== record) return;
+          record.settled = true;
+          if (record.timer) window.clearTimeout(record.timer);
+          record.timer = null;
+          if (record.animation) {
+            try { record.animation.cancel(); } catch (error) { /* ignore */ }
+          }
+          if (kind === 'enter') {
+            restoreBase(el);
+          } else if (kind === 'exit') {
+            applyTerminal(el, variant, rise, scale);
+          } else {
+            restoreBase(el);
+            if (el.isConnected) el.remove();
+          }
+          resolve();
+        }
+
+        let animation;
+        try {
+          animation = el.animate(keyframes, animationOptions);
+        } catch (error) {
+          if (kind === 'exit') applyTerminal(el, variant, rise, scale);
+          else if (kind === 'remove') {
+            restoreBase(el);
+            if (el.isConnected) el.remove();
+          }
+          resolve();
+          return;
+        }
+        record.animation = animation;
+        records.set(el, record);
+        record.timer = window.setTimeout(finish, timing.duration + timing.delay + 120);
+        if (animation.finished) {
+          animation.finished.then(finish, () => { /* canceled or interrupted */ });
+        } else {
+          animation.onfinish = finish;
+        }
+      });
+    }
+
+    function requireElement(el, method) {
+      if (el instanceof Element) return null;
+      return Promise.reject(new TypeError(`Aether.motion.${method} expects an Element`));
+    }
+
+    return {
+      enter(el, variant, options) {
+        return requireElement(el, 'enter') || start('enter', el, variant, options);
+      },
+      exit(el, variant, options) {
+        return requireElement(el, 'exit') || start('exit', el, variant, options);
+      },
+      remove(el, variant, options) {
+        return requireElement(el, 'remove') || start('remove', el, variant, options);
+      }
+    };
+  })();
+  window.Aether.motion = motion;
+
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;

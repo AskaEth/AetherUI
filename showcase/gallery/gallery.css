@@ -303,6 +303,10 @@ footer { padding-block: 42px; text-align: center; font-size: 13px; color: var(--
 
 .tile .preview:has(.pulse-demo) { padding: 0; align-items: start; }
 .pulse-demo { min-width: 0; width: 100%; max-width: none; }
+.motion-demo { display: grid; gap: 10px; width: 100%; max-width: 100%; min-width: 0; }
+.motion-demo-list { min-height: 96px; }
+.motion-demo-item { min-height: 34px; background-color: var(--ae-fill-soft); }
+.motion-demo-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
 @media (min-width: 611px) and (max-width: 1100px) {
   .terrace {
