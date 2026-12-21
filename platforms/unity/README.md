@@ -1,9 +1,9 @@
-# Aether UI · Unity 0.1.0（Core + 完整 UI Toolkit 组件）
+# Aether UI · Unity 0.1.0（Core + 完整 UI Toolkit 组件、媒体组件与动态动效）
 
 Aether UI 的 Unity 包：UPM 包 `com.askaeth.aether-ui`（版本 `0.1.0`，Unity `2022.3`，对应设计语言 `language/v0.1.0`），零外部依赖，命名空间 `Aether.UI`。包含两个运行时程序集：
 
 - `AetherUI.Core`（`Runtime/Core/`）：token、五套配对色卡、主题与局部覆盖、表面解析、圆角与动效。
-- `AetherUI.Components`（`Runtime/Components/`）：UI Toolkit 视觉基础与完整组件集（基础控件、浮层、布局外壳、加载、数据展示、内容表面、路径列表编辑器），仅依赖 `AetherUI.Core` 与 Unity 内置 `UnityEngine.UIElements`，不依赖 UXML/USS 资源或额外包。
+- `AetherUI.Components`（`Runtime/Components/`）：UI Toolkit 视觉基础与完整组件集（基础控件、浮层、布局外壳、加载、数据展示、内容表面、路径列表编辑器、媒体 `AetherVideoPlayer` 与动态动效辅助 `AetherMotion`），仅依赖 `AetherUI.Core` 与 Unity 内置 `UnityEngine.UIElements`（播放通过 `UnityEngine.Video` 反射后端按需绑定，不捆绑播放库），不依赖 UXML/USS 资源或额外包。
 
 所有源文件保留 SPDX 版权头（`Aether UI · Unity 0.1.0` / `Copyright 2026 AskaEth` / `SPDX-License-Identifier: Apache-2.0`）。共享语义来自 `foundations/tokens.json` 与 `docs/cross-platform-design-foundation.md`；本包独立实现，不导入 Web / JVM / Go / Python 运行时，核心层既有 API 语义保持不变。
 
@@ -56,8 +56,16 @@ platforms/unity/
 │   │   ├── AetherContentTypes.cs             AetherStatusTone / AetherEmptyStateIcon / AetherContentAlign / AetherSummaryMode / AetherContentLimitations
 │   │   ├── AetherEmptyState.cs / AetherStat.cs / AetherSummary.cs（含 AetherSummaryItem）
 │   │   └── AetherDetailHeader.cs / AetherContentPanel.cs
-│   └── Path/
-│       └── AetherPathListEditor.cs           路径/集合列表编辑器
+│   ├── Path/
+│   │   └── AetherPathListEditor.cs           路径/集合列表编辑器
+│   ├── Media/
+│   │   ├── AetherVideoTypes.cs               AetherVideoLiveMode / AetherVideoFormat / AetherVideoLiveDetector / AetherVideoMessages / AetherVideoLimitations
+│   │   ├── AetherVideoBackend.cs             IAetherVideoBackend / AetherSimulatedVideoBackend / AetherUnityVideoBackend（UnityEngine.Video 反射）
+│   │   ├── AetherVideoCenterButton.cs        舞台中央播放/重播按钮（生成几何图标、外置 L 高光）
+│   │   └── AetherVideoPlayer.cs              视频播放器（玻璃控制栏、直播 UI、RenderTexture 生命周期）
+│   └── Motion/
+│       ├── AetherMotion.cs                   纯 opt-in 动态进出场辅助（fade/rise/scale/collapse、Enter/Exit/Remove）
+│       └── AetherMotionAssemblyInfo.cs       InternalsVisibleTo("AetherUI.Tests.Editor")
 ├── Tests/Editor/
 │   ├── AetherUI.Tests.Editor.asmdef          仅 Editor，引用 AetherUI.Core 与 AetherUI.Components
 │   ├── MiniJson.cs                           测试用最小 JSON 读取器
@@ -73,7 +81,11 @@ platforms/unity/
 │   ├── Data/AetherDataAllTestRunner.cs       数据/内容/路径组合入口
 │   ├── Content/AetherContentTestRunner.cs    内容表面测试（EmptyState/Stat/Summary/DetailHeader/ContentPanel）
 │   ├── Path/AetherPathTestRunner.cs          路径列表编辑器测试
-│   └── AetherAllTestRunner.cs                完整组合入口：依次运行全部 8 个套件
+│   ├── Media/AetherMediaTestRunner.cs        媒体组件测试（视频播放器、后端接缝、直播 UI 与限制说明）
+│   ├── Media/AetherMediaAllTestRunner.cs     Core / Components / Media 组合入口
+│   ├── Motion/AetherMotionTestRunner.cs      动态动效辅助测试（进出场、取消/反转、减少动效、子元素隔离）
+│   ├── Motion/AetherMotionAllTestRunner.cs   Core / Components / Motion 组合入口
+│   └── AetherAllTestRunner.cs                完整组合入口：依次运行全部 10 个套件
 └── tools/
     ├── verify-unity.sh                       本地 bash：同步、远端批处理、回收日志、清理临时目录
     ├── run-verify.ps1                        远端 PowerShell：Tuanjie -batchmode -nographics
@@ -88,7 +100,7 @@ platforms/unity/
 - **UI Toolkit 无背景模糊回退**：`AetherStyle.BackdropBlurSupported = false`。解析仍通过 `AetherSurfaceResolver` 计算表面；当主题声明 `WithBackdropBlurAvailable(true)` 且表面处于半透明档时，组件使用解析得到的半透明 `FillColor`（模糊半径实际为 0），并显式标记 `BackdropBlurFallbackActive = true`、`FallbackReason = "ui-toolkit-no-backdrop-blur"`；当宿主未声明背景模糊、减少透明度或高对比时，由解析器回退为不透明填充，标记为 `host-backdrop-unavailable` / `reduced-transparency` / `high-contrast`。组件从不假装已绘制背景模糊。
 - `AetherElement`（继承 `VisualElement`）：持有不可变 `AetherTheme` 与 `AetherOverrides`，提供 `SetTheme`、`SetOverrides`、`SetSurfaceModeOverride`、`SetTransparencyOverride`、`SetRadiusModeOverride`、`SetContainerModeOverride`、`SetColorOverride`、`ClearLocalOverrides`；`ResolvedSurface`、`SurfaceApplication`、`ResolveRadius`、`ControlHeight`、`CardPadding`、`TransitionDurationMs`、`PressScale` 读取 token；`SetEnabled(bool)` 应用 0.55 禁用透明度并清理交互状态；`AccessibleName` / `AccessibleDescription` 提供基础无障碍名称与说明。
 - 覆盖优先级：显式参数（如 `SetSurfaceModeOverride`）> `AetherOverrides` > 主题全局值；颜色局部覆盖 > 主题 `WithColorOverride` > 色卡。清除/传 `null` 恢复跟随。
-- **容器表面开关**：`ContainerMode` 默认 `Off`。容器范围为 `AetherCard`、`AetherTabs` 标签栏、`AetherList`、`AetherDrawer`、`AetherTopbar` / `AetherBottombar` / `AetherSidebar`、`AetherTable`、`AetherCodeCard`、`AetherChart`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel` 与 `AetherPathListEditor`；OFF 时不绘制背景、洗色与外壳，保留布局、内边距、圆角、色卡与内部状态。`AetherDetailHeader` 的封面始终保留自身柔色填充与洗色，不受根容器开关隐藏。`AetherDialog`、`AetherToast` / `AetherToastRegion` 与 `AetherMenu` 浮层保持自身表面，`AetherSkeleton` 与 `AetherSpinner` 为平面加载元素、不读取容器轴（仍响应局部 surface / transparency / radius 覆盖）。开关不向普通子元素继承，也不改变表面/透明/圆角解析；控件与下拉菜单保持自身表面。
+- **容器表面开关**：`ContainerMode` 默认 `Off`。容器范围为 `AetherCard`、`AetherTabs` 标签栏、`AetherList`、`AetherDrawer`、`AetherTopbar` / `AetherBottombar` / `AetherSidebar`、`AetherTable`、`AetherCodeCard`、`AetherChart`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`、`AetherPathListEditor` 与 `AetherVideoPlayer`（根表面遵循开关，舞台/控制栏内容保留）；OFF 时不绘制背景、洗色与外壳，保留布局、内边距、圆角、色卡与内部状态。`AetherDetailHeader` 的封面始终保留自身柔色填充与洗色，不受根容器开关隐藏。`AetherDialog`、`AetherToast` / `AetherToastRegion` 与 `AetherMenu` 浮层保持自身表面，`AetherSkeleton` 与 `AetherSpinner` 为平面加载元素、不读取容器轴（仍响应局部 surface / transparency / radius 覆盖）；`AetherMotion` 为纯 opt-in 辅助类、不读取容器轴。开关不向普通子元素继承，也不改变表面/透明/圆角解析；控件与下拉菜单保持自身表面。
 - **无实线边框与无内阴影**：组件不写入边框宽度或内阴影；层级通过填充、半透明、圆角与 `AetherSurfaceWashElement` 的 115° 雾蓝/浅粉洗色和左上高光表达。UI Toolkit 不提供 CSS `box-shadow`（见「已知限制」）。
 
 ### Aether 焦点 L 形高光
@@ -176,6 +188,23 @@ platforms/unity/
 - 行为：添加输入与行内编辑包装原生 `AetherTextField`（Enter 添加/保存，Escape 取消），每行编辑/移除按钮，空状态与错误提示，内置调度器过渡（进入/编辑/移除/错误进度，减少动效直达终态并归零）；可访问名称/说明与状态播报。
 - 表面：✅ 根表面遵循 `ContainerMode`（默认 OFF，头部/输入/行/空状态保留）；PANEL 圆角，行 control 圆角、序号与计数 micro 圆角；行仅使用平面填充，不叠加背景模糊；无实线边框与内阴影。
 
+### 媒体组件（`Runtime/Components/Media/`）
+
+| 组件 / 类型 | 关键 API 与状态 | 表面、容器与生命周期 | 限制 |
+| --- | --- | --- | --- |
+| `AetherVideoPlayer` | UI Toolkit 视频播放器：`Prepare`/`Play`/`Pause`/`Toggle`/`Stop`/`Retry`、`Seek`/`SeekBy`/`CommitSeekPreview`、`SetVolume`/`SetMuted`/`ToggleMute`、`SetPlaybackRate`/`ToggleRateMenu`/`OpenRateMenu`/`CloseRateMenu`、`SetLoop`/`ToggleLoop`、`SetFullscreen`/`ToggleFullscreen`/`RequestFullscreen`/`ExitFullscreen`、`SetSource`/`SetVideoClip`/`ClearSource`、`SetLive(bool)`/`SetLive(string)`/`SetLiveMode`/`ClearLiveOverride`、`SetTitle`/`SetPoster`/`SetRenderResolution`/`SetBackend`/`SetShowStageFocusRing`、`HandleKeyDown`/`Sync`/`BuildPlaceholderMesh`/`Dispose`；事件 `PlaybackChanged`、`TimeChanged`、`ErrorOccurred`、`LiveStateChanged`、`Prepared`、`LoopPointReached`、`SeekCompleted`、`VolumeChanged`、`MutedChanged`、`RateChanged`、`LoopChanged`、`FullscreenChanged`、`SourceChanged` | 默认后端 `AetherUnityVideoBackend` 通过反射绑定内置 `UnityEngine.Video.VideoPlayer`（启用 `com.unity.modules.video` 时可用；缺失时明确报错而不伪造播放）；可注入任意 `IAetherVideoBackend`（含测试/宿主时钟用的 `AetherSimulatedVideoBackend`）。组件持有 RenderTexture（默认 1280×720，`SetRenderResolution` 可调）经 UI Toolkit `Image` 显示；`Dispose` 停止后端、解除事件、释放并销毁 RenderTexture 与隐藏的 VideoPlayer 宿主对象。根表面遵循 `ContainerMode`（默认 OFF）、PANEL 圆角、密度内边距与主题/色卡/局部覆盖；玻璃控制栏与 LIVE 徽标在无背景模糊时显式标记回退，减少透明度/高对比/无宿主模糊时回退实色 | 不捆绑 HLS/DASH/DRM 或任何播放库；`SetVideoClip(object)` 以 `object` 接收 `UnityEngine.Video.VideoClip` 以保持无 Video 模块时可编译，赋值在模块可用时进行；UnityEngine.Video 无 DVR 可寻址窗口 / 直播边缘 / 落后量测量，直播模式为无 DVR 呈现；未实现字幕/多音轨/多来源回退（见 `AetherVideoLimitations`） |
+| 控制栏与直播 UI | 舞台中央 `AetherVideoCenterButton`（64px 圆形，播放三角/重播弧为生成几何，外置 L 焦点高光、Space/Enter 激活）；顶部玻璃标题与 LIVE 徽标（`LiveBadgeElement` / `LiveBadgeLabel` / `LiveStatusLabel`）；三层可点击/拖动进度条（轨道、缓冲层、主色进度、拇指、`ElapsedLabel`/`TotalLabel`）+ 时间标签；静音与音量滑块；倍速菜单（默认 `0.5/0.75/1/1.25/1.5/2×`，`NormalizeRates` 过滤非法/重复并保证含 1×）；循环、全屏（`Screen.fullScreen` 或宿主 `FullscreenHandler` 回调）；等待层（`AetherSpinner` + 文案）与错误层（`AetherAlert` + 重试按钮） | `LiveMode`（`AetherVideoLiveMode`：`Auto`/`True`/`False`，键 `auto`/`true`/`false`，`AetherVideoLiveModes.FromKey` 兼容 on/live/dvr/1 与 off/vod/0）；`Auto` 依据后端 `IsLive` 或 `AetherVideoLiveDetector` 检测 URL 流媒体协议（rtmp/rtmps/rtsp/srt/udp/mms/webrtc 等）与流式扩展名（`.m3u8`/`.flv`/`.ts`/`.mpd`/`.rtmp`/`.rtsp`/`.ism` 等，忽略查询与片段）；直播时显示玻璃 LIVE 徽标、总时长位置显示直播标签（默认 `LIVE`，可改写 `LiveLabel`）与无回看状态（默认「直播中 · 无回看」，可改写 `LiveStatusText`），禁用进度条与倍速菜单/倍速调整（保留播放/暂停、音量、静音、全屏、循环），`HasDvrWindow` 恒为 `false`；VOD 保留完整进度/时长/倍速 | 直播判定为 URL 启发式或后端标志，不解析 HLS/DASH 清单；直播无 DVR 窗口/直播边缘/落后量；UI Toolkit 无法自行进入原生全屏，全屏由 `Screen.fullScreen` 或宿主回调处理；高对比关闭控制栏洗色，减少动效归零过渡与按压缩放；公开修改忽略来自回调的重入并在 `Dispose` 后 no-op |
+| `AetherVideoTypes`（辅助） | `AetherVideoFormat`：`FormatTime`（mm:ss / h:mm:ss，非法 `--:--`）、`FormatRate`（`1×`/`0.5×`）、`FormatVolume`（百分比）、`NormalizeRates`；`AetherVideoLiveDetector.IsLiveUrl`/`LiveUrlReason`（`live-url-scheme` / `live-url-extension` / 空）；`AetherVideoMessages` 默认中文文案（来源缺失、模块不可用、播放失败、重试、倍速提示等）；`AetherVideoLimitations` 记录能力与限制说明并由测试校验 | — | — |
+
+### 动态动效辅助（`Runtime/Components/Motion/`）
+
+- `AetherMotion`：纯 opt-in 的 UI Toolkit 动态进出场辅助，对应 Web `.ae-enter-*` / `.ae-exit-*` 与 `Aether.motion.enter/exit/remove`。不改变任何既有组件或浮层的动画；只有宿主显式调用时才运行，且只动画传入的元素本身（opacity/translate/scale 或 height/overflow），从不遍历或改写子元素。
+- 变体 `AetherMotionVariant`：`Fade`（透明度）、`Rise`（透明度 + 垂直位移，Enter 默认）、`Scale`（透明度 + 缩放）、`Collapse`（高度 + `overflow: hidden`）；字符串键 `fade`/`rise`/`scale`/`collapse`（`VariantKey` / `VariantFromKey`）。`Enter` 默认 `Rise`，`Exit` / `Remove` 默认 `Fade`。
+- API：静态 `Enter(VisualElement, variant, options)`、`Exit(...)`、`Remove(...)` 返回 `AetherMotionHandle`；`AetherMotionHandle` 提供 `Target`、`Kind`、`Variant`、`DurationMs`、`DelayMs`、`IsReducedMotion`、`WasImmediate`、`WasNoOp`、`IsRunning`、`IsCompleted`、`IsCancelled`、`IsDone`、`Progress`、`ElapsedMs`、`Completion`（`Task`）与 `Cancel()`、`CompleteImmediately()`、`Advance(float deltaMs)`、`Then(Action<AetherMotionHandle>)`、`Finished` 事件；静态查询 `IsAnimating`、`ActiveCount`、`DurationMs`、`ResolveEasing`、`Ease`、`Rise`、`Scale`、`StaggerDelay`、`IsReducedMotion`。
+- 选项 `AetherMotionOptions`：`DurationMs`、`Easing`、`DelayMs`、`StaggerIndex`、`StaggerStepMs`、`Rise`、`Scale`、`Theme`、`ReducedMotion` 及 `WithDuration/WithEasing/WithDelay/WithStagger/WithRise/WithScale/WithTheme/WithReducedMotion`；`EffectiveDelayMs = DelayMs + StaggerIndex * StaggerStepMs`。默认曲线与时长取自 `tokens.motion.dynamic`（Enter 220ms + `EnterEase`、Exit/Remove 140ms + `ExitEase`、rise 8px、scale 0.96、默认错峰步长 24ms）。
+- 行为：`Enter` 完成后恢复宿主既有内联样式以保证后续交互/过渡；`Exit` 保留终态等待宿主移除或再次 `Enter`；`Remove` 恢复样式并将元素从层级移除。重复调用会取消前一个运行中的句柄（标记 cancelled）并从当前插值继续/反转。元素未挂接 Panel、`visible = false`、`display: none` 或减少动效（`AetherTheme.ReducedMotion` / `options.ReducedMotion` / 时长为 0）时立即完成且不创建动画。`Collapse` 从内联像素高度或已挂接的解析高度取值，未知时立即 no-op（Enter）；元素在运行中隐藏或分离会立即收束到对应终态。默认由 UI Toolkit 调度器约每 16ms 驱动，宿主/测试可用 `handle.Advance(deltaMs)` 驱动。
+- 与 Web 的差异：UI Toolkit 无 Web Animations API 或合成器 CSS keyframes，无 CSS class 应用与层叠；减少动效由 `AetherTheme.ReducedMotion`（而非 `prefers-reduced-motion`）提供；对已分离元素执行 Exit 仍应用终态内联样式以便宿主确定性清理；状态通知、焦点移动与既有组件动画不等待也不使用 `AetherMotion`。
+
 ## 用法示例
 
 ```csharp
@@ -254,13 +283,27 @@ public sealed class SettingsPanel : VisualElement
         // start.SetColorOverride(AetherColorRole.Primary, "#20577f");
         // start.ClearLocalOverrides();
         // card.SetTheme(theme.WithMode(AetherThemeMode.Dark));
+
+        // 媒体组件：默认反射绑定 UnityEngine.Video（宿主需启用 com.unity.modules.video）
+        var player = new AetherVideoPlayer(theme);
+        player.SetTitle("产品演示");
+        player.SetSource("https://example.com/demo.mp4"); // 流媒体 URL 自动进入直播 UI
+        player.SetLiveMode(AetherVideoLiveMode.Auto);
+        player.ErrorOccurred += message => Debug.Log("Video error: " + message);
+        Add(player);
+
+        // 动态动效辅助（纯 opt-in，只动画目标元素本身）
+        var bannerCard = new AetherCard("新内容", theme);
+        Add(bannerCard);
+        AetherMotion.Enter(bannerCard, AetherMotionVariant.Rise);
+        // AetherMotion.Exit(bannerCard, AetherMotionVariant.Fade).Then(_ => bannerCard.RemoveFromHierarchy());
     }
 }
 ```
 
 挂到 `UIDocument` 的方式：`uiDocument.rootVisualElement.Add(new SettingsPanel());`。所有组件均可在 C# 中直接构造与组合，不要求 UXML/USS 资产。
 
-使用 UI Toolkit 组件的 Unity 工程需启用内置 UIElements 模块（`com.unity.modules.uielements`，Unity 2022.3 工程通常默认启用）；本包 `package.json` 仍保持 `dependencies: {}`，验证脚本的临时工程在 `Packages/manifest.json` 中显式启用该内置模块。
+使用 UI Toolkit 组件的 Unity 工程需启用内置 UIElements 模块（`com.unity.modules.uielements`，Unity 2022.3 工程通常默认启用）；`AetherVideoPlayer` 的实际播放需要宿主启用内置 Video 模块（`com.unity.modules.video`），未启用时组件仍可编译与构造，但 `Prepare`/`Play` 返回 `false` 并通过 `ErrorOccurred` 报告「未启用 UnityEngine.Video 模块，无法播放视频。」，宿主也可通过 `SetBackend(IAetherVideoBackend)` 注入自定义后端。本包不捆绑任何播放库，也不解析 HLS/DASH/DRM，`package.json` 仍保持 `dependencies: {}`；验证脚本的临时工程在 `Packages/manifest.json` 中显式启用内置 UIElements 模块（未启用 Video 模块，用于同时验证缺失模块时的明确错误与降级路径）。
 
 ## 主题、色卡与局部覆盖
 
@@ -273,7 +316,7 @@ public sealed class SettingsPanel : VisualElement
 
 `tools/verify-unity.sh` 将包、测试与 `foundations/tokens.json` 暂存到本地临时目录并同步到 `ml` 的 `D:\tmp\aether-unity-<id>`（不写入 `C:\Users` 家目录），用 Tuanjie 2022.3 批处理编译并执行 Editor 测试，结束后始终清理远端临时目录。脚本默认 `AETHER_UNITY_METHOD` 为 `Aether.UI.Tests.AetherAllTestRunner.Run`，无需修改脚本即可一次跑完全部套件。
 
-默认入口 `Aether.UI.Tests.AetherAllTestRunner.Run` 依次运行 8 个套件，每个套件输出一行 `PASSED (N checks)`：
+默认入口 `Aether.UI.Tests.AetherAllTestRunner.Run` 依次运行 10 个套件，每个套件输出一行 `PASSED (N checks)`：
 
 | 顺序 | 套件入口 | 覆盖内容 | 实测 |
 | --- | --- | --- | --- |
@@ -285,17 +328,23 @@ public sealed class SettingsPanel : VisualElement
 | 6 | `Aether.UI.Tests.AetherDataTestRunner.Run` | Table / CodeCard / Chart | `PASSED (569 checks)` |
 | 7 | `Aether.UI.Tests.AetherContentTestRunner.Run` | EmptyState / Stat / Summary / DetailHeader / ContentPanel / 能力说明 | `PASSED (580 checks)` |
 | 8 | `Aether.UI.Tests.AetherPathTestRunner.Run` | PathListEditor | `PASSED (352 checks)` |
+| 9 | `Aether.UI.Tests.AetherMediaTestRunner.Run` | VideoPlayer / 控制栏 / 直播 UI / 后端接缝与限制说明 | `PASSED (830 checks)` |
+| 10 | `Aether.UI.Tests.AetherMotionTestRunner.Run` | Motion 辅助（Enter/Exit/Remove、取消/反转、减少动效、子元素隔离） | `PASSED (269 checks)` |
 
-合计 `7966 checks` 全部通过。也可用 `AETHER_UNITY_METHOD` 单独指定入口，例如：
+合计 `9065 checks` 全部通过。也可用 `AETHER_UNITY_METHOD` 单独指定入口，例如：
 
 ```bash
-# 默认：全部 8 个套件（共 7966 checks）
+# 默认：全部 10 个套件（共 9065 checks）
 platforms/unity/tools/verify-unity.sh
 
 # 只跑某一套件或组合入口
 AETHER_UNITY_METHOD=Aether.UI.Tests.AetherOverlaysTestRunner.Run platforms/unity/tools/verify-unity.sh
 AETHER_UNITY_METHOD=Aether.UI.Tests.AetherOverlaysAllTestRunner.Run platforms/unity/tools/verify-unity.sh
 AETHER_UNITY_METHOD=Aether.UI.Tests.AetherDataAllTestRunner.Run platforms/unity/tools/verify-unity.sh
+AETHER_UNITY_METHOD=Aether.UI.Tests.AetherMediaTestRunner.Run platforms/unity/tools/verify-unity.sh
+AETHER_UNITY_METHOD=Aether.UI.Tests.AetherMediaAllTestRunner.Run platforms/unity/tools/verify-unity.sh
+AETHER_UNITY_METHOD=Aether.UI.Tests.AetherMotionTestRunner.Run platforms/unity/tools/verify-unity.sh
+AETHER_UNITY_METHOD=Aether.UI.Tests.AetherMotionAllTestRunner.Run platforms/unity/tools/verify-unity.sh
 
 # 只跑首批组件或核心
 AETHER_UNITY_METHOD=Aether.UI.Tests.AetherComponentsTestRunner.Run platforms/unity/tools/verify-unity.sh
@@ -305,7 +354,7 @@ AETHER_UNITY_METHOD=Aether.UI.Tests.AetherCoreTestRunner.Run platforms/unity/too
 AETHER_UNITY_KEEP_LOG=.tmp/unity-verify.log platforms/unity/tools/verify-unity.sh
 ```
 
-本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理编译并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 8 行 `PASSED (N checks)`：Core 4422、Components 958、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352，共 7966 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
+本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理编译并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 10 行 `PASSED (N checks)`：Core 4422、Components 958、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352、Media 830、Motion 269，共 9065 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
 
 ### 测试覆盖要点
 
@@ -316,6 +365,8 @@ AETHER_UNITY_KEEP_LOG=.tmp/unity-verify.log platforms/unity/tools/verify-unity.s
 - `AetherDataTestRunner`：Table（列/行增删、对齐、表头/行高/圆角、悬停/选中/禁用、`ScrollView`、空状态、键盘导航与激活、事件、`ContainerMode` 与回退/禁用/主题）、CodeCard（标题/语言/元信息/行号/分隔线/条纹/换行与横向滚动、复制状态与回调、行高/字号、`ContainerMode`/主题/禁用/减少动效）、Chart（四种类型、标签与 4 条系列校验、缺测断线/跳柱、网格/轴/图例/摘要/数据表展开、键盘选点与显隐系列、刷新进度、空状态、`ContainerMode`/主题/圆角/禁用/减少动效/无障碍）。
 - `AetherContentTestRunner`：能力说明常量、EmptyState（图标/色调/操作/网格/过渡/回退/容器/主题/禁用）、Stat（趋势色调/文案/回退/主题/禁用）、Summary（Grid/Rows 条目/状态/颜色/回退/主题/禁用）、DetailHeader（封面占位/图片/淡入/元信息/操作/436px 堆叠布局/高对比/减少透明度/模糊回退/容器/主题/禁用）、ContentPanel（标题/正文/三档对齐/操作/内边距/容器/主题/禁用）。
 - `AetherPathTestRunner`：默认文案与初始状态、添加/校验/错误提示、行内编辑与保存/取消、移除与离场行、内置/宿主驱动过渡进度、空状态、禁用、`ContainerMode`/局部覆盖/主题传播/模糊与无障碍回退、可访问名称与说明、主题/减少动效/禁用。
+- `AetherMediaTestRunner`：类型与格式（`AetherVideoLiveModes` 键与回退、时间/倍速/音量格式化、倍速列表归一化、直播 URL 协议/扩展名检测）、`AetherVideoLimitations` 常量、播放器默认态与默认文案、标题/海报/占位几何与可见性、主题/色卡/圆角/密度/容器开关/焦点高光/模糊/减少透明度/高对比/减少动效、播放流程（Prepare/Play/Pause/Stop/Toggle、等待与错误层、播放状态与事件）、进度条点击/拖动/预览/提交与键盘 seek、音量/静音/倍速/循环、倍速菜单与全屏（`Screen.fullScreen` / `FullscreenHandler`）、来源与 `VideoClip` 切换、RenderTexture 尺寸与生命周期、错误与重试、重入与 `Dispose`（事件解绑、释放 RenderTexture、销毁隐藏宿主）、直播 UI（auto/true/false、`SetLive`、LIVE 徽标/标签/状态、禁用 seek/倍速/倍速菜单、无 DVR、VOD 恢复）、`IAetherVideoBackend`/模拟/Unity 反射后端可用性与无 Video 模块降级。
+- `AetherMotionTestRunner`：默认时长/曲线/位移/缩放/错峰常量与覆盖、未挂接/隐藏元素立即完成、Fade/Rise/Scale/Collapse 的 Enter/Exit/Remove 数值推进与终态、延迟/错峰/自定义时长/缓动、重复调用取消与从当前值反转、取消/立即完成/回调/`Finished`/`Completion`、减少动效（主题或选项）立即完成、仅动画目标元素且不触碰子元素、与既有组件共存（组件内置动画不被改变）。
 
 ## 已知限制（UI Toolkit）
 
@@ -335,6 +386,7 @@ AETHER_UNITY_KEEP_LOG=.tmp/unity-verify.log platforms/unity/tools/verify-unity.s
 - **路径列表编辑器**：支持增改删、行内编辑、错误提示、禁用、宿主驱动进度与内置调度器过渡，默认中文文案可通过属性覆盖；行仅使用平面填充，不叠加背景模糊；允许重复条目，未提供持久化或拖拽排序。
 - **焦点与高对比**：焦点 L 高光由网格绘制，覆盖层不参与命中与布局；高对比切换为 3px `text` 色实线轮廓（仍不绘制整圈普通状态焦点环）。滑块焦点高光绘制在拇指内。
 - **无障碍**：Unity 2022.3 UI Toolkit 未提供完整的运行时读屏节点 API，本包提供 `focusable`/`tabIndex`/文本、`AccessibleName`/`AccessibleDescription`/`AccessibleRole` 字段与键盘处理，宿主需按平台接入读屏/可访问性节点；高对比、减少动效、减少透明度由宿主读取系统偏好后通过 `AetherTheme.With...` 传入（批处理测试中显式设置）。
-- **动效**：过渡使用 `IStyle.transitionDuration/transitionProperty` 与 UI Toolkit 调度器；减少动效时过渡时长为 0、按压缩放为 1；元素未挂接到 Panel 时动画直接到达终态（测试确定性）。`AetherTabs` 无选中进度/下划线缩放动画，`AetherAlert` 无动画；未实现通用动态进出场工具类（各浮层/加载/内容/路径组件自带其过渡与宿主驱动进度）。
-- **Spatial 2D 与通用媒体**：Spatial 2D 与 Web 的通用媒体组件（播放器/媒体列表等）尚未实现；嵌套表面自动分层混色与 CSS `letter-spacing`/`clamp()` 未实现；色卡、密度、圆角、表面与透明档已通过核心层支持。
+- **动效**：过渡使用 `IStyle.transitionDuration/transitionProperty` 与 UI Toolkit 调度器；减少动效时过渡时长为 0、按压缩放为 1、进入位移为 0；元素未挂接到 Panel 时动画直接到达终态（测试确定性）。`AetherTabs` 无选中进度/下划线缩放动画，`AetherAlert` 无动画；通用动态进出场由纯 opt-in 的 `AetherMotion` 提供（各浮层/加载/内容/路径组件仍使用各自内置过渡与宿主驱动进度，不依赖 `AetherMotion`）。`AetherMotion` 与 Web 的差异：UI Toolkit 无 Web Animations API 或合成器 CSS keyframes，也无 CSS class 应用与样式层叠，帧由 UI Toolkit 调度器约每 16ms 驱动（或 `handle.Advance(deltaMs)` 由宿主驱动）；减少动效来自 `AetherTheme.ReducedMotion` / `options.ReducedMotion`（不读取 `prefers-reduced-motion`）；`Collapse` 需要内联像素高度或已挂接的解析高度，未知时立即 no-op；对已分离元素执行 Exit 仍应用终态内联样式以便宿主清理；仅动画传入元素自身，不遍历或改写子元素。
+- **媒体播放**：`AetherVideoPlayer` 的默认 `AetherUnityVideoBackend` 通过反射绑定内置 `UnityEngine.Video.VideoPlayer`（宿主需启用 `com.unity.modules.video`）；未启用模块时组件可构造但无法播放，`Prepare`/`Play` 返回 `false` 并给出明确错误，不模拟播放。不捆绑 HLS/DASH/DRM 或任何播放库，直播判定仅基于 URL 协议/流式扩展名或后端标志；`UnityEngine.Video` 不暴露 DVR 可寻址窗口、直播边缘或落后量测量，因此直播 UI 为无 DVR 呈现（禁用进度与倍速，保留播放/暂停/音量/静音/全屏/循环）；不支持字幕/多音轨/多来源回退；全屏依赖 `Screen.fullScreen` 或宿主 `FullscreenHandler` 回调（UI Toolkit 无法自行进入原生全屏）；`SetVideoClip(object)` 以 `object` 接收以保持无模块时可编译；`Dispose` 后公开修改 no-op，来自回调的重入调用被忽略并清理事件与 RenderTexture。UI Toolkit 无背景模糊，舞台/控制栏/LIVE 徽标的半透明填充显式标记模糊回退，减少透明度/高对比/宿主无采样时回退实色。
+- **Spatial 2D 与其余通用媒体**：Spatial 2D 与 Web 的其余通用媒体组件（媒体列表/播放队列/时间同步文本等）尚未实现；Unreal / Apple 等规划平台不在本包范围；嵌套表面自动分层混色与 CSS `letter-spacing`/`clamp()` 未实现；色卡、密度、圆角、表面与透明档已通过核心层支持。
 - **界面尺寸单位**：长度使用 UI Toolkit 逻辑像素；未实现系统字体缩放、安全区适配或通用响应式断点自动重排；仅 `AetherSidebar` 提供 720px 宿主驱动窄屏切换、`AetherDetailHeader` 提供 436px 宽窄叠排；表格/代码卡片/图表/选择器/标签页/列表的溢出滚动由内置 `ScrollView` 或宿主容器承担。
