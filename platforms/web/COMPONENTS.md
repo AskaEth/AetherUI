@@ -73,6 +73,7 @@
 - 标记示例：`<article class="ae-card" data-ae-container="on">…</article>` 局部开启可见卡片；`<html data-ae-container="on">` 全局开启，`<section class="ae-card" data-ae-container="off">…</section>` 局部关闭；默认省略或 `off` 时卡片不绘制容器表面。根级 `data-ae-container="on"` 只作用于容器型组件自身，普通子元素不继承；脚本生成的 Transport 根节点可通过 `surface: 'none'` 在本地设置 `data-ae-container="off"`，不影响外层 `.ae-bottombar` 等宿主容器。
 - 染色：`.ae-tint-mist`、`.ae-tint-iris`、`.ae-tint-peach`、`.ae-tint-mint`。
 - 无障碍：键盘焦点在交互控件上统一使用左下角 L 形半边长高光（左边缘下半 50% + 底边缘左半 50%，约 2px，在左下圆角衔接并向两条边的中点渐隐；无虚线、无整圈焦点环、无四边阴影）。非填充控件保持 `primary` 主色高光，非法输入改用 `danger` 色；填充 `primary`/`danger` 的主色按钮与选中/开启的开关、复选框、单选等填充控件通过 `--ae-focus-on-primary` / `--ae-focus-on-danger` 按填充明暗自适应——深色填充用浅色高光，浅色填充用深色半透明高光（约 55%），深浅主题与五套色卡一致。非交互容器不绘制焦点框，链接卡片保留该 L 形高光；范围滑块（`.ae-range`，含 Transport 进度与音量滑块）仅在键盘 `:focus-visible` 时于拇指上绘制同样的 L 形高光（拇指为 `primary` 填充，按填充明暗自适应），高对比与强制颜色模式改用可见的系统实线轮廓与系统色；`prefers-reduced-motion: reduce` 下骨架、旋转指示与抽屉动画停止；装饰性图标加 `aria-hidden="true"`，仅图标按钮提供 `aria-label`。
+- 滚动条与滚动容器：页面根滚动条、`.ae-sidebar`、`.ae-dialog`、`.ae-drawer-body`、`.ae-menu`、`.ae-tabs [role="tablist"]`、`.ae-data-scroll`（含图表与代码卡片）、`.ae-media-list-list`、`.ae-timed-text-view` 与 `.ae-textarea` 统一使用透明轨道 + 圆角胶囊半透明柔色 thumb，无可见描边与内阴影；thumb 悬停/激活加深并略微加宽，随 `data-ae-theme`、`data-ae-palette` 与 `data-ae-radius` 自动更新。可覆盖的变量：`--ae-scrollbar-size`、`--ae-scrollbar-radius`、`--ae-scrollbar-track`、`--ae-scrollbar-thumb`、`--ae-scrollbar-thumb-hover`、`--ae-scrollbar-thumb-active`、`--ae-scrollbar-thumb-inset`；`--ae-scrollbar-thumb-opacity` / `--ae-scrollbar-thumb-hover-opacity` / `--ae-scrollbar-thumb-active-opacity` 为根级主题/降级变量（用于 `:root` 的混色计算，后代局部覆盖无效），局部覆盖颜色请直接设置 `--ae-scrollbar-thumb` / `--ae-scrollbar-thumb-hover` / `--ae-scrollbar-thumb-active`。WebKit/Chromium 使用 `::-webkit-scrollbar` 伪元素（悬停/激活色与过渡可用）；Firefox 通过 `@supports not selector(::-webkit-scrollbar)` 使用 `scrollbar-width: thin` 与 `scrollbar-color`（仅常态颜色，无悬停色与圆角胶囊）。`data-ae-transparency="reduced"` 与 `prefers-reduced-transparency: reduce` 提高 thumb 不透明度，`prefers-contrast: more` 提高对比，`forced-colors` 改用系统 `ButtonText` / `Highlight` / `Canvas` 颜色，`prefers-reduced-motion: reduce` 取消过渡。可选工具类 `.ae-scroll` 提供 `overflow: auto`、`overscroll-behavior: contain` 与 `scrollbar-gutter: stable`，用于需要稳定滚动槽位的自定义滚动区；滚动区仍应提供可聚焦名称（如 `tabindex="0"`、`role="region"` 与 `aria-label`）。
 
 ## 基础控件
 
@@ -208,6 +209,7 @@
 | 扫描进度 | `.ae-progress`、`.ae-spinner`、`.ae-spinner-orbit` / `-prism` / `-fold` / `-echo` |
 | 管理统计卡片 | `.ae-stat`（MetricCard / StatCard 别名） |
 | 用户表格 | `.ae-table` + `.ae-data-scroll` 可滚动容器 |
+| 自定义滚动容器 / 滚动区 | `.ae-scroll`（可选工具类）或 `.ae-data-scroll`；滚动条随主题、色卡与圆角自适应 |
 | 管理配置表单 | `.ae-form` + `.ae-field` / `.ae-field-row` / `.ae-fieldset` / `.ae-form-actions` |
 | 移动底部导航 | `.ae-bottombar` |
 | 桌面侧边栏 | `.ae-sidebar`（NavigationRail 别名） |

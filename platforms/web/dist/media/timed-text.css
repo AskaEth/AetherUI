@@ -76,7 +76,8 @@
   overscroll-behavior: contain;
   isolation: isolate;
   scroll-behavior: smooth;
-  scrollbar-width: thin;
+  --ae-scrollbar-size: 10px;
+  --ae-scrollbar-thumb-inset: 2px;
   scroll-padding-block: 4rem;
   color: var(--ae-muted);
   padding: 4rem 6px;

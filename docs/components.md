@@ -273,6 +273,25 @@ Web 容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-
 </div>
 ```
 
+## 滚动条与滚动容器
+
+`aether.css` 为页面根滚动条与所有 Aether 滚动容器提供统一滚动条：`.ae-sidebar`、`.ae-dialog`、`.ae-drawer-body`、`.ae-menu`、`.ae-tabs [role="tablist"]`、`.ae-data-scroll`（含图表与代码卡片横向滚动区）、`.ae-media-list-list`、`.ae-timed-text-view` 与 `.ae-textarea`。外观为透明轨道配圆角胶囊半透明柔色 thumb，不使用可见描边或内阴影；thumb 常态、悬停与激活颜色由 `--ae-primary` 与当前主题/色卡混色得到，悬停与激活时平滑加深并略微加宽；`data-ae-radius="subtle"` 时收至 3px 圆角、`none` 时改为直角。设计值可通过 `--ae-scrollbar-size`、`--ae-scrollbar-radius`、`--ae-scrollbar-track`、`--ae-scrollbar-thumb`、`--ae-scrollbar-thumb-hover`、`--ae-scrollbar-thumb-active` 与 `--ae-scrollbar-thumb-inset` 在根或局部覆盖。`--ae-scrollbar-thumb-opacity` / `--ae-scrollbar-thumb-hover-opacity` / `--ae-scrollbar-thumb-active-opacity` 是在 `:root` 混色计算中使用的根级主题/降级变量，后代局部覆盖这些 opacity 变量不会改变已计算的 thumb 颜色；局部覆盖颜色请直接设置 `--ae-scrollbar-thumb` / `--ae-scrollbar-thumb-hover` / `--ae-scrollbar-thumb-active`。
+
+浏览器差异与降级：
+
+- WebKit/Chromium 使用 `::-webkit-scrollbar`、`::-webkit-scrollbar-track`、`::-webkit-scrollbar-thumb` 与 `::-webkit-scrollbar-corner` 伪元素，支持圆形胶囊、悬停/激活色与 `--ae-fast` 过渡；透明 `border` 与 `background-clip: padding-box` 只用于让 thumb 在滚动槽内缩留白，不绘制可见边框。
+- Firefox 在 `@supports not selector(::-webkit-scrollbar)` 中使用标准 `scrollbar-width: thin` 与 `scrollbar-color: var(--ae-scrollbar-thumb) var(--ae-scrollbar-track)`，只呈现常态 thumb/轨道颜色，悬停色、圆角胶囊与过渡由浏览器原生滚动条决定。这样写可避免 Chromium 121+ 因同时声明标准属性而忽略 WebKit 伪元素。
+- `data-ae-transparency="reduced"` 与 `prefers-reduced-transparency: reduce` 提高 thumb 不透明度；`prefers-contrast: more` 提高颜色对比；`forced-colors: active` 使用系统 `ButtonText` / `Highlight` / `Canvas` 颜色并取消内缩圆角；`prefers-reduced-motion: reduce` 下取消过渡。缺少 `color-mix` 支持时回退为明暗主题对应的半透明实色。
+- 不改变滚动行为、触控滚动、键盘可达性与布局；滚动条始终占用固定槽位，不因悬停改变尺寸而推动内容。若自定义滚动容器需要预留滚动槽位、避免内容增减时跳动，可加可选工具类 `.ae-scroll`：
+
+```html
+<div class="ae-scroll" tabindex="0" role="region" aria-label="日志" style="max-height: 16rem">
+  …
+</div>
+```
+
+`.ae-scroll` 提供 `overflow: auto`、`overscroll-behavior: contain` 与 `scrollbar-gutter: stable`，可与 `.ae-tint-*`、`.ae-card` 等组合；固定高度滚动区仍应提供可聚焦名称或保证内部控件可通过键盘滚动。
+
 ## 表单 Form / Field 与搜索框
 
 `.ae-form` 提供纵向表单节奏，`.ae-field` 组织标签、控件、提示与错误；`.ae-field-label`、`.ae-field-control`、`.ae-field-hint`、`.ae-field-error` 与 `aria-describedby` / `aria-invalid` 配合使用。`.ae-field-row` 为「标签在左、控件在右」的设置行，窄屏自动折行；`.ae-field-group` 并排放置多个选择控件，`.ae-fieldset` / `<fieldset>` 与 `.ae-form-actions` 承载分组与提交操作。表单本身没有业务逻辑，提交、验证和保存由页面处理。
@@ -455,7 +474,7 @@ Web 容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-
 
 复制优先使用 `navigator.clipboard.writeText`；在静态 `file://` 或权限拒绝时，将原始文本放入只读文本框并选中，用户可按 Ctrl+C、⌘C 或使用系统菜单复制。复制内容保留缩进、空行与末尾换行，不包含行号和高亮标记。动态代码通过 `code` 字符串传入；若在静态 HTML 中提供代码，先将 `<` 和 `&` 转义。
 
-代码区域使用编辑器式行布局：每行有独立固定宽度的行号列，gutter 右侧有低对比细竖线，分隔线与代码文字间留 `1ch`；奇数行采用轻微主题色差，强化行追踪但不形成高对比斑马纹。行高为紧凑的 `1.45`。长行在 `wrap: false` 下保持横向滚动，在 `wrap: true` 下仅在代码列内折行，不会与行号重叠；`lineNumbers: false` 时同时移除 gutter 与竖线，恢复单列。空行通过真实换行文本保留，选中代码可复制原始空行。浅色、深色、320px 窄屏和高对比模式都应检查行号、分隔线与代码边界。
+代码区域使用编辑器式行布局：每行有独立固定宽度的行号列，gutter 右侧有低对比细竖线，分隔线与代码文字间留 `1ch`；奇数行采用轻微主题色差，强化行追踪但不形成高对比斑马纹。行高为紧凑的 `1.45`。长行在 `wrap: false` 下保持横向滚动，在 `wrap: true` 下仅在代码列内折行，不会与行号重叠；`lineNumbers: false` 时同时移除 gutter 与竖线，恢复单列。空行通过真实换行文本保留，选中代码可复制原始空行。横向滚动条沿用全局 Aether 滚动条样式（10px 紧凑尺寸）。浅色、深色、320px 窄屏和高对比模式都应检查行号、分隔线与代码边界。
 
 两种卡片都服从根级 `html[data-ae-radius="default|subtle|none"]` 与宿主的显式局部覆盖；内部按钮、图例和数据表独立跟随全局等级。底色维持较稳的磨砂阅读面，正文与图表线条不透明，系列用蓝、玫、青、石墨四种主题色搭配不同线型；高对比/强制颜色下仍可按图例与数据表读取。卡片默认平面，短趋势可按 Spatial 2D 契约倾斜。
 
