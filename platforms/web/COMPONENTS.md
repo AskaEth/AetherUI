@@ -75,6 +75,14 @@
 - 无障碍：键盘焦点在交互控件上统一使用左下角 L 形半边长高光（左边缘下半 50% + 底边缘左半 50%，约 2px，在左下圆角衔接并向两条边的中点渐隐；无虚线、无整圈焦点环、无四边阴影）。非填充控件保持 `primary` 主色高光，非法输入改用 `danger` 色；填充 `primary`/`danger` 的主色按钮与选中/开启的开关、复选框、单选等填充控件通过 `--ae-focus-on-primary` / `--ae-focus-on-danger` 按填充明暗自适应——深色填充用浅色高光，浅色填充用深色半透明高光（约 55%），深浅主题与五套色卡一致。非交互容器不绘制焦点框，链接卡片保留该 L 形高光；范围滑块（`.ae-range`，含 Transport 进度与音量滑块）仅在键盘 `:focus-visible` 时于拇指上绘制同样的 L 形高光（拇指为 `primary` 填充，按填充明暗自适应），高对比与强制颜色模式改用可见的系统实线轮廓与系统色；`prefers-reduced-motion: reduce` 下骨架、旋转指示与抽屉动画停止；装饰性图标加 `aria-hidden="true"`，仅图标按钮提供 `aria-label`。
 - 滚动条与滚动容器：页面根滚动条、`.ae-sidebar`、`.ae-dialog`、`.ae-drawer-body`、`.ae-menu`、`.ae-tabs [role="tablist"]`、`.ae-data-scroll`（含图表与代码卡片）、`.ae-media-list-list`、`.ae-timed-text-view` 与 `.ae-textarea` 统一使用透明轨道 + 圆角胶囊半透明柔色 thumb，无可见描边与内阴影；thumb 悬停/激活加深并略微加宽，随 `data-ae-theme`、`data-ae-palette` 与 `data-ae-radius` 自动更新。滚动条默认隐藏并保留滚动槽位，`aether.js` 捕获 `scroll` 后切换根或滚动元素的 `data-ae-scrollbar` 状态：滚动时 0.3s 渐显，停止 1s 后 0.3s 渐隐（`--ae-scrollbar-fade` / `--ae-scrollbar-hold`）；Chromium 通过宿主元素过渡已注册的 `--ae-scrollbar-visibility` 变量驱动伪元素重绘，拖拽 thumb 或键盘滚动同样触发。大圆角容器内通过 `::-webkit-scrollbar-track` 的 `margin: var(--ae-scrollbar-track-inset)` 内缩轨道两端，避免 thumb 被容器圆角裁切：面板容器跟随 `--ae-scrollbar-panel-inset`（大圆角 14px、`subtle` 4px、`none` 0），`.ae-menu` / `.ae-tabs [role="tablist"]` / `.ae-textarea` 使用 `--ae-scrollbar-control-inset`（4px），局部 `data-ae-radius` 同步生效。可覆盖的变量：`--ae-scrollbar-size`、`--ae-scrollbar-radius`、`--ae-scrollbar-track`、`--ae-scrollbar-thumb`、`--ae-scrollbar-thumb-hover`、`--ae-scrollbar-thumb-active`、`--ae-scrollbar-thumb-inset`、`--ae-scrollbar-track-inset`、`--ae-scrollbar-panel-inset`、`--ae-scrollbar-control-inset`、`--ae-scrollbar-fade`、`--ae-scrollbar-hold`；`--ae-scrollbar-thumb-opacity` / `--ae-scrollbar-thumb-hover-opacity` / `--ae-scrollbar-thumb-active-opacity` 为根级主题/降级变量（用于 `:root` 的混色计算，后代局部覆盖无效），局部覆盖颜色请直接设置 `--ae-scrollbar-thumb` / `--ae-scrollbar-thumb-hover` / `--ae-scrollbar-thumb-active`。WebKit/Chromium 使用 `::-webkit-scrollbar` 伪元素；Firefox 通过 `@supports not selector(::-webkit-scrollbar)` 使用 `scrollbar-width: thin` 与 `scrollbar-color`，默认透明、滚动时切换为 thumb/轨道色，1s 后隐藏（标准滚动条无渐显渐隐动画、无悬停色与圆角胶囊）。`data-ae-transparency="reduced"` 与 `prefers-reduced-transparency: reduce` 提高 thumb 不透明度，`prefers-contrast: more` 提高对比；`forced-colors` 改用系统 `ButtonText` / `Highlight` / `Canvas` 颜色并始终显示系统滚动条；`prefers-reduced-motion: reduce` 将渐显/渐隐时长置为 0ms（即时显隐，仍保留 1s 停留）。可选工具类 `.ae-scroll` 提供 `overflow: auto`、`overscroll-behavior: contain` 与 `scrollbar-gutter: stable`，用于需要稳定滚动槽位的自定义滚动区；滚动区仍应提供可聚焦名称（如 `tabindex="0"`、`role="region"` 与 `aria-label`）。
 
+## 动态创建 / 删除动效 Motion
+
+动态显隐为纯 opt-in 能力，只为宿主显式新增或移除的元素服务；状态更新、焦点移动、读屏通知与既有组件的内置动画不等待、也不使用这些动效。进入约 220ms 先快后慢，退出约 140ms 先慢后快；位移约 8px，缩放约 0.96。时序变量为 `--ae-motion-enter-duration`、`--ae-motion-exit-duration`、`--ae-motion-enter-ease`、`--ae-motion-exit-ease`、`--ae-motion-rise`、`--ae-motion-scale`，`prefers-reduced-motion: reduce` 下进入/退出时长归零。
+
+- **CSS 工具类**：`<li class="ae-enter-rise">…</li>` 显式启用进入；退出时加 `.ae-exit-fade` / `.ae-exit-rise` / `.ae-exit-scale` 由宿主移除类或节点。进入使用 `backwards` 填充，结束即回到宿主自身样式，不长期覆盖 hover / active / scale；退出使用 `forwards` 保留终态。工具类只作用于被加类的元素自身，不使用后代选择器，也不改写任何现有组件动画与关键帧。
+- **JS API**：`await Aether.motion.enter(el, 'rise')`、`await Aether.motion.exit(el, 'fade')`、`await Aether.motion.remove(el, 'collapse')`。`variant` 支持 `fade`（透明度）、`rise`（透明度 + 位移）、`scale`（透明度 + 缩放）、`collapse`（高度折叠）；`options` 支持 `duration`（ms）、`easing`、`delay`（ms）、`distance`（px，覆盖 `rise` 位移）、`scale`（覆盖缩放）。基于 WAAPI，只动画传入元素自身的 `opacity` / `translate` / `scale` 或 `collapse` 的 `height`，不触碰子元素；返回 `Promise<void>`。重复调用会取消旧动画并从当前状态接续；已断开、`hidden` 或 `display: none` 的元素立即完成；`animation.finished` 不可用时以超时兜底。`exit` 保留终态供宿主移除，`remove` 在退出后移除元素；`enter` 完成后清理临时内联状态，宿主原有 hover / focus / 过渡继续生效。`prefers-reduced-motion: reduce` 或时长为 0 时立即完成且不产生动画。
+- **边界与降级**：现有 Dialog、Toast、Drawer、Tabs、PathListEditor 行、Chart 刷新、Skeleton / Spinner 的入场退场动画与子元素状态完全保持原样，不会自动套用动效；需要在显式增删节点时由宿主自行调用或加类。减少动效时保留最终可见性与可读状态；高对比与强制颜色继续使用既有轮廓与系统色。
+
 ## 基础控件
 
 | 通用名称 / 需求别名 | CSS 类 / JS API | 最小用法与组合 |
@@ -112,6 +120,7 @@
 | 空状态 EmptyState | `.ae-empty-state`、`.ae-empty-state-icon`、`.ae-empty-state-title`、`.ae-empty-state-description`、`.ae-empty-state-actions` | 内含标题、说明与下一步按钮；可加 `.ae-success` / `.ae-warning` / `.ae-danger` 改变图标颜色。 |
 | 错误状态 ErrorState | `.ae-empty-state.ae-danger` 或 `.ae-alert.ae-danger` | 失败时保留输入与重试入口：`<section class="ae-empty-state ae-danger" data-ae-container="on" role="alert"><span class="ae-empty-state-icon" aria-hidden="true">…</span><h2 class="ae-empty-state-title">加载失败</h2><p class="ae-empty-state-description">…</p><div class="ae-empty-state-actions"><button class="ae-btn">重试</button></div></section>`。 |
 | 轻提示 Toast | `Aether.toast(message)`、`.ae-toast-region`、`.ae-toast` | `Aether.toast('已保存')`；纯文本礼貌播报，4 秒后消失，最多同时 3 条。 |
+| 动态动效 Motion（动态创建 / 删除） | `.ae-enter-fade` / `.ae-enter-rise` / `.ae-enter-scale`、`.ae-exit-fade` / `.ae-exit-rise` / `.ae-exit-scale`、`Aether.motion.enter(el, variant?, options?)` / `exit(el, variant?, options?)` / `remove(el, variant?, options?)` | 纯 opt-in，仅动画被加类或被传入元素自身，不选择后代、不自动接入现有组件。`variant` 支持 `fade` / `rise` / `scale` / `collapse`（进入默认 `rise`，退出与移除默认 `fade`）；`options` 支持 `duration`、`easing`、`delay`、`distance`、`scale`。进入约 220ms 先快后慢，退出约 140ms 先慢后快；CSS 进入使用 `backwards` 不长期覆盖宿主悬停/激活状态，退出使用 `forwards` 保留终态；`remove` 在退出后移除元素。`prefers-reduced-motion: reduce` 下立即完成且不产生动画；返回 `Promise<void>`，重复调用会取消并接续当前状态，已断开/隐藏元素立即完成。既有 Dialog、Toast、Drawer、Tabs、PathListEditor、Chart、Skeleton、Spinner 的内置动画与子元素表现保持不变。 |
 | 空间版 Spatial 2D | `.ae-spatial-scene`、`data-ae-spatial`、`data-ae-breathe`、`.ae-spatial-panel`、`data-ae-pose="sidebar\|card\|dock"`、`data-ae-depth="far\|near"` | 给单个卡片或侧栏加场景与姿态（卡片同时受 `data-ae-container` 控制，默认关闭时不绘制表面），详见 [组件说明](../../docs/components.md#局部圆角与-spatial-2d)。 |
 
 ## 数据可视化与代码
@@ -127,6 +136,9 @@
 | --- | --- | --- |
 | `Aether.ready` | 无 | `Promise<void>`；在核心与所有经典 `defer` 媒体脚本执行完毕（`DOMContentLoaded`）后 resolve，文档已就绪时微任务立即 resolve。 |
 | `Aether.toast(message)` | 纯文本字符串 | 无返回值；右下角轻提示，自动尊重减少动效。 |
+| `Aether.motion.enter(el, variant?, options?)` | 元素、`'fade' \| 'rise' \| 'scale' \| 'collapse'`（默认 `'rise'`）、`{ duration?, easing?, delay?, distance?, scale? }` | `Promise<void>`；仅动画传入元素自身的 `opacity` / `translate` / `scale`（或 `collapse` 的 `height`），完成后清理临时状态使宿主原有 hover / focus / 过渡继续生效。 |
+| `Aether.motion.exit(el, variant?, options?)` | 元素、`'fade' \| 'rise' \| 'scale' \| 'collapse'`（默认 `'fade'`）、同上 | `Promise<void>`；退出并保留终态供宿主移除或后续 `enter` 恢复，不触碰子元素。 |
+| `Aether.motion.remove(el, variant?, options?)` | 元素、`'fade' \| 'rise' \| 'scale' \| 'collapse'`（默认 `'fade'`）、同上 | `Promise<void>`；退出完成后从文档移除该元素。重复调用会取消旧动画并接续当前状态；`prefers-reduced-motion: reduce` 下立即完成且不产生动画。 |
 | `Aether.confirm(options)` | `{ title?, message?, confirmText?, cancelText?, danger? }` | `Promise<boolean>`；文案随页面 `lang` 提供中英文默认值，关闭或取消返回 `false`。 |
 | `Aether.chart(host, options)` | `{ type?, title?, unit?, labels, series, animate? }` | 图表实例 `{ update(patch) }`；无效字段抛 `TypeError` 且保留旧渲染。 |
 | `Aether.codeCard(host, options)` | `{ title?, language?, meta?, code?, lineNumbers?, wrap? }` | 代码卡片实例 `{ update(patch) }`；失效字段抛 `TypeError`。 |
@@ -224,6 +236,7 @@
 | 扫描结果摘要 | `.ae-summary` |
 | 确认删除框 | `Aether.confirm({ danger: true, … })` 或 `<dialog class="ae-dialog">` |
 | 保存成功提示 | `Aether.toast('已保存')` |
+| 动态创建 / 删除动效 | `.ae-enter-*` / `.ae-exit-*` 工具类或 `Aether.motion.enter / exit / remove` |
 | 需要重启标签 | `.ae-badge.ae-warning` / `.ae-badge.ae-danger`（StatusBadge 状态组合） |
 
 ## Canonical examples 索引

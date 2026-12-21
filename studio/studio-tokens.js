@@ -619,6 +619,24 @@ window.AETHER_STUDIO_TOKENS = {
         0.42,
         1
       ]
+    },
+    "dynamic": {
+      "enter": 220,
+      "exit": 140,
+      "enterEase": [
+        0.2,
+        0.8,
+        0.2,
+        1
+      ],
+      "exitEase": [
+        0.4,
+        0,
+        1,
+        1
+      ],
+      "rise": 8,
+      "scale": 0.96
     }
   },
   "paletteApi": {

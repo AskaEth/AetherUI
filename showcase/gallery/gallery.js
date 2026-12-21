@@ -153,6 +153,60 @@
   <option>90 分钟 · 心流</option>
 </select>`, '选择框 下拉框');
   sample('文本域', 'Textarea', '表单', `<textarea class="ae-textarea" rows="2" aria-label="笔记" placeholder="写下灵感…"></textarea>`, '多行输入框');
+  const motionDemoPreview = `<div class="motion-demo" data-motion-demo>
+  <ul class="ae-list ae-tint-mist motion-demo-list" aria-label="动态列表" aria-live="polite">
+    <li class="ae-list-item motion-demo-item">设计令牌</li>
+    <li class="ae-list-item motion-demo-item">组件样式</li>
+  </ul>
+  <div class="motion-demo-actions">
+    <button class="ae-btn ae-btn-primary ae-btn-sm" type="button" data-motion-add>添加条目</button>
+    <button class="ae-btn ae-btn-sm" type="button" data-motion-remove>删除末项</button>
+    <button class="ae-btn ae-btn-soft ae-btn-sm" type="button" data-motion-clear>清空</button>
+  </div>
+</div>`;
+  const motionDemoSource = `${motionDemoPreview}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const root = document.querySelector('[data-motion-demo]');
+  const list = root.querySelector('.motion-demo-list');
+  let seq = list.children.length;
+  root.querySelector('[data-motion-add]').addEventListener('click', () => {
+    const item = document.createElement('li');
+    item.className = 'ae-list-item motion-demo-item';
+    item.textContent = '新条目 ' + (++seq);
+    list.append(item);
+    Aether.motion.enter(item, 'rise');
+  });
+  root.querySelector('[data-motion-remove]').addEventListener('click', () => {
+    const last = list.lastElementChild;
+    if (last) Aether.motion.remove(last, 'fade');
+  });
+  root.querySelector('[data-motion-clear]').addEventListener('click', () => {
+    [...list.children].forEach(item => Aether.motion.remove(item, 'collapse'));
+  });
+});
+</script>`;
+  sample('动态动效', 'Motion', '基础', motionDemoSource, 'motion 动效 动画 动态 创建 删除 进入 退出 enter exit remove collapse', motionDemoPreview);
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-motion-demo]').forEach(root => {
+      const list = root.querySelector('.motion-demo-list');
+      let seq = list.children.length;
+      root.querySelector('[data-motion-add]').addEventListener('click', () => {
+        const item = document.createElement('li');
+        item.className = 'ae-list-item motion-demo-item';
+        item.textContent = '新条目 ' + (++seq);
+        list.append(item);
+        Aether.motion.enter(item, 'rise');
+      });
+      root.querySelector('[data-motion-remove]').addEventListener('click', () => {
+        const last = list.lastElementChild;
+        if (last) Aether.motion.remove(last, 'fade');
+      });
+      root.querySelector('[data-motion-clear]').addEventListener('click', () => {
+        [...list.children].forEach(item => Aether.motion.remove(item, 'collapse'));
+      });
+    });
+  });
   function dataDemo(name, english, aliases, options, summary) {
     const method = options.type ? 'chart' : 'codeCard';
     const id = `pulse-demo-${options.type || 'code'}`;
