@@ -549,6 +549,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const videoTrackSrc = () => location.protocol === 'file:'
     ? 'data:text/vtt;charset=utf-8,' + encodeURIComponent(videoVtt)
     : 'examples/media/aether-demo.vtt';
+  const videoSources = [
+    { src: 'examples/media/aether-demo.webm', type: 'video/webm' },
+    { src: 'examples/media/aether-demo.mp4', type: 'video/mp4' }
+  ];
   const videoPreview = `<div class="video-player-preview" data-demo-video-player></div>`;
   const videoSource = [
     '<!-- 运行时：aether.css + aether.js + media/video.css + media/video.js -->',
@@ -558,7 +562,10 @@ document.addEventListener('DOMContentLoaded', () => {
     '<script>',
     "document.addEventListener('DOMContentLoaded', () => {",
     "  const player = Aether.media.mountVideoPlayer(document.getElementById('demo-video-player'), {",
-    "    src: 'examples/media/aether-demo.mp4',",
+    "    sources: [",
+    "      { src: 'examples/media/aether-demo.webm', type: 'video/webm' },",
+    "      { src: 'examples/media/aether-demo.mp4', type: 'video/mp4' }",
+    "    ],",
     "    poster: 'examples/media/aether-demo-poster.svg',",
     "    title: 'Aether 柔彩演示片',",
     "    tracks: [{ src: 'examples/media/aether-demo.vtt', kind: 'subtitles', srclang: 'zh', label: '中文', default: true }],",
@@ -577,7 +584,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const host = document.querySelector('[data-demo-video-player]');
     if (!host || !window.Aether?.media?.mountVideoPlayer) return;
     Aether.media.mountVideoPlayer(host, {
-      src: 'examples/media/aether-demo.mp4',
+      sources: videoSources,
       poster: 'examples/media/aether-demo-poster.svg',
       title: 'Aether 柔彩演示片',
       tracks: [{ src: videoTrackSrc(), kind: 'subtitles', srclang: 'zh', label: '中文', default: true }],

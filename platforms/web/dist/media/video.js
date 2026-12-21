@@ -20,7 +20,7 @@
     exitFullscreen: { d: 'M9 4v5H4 M15 4v5h5 M9 20v-5H4 M15 20v-5h5' },
     pip: { d: 'M3 5h18v14H3Z M12 12h7v4h-7Z' },
     chevron: { d: 'm6 15 6-6 6 6' },
-    retry: { d: 'M12 4a8 8 0 1 1-7.4 5 M4 3v6h6' },
+    retry: { d: 'M23 4v6h-6 M20.49 15a9 9 0 1 1-2.12-9.36L23 10' },
     warning: { d: 'M12 3 22 20H2Z M12 9v5 M12 17v.5' }
   };
   let serial = 0;
@@ -239,6 +239,7 @@
     let idle = false;
     let hideTimer = 0;
     let preview = false;
+    let errorTimer = 0;
     let title = typeof options.title === 'string' ? options.title : '';
     let poster = typeof options.poster === 'string' ? options.poster : '';
     let sources = normalizeSources(options.sources !== undefined ? options.sources : options.src);
@@ -435,9 +436,18 @@
       return Object.freeze(segments);
     }
 
+    function resolveSrc(src) {
+      try {
+        return new URL(src, document.baseURI).href;
+      } catch {
+        return src;
+      }
+    }
+
     function getSnapshot() {
-      const currentSource = sources.find(item => item.src === video.currentSrc)?.src
-        || sources[0]?.src || video.currentSrc || '';
+      const currentSrc = video.currentSrc || '';
+      const currentSource = sources.find(item => item.src === currentSrc || resolveSrc(item.src) === currentSrc)?.src
+        || sources[0]?.src || currentSrc || '';
       return Object.freeze({
         title,
         src: currentSource,
@@ -694,20 +704,32 @@
       if (status.textContent !== message) status.textContent = message;
     }
 
+    function clearErrorTimer() {
+      if (errorTimer) {
+        window.clearTimeout(errorTimer);
+        errorTimer = 0;
+      }
+    }
+
     function clearErrorState() {
+      clearErrorTimer();
       error = '';
       errorCode = 0;
       errorBox.hidden = true;
       delete errorBox.dataset.aeErrorCode;
     }
 
-    function errorMessage(mediaError) {
-      const code = mediaError && Number(mediaError.code) || 0;
+    function errorMessageForCode(code) {
+      code = Number(code) || 0;
       if (code === 1) return '播放已中止，请重试。';
       if (code === 2) return '网络中断，视频加载失败，请重试。';
       if (code === 3) return '视频解码失败，文件可能已损坏。';
       if (code === 4) return '无法播放该视频，请检查地址或格式。';
       return '视频加载失败，请重试。';
+    }
+
+    function errorMessage(mediaError) {
+      return errorMessageForCode(mediaError && mediaError.code);
     }
 
     function setError(message, code) {
@@ -727,18 +749,35 @@
       if (destroyed) return;
       const mediaError = video.error;
       if (!mediaError) return;
+      clearErrorTimer();
       setError(errorMessage(mediaError), mediaError.code || 0);
     }
 
-    function handleSourceError() {
+    function handleSourceError(event) {
       if (destroyed) return;
-      if (video.networkState === 3) {
-        const mediaError = video.error;
-        setError(errorMessage(mediaError), mediaError && mediaError.code ? mediaError.code : 4);
+      const node = event && event.currentTarget;
+      if (!node || !video.contains(node)) return;
+      const mediaError = video.error;
+      if (mediaError) {
+        handleMediaError();
+        return;
       }
+      if (video.networkState !== 3) return;
+      clearErrorTimer();
+      errorTimer = window.setTimeout(() => {
+        errorTimer = 0;
+        if (destroyed) return;
+        const finalError = video.error;
+        if (finalError) {
+          setError(errorMessage(finalError), finalError.code || 0);
+        } else if (video.networkState === 3) {
+          setError(errorMessageForCode(4), 4);
+        }
+      }, 0);
     }
 
     function applySources() {
+      clearErrorTimer();
       video.querySelectorAll('source').forEach(node => node.remove());
       if (sources.length > 1 || (sources.length === 1 && sources[0].type)) {
         for (const item of sources) {
@@ -1339,6 +1378,7 @@
         if (destroyed) return;
         destroyed = true;
         clearHideTimer();
+        clearErrorTimer();
         listeners.clear();
         life.abort();
         menu.hidden = true;
