@@ -553,7 +553,13 @@ document.addEventListener('DOMContentLoaded', () => {
     { src: 'examples/media/aether-demo.webm', type: 'video/webm' },
     { src: 'examples/media/aether-demo.mp4', type: 'video/mp4' }
   ];
-  const videoPreview = `<div class="video-player-preview" data-demo-video-player></div>`;
+  const videoPreview = `<div class="video-player-preview">
+    <div class="video-player-host" data-demo-video-player></div>
+    <label class="video-player-live-toggle">
+      <span>Live UI</span>
+      <input class="ae-switch" type="checkbox" role="switch" aria-label="切换视频播放器 Live UI" aria-checked="false" data-demo-video-live>
+    </label>
+  </div>`;
   const videoSource = [
     '<!-- 运行时：aether.css + aether.js + media/video.css + media/video.js -->',
     '<link rel="stylesheet" href="./media/video.css">',
@@ -569,6 +575,8 @@ document.addEventListener('DOMContentLoaded', () => {
     "    poster: 'examples/media/aether-demo-poster.svg',",
     "    title: 'Aether 柔彩演示片',",
     "    tracks: [{ src: 'examples/media/aether-demo.vtt', kind: 'subtitles', srclang: 'zh', label: '中文', default: true }],",
+    "    live: 'auto',",
+    "    liveLabel: 'LIVE',",
     "    initialVolume: 0.8,",
     "    autoHide: 2600,",
     "    onPlay: () => console.log('play'),",
@@ -579,11 +587,11 @@ document.addEventListener('DOMContentLoaded', () => {
     '});',
     '<\/script>'
   ].join('\n');
-  sample('视频播放器', 'VideoPlayer', '数据展示', videoSource, '视频 视频播放器 video player 播放器 播放 字幕 全屏 音量 进度条', videoPreview);
+  sample('视频播放器', 'VideoPlayer', '数据展示', videoSource, '视频 视频播放器 video player 播放器 播放 字幕 全屏 音量 进度条 直播 live', videoPreview);
   document.addEventListener('DOMContentLoaded', () => {
     const host = document.querySelector('[data-demo-video-player]');
     if (!host || !window.Aether?.media?.mountVideoPlayer) return;
-    Aether.media.mountVideoPlayer(host, {
+    const player = Aether.media.mountVideoPlayer(host, {
       sources: videoSources,
       poster: 'examples/media/aether-demo-poster.svg',
       title: 'Aether 柔彩演示片',
@@ -594,6 +602,13 @@ document.addEventListener('DOMContentLoaded', () => {
       autoplay: false,
       autoHide: 2600
     });
+    const liveToggle = document.querySelector('[data-demo-video-live]');
+    if (liveToggle) {
+      liveToggle.addEventListener('change', () => {
+        liveToggle.setAttribute('aria-checked', String(liveToggle.checked));
+        player.setLiveMode(liveToggle.checked ? true : false);
+      });
+    }
   });
   sample('内容面板', 'ContentPanel', '数据展示', `<div data-content-demo style="display:grid;justify-items:center;gap:10px;width:100%">
   <div role="group" aria-label="内容对齐" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px">
