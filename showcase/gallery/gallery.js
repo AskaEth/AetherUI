@@ -260,6 +260,39 @@
   </label>
   <button class="ae-btn" type="button" onclick="Aether.toast('设置已保存')">保存偏好</button>
 </aside>`, '侧边栏 Sidebar 侧栏 纵向 aside 导航栏 布局');
+  sample('滚动条', 'Scrollbar', '布局', `<div class="scroll-demo" style="display:grid;gap:10px;width:100%;max-width:100%;min-width:0">
+  <div style="display:grid;gap:5px;min-width:0">
+    <small style="margin:0">纵向滚动 · Vertical</small>
+    <div class="ae-card ae-tint-mist scroll-frame" style="padding:0;overflow:hidden">
+      <div class="ae-scroll" tabindex="0" role="region" aria-label="纵向滚动示例"
+        style="max-height:112px;padding:10px 12px;display:grid;gap:8px;align-content:start;font-size:13px">
+        <div style="display:flex;justify-content:space-between;gap:10px"><span>同步任务</span><span style="color:var(--ae-muted)">09:00</span></div>
+        <div style="display:flex;justify-content:space-between;gap:10px"><span>整理笔记</span><span style="color:var(--ae-muted)">09:30</span></div>
+        <div style="display:flex;justify-content:space-between;gap:10px"><span>绘制线框</span><span style="color:var(--ae-muted)">10:00</span></div>
+        <div style="display:flex;justify-content:space-between;gap:10px"><span>代码评审</span><span style="color:var(--ae-muted)">10:30</span></div>
+        <div style="display:flex;justify-content:space-between;gap:10px"><span>专注计时</span><span style="color:var(--ae-muted)">11:00</span></div>
+        <div style="display:flex;justify-content:space-between;gap:10px"><span>每日回顾</span><span style="color:var(--ae-muted)">11:30</span></div>
+      </div>
+    </div>
+  </div>
+  <div style="display:grid;gap:5px;min-width:0">
+    <small style="margin:0">横向滚动 · Horizontal</small>
+    <div class="ae-card ae-tint-mist scroll-frame" style="padding:0;overflow:hidden">
+      <div class="ae-data-scroll" tabindex="0" role="region" aria-label="横向滚动示例" style="padding:10px 12px">
+        <div style="display:flex;gap:8px;width:max-content">
+          <span class="ae-badge">专注</span>
+          <span class="ae-badge ae-success">已完成</span>
+          <span class="ae-badge ae-warning">待处理</span>
+          <span class="ae-badge">阅读</span>
+          <span class="ae-badge">写作</span>
+          <span class="ae-badge ae-tint-mist">整理</span>
+          <span class="ae-badge">归档</span>
+          <span class="ae-badge ae-tint-iris">计划</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`, '滚动 滚动条 scrollbar scroll 滚动容器 滚动区域 纵向 横向 vertical horizontal');
   sample('抽屉', 'Drawer', '弹出', `<button class="ae-btn ae-btn-primary" type="button" data-ae-open="demo-drawer">打开抽屉</button>
 <dialog class="ae-dialog ae-drawer" id="demo-drawer" aria-labelledby="demo-drawer-title">
   <div class="ae-drawer-header">
