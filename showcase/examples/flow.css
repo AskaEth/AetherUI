@@ -1,16 +1,50 @@
 @import "../../platforms/web/dist/aether-palettes.css";
 
 * { box-sizing: border-box; }
+@property --ae-glow-angle { syntax: '<angle>'; inherits: false; initial-value: 115deg; }
+@property --ae-glow-stop { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
+@property --ae-glow-c1 { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --ae-glow-c2 { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --ae-glow-c3 { syntax: '<color>'; inherits: false; initial-value: transparent; }
 :is(.ae-card.ae-glass, .ae-card, .ae-dialog, .ae-menu, .ae-toast) { --ae-elevation: var(--ae-shadow-directional); }
-:is(.ae-card, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-menu > button, .ae-dropdown > summary):is(:hover, :active, :focus) { box-shadow: var(--ae-shadow-directional); }
-:is(.ae-card, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea):focus-visible {
-  box-shadow: var(--ae-shadow-directional);
-  background-image: var(--ae-light), linear-gradient(145deg,
-    color-mix(in srgb, var(--ae-mist) 28%, transparent),
-    color-mix(in srgb, var(--ae-fill-frosted) 72%, transparent) 56%,
-    color-mix(in srgb, var(--ae-peach) 16%, transparent));
-  transition-duration: 0ms;
+:is(.ae-card, .ae-btn:not(.ae-btn-primary, .ae-btn-danger, .ae-btn-ghost)) {
+  --ae-glow-angle: 115deg;
+  --ae-glow-stop: 50%;
+  --ae-glow-c1: color-mix(in srgb, var(--ae-pair) var(--ae-transparency-wash-start-opacity, 100%), transparent);
+  --ae-glow-c2: color-mix(in srgb, var(--ae-tint) var(--ae-transparency-wash-middle-opacity, 100%), transparent);
+  --ae-glow-c3: color-mix(in srgb, var(--ae-tint) var(--ae-transparency-wash-end-opacity, 100%), transparent);
+  background-image: var(--ae-light), linear-gradient(var(--ae-glow-angle), var(--ae-glow-c1), var(--ae-glow-c2) var(--ae-glow-stop), var(--ae-glow-c3));
+  transition: color var(--ae-fast) var(--ae-state-ease),
+              background-color var(--ae-fast) var(--ae-state-ease),
+              background-position var(--ae-fast) var(--ae-state-ease),
+              border-color var(--ae-fast) var(--ae-state-ease),
+              box-shadow var(--ae-fast) var(--ae-state-ease),
+              opacity var(--ae-slow) var(--ae-state-ease),
+              transform var(--ae-slow) var(--ae-release-ease),
+              scale var(--ae-slow) var(--ae-release-ease),
+              filter var(--ae-slow) var(--ae-state-ease),
+              --ae-glow-angle var(--ae-slow) var(--ae-state-ease),
+              --ae-glow-stop var(--ae-slow) var(--ae-state-ease),
+              --ae-glow-c1 var(--ae-slow) var(--ae-state-ease),
+              --ae-glow-c2 var(--ae-slow) var(--ae-state-ease),
+              --ae-glow-c3 var(--ae-slow) var(--ae-state-ease);
 }
+@supports not (color: color-mix(in srgb, blue, white)) {
+  :is(.ae-card, .ae-btn:not(.ae-btn-primary, .ae-btn-danger, .ae-btn-ghost)) {
+    --ae-glow-c1: var(--ae-pair);
+    --ae-glow-c2: var(--ae-fill);
+    --ae-glow-c3: var(--ae-tint);
+  }
+}
+:is(.ae-card, .ae-btn:not(.ae-btn-primary, .ae-btn-danger, .ae-btn-ghost)):focus-visible {
+  --ae-glow-angle: 145deg;
+  --ae-glow-stop: 56%;
+  --ae-glow-c1: color-mix(in srgb, var(--ae-mist) 28%, transparent);
+  --ae-glow-c2: color-mix(in srgb, var(--ae-fill-frosted) 72%, transparent);
+  --ae-glow-c3: color-mix(in srgb, var(--ae-peach) 16%, transparent);
+  box-shadow: var(--ae-shadow-directional);
+}
+:is(.ae-card, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-menu > button, .ae-dropdown > summary):is(:hover, :active, :focus) { box-shadow: var(--ae-shadow-directional); }
 .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel.ae-card:not(.ae-solid)::before { box-shadow: var(--ae-shadow-directional); }
 html { color-scheme: var(--ae-scheme); }
 body {
@@ -31,7 +65,6 @@ a:not(.ae-btn):focus-visible {
   position: relative;
   outline: none;
   outline-offset: 0;
-  transition-duration: 0ms;
 }
 a:not(.ae-btn):focus-visible::after {
   content: "";
@@ -68,12 +101,22 @@ a:not(.ae-btn):focus-visible::after {
 .bar .actions { justify-self: end; gap: 6px; }
 .bar nav { gap: 4px; }
 .bar nav a { padding: 8px 22px; font-size: 14px; border-radius: var(--ae-radius-md); }
-.bar nav a:hover, .bar nav [aria-current] { color: var(--ae-accent); background: var(--ae-light), var(--ae-fill-frosted); }
+#theme svg { animation: ae-theme-icon-in var(--ae-slow) var(--ae-ease); }
+@keyframes ae-theme-icon-in { from { opacity: .35; transform: rotate(-30deg) scale(.85); } }
+.brand, .bar nav a, .link {
+  transition: color var(--ae-fast) var(--ae-state-ease),
+              background-color var(--ae-fast) var(--ae-state-ease),
+              box-shadow var(--ae-fast) var(--ae-state-ease),
+              transform var(--ae-fast) var(--ae-ease),
+              text-decoration-color var(--ae-fast) var(--ae-state-ease);
+}
+.bar nav a:hover, .bar nav [aria-current] { color: var(--ae-accent); }
+.bar nav a:hover::before, .bar nav [aria-current]::before { opacity: 1; }
 .bar nav [aria-current] { font-weight: 650; }
 .bar nav [aria-current]:not(:focus-visible) { box-shadow: var(--ae-shadow-directional); }
 .link, output { color: var(--ae-accent); font-size: 14px; font-weight: 600; }
-.link { border-radius: var(--ae-radius-sm); }
-.link:hover { text-decoration: underline; }
+.link { border-radius: var(--ae-radius-sm); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
+.link:hover { text-decoration-color: currentColor; }
 .heading { margin: 36px 0 24px; }
 .eyebrow { margin-bottom: 8px; font-size: 13px; font-weight: 650; letter-spacing: .08em; color: var(--ae-accent); }
 .note { margin-top: 20px; text-align: center; }
@@ -189,6 +232,10 @@ aside .note { margin-top: 36px; }
   .intro { font-size: 14px; }
   .eyebrow { font-size: 12px; }
   .heading .ae-btn { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.ae-card, .ae-btn, .brand, .bar nav a, .link) { transition-duration: 0ms; }
+  #theme svg { animation: none; }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
   a:not(.ae-btn):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }

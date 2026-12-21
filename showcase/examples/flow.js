@@ -64,10 +64,13 @@
     root.dataset.goal = values.goal;
     toggle.title = dark ? '切换浅色模式' : '切换深色模式';
     toggle.setAttribute('aria-label', toggle.title);
-    const icon = dark
-      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>'
-      : '<path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>';
-    toggle.innerHTML = `<svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>`;
+    if (toggle.dataset.aeIcon !== values.theme) {
+      toggle.dataset.aeIcon = values.theme;
+      const icon = dark
+        ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>'
+        : '<path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>';
+      toggle.innerHTML = `<svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>`;
+    }
     document.querySelectorAll('[data-goal]:not(html)').forEach(el => { el.textContent = values.goal; });
     spatial.checked = values.spatial === '1';
     breathe.checked = values.breathe === '1';

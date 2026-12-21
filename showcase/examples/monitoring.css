@@ -6,7 +6,8 @@ body {
 }
 .bar { grid-template-columns: minmax(0, 1fr) auto; }
 #theme .icon, .heading .icon { width: 20px; height: 20px; }
-[data-ae-theme="dark"] .moon, [data-ae-theme="light"] .sun { display: none; }
+#theme .icon path { transition: opacity var(--ae-fast) var(--ae-state-ease); }
+[data-ae-theme="dark"] .moon, [data-ae-theme="light"] .sun { opacity: 0; }
 .pair { flex-wrap: wrap; }
 .heading > .actions { align-items: end; }
 .heading label { font-size: 14px; color: var(--ae-muted); }
