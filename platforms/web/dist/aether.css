@@ -40,6 +40,8 @@
   --ae-light: radial-gradient(ellipse at top left, var(--ae-highlight), transparent 56%);
   --ae-edge: 0 0 transparent;
   --ae-focus-ring: var(--ae-primary);
+  --ae-focus-on-primary: var(--ae-on-primary);
+  --ae-focus-on-danger: var(--ae-on-danger);
   --ae-focus-edge-h: linear-gradient(to right, var(--ae-focus-ring), transparent);
   --ae-focus-edge-v: linear-gradient(to top, var(--ae-focus-ring), transparent);
   --ae-focus-shadow: none;
@@ -158,6 +160,8 @@
   --ae-action-tint: #d3edff;
   --ae-action-ink: var(--ae-primary);
   --ae-danger-ink: var(--ae-danger);
+  --ae-focus-on-primary: rgb(9 27 42 / 55%);
+  --ae-focus-on-danger: rgb(52 21 28 / 55%);
 }
 
 html[data-ae-radius="subtle"] {
@@ -705,12 +709,13 @@ html[data-ae-radius="none"] {
   --ae-paint: var(--ae-primary);
   --ae-action-ink: var(--ae-paint);
   --ae-surface-role-paint: var(--ae-paint);
+  --ae-focus-ring: var(--ae-focus-on-primary);
   color: var(--ae-on-primary);
   background-color: var(--ae-action-fill, var(--ae-paint));
   background-image: linear-gradient(118deg, rgb(255 255 255 / 7%), rgb(255 255 255 / 3%) 24%, transparent 25%);
   box-shadow: 1px 4px 12px -6px var(--ae-action-shadow, rgb(43 44 95 / 28%));
 }
-.ae-btn-danger { --ae-paint: var(--ae-danger); --ae-danger-ink: var(--ae-paint); color: var(--ae-on-danger); }
+.ae-btn-danger { --ae-paint: var(--ae-danger); --ae-danger-ink: var(--ae-paint); --ae-focus-ring: var(--ae-focus-on-danger); color: var(--ae-on-danger); }
 .ae-btn-soft { color: var(--ae-accent); }
 .ae-btn-ghost {
   background: transparent;
@@ -808,7 +813,7 @@ html[data-ae-radius="none"] {
 }
 .ae-radio { border-radius: 50%; }
 .ae-switch { width: 44px; height: 24px; border-radius: var(--ae-radius-sm); }
-:is(.ae-switch, .ae-radio, .ae-check):checked, .ae-check:indeterminate { background-color: var(--ae-action-fill, var(--ae-primary)); }
+:is(.ae-switch, .ae-radio, .ae-check):checked, .ae-check:indeterminate { background-color: var(--ae-action-fill, var(--ae-primary)); --ae-focus-ring: var(--ae-focus-on-primary); }
 :is(.ae-check, .ae-radio, .ae-switch)::after {
   content: "";
   transition: transform var(--ae-fast) var(--ae-ease);
@@ -897,11 +902,11 @@ html[data-ae-radius="none"] {
   background-image:
     radial-gradient(circle at 100% 0,
       transparent calc(var(--ae-part-radius, 5px) - 2px),
-      var(--ae-on-primary) calc(var(--ae-part-radius, 5px) - 2px),
-      var(--ae-on-primary) var(--ae-part-radius, 5px),
+      var(--ae-focus-on-primary) calc(var(--ae-part-radius, 5px) - 2px),
+      var(--ae-focus-on-primary) var(--ae-part-radius, 5px),
       transparent var(--ae-part-radius, 5px)),
-    linear-gradient(to right, var(--ae-on-primary), transparent),
-    linear-gradient(to top, var(--ae-on-primary), transparent),
+    linear-gradient(to right, var(--ae-focus-on-primary), transparent),
+    linear-gradient(to top, var(--ae-focus-on-primary), transparent),
     var(--ae-light);
   background-size:
     var(--ae-part-radius, 5px) var(--ae-part-radius, 5px),
@@ -921,11 +926,11 @@ html[data-ae-radius="none"] {
   background-image:
     radial-gradient(circle at 100% 0,
       transparent calc(var(--ae-part-radius, 5px) - 2px),
-      var(--ae-on-primary) calc(var(--ae-part-radius, 5px) - 2px),
-      var(--ae-on-primary) var(--ae-part-radius, 5px),
+      var(--ae-focus-on-primary) calc(var(--ae-part-radius, 5px) - 2px),
+      var(--ae-focus-on-primary) var(--ae-part-radius, 5px),
       transparent var(--ae-part-radius, 5px)),
-    linear-gradient(to right, var(--ae-on-primary), transparent),
-    linear-gradient(to top, var(--ae-on-primary), transparent),
+    linear-gradient(to right, var(--ae-focus-on-primary), transparent),
+    linear-gradient(to top, var(--ae-focus-on-primary), transparent),
     var(--ae-light);
   background-size:
     var(--ae-part-radius, 5px) var(--ae-part-radius, 5px),
