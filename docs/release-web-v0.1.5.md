@@ -32,7 +32,7 @@
 
 - 版本引用检查：当前 Web 版本字符串在活跃文件（中英文 README、docs、根首页、`platforms/web/`、`showcase/` 与 `studio/`）统一为 `0.1.5` / `web/v0.1.5` / `@askaeth/aether-ui@0.1.5`；除历史文件 `docs/release-web-v0.1.1.md`、`docs/release-web-v0.1.2.md`、`docs/release-web-v0.1.2_b.md`、`docs/release-web-v0.1.3.md`、`docs/release-web-v0.1.4.md`、`docs/verification-web-v0.1.0.md`、`platforms/web/CHANGELOG.md` 的 0.1.4 及更早历史章节 / 历史资产说明，以及本说明对上一版本的引用与架构中的历史归档对比外，活跃文件中无残留 `0.1.4`，也没有 `0.1.5_b` 等重复后缀。设计语言 `0.1.0`、JVM / Go / Python / Unity / tools `0.1.0` 与 `foundations/tokens.json` 版本未改。
 - 版权头检查：`platforms/web/dist/` 下全部 13 个 CSS/JS 文件（4 个 core + 9 个 media，含 `media/video.css` 与 `media/video.js`）顶部均为保留式 SPDX 版权头 `Aether UI · Web 0.1.5`。
-- 对齐检查：`python3 tools/token-check/check.py` 通过，检查 1814 项、通过 1814、失败 0（Web 474、JVM 323、Go 471、Python 546，跳过平台 0 个；Unity 目录暂无校验器，动态跳过并报告）。
+- 对齐检查：`python3 tools/token-check/check.py` 通过，检查 1814 项、通过 1814、失败 0（Web 474、JVM 323、Go 471、Python 546，跳过平台 1 个：Unity 目录暂无校验器，动态跳过并报告）。
 - 语法与格式检查：`node --check` 通过 `dist/aether.js`、`dist/media/` 下全部脚本（`list.js`、`player.js`、`timed-text.js`、`transport.js`、`video.js`）、`studio/studio.js`、`showcase/examples/table.js`、`showcase/gallery/gallery.js` 与 `showcase/palettes/palettes.js`；`platforms/web/package.json` 与 `showcase/palettes/palettes.json` 可解析；`git diff --check` 无空白错误。
 - 未改动检查：历史文件 `docs/release-web-v0.1.1.md`、`docs/release-web-v0.1.2.md`、`docs/release-web-v0.1.2_b.md`、`docs/release-web-v0.1.3.md`、`docs/release-web-v0.1.4.md`、`docs/verification-web-v0.1.0.md` 与 `foundations/tokens.json` 未修改；`platforms/web/CHANGELOG.md` 中 0.1.4 及更早历史章节保持原样。
 - 本发布未创建或推送远程 tag、未 push、未发布 npm registry、未执行打包；发行包内容按 `platforms/web/package.json` 白名单核对（见下节）。
