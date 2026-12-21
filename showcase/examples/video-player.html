@@ -78,8 +78,15 @@
               <option value="none">无表面 None</option>
             </select>
           </label>
+          <label>直播 UI
+            <select class="ae-select" id="live-select" aria-label="直播 UI">
+              <option value="auto" selected>跟随媒体（自动）</option>
+              <option value="on">强制开启（预览）</option>
+              <option value="off">强制关闭</option>
+            </select>
+          </label>
         </div>
-        <p class="note">快捷键：<kbd>Space</kbd> / <kbd>K</kbd> 播放暂停，<kbd>←</kbd> / <kbd>→</kbd> 前后 5 秒，<kbd>↑</kbd> / <kbd>↓</kbd> 调整音量，<kbd>M</kbd> 静音，<kbd>F</kbd> 全屏，<kbd>Home</kbd> / <kbd>End</kbd> 跳转首尾，<kbd>Esc</kbd> 关闭倍速菜单。点击视频切换播放，双击进入全屏；播放时控制栏在约 2.6 秒后自动隐藏。</p>
+        <p class="note">快捷键：<kbd>Space</kbd> / <kbd>K</kbd> 播放暂停，<kbd>←</kbd> / <kbd>→</kbd> 前后 5 秒，<kbd>↑</kbd> / <kbd>↓</kbd> 调整音量，<kbd>M</kbd> 静音，<kbd>F</kbd> 全屏，<kbd>Home</kbd> / <kbd>End</kbd> 跳转首尾（直播时 <kbd>Home</kbd> 到 DVR 窗口起点、<kbd>End</kbd> 回直播边缘），<kbd>Esc</kbd> 关闭倍速菜单。点击视频切换播放，双击进入全屏；播放时控制栏在约 2.6 秒后自动隐藏。</p>
       </div>
       <aside class="ae-card ae-glass ae-tint-mist video-side" data-ae-container="on" aria-labelledby="status-title">
         <h2 id="status-title">状态与事件</h2>
@@ -89,6 +96,7 @@
           <dt>进度</dt><dd id="time-status">—</dd>
           <dt>倍速</dt><dd id="rate-status">—</dd>
           <dt>音量</dt><dd id="volume-status">—</dd>
+          <dt>直播</dt><dd id="live-status">—</dd>
         </dl>
         <div class="actions video-actions">
           <button id="break-source" class="ae-btn ae-btn-sm ae-btn-soft" type="button">模拟失效地址</button>
@@ -100,7 +108,8 @@
       </aside>
     </section>
     <p class="note">演示视频同时提供 <code>media/aether-demo.webm</code>（VP9 + Opus）与 <code>media/aether-demo.mp4</code>（H.264 Baseline + AAC-LC，faststart），通过 <code>sources</code> 数组标注 <code>type</code> 由浏览器选择支持的格式；浏览器依次尝试，只有所有来源都失败后才显示错误层。离线 <code>file://</code> 下浏览器会拦截跨文件字幕轨道，示例以内嵌 WebVTT 数据地址提供字幕，HTTP(S) 下直接读取 <code>media/aether-demo.vtt</code>；视频、海报与字幕始终来自页面相对目录的本地 <code>media/</code>，在 <code>file://</code>、本地 HTTP 与子路径部署下路径一致。</p>
-    <p class="note">调用核心：<code>Aether.media.mountVideoPlayer(host, { sources: [{ src, type }, …], poster, title, tracks, autoHide, surface, onPlay, onPause, … })</code>，返回带 <code>play / pause / toggle / seek / seekBy / setVolume / setMuted / toggleMute / setPlaybackRate / requestFullscreen / exitFullscreen / toggleFullscreen / requestPictureInPicture / setSource / getSnapshot / subscribe / destroy</code> 的控制器。播放器只依赖 <code>aether.css + aether.js + video.css + video.js</code>，可离线打开。返回<a class="link ae-radius-control" href="index.html"> 示例索引</a>查看其他组合。</p>
+    <p class="note">Live UI：不捆绑 HLS / DASH / DRM 或任何播放库，仅基于原生 <code>&lt;video&gt;</code> 的时长（<code>duration</code> 为 <code>Infinity</code> / 非有限值）、<code>srcObject</code> MediaStream 与 <code>seekable</code> DVR 窗口提供直播界面；<code>live: 'auto' | true | false</code> 与 <code>setLiveMode()</code> 可切换，上面的「直播 UI」下拉用强制开启在本地演示片上预览 LIVE 徽标、回到直播按钮、直播时间与禁用倍速。真实直播流可通过 <code>video.srcObject</code> 或 <code>setSourceObject(stream)</code> 接入；存在 seekable DVR 窗口时进度条可在窗口内回看，无 DVR 时降级为不可拖动的直播指示。</p>
+    <p class="note">调用核心：<code>Aether.media.mountVideoPlayer(host, { src, sources, srcObject, poster, title, tracks, live, liveLabel, liveEdgeTolerance, autoHide, surface, onPlay, onPause, onLiveStateChange, … })</code>，返回带 <code>play / pause / toggle / seek / seekBy / setVolume / setMuted / toggleMute / setPlaybackRate / requestFullscreen / exitFullscreen / toggleFullscreen / requestPictureInPicture / setSource / setSourceObject / setLiveMode / jumpToLive / getSnapshot / subscribe / destroy</code> 的控制器。播放器只依赖 <code>aether.css + aether.js + video.css + video.js</code>，可离线打开。返回<a class="link ae-radius-control" href="index.html"> 示例索引</a>查看其他组合。</p>
   </main>
   <script>
   document.addEventListener('DOMContentLoaded', () => {
@@ -113,7 +122,8 @@
       captions: $('captions-status'),
       time: $('time-status'),
       rate: $('rate-status'),
-      volume: $('volume-status')
+      volume: $('volume-status'),
+      live: $('live-status')
     };
     const stateLabels = { paused: '已暂停', playing: '正在播放', waiting: '加载中', ended: '播放结束', error: '无法播放' };
     // file:// 下浏览器把本地文件视为独立源并拦截 <track>，离线时以内嵌 WebVTT 数据地址提供字幕；HTTP(S) 使用 VTT 文件。
@@ -164,9 +174,13 @@
       if (!player) return;
       const snapshot = player.getSnapshot();
       status.state.textContent = stateLabels[player.root.dataset.aeState] || '已暂停';
-      status.time.textContent = clock(snapshot.currentTime) + ' / ' + (snapshot.duration ? clock(snapshot.duration) : '--:--');
+      status.time.textContent = clock(snapshot.currentTime) + ' / ' + (snapshot.isLive ? 'LIVE' : snapshot.duration ? clock(snapshot.duration) : '--:--');
       status.rate.textContent = formatRate(snapshot.playbackRate);
       status.volume.textContent = Math.round(snapshot.volume * 100) + '%' + (snapshot.muted ? ' · 已静音' : '');
+      status.live.textContent = snapshot.isLive
+        ? 'LIVE' + (snapshot.seekableEnd > snapshot.seekableStart ? ' · DVR ' + clock(snapshot.seekableStart) + '–' + clock(snapshot.seekableEnd) : ' · 无 DVR')
+          + (snapshot.atLiveEdge ? '' : ' · 落后 ' + Math.ceil(snapshot.behindLive) + 's')
+        : '点播';
       const captionButton = player.root.querySelector('[data-ae-slot="captions"]');
       const hasTracks = snapshot.tracks.length > 0;
       const captionOn = hasTracks && captionButton && captionButton.getAttribute('aria-pressed') === 'true';
@@ -187,7 +201,14 @@
         initialVolume: 0.8,
         autoHide: 2600,
         surface: $('surface-select').value,
-        onReady: () => log('ready', '播放器就绪，时长 ' + clock(player.video.duration)),
+        live: liveModeValue(),
+        onReady: snapshot => log('ready', '播放器就绪，' + (snapshot.isLive ? '直播模式' : '时长 ' + clock(snapshot.duration))),
+        onLiveStateChange: snapshot => {
+          log('live', snapshot.isLive
+            ? (snapshot.atLiveEdge ? '直播中' : '已落后直播 ' + Math.ceil(snapshot.behindLive) + ' 秒')
+            : '点播模式');
+          syncStatus();
+        },
         onPlay: () => { log('play', '开始播放'); syncStatus(); },
         onPause: () => { log('pause', '已暂停'); syncStatus(); },
         onEnded: () => { log('ended', '播放结束'); syncStatus(); },
@@ -220,6 +241,11 @@
       };
     }
 
+    function liveModeValue() {
+      const value = $('live-select').value;
+      return value === 'on' ? true : value === 'off' ? false : 'auto';
+    }
+
     function mount() {
       if (player) player.destroy();
       lastSecond = -1;
@@ -244,7 +270,14 @@
     $('palette-select').addEventListener('change', event => { root.dataset.aePalette = event.target.value; });
     $('radius-select').addEventListener('change', event => { root.dataset.aeRadius = event.target.value; });
     $('container-select').addEventListener('change', event => { root.dataset.aeContainer = event.target.value; });
+    $('live-select').value = 'auto';
     $('surface-select').addEventListener('change', mount);
+    $('live-select').addEventListener('change', event => {
+      if (!player) return;
+      const value = event.target.value;
+      player.setLiveMode(value === 'on' ? true : value === 'off' ? false : 'auto');
+      log('liveMode', value === 'on' ? '强制开启 Live UI（预览）' : value === 'off' ? '强制关闭 Live UI' : '跟随媒体自动判定');
+    });
 
     $('break-source').addEventListener('click', () => {
       if (!player) return;

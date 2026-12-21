@@ -9,6 +9,7 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const DEFAULT_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
   const DEFAULT_AUTO_HIDE = 2600;
+  const DEFAULT_LIVE_TOLERANCE = 1;
   const icons = {
     play: { d: 'M7 4.5 19 12 7 19.5Z', fill: true },
     pause: { d: 'M6.5 5h3v14h-3z M14.5 5h3v14h-3z', fill: true },
@@ -143,6 +144,12 @@
     return Object.freeze(result);
   }
 
+  function normalizeLiveMode(value) {
+    if (value === true || value === 'true' || value === 'on' || value === 'live') return true;
+    if (value === false || value === 'false' || value === 'off') return false;
+    return 'auto';
+  }
+
   function normalizeRates(input) {
     const list = Array.isArray(input) && input.length ? input : DEFAULT_RATES;
     const result = [];
@@ -242,7 +249,8 @@
     let errorTimer = 0;
     let title = typeof options.title === 'string' ? options.title : '';
     let poster = typeof options.poster === 'string' ? options.poster : '';
-    let sources = normalizeSources(options.sources !== undefined ? options.sources : options.src);
+    const initialStream = options.srcObject && typeof options.srcObject === 'object' ? options.srcObject : null;
+    let sources = initialStream ? Object.freeze([]) : normalizeSources(options.sources !== undefined ? options.sources : options.src);
     let tracks = normalizeTracks(options.tracks);
     let activeTrack = tracks.findIndex(item => item.default);
     if (activeTrack < 0) activeTrack = 0;
@@ -257,6 +265,22 @@
     const initialVolume = clampVolume(options.initialVolume);
     const initialMuted = options.initialMuted !== undefined ? Boolean(options.initialMuted) : Boolean(options.muted);
     let pendingStart = Number.isFinite(Number(options.startTime)) ? Math.max(0, Number(options.startTime)) : null;
+    let liveMode = normalizeLiveMode(options.live);
+    const liveLabel = typeof options.liveLabel === 'string' && options.liveLabel.trim() ? options.liveLabel.trim() : 'LIVE';
+    const rawLiveTolerance = options.liveEdgeTolerance === undefined || options.liveEdgeTolerance === null
+      ? NaN : Number(options.liveEdgeTolerance);
+    const liveEdgeTolerance = Number.isFinite(rawLiveTolerance) && rawLiveTolerance >= 0
+      ? rawLiveTolerance : DEFAULT_LIVE_TOLERANCE;
+    let liveState = {
+      active: false,
+      liveEdge: 0,
+      seekableStart: 0,
+      seekableEnd: 0,
+      behindLive: 0,
+      atLiveEdge: false,
+      hasDvr: false
+    };
+    let lastLiveSignature = null;
 
     const root = element('div', 'ae-card ae-video-player');
     root.setAttribute('role', 'group');
@@ -279,9 +303,18 @@
 
     const top = element('div', 'ae-video-player-top');
     top.setAttribute('data-ae-slot', 'top');
+    const liveBtn = element('button', 'ae-btn ae-btn-ghost ae-video-player-live');
+    liveBtn.type = 'button';
+    liveBtn.setAttribute('data-ae-slot', 'live');
+    liveBtn.setAttribute('data-ae-live-state', 'off');
+    liveBtn.hidden = true;
+    const liveDot = element('span', 'ae-video-player-live-dot');
+    liveDot.setAttribute('aria-hidden', 'true');
+    const liveText = element('span', 'ae-video-player-live-label', liveLabel);
+    liveBtn.append(liveDot, liveText);
     const titleNode = element('span', 'ae-video-player-title');
     titleNode.dir = 'auto';
-    top.append(titleNode);
+    top.append(liveBtn, titleNode);
 
     const center = element('button', 'ae-btn ae-btn-primary ae-video-player-center');
     center.type = 'button';
@@ -444,10 +477,106 @@
       }
     }
 
+    function readSeekable() {
+      const list = video.seekable;
+      let start = 0;
+      let end = 0;
+      let found = false;
+      if (list && list.length) {
+        for (let i = 0; i < list.length; i++) {
+          const from = list.start(i);
+          const to = list.end(i);
+          if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from) continue;
+          if (!found || from < start) start = from;
+          if (!found || to > end) end = to;
+          found = true;
+        }
+      }
+      return found ? { start, end } : { start: 0, end: 0 };
+    }
+
+    function detectedLive() {
+      if (video.srcObject) return true;
+      if (video.readyState < 1) return false;
+      return !Number.isFinite(video.duration);
+    }
+
+    function liveMetrics() {
+      const active = liveMode === true ? true : liveMode === false ? false : detectedLive();
+      const seekable = readSeekable();
+      const duration = video.duration;
+      const hasDvr = active && seekable.end > seekable.start && seekable.end > 0;
+      let edge = 0;
+      if (active) {
+        if (hasDvr) edge = seekable.end;
+        else if (Number.isFinite(duration) && duration > 0) edge = duration;
+      }
+      const current = Number.isFinite(video.currentTime) ? Math.max(0, video.currentTime) : 0;
+      let behind = 0;
+      let atEdge = false;
+      if (active) {
+        if (edge > 0) {
+          behind = Math.max(0, edge - current);
+          atEdge = behind <= liveEdgeTolerance;
+        } else {
+          atEdge = true;
+        }
+      }
+      return {
+        active,
+        liveEdge: edge,
+        seekableStart: seekable.start,
+        seekableEnd: seekable.end,
+        behindLive: behind,
+        atLiveEdge: atEdge,
+        hasDvr
+      };
+    }
+
+    function syncLive() {
+      const next = liveMetrics();
+      liveState = next;
+      root.classList.toggle('is-live', next.active);
+      root.classList.toggle('is-live-behind', next.active && !next.atLiveEdge);
+      root.classList.toggle('is-live-dvr', next.active && next.hasDvr);
+      root.classList.toggle('is-live-no-dvr', next.active && !next.hasDvr);
+      root.dataset.aeLive = next.active ? (next.hasDvr ? 'dvr' : 'live') : 'off';
+      liveBtn.hidden = !next.active;
+      if (next.active) {
+        const behind = !next.atLiveEdge;
+        const seconds = Math.max(1, Math.round(next.behindLive));
+        liveText.textContent = behind ? '回到直播 · ' + seconds + 's' : liveLabel;
+        liveBtn.dataset.aeLiveState = behind ? 'behind' : 'live';
+        const label = behind
+          ? '已落后直播 ' + seconds + ' 秒，点击回到直播'
+          : liveLabel + '，点击回到直播边缘';
+        liveBtn.setAttribute('aria-label', label);
+        liveBtn.title = label;
+      } else {
+        liveText.textContent = liveLabel;
+        liveBtn.dataset.aeLiveState = 'off';
+        liveBtn.setAttribute('aria-label', liveLabel);
+        liveBtn.title = liveLabel;
+      }
+      top.hidden = !title && !next.active;
+      if (next.active && menuOpen()) closeMenu(false);
+      updateRate();
+      const signature = [
+        next.active ? 1 : 0,
+        next.atLiveEdge ? 1 : 0,
+        next.hasDvr ? 1 : 0,
+        next.active ? Math.round(next.behindLive) : 0,
+        next.liveEdge
+      ].join('|');
+      if (lastLiveSignature !== null && signature !== lastLiveSignature) emit('onLiveStateChange');
+      lastLiveSignature = signature;
+    }
+
     function getSnapshot() {
       const currentSrc = video.currentSrc || '';
       const currentSource = sources.find(item => item.src === currentSrc || resolveSrc(item.src) === currentSrc)?.src
         || sources[0]?.src || currentSrc || '';
+      const live = liveMetrics();
       return Object.freeze({
         title,
         src: currentSource,
@@ -471,6 +600,12 @@
         pictureInPicture,
         error,
         errorCode,
+        isLive: live.active,
+        liveEdge: live.liveEdge,
+        seekableStart: live.seekableStart,
+        seekableEnd: live.seekableEnd,
+        behindLive: live.behindLive,
+        atLiveEdge: live.atLiveEdge,
         video,
         root
       });
@@ -564,7 +699,7 @@
       root.setAttribute('aria-label', title ? title + ' · 视频播放器' : '视频播放器');
       video.setAttribute('aria-label', title ? title + ' 视频' : '视频画面');
       titleNode.textContent = title;
-      top.hidden = !title;
+      top.hidden = !title && !liveState.active;
     }
 
     function updateToggle() {
@@ -593,22 +728,73 @@
     }
 
     function updateBuffer() {
-      const duration = video.duration;
+      syncLive();
       const stops = [];
-      if (Number.isFinite(duration) && duration > 0) {
-        for (let i = 0; i < video.buffered.length; i++) {
-          const start = 100 * video.buffered.start(i) / duration;
-          const end = 100 * video.buffered.end(i) / duration;
-          if (end <= start) continue;
-          stops.push('transparent ' + start + '%, var(--ae-buffer-ink, var(--ae-line)) ' + start + '% ' + end + '%, transparent ' + end + '%');
+      if (liveState.active) {
+        if (liveState.hasDvr) {
+          const startBound = liveState.seekableStart;
+          const endBound = liveState.seekableEnd;
+          const span = endBound - startBound;
+          if (span > 0) {
+            for (let i = 0; i < video.buffered.length; i++) {
+              const from = Math.max(startBound, video.buffered.start(i));
+              const to = Math.min(endBound, video.buffered.end(i));
+              if (to <= from) continue;
+              const start = 100 * (from - startBound) / span;
+              const end = 100 * (to - startBound) / span;
+              stops.push('transparent ' + start + '%, var(--ae-buffer-ink, var(--ae-line)) ' + start + '% ' + end + '%, transparent ' + end + '%');
+            }
+          }
+        }
+      } else {
+        const duration = video.duration;
+        if (Number.isFinite(duration) && duration > 0) {
+          for (let i = 0; i < video.buffered.length; i++) {
+            const start = 100 * video.buffered.start(i) / duration;
+            const end = 100 * video.buffered.end(i) / duration;
+            if (end <= start) continue;
+            stops.push('transparent ' + start + '%, var(--ae-buffer-ink, var(--ae-line)) ' + start + '% ' + end + '%, transparent ' + end + '%');
+          }
         }
       }
       seekRange.style.setProperty('--buffered', stops.length ? 'linear-gradient(to right, ' + stops.join(',') + ')' : 'none');
     }
 
     function updateTime() {
+      syncLive();
       const duration = video.duration;
       const known = Number.isFinite(duration) && duration > 0;
+      if (liveState.active) {
+        if (liveState.hasDvr) {
+          const startBound = liveState.seekableStart;
+          const endBound = liveState.seekableEnd;
+          seekRange.disabled = !!error;
+          seekRange.min = String(startBound);
+          seekRange.max = String(endBound);
+          if (seekRange.disabled) preview = false;
+          const raw = preview ? (Number(seekRange.valueAsNumber) || 0) : (video.currentTime || 0);
+          const position = Math.min(endBound, Math.max(startBound, Number.isFinite(raw) ? raw : startBound));
+          fill(seekRange, position);
+          elapsed.textContent = clock(position);
+          total.textContent = liveLabel;
+          const behindSeconds = liveState.atLiveEdge ? 0 : Math.max(1, Math.ceil(liveState.behindLive));
+          seekRange.setAttribute('aria-valuetext', clock(position) + ' / ' + liveLabel
+            + (behindSeconds > 0 ? '，落后直播 ' + behindSeconds + ' 秒' : '，直播中'));
+        } else {
+          seekRange.disabled = true;
+          preview = false;
+          seekRange.min = '0';
+          seekRange.max = '1';
+          seekRange.value = '0';
+          seekRange.style.removeProperty('--played');
+          const position = Number.isFinite(video.currentTime) ? Math.max(0, video.currentTime) : 0;
+          elapsed.textContent = clock(position);
+          total.textContent = liveLabel;
+          seekRange.setAttribute('aria-valuetext', clock(position) + ' / ' + liveLabel + '，直播进度不可拖动');
+        }
+        return;
+      }
+      seekRange.min = 0;
       seekRange.disabled = !known || !!error;
       if (seekRange.disabled) preview = false;
       seekRange.max = known ? duration : 1;
@@ -622,9 +808,11 @@
     function updateRate() {
       const current = video.playbackRate || rate || 1;
       const label = formatRate(current);
+      const live = liveState.active;
       rateValue.textContent = label;
-      rateBtn.setAttribute('aria-label', '播放速度 ' + label);
-      rateBtn.title = '播放速度';
+      rateBtn.disabled = live;
+      rateBtn.setAttribute('aria-label', live ? '播放速度（直播中不可用）' : '播放速度 ' + label);
+      rateBtn.title = live ? '直播中不可调整播放速度' : '播放速度';
       rateItems.forEach(item => {
         item.setAttribute('aria-checked', String(Number(item.dataset.rate) === Number(current)));
       });
@@ -778,6 +966,7 @@
 
     function applySources() {
       clearErrorTimer();
+      try { video.srcObject = null; } catch {}
       video.querySelectorAll('source').forEach(node => node.remove());
       if (sources.length > 1 || (sources.length === 1 && sources[0].type)) {
         for (const item of sources) {
@@ -794,6 +983,31 @@
         video.removeAttribute('src');
       }
       try { video.load(); } catch {}
+    }
+
+    function applyStreamObject(stream) {
+      clearErrorTimer();
+      clearErrorState();
+      ready = false;
+      preview = false;
+      pendingStart = null;
+      clearHideTimer();
+      setIdle(false);
+      try { video.pause(); } catch {}
+      sources = Object.freeze([]);
+      video.querySelectorAll('source').forEach(node => node.remove());
+      video.removeAttribute('src');
+      if (stream) {
+        try {
+          video.srcObject = stream;
+        } catch {
+          return false;
+        }
+      } else {
+        try { video.srcObject = null; } catch {}
+        try { video.load(); } catch {}
+      }
+      return true;
     }
 
     function syncCaptionModes() {
@@ -902,6 +1116,19 @@
       if (destroyed) return null;
       const value = Number(seconds);
       if (!Number.isFinite(value)) return null;
+      const live = liveMetrics();
+      if (live.active) {
+        if (!live.hasDvr) {
+          updateTime();
+          return null;
+        }
+        const next = Math.max(live.seekableStart, Math.min(value, live.seekableEnd));
+        try { video.currentTime = next; } catch {}
+        if (!preview) updateTime();
+        updateState();
+        showControls();
+        return next;
+      }
       const duration = video.duration;
       const end = Number.isFinite(duration) && duration > 0 ? duration : Infinity;
       const next = Math.max(0, Math.min(value, end));
@@ -916,6 +1143,45 @@
       const step = Number(delta);
       if (!Number.isFinite(step)) return null;
       return seek((video.currentTime || 0) + step);
+    }
+
+    function jumpToLive() {
+      if (destroyed) return Promise.resolve(false);
+      const live = liveMetrics();
+      syncLive();
+      if (!live.active) return Promise.resolve(false);
+      preview = false;
+      if (live.liveEdge > 0) {
+        const duration = video.duration;
+        const target = Number.isFinite(duration) && duration > 0
+          ? Math.min(live.liveEdge, Math.max(0, duration - 0.05))
+          : live.liveEdge;
+        try { video.currentTime = target; } catch {}
+      }
+      updateTime();
+      updateBuffer();
+      updateState();
+      showControls();
+      if (video.paused || video.ended || error) {
+        return play().then(ok => {
+          notify();
+          return ok;
+        });
+      }
+      notify();
+      return Promise.resolve(true);
+    }
+
+    function setLiveMode(mode) {
+      if (destroyed) return null;
+      liveMode = normalizeLiveMode(mode);
+      preview = false;
+      updateTime();
+      updateBuffer();
+      updateState();
+      showControls();
+      notify();
+      return liveMode;
     }
 
     function setVolume(value) {
@@ -1039,6 +1305,7 @@
     function setSource(input) {
       if (destroyed) return false;
       let nextSources = null;
+      let nextStream;
       const patch = {};
       if (typeof input === 'string') {
         nextSources = normalizeSources(input);
@@ -1048,14 +1315,18 @@
           nextSources = normalizeSources(Array.isArray(input.sources) || typeof input.sources === 'string' ? input.sources : input.src);
           if (!nextSources.length) return false;
         }
+        if ('srcObject' in input) {
+          nextStream = input.srcObject && typeof input.srcObject === 'object' ? input.srcObject : null;
+        }
         if ('poster' in input) patch.poster = typeof input.poster === 'string' ? input.poster : '';
         if ('title' in input) patch.title = typeof input.title === 'string' ? input.title : '';
         if ('tracks' in input) patch.tracks = normalizeTracks(input.tracks);
         if ('startTime' in input) patch.startTime = Number.isFinite(Number(input.startTime)) ? Math.max(0, Number(input.startTime)) : null;
-        if (!nextSources && !Object.keys(patch).length) return false;
+        if (!nextSources && nextStream === undefined && !Object.keys(patch).length) return false;
       } else {
         return false;
       }
+      if (nextSources) nextStream = null;
 
       if (nextSources) {
         sources = nextSources;
@@ -1088,6 +1359,13 @@
         setIdle(false);
         try { video.pause(); } catch {}
         applySources();
+      } else if (nextStream !== undefined) {
+        if (nextStream) {
+          if (!applyStreamObject(nextStream)) return false;
+        } else if (video.srcObject) {
+          if (!applyStreamObject(null)) return false;
+          if (sources.length) applySources();
+        }
       } else if (pendingStart !== null && ready) {
         seek(pendingStart);
         pendingStart = null;
@@ -1095,6 +1373,24 @@
       updateState();
       updateVolume();
       updateRate();
+      showControls();
+      notify();
+      return true;
+    }
+
+    function setSourceObject(stream) {
+      if (destroyed) return false;
+      if (stream === undefined || stream === null) {
+        if (!video.srcObject) return true;
+        if (!applyStreamObject(null)) return false;
+        updateState();
+        showControls();
+        notify();
+        return true;
+      }
+      if (typeof stream !== 'object') return false;
+      if (!applyStreamObject(stream)) return false;
+      updateState();
       showControls();
       notify();
       return true;
@@ -1153,9 +1449,18 @@
         toggleFullscreen();
       } else if (key === 'Home') {
         event.preventDefault();
-        seek(0);
+        const live = liveMetrics();
+        if (live.active) {
+          if (live.hasDvr) seek(live.seekableStart);
+        } else {
+          seek(0);
+        }
       } else if (key === 'End') {
-        if (Number.isFinite(video.duration) && video.duration > 0) {
+        const live = liveMetrics();
+        if (live.active) {
+          event.preventDefault();
+          jumpToLive();
+        } else if (Number.isFinite(video.duration) && video.duration > 0) {
           event.preventDefault();
           seek(video.duration);
         }
@@ -1197,7 +1502,8 @@
       updateTime();
     });
     listen(seekRange, 'change', () => {
-      if (preview && !seekRange.disabled && Number.isFinite(video.duration)) seek(Number(seekRange.valueAsNumber));
+      const live = liveMetrics();
+      if (preview && !seekRange.disabled && (live.hasDvr || Number.isFinite(video.duration))) seek(Number(seekRange.valueAsNumber));
       preview = false;
       updateTime();
     });
@@ -1214,6 +1520,7 @@
     listen(volumeRange, 'change', updateVolume);
 
     listen(toggleBtn, 'click', () => { toggle(); showControls(); });
+    listen(liveBtn, 'click', event => { event.stopPropagation(); jumpToLive(); showControls(); });
     listen(center, 'click', event => { event.stopPropagation(); if (video.paused || video.ended || error) play(); else toggle(); });
     listen(muteBtn, 'click', () => { toggleMute(); showControls(); });
     listen(captionsBtn, 'click', () => { toggleCaptions(); });
@@ -1269,13 +1576,19 @@
       emit('onReady');
       notify();
     });
-    listen(video, 'durationchange', updateTime);
+    listen(video, 'durationchange', () => {
+      updateTime();
+      if (liveState.active) updateBuffer();
+    });
     listen(video, 'timeupdate', () => {
       if (!preview) updateTime();
       updateCaptionDisplay();
       emit('onTimeUpdate');
     });
-    listen(video, 'progress', updateBuffer);
+    listen(video, 'progress', () => {
+      updateBuffer();
+      if (liveState.active) updateTime();
+    });
     listen(video, 'play', () => {
       showControls();
       updateState();
@@ -1333,7 +1646,12 @@
     updateCaptionsButton();
     applyTracks();
     host.append(root);
-    applySources();
+    if (initialStream) {
+      sources = Object.freeze([]);
+      try { video.srcObject = initialStream; } catch {}
+    } else {
+      applySources();
+    }
     updateState();
     if (options.autoplay) play();
 
@@ -1353,6 +1671,8 @@
       get fullscreen() { return fullscreen; },
       get pictureInPicture() { return pictureInPicture; },
       get captions() { return captionsOn; },
+      get liveMode() { return liveMode; },
+      get isLive() { return liveMetrics().active; },
       getSnapshot,
       subscribe(fn) {
         if (!destroyed && typeof fn === 'function') listeners.add(fn);
@@ -1373,6 +1693,9 @@
       toggleFullscreen,
       requestPictureInPicture,
       setSource,
+      setSourceObject,
+      setLiveMode,
+      jumpToLive,
       retry,
       destroy() {
         if (destroyed) return;
@@ -1387,6 +1710,7 @@
         rateBtn.setAttribute('aria-expanded', 'false');
         try { video.pause(); } catch {}
         video.querySelectorAll('source, track').forEach(node => node.remove());
+        try { video.srcObject = null; } catch {}
         video.removeAttribute('src');
         try { video.load(); } catch {}
         const fs = document.fullscreenElement || document.webkitFullscreenElement || null;
