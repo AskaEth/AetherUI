@@ -72,7 +72,7 @@
 - 容器表面：`data-ae-container` 默认 `off`，关闭 `.ae-card`、`.ae-content-panel`、`.ae-topbar`、`.ae-bottombar`、`.ae-sidebar`、`.ae-stat`、`.ae-list`、`.ae-path-editor`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary`、`.ae-table` 与 `.ae-tabs [role="tablist"]` 的背景、渐变、背景模糊与阴影（表格表头与行填充同时透明，空间版 `.ae-spatial-panel.ae-card` 的背景伪元素同步透明）。在 `<html>` 上设置 `data-ae-container="on"` 可全局启用；单元素上的 `on`/`off` 局部覆盖根级设置，且只作用于该元素自身，不向普通子元素继承。按钮、输入、选择、开关、滑块、徽标、提示条等控件与菜单、对话框、Toast 浮层保持自身表面。容器开关只决定是否绘制容器外壳，不改变 `data-ae-surface`、`data-ae-transparency`、`data-ae-radius` 与色卡的取值和回退。由脚本生成的 `.ae-card`（图表、代码卡片与媒体卡片）按根级开关决定；其中 Transport 卡片可通过 `mountTransport(..., { surface: 'none' })` 局部关闭自身容器表面。
 - 标记示例：`<article class="ae-card" data-ae-container="on">…</article>` 局部开启可见卡片；`<html data-ae-container="on">` 全局开启，`<section class="ae-card" data-ae-container="off">…</section>` 局部关闭；默认省略或 `off` 时卡片不绘制容器表面。根级 `data-ae-container="on"` 只作用于容器型组件自身，普通子元素不继承；脚本生成的 Transport 根节点可通过 `surface: 'none'` 在本地设置 `data-ae-container="off"`，不影响外层 `.ae-bottombar` 等宿主容器。
 - 染色：`.ae-tint-mist`、`.ae-tint-iris`、`.ae-tint-peach`、`.ae-tint-mint`。
-- 无障碍：焦点在多数控件上使用强调色虚线轮廓与短方向投影；范围滑块（`.ae-range`，含 Transport 进度与音量滑块）仅在键盘 `:focus-visible` 时于拇指上显示强调色焦点环（带背景间隔，不绘制整圈虚线框），高对比与强制颜色模式保留可见拇指轮廓；`prefers-reduced-motion: reduce` 下骨架、旋转指示与抽屉动画停止；装饰性图标加 `aria-hidden="true"`，仅图标按钮提供 `aria-label`。
+- 无障碍：键盘焦点在交互控件上统一使用左下角 L 形半边长主色高光（左边缘下半 50% + 底边缘左半 50%，约 2px，在左下圆角衔接并向两条边的中点渐隐；无虚线、无整圈焦点环、无四边阴影），非法输入改用 `danger` 色，非交互容器不绘制焦点框，链接卡片保留该 L 形高光；范围滑块（`.ae-range`，含 Transport 进度与音量滑块）仅在键盘 `:focus-visible` 时于拇指上绘制同样的 L 形主色高光，高对比与强制颜色模式改用可见的系统实线轮廓与系统色；`prefers-reduced-motion: reduce` 下骨架、旋转指示与抽屉动画停止；装饰性图标加 `aria-hidden="true"`，仅图标按钮提供 `aria-label`。
 
 ## 基础控件
 
@@ -81,7 +81,7 @@
 | 按钮 Button | `.ae-btn`、`.ae-btn-primary`、`.ae-btn-soft`、`.ae-btn-ghost`、`.ae-btn-danger`、`.ae-btn-sm`、`.ae-btn-lg`、`.ae-btn-icon` | `<button class="ae-btn ae-btn-primary" type="button">保存</button>`。不可逆操作配 `.ae-btn-danger` 并先确认。 |
 | 输入框 Input | `.ae-input`、`.ae-textarea`、`.ae-select` | `<label>名称<input class="ae-input" required></label>`。错误时设 `aria-invalid="true"` 并关联说明。 |
 | 搜索框 SearchField | `.ae-input[type="search"]` + 图标组合（无独立 `.ae-search` 类） | 用 `.ae-field-control` 包裹图标与输入框：`<div class="ae-field-control"><svg aria-hidden="true">…</svg><input class="ae-input" type="search" aria-label="搜索"></div>`。页面监听 `input` 事件筛选列表。 |
-| 开关 / 复选 / 单选 / 滑块 | `.ae-switch`、`.ae-check`、`.ae-radio`、`.ae-range` | `<label><input class="ae-switch" type="checkbox" role="switch"> 启用</label>`；`aether.js` 为缺少 `role` 的 `.ae-switch` 补充 `role="switch"`，并为 `.ae-range` 在初始与 `input` / `change` 时同步 `--played` 进度变量，用主色绘制已走过部分。滑块容器自身透明、无背景模糊与阴影；键盘聚焦时在拇指上显示强调色焦点环，不用整圈虚线矩形框。 |
+| 开关 / 复选 / 单选 / 滑块 | `.ae-switch`、`.ae-check`、`.ae-radio`、`.ae-range` | `<label><input class="ae-switch" type="checkbox" role="switch"> 启用</label>`；`aether.js` 为缺少 `role` 的 `.ae-switch` 补充 `role="switch"`，并为 `.ae-range` 在初始与 `input` / `change` 时同步 `--played` 进度变量，用主色绘制已走过部分。滑块容器自身透明、无背景模糊与阴影；键盘聚焦时在拇指上显示左下角 L 形主色高光（左边缘下半 50% + 底边缘左半 50%，向中点渐隐），不绘制整圈虚线矩形框或四边阴影。 |
 | 表单 Form / SettingsForm | `.ae-form`、`.ae-field`、`.ae-field-label`、`.ae-field-control`、`.ae-field-hint`、`.ae-field-error`、`.ae-field-row`、`.ae-field-group`、`.ae-fieldset`、`.ae-form-actions` | `<form class="ae-form">…</form>`；设置页使用 `.ae-field-row`（标签在左、控件在右，窄屏折行）组合开关、选择框与滑块。无内置提交逻辑。 |
 | 徽标 Badge | `.ae-badge` | `<span class="ae-badge">草稿</span>`。 |
 | 状态徽标 StatusBadge | `.ae-badge` + `.ae-success` / `.ae-warning` / `.ae-danger` | `<span class="ae-badge ae-success">已连接</span>`；角色标签、需要重启标签等都用此组合，不加新类。 |

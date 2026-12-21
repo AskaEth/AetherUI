@@ -129,7 +129,7 @@ import '@askaeth/aether-ui/aether.js';
 - **色卡**：通过 `data-ae-palette` 切换五套柔彩色卡，与明暗主题独立；图表配色也随色卡和主题更新。
 - **圆角**：全局设置 `data-ae-radius`，单个控件、菜单、通知、列表、抽屉、表单与弹层可局部显式指定并自动跟随。
 - **染色**：`.ae-tint-mist`、`.ae-tint-iris`、`.ae-tint-peach`、`.ae-tint-mint`。
-- **焦点指示**：键盘焦点在大多数控件上使用强调色虚线轮廓与短方向投影；范围滑块（`.ae-range`，含 Transport 进度条与音量滑块）改为在滑块拇指上显示强调色焦点环并带背景间隔，不绘制围绕整条轨道的虚线矩形框，高对比与强制颜色模式保留可见的系统轮廓与系统色。
+- **焦点指示**：键盘焦点在交互控件上统一使用左下角 L 形半边长主色高光——沿左边缘下半 50% 与底边缘左半 50% 的约 2px 主色线段在左下圆角处衔接，并向两条边的中点渐隐；无虚线、无整圈焦点环、无四边阴影。非法输入改用 `danger` 色，非交互容器不绘制焦点框，链接卡片保留该 L 形高光；范围滑块（`.ae-range`，含 Transport 进度条与音量滑块）仅在键盘 `:focus-visible` 时于滑块拇指上绘制同样的 L 形主色高光，不绘制围绕整条轨道的虚线框；高对比与强制颜色模式改用可见的系统实线轮廓与系统色。
 
 `aether.js` 使用 `defer` 经典脚本即可在离线 `file://` 页面工作；标签页、对话框与抽屉、下拉增强、图表 `Aether.chart`、代码卡片 `Aether.codeCard`、确认框 `Aether.confirm` 与轻提示 `Aether.toast` 均在页面加载时初始化。`Aether.media` 由媒体组件经典脚本按加载顺序注册：`media/player.js` 提供 `createPlayer`，`transport.js`、`list.js`、`timed-text.js` 分别追加 `mountTransport`、`mountList`、`mountTimedText`。色彩、表面、圆角、抽屉与媒体组件都兼容减少动效、高对比与强制颜色回退。
 
