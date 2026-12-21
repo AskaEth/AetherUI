@@ -1,6 +1,6 @@
 # Aether UI Web · 组件目录与 API
 
-本文件随 npm 包与静态发行包分发，对应 `@askaeth/aether-ui@0.1.4`（标签 `web/v0.1.4`，设计语言 `v0.1.0`），列出 `aether.css`、`aether.js` 与 `media/` 提供的全部通用组件、CSS 类和 JavaScript API，并给出最小用法与组合说明。组件行为、键盘操作和无障碍细节见源码仓库的 [组件说明](../../docs/components.md)；设计值见 [设计语言](../../docs/design-language.md)。
+本文件随 npm 包与静态发行包分发，对应 `@askaeth/aether-ui@0.1.5`（标签 `web/v0.1.5`，设计语言 `v0.1.0`），列出 `aether.css`、`aether.js` 与 `media/` 提供的全部通用组件、CSS 类和 JavaScript API，并给出最小用法与组合说明。组件行为、键盘操作和无障碍细节见源码仓库的 [组件说明](../../docs/components.md)；设计值见 [设计语言](../../docs/design-language.md)。
 
 ## 包内文件与加载顺序
 

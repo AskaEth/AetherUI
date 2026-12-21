@@ -1,7 +1,7 @@
 {
   "name": "@askaeth/aether-ui",
-  "version": "0.1.4",
-  "description": "Aether UI Web 0.1.4 static runtime: design tokens, components, palettes, interaction script and generic media components.",
+  "version": "0.1.5",
+  "description": "Aether UI Web 0.1.5 static runtime: design tokens, components, palettes, interaction script and generic media components.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
