@@ -478,7 +478,7 @@ document.addEventListener('DOMContentLoaded', () => {
     style="display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:18px;max-width:${width}px;margin:auto">
 ${content}
   </div>`;
-    const perspective = pose === 'sidebar' ? ' style="--ae-spatial-perspective:820px;--ae-spatial-sidebar:rotateY(26deg)"' : '';
+    const poseOverride = pose === 'sidebar' ? ' style="--ae-spatial-tilt: matrix(.9034, .0934, 0, 1.0052, 0, 0); --ae-spatial-shift: -3.2%; --ae-spatial-depth-x: .4384"' : '';
     const html = `<div style="color:var(--ae-text);font:15px/1.5 var(--ae-font)">
   <div role="group" aria-label="${name}视角" style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:32px">
     <label>透视 <input type="checkbox" class="ae-switch" checked
@@ -490,7 +490,7 @@ ${content}
     <label>呼吸 <input type="checkbox" class="ae-switch"
       onchange="this.closest('[role=group]').nextElementSibling.dataset.aeBreathe = this.checked ? 'on' : 'off'"></label>
   </div>
-  <div class="ae-spatial-scene" data-ae-spatial="on"${perspective}>
+  <div class="ae-spatial-scene" data-ae-spatial="on"${poseOverride}>
   ${panel(true)}
   </div>
 </div>`;

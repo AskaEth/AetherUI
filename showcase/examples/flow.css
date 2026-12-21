@@ -138,8 +138,8 @@ a:not(.ae-btn):focus-visible::after {
 .ae-field-row > .ae-select { width: 130px; }
 .ae-field-group label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
 aside .view-controls { justify-content: center; margin: 0 0 32px; }
-aside .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel[data-ae-pose="sidebar"] {
-  --ae-spatial-tilt: matrix(.925, 0, 0, 1.0048, 0, 0);
+aside .ae-spatial-scene {
+  --ae-spatial-tilt: matrix(.925, .0828, 0, 1.0048, 0, 0);
   --ae-spatial-shift: -3.2%;
   --ae-spatial-depth-x: .3907;
 }
