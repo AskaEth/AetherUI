@@ -872,7 +872,13 @@ html[data-ae-radius="none"] {
 .ae-range:not(:disabled, [aria-disabled="true"])[data-ae-pressed]::-webkit-slider-thumb { transform: scale(1.1); }
 .ae-range:not(:disabled, [aria-disabled="true"]):active::-moz-range-thumb,
 .ae-range:not(:disabled, [aria-disabled="true"])[data-ae-pressed]::-moz-range-thumb { transform: scale(1.1); }
-.ae-range:focus-visible { outline-offset: 3px; }
+.ae-range:focus-visible { outline: none; box-shadow: none; }
+.ae-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--ae-bg), 0 0 0 4px var(--ae-accent);
+}
+.ae-range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 2px var(--ae-bg), 0 0 0 4px var(--ae-accent);
+}
 @media (prefers-reduced-motion: reduce) {
   .ae-range:not(:disabled, [aria-disabled="true"]):active::-webkit-slider-thumb { transform: scale(1) !important; }
   .ae-range:not(:disabled, [aria-disabled="true"])[data-ae-pressed]::-webkit-slider-thumb { transform: scale(1) !important; }
@@ -1345,7 +1351,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 @keyframes ae-toast-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* 焦点最后绘制，覆盖 hover/active，保留输入框的出错提示。 */
-:is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-check, .ae-switch, .ae-range,
+:is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-check, .ae-switch,
     .ae-radio, :where(.ae-menu) > button, :where(.ae-dropdown) > summary, .ae-list-item, .ae-chart-data-toggle,
     :where(.ae-tabs) [role="tabpanel"]):focus-visible {
   outline: 2px dashed var(--ae-accent);
@@ -1358,7 +1364,6 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
               transform var(--ae-slow) var(--ae-release-ease),
               scale var(--ae-slow) var(--ae-release-ease);
 }
-.ae-range:focus-visible { box-shadow: none; }
 :is(.ae-input, .ae-select, .ae-textarea):focus-visible {
   box-shadow: var(--ae-elevation);
 }
@@ -2644,12 +2649,18 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
     outline: 2px solid currentColor;
   }
   .ae-summary-item, .ae-summary-row:nth-child(odd) { background-color: transparent; }
-  :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-check, .ae-switch, .ae-range,
+  :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-check, .ae-switch,
       .ae-radio, :where(.ae-menu) > button, :where(.ae-dropdown) > summary, .ae-list-item, .ae-chart-data-toggle,
       :where(.ae-tabs) [role="tabpanel"]):focus-visible {
     outline: 3px solid var(--ae-text);
     outline-offset: 3px;
     box-shadow: none;
+  }
+  .ae-range:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 2px var(--ae-bg), 0 0 0 4px var(--ae-text);
+  }
+  .ae-range:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 2px var(--ae-bg), 0 0 0 4px var(--ae-text);
   }
   .ae-tabs .ae-tab:focus-visible { outline-offset: 0; }
 }
@@ -2659,6 +2670,8 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
   .ae-progress { forced-color-adjust: none; background: Canvas; }
   .ae-range::-webkit-slider-thumb { forced-color-adjust: none; background: Highlight; outline: 2px solid Canvas; }
   .ae-range::-moz-range-thumb { forced-color-adjust: none; background: Highlight; outline: 2px solid Canvas; }
+  .ae-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px Highlight; }
+  .ae-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px Highlight; }
   .ae-range::-webkit-slider-runnable-track { forced-color-adjust: none; background: linear-gradient(to right, Highlight 0 var(--played, 0%), ButtonText var(--played, 0%)); }
   .ae-range::-moz-range-track { forced-color-adjust: none; background: linear-gradient(to right, Highlight 0 var(--played, 0%), ButtonText var(--played, 0%)); }
   .ae-progress::-webkit-progress-value { forced-color-adjust: none; background: Highlight; }
