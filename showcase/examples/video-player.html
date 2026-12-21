@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default" data-ae-container="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>视频播放器 VideoPlayer · Aether Examples</title>
+  <link rel="icon" href="../gallery/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../gallery/atmosphere.css">
+  <link rel="stylesheet" href="flow.css">
+  <link rel="stylesheet" href="canonical.css">
+  <link rel="stylesheet" href="../../platforms/web/dist/media/video.css">
+  <link rel="stylesheet" href="video-player.css">
+  <script src="../../platforms/web/dist/aether.js" defer></script>
+  <script src="../../platforms/web/dist/media/video.js" defer></script>
+  <script src="canonical.js" defer></script>
+</head>
+<body>
+  <header class="ae-card ae-glass ae-tint-mist bar" data-ae-container="on">
+    <a class="brand ae-radius-control" href="index.html"><img src="../gallery/mark.svg" alt="" width="36" height="36">Aether Examples</a>
+    <nav aria-label="示例导航">
+      <a class="ae-radius-control" href="index.html">示例索引</a>
+      <a class="ae-radius-control" href="table.html">数据表</a>
+      <a class="ae-radius-control" href="app-shell.html">应用外壳</a>
+      <a class="ae-radius-control" href="monitoring.html">监控</a>
+      <a class="ae-radius-control" href="music-streaming/index.html">播放器</a>
+      <a class="ae-radius-control" href="timed-text.html">异步歌词</a>
+      <a class="ae-radius-control" href="dock-bar.html">内嵌底栏</a>
+      <a class="ae-radius-control" href="video-player.html" aria-current="page">视频播放器</a>
+    </nav>
+    <div class="actions">
+      <button class="ae-btn ae-btn-icon ae-tint-mist" id="theme" type="button" aria-label="切换深色模式"></button>
+      <a class="ae-btn ae-btn-sm" href="../index.html#examples">展示中心 ↗</a>
+    </div>
+  </header>
+  <main>
+    <div class="page-head">
+      <p class="eyebrow">CANONICAL EXAMPLE · 视频播放器</p>
+      <h1>视频播放器 VideoPlayer</h1>
+      <p>通用媒体组件中的自包含视频播放器：<code>Aether.media.mountVideoPlayer(host, options)</code> 生成磨砂玻璃控制栏、中央大播放按钮、可点击拖动的三层进度轨道、音量与倍速菜单、字幕开关、全屏与可用时的画中画，并支持键盘快捷键、自动隐藏与错误重试。演示视频、海报与字幕均由本地 <code>media/</code> 离线提供。</p>
+    </div>
+    <noscript>请启用 JavaScript 以使用视频播放器示例。</noscript>
+    <section class="video-demo" aria-label="视频播放器示例">
+      <div class="video-main">
+        <div id="video-player"></div>
+        <div class="ae-card ae-glass ae-tint-mist video-options" data-ae-container="on" aria-label="播放器外观控制">
+          <label>主题
+            <select class="ae-select" id="theme-select" aria-label="主题">
+              <option value="light" selected>浅色</option>
+              <option value="dark">深色</option>
+            </select>
+          </label>
+          <label>色卡
+            <select class="ae-select" id="palette-select" aria-label="色卡">
+              <option value="default" selected>蓝白粉 · 默认</option>
+              <option value="ice">冰雾蓝</option>
+              <option value="blush">粉紫雾</option>
+              <option value="twilight">红蓝暮光</option>
+              <option value="midnight">深夜蓝粉</option>
+            </select>
+          </label>
+          <label>圆角
+            <select class="ae-select" id="radius-select" aria-label="圆角">
+              <option value="default" selected>大圆角</option>
+              <option value="subtle">小圆角</option>
+              <option value="none">无圆角</option>
+            </select>
+          </label>
+          <label>容器表面
+            <select class="ae-select" id="container-select" aria-label="容器表面">
+              <option value="on" selected>开启</option>
+              <option value="off">关闭</option>
+            </select>
+          </label>
+          <label>播放器表面
+            <select class="ae-select" id="surface-select" aria-label="播放器表面">
+              <option value="card" selected>卡片 Card</option>
+              <option value="none">无表面 None</option>
+            </select>
+          </label>
+        </div>
+        <p class="note">快捷键：<kbd>Space</kbd> / <kbd>K</kbd> 播放暂停，<kbd>←</kbd> / <kbd>→</kbd> 前后 5 秒，<kbd>↑</kbd> / <kbd>↓</kbd> 调整音量，<kbd>M</kbd> 静音，<kbd>F</kbd> 全屏，<kbd>Home</kbd> / <kbd>End</kbd> 跳转首尾，<kbd>Esc</kbd> 关闭倍速菜单。点击视频切换播放，双击进入全屏；播放时控制栏在约 2.6 秒后自动隐藏。</p>
+      </div>
+      <aside class="ae-card ae-glass ae-tint-mist video-side" data-ae-container="on" aria-labelledby="status-title">
+        <h2 id="status-title">状态与事件</h2>
+        <dl class="video-status" aria-live="polite">
+          <dt>播放状态</dt><dd id="state-status">—</dd>
+          <dt>字幕</dt><dd id="captions-status">—</dd>
+          <dt>进度</dt><dd id="time-status">—</dd>
+          <dt>倍速</dt><dd id="rate-status">—</dd>
+          <dt>音量</dt><dd id="volume-status">—</dd>
+        </dl>
+        <div class="actions video-actions">
+          <button id="break-source" class="ae-btn ae-btn-sm ae-btn-soft" type="button">模拟失效地址</button>
+          <button id="restore-source" class="ae-btn ae-btn-sm" type="button">恢复演示视频</button>
+          <button id="remount" class="ae-btn ae-btn-sm ae-btn-ghost" type="button">重新挂载</button>
+        </div>
+        <h3>事件记录</h3>
+        <ol id="log" class="event-log" role="log" aria-live="polite" aria-relevant="additions"></ol>
+      </aside>
+    </section>
+    <p class="note">离线 <code>file://</code> 下浏览器会拦截跨文件字幕轨道，示例以内嵌 WebVTT 数据地址提供字幕，HTTP(S) 下直接读取 <code>media/aether-demo.vtt</code>；视频与海报始终来自本地 <code>media/</code>。</p>
+    <p class="note">调用核心：<code>Aether.media.mountVideoPlayer(host, { src, poster, title, tracks, autoHide, surface, onPlay, onPause, … })</code>，返回带 <code>play / pause / toggle / seek / seekBy / setVolume / setMuted / toggleMute / setPlaybackRate / requestFullscreen / exitFullscreen / toggleFullscreen / requestPictureInPicture / setSource / getSnapshot / subscribe / destroy</code> 的控制器。播放器只依赖 <code>aether.css + aether.js + video.css + video.js</code>，可离线打开。返回<a class="link ae-radius-control" href="index.html"> 示例索引</a>查看其他组合。</p>
+  </main>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const $ = id => document.getElementById(id);
+    const root = document.documentElement;
+    const host = $('video-player');
+    const logList = $('log');
+    const status = {
+      state: $('state-status'),
+      captions: $('captions-status'),
+      time: $('time-status'),
+      rate: $('rate-status'),
+      volume: $('volume-status')
+    };
+    const stateLabels = { paused: '已暂停', playing: '正在播放', waiting: '加载中', ended: '播放结束', error: '无法播放' };
+    // file:// 下浏览器把本地文件视为独立源并拦截 <track>，离线时以内嵌 WebVTT 数据地址提供字幕；HTTP(S) 使用 VTT 文件。
+    const vttText = 'WEBVTT\n\n'
+      + '00:00.000 --> 00:02.000\n雾蓝与浅粉在柔彩磨砂玻璃后缓慢流动。\n\n'
+      + '00:02.000 --> 00:04.000\n这是 Aether UI 离线演示视频，无需网络即可播放。\n\n'
+      + '00:04.000 --> 00:06.000\n点击视频画面切换播放，双击进入全屏。\n\n'
+      + '00:06.000 --> 00:08.000\n空格或 K 播放，方向键定位与调节音量。\n';
+    const demoTrack = () => location.protocol === 'file:'
+      ? 'data:text/vtt;charset=utf-8,' + encodeURIComponent(vttText)
+      : 'media/aether-demo.vtt';
+    let player = null;
+    let lastSecond = -1;
+    let lastCaptions = null;
+    let volumeTimer = 0;
+    let muteLogTimer = 0;
+    let errorLogged = false;
+
+    function clock(time) {
+      if (!Number.isFinite(time) || time < 0) time = 0;
+      const total = Math.floor(time);
+      const pad = n => String(n).padStart(2, '0');
+      return pad(Math.floor(total / 60)) + ':' + pad(total % 60);
+    }
+    function log(type, text) {
+      const item = document.createElement('li');
+      const time = document.createElement('time');
+      const now = new Date();
+      time.textContent = [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+      const body = document.createElement('span');
+      body.textContent = type + ' · ' + text;
+      item.append(time, body);
+      logList.append(item);
+      while (logList.children.length > 40) logList.firstElementChild.remove();
+      logList.scrollTop = logList.scrollHeight;
+    }
+    function formatRate(rate) {
+      const value = Number(rate);
+      return (Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)))) + '×';
+    }
+    function syncStatus() {
+      if (!player) return;
+      const snapshot = player.getSnapshot();
+      status.state.textContent = stateLabels[player.root.dataset.aeState] || '已暂停';
+      status.time.textContent = clock(snapshot.currentTime) + ' / ' + (snapshot.duration ? clock(snapshot.duration) : '--:--');
+      status.rate.textContent = formatRate(snapshot.playbackRate);
+      status.volume.textContent = Math.round(snapshot.volume * 100) + '%' + (snapshot.muted ? ' · 已静音' : '');
+      const captionButton = player.root.querySelector('[data-ae-slot="captions"]');
+      const hasTracks = snapshot.tracks.length > 0;
+      const captionOn = hasTracks && captionButton && captionButton.getAttribute('aria-pressed') === 'true';
+      status.captions.textContent = hasTracks ? (captionOn ? '开' : '关') : '无字幕';
+      if (hasTracks && lastCaptions !== null && lastCaptions !== captionOn) {
+        log('captions', captionOn ? '字幕已开启' : '字幕已关闭');
+      }
+      if (captionOn) lastCaptions = true;
+      else if (hasTracks) lastCaptions = false;
+    }
+
+    function baseOptions() {
+      return {
+        src: 'media/aether-demo.mp4',
+        poster: 'media/aether-demo-poster.svg',
+        title: 'Aether 柔彩演示片',
+        tracks: [{ src: demoTrack(), kind: 'subtitles', srclang: 'zh', label: '中文', default: true }],
+        initialVolume: 0.8,
+        autoHide: 2600,
+        surface: $('surface-select').value,
+        onReady: () => log('ready', '播放器就绪，时长 ' + clock(player.video.duration)),
+        onPlay: () => { log('play', '开始播放'); syncStatus(); },
+        onPause: () => { log('pause', '已暂停'); syncStatus(); },
+        onEnded: () => { log('ended', '播放结束'); syncStatus(); },
+        onTimeUpdate: snapshot => {
+          const second = Math.floor(snapshot.currentTime);
+          if (second !== lastSecond && second > 0) {
+            lastSecond = second;
+            log('timeupdate', clock(snapshot.currentTime) + ' / ' + clock(snapshot.duration));
+          }
+          syncStatus();
+        },
+        onVolumeChange: snapshot => {
+          window.clearTimeout(volumeTimer);
+          volumeTimer = window.setTimeout(() => {
+            log('volume', '音量 ' + Math.round(snapshot.volume * 100) + '%' + (snapshot.muted ? '，已静音' : ''));
+          }, 180);
+          syncStatus();
+        },
+        onFullscreenChange: snapshot => {
+          log('fullscreen', snapshot.fullscreen ? '进入全屏' : '退出全屏');
+          syncStatus();
+        },
+        onError: snapshot => {
+          if (!errorLogged) {
+            errorLogged = true;
+            log('error', snapshot.error || '播放失败');
+          }
+          syncStatus();
+        }
+      };
+    }
+
+    function mount() {
+      if (player) player.destroy();
+      lastSecond = -1;
+      lastCaptions = null;
+      errorLogged = false;
+      player = Aether.media.mountVideoPlayer(host, baseOptions());
+      window.__videoPlayer = player;
+      syncStatus();
+      log('mount', '挂载完成 · surface: ' + $('surface-select').value);
+    }
+
+    $('theme-select').value = root.dataset.aeTheme || 'light';
+    $('palette-select').value = root.dataset.aePalette || 'default';
+    $('radius-select').value = root.dataset.aeRadius || 'default';
+    $('container-select').value = root.dataset.aeContainer === 'off' ? 'off' : 'on';
+    $('theme-select').addEventListener('change', event => {
+      if ((root.dataset.aeTheme || 'light') !== event.target.value) $('theme').click();
+    });
+    $('theme').addEventListener('click', () => {
+      $('theme-select').value = root.dataset.aeTheme || 'light';
+    });
+    $('palette-select').addEventListener('change', event => { root.dataset.aePalette = event.target.value; });
+    $('radius-select').addEventListener('change', event => { root.dataset.aeRadius = event.target.value; });
+    $('container-select').addEventListener('change', event => { root.dataset.aeContainer = event.target.value; });
+    $('surface-select').addEventListener('change', mount);
+
+    $('break-source').addEventListener('click', () => {
+      if (!player) return;
+      errorLogged = false;
+      player.setSource({ src: 'media/missing-video.mp4', title: '失效地址示例', tracks: [] });
+      log('setSource', '已切换到失效地址');
+    });
+    $('restore-source').addEventListener('click', () => {
+      if (!player) return;
+      errorLogged = false;
+      player.setSource({
+        src: 'media/aether-demo.mp4',
+        poster: 'media/aether-demo-poster.svg',
+        title: 'Aether 柔彩演示片',
+        tracks: [{ src: demoTrack(), kind: 'subtitles', srclang: 'zh', label: '中文', default: true }]
+      });
+      log('setSource', '已恢复演示视频');
+    });
+    $('remount').addEventListener('click', () => { mount(); });
+
+    mount();
+    window.setInterval(syncStatus, 250);
+  });
+  </script>
+</body>
+</html>

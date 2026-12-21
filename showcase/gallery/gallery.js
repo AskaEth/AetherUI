@@ -538,6 +538,56 @@ document.addEventListener('DOMContentLoaded', () => {
     <button class="ae-btn ae-btn-sm" type="button">下一首</button>
   </div>
 </article>`, 'MediaPlayer 媒体播放器 播放器 音乐 音频 transport 播放 媒体 播放进度 数据展示 进度条 拖动 可点击');
+
+  const videoVtt = [
+    'WEBVTT', '',
+    '00:00.000 --> 00:02.000', '雾蓝与浅粉在柔彩磨砂玻璃后缓慢流动。', '',
+    '00:02.000 --> 00:04.000', '这是 Aether UI 离线演示视频，无需网络即可播放。', '',
+    '00:04.000 --> 00:06.000', '点击视频画面切换播放，双击进入全屏。', '',
+    '00:06.000 --> 00:08.000', '空格或 K 播放，方向键定位与调节音量。', ''
+  ].join('\n');
+  const videoTrackSrc = () => location.protocol === 'file:'
+    ? 'data:text/vtt;charset=utf-8,' + encodeURIComponent(videoVtt)
+    : 'examples/media/aether-demo.vtt';
+  const videoPreview = `<div class="video-player-preview" data-demo-video-player></div>`;
+  const videoSource = [
+    '<!-- 运行时：aether.css + aether.js + media/video.css + media/video.js -->',
+    '<link rel="stylesheet" href="./media/video.css">',
+    '<script src="./media/video.js" defer><\/script>',
+    '<div id="demo-video-player"></div>',
+    '<script>',
+    "document.addEventListener('DOMContentLoaded', () => {",
+    "  const player = Aether.media.mountVideoPlayer(document.getElementById('demo-video-player'), {",
+    "    src: 'examples/media/aether-demo.mp4',",
+    "    poster: 'examples/media/aether-demo-poster.svg',",
+    "    title: 'Aether 柔彩演示片',",
+    "    tracks: [{ src: 'examples/media/aether-demo.vtt', kind: 'subtitles', srclang: 'zh', label: '中文', default: true }],",
+    "    initialVolume: 0.8,",
+    "    autoHide: 2600,",
+    "    onPlay: () => console.log('play'),",
+    "    onPause: () => console.log('pause'),",
+    "    onEnded: () => console.log('ended'),",
+    "    onError: snapshot => console.log(snapshot.error)",
+    '  });',
+    '});',
+    '<\/script>'
+  ].join('\n');
+  sample('视频播放器', 'VideoPlayer', '数据展示', videoSource, '视频 视频播放器 video player 播放器 播放 字幕 全屏 音量 进度条', videoPreview);
+  document.addEventListener('DOMContentLoaded', () => {
+    const host = document.querySelector('[data-demo-video-player]');
+    if (!host || !window.Aether?.media?.mountVideoPlayer) return;
+    Aether.media.mountVideoPlayer(host, {
+      src: 'examples/media/aether-demo.mp4',
+      poster: 'examples/media/aether-demo-poster.svg',
+      title: 'Aether 柔彩演示片',
+      tracks: [{ src: videoTrackSrc(), kind: 'subtitles', srclang: 'zh', label: '中文', default: true }],
+      initialVolume: 0.8,
+      muted: true,
+      initialMuted: true,
+      autoplay: false,
+      autoHide: 2600
+    });
+  });
   sample('内容面板', 'ContentPanel', '数据展示', `<div data-content-demo style="display:grid;justify-items:center;gap:10px;width:100%">
   <div role="group" aria-label="内容对齐" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px">
     <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" aria-pressed="true"

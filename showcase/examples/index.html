@@ -23,6 +23,7 @@
       <a class="ae-radius-control" href="music-streaming/index.html">播放器</a>
       <a class="ae-radius-control" href="timed-text.html">异步歌词</a>
       <a class="ae-radius-control" href="dock-bar.html">内嵌底栏</a>
+      <a class="ae-radius-control" href="video-player.html">视频播放器</a>
     </nav>
     <div class="actions">
       <button class="ae-btn ae-btn-icon ae-tint-mist" id="theme" type="button" aria-label="切换深色模式"></button>
@@ -33,10 +34,10 @@
     <div class="page-head">
       <p class="eyebrow">CANONICAL EXAMPLES</p>
       <h1>标准示例索引</h1>
-      <p>七个可直接复用的场景组合：数据表、指标网格、响应式应用外壳、设置表单、媒体播放器组合、异步歌词热更新与内嵌底栏 dock。每个页面都只引用公共样式与脚本，可通过相对路径离线打开，也可直接作为宿主集成时的结构参考。</p>
+      <p>八个可直接复用的场景组合：数据表、指标网格、响应式应用外壳、设置表单、媒体播放器组合、异步歌词热更新、内嵌底栏 dock 与视频播放器。每个页面都只引用公共样式与脚本，可通过相对路径离线打开，也可直接作为宿主集成时的结构参考。</p>
     </div>
     <section aria-labelledby="canonical-title">
-      <div class="pair" style="margin-bottom:14px"><h2 id="canonical-title" style="font-size:20px">核心组合</h2><span class="ae-badge">7 类</span></div>
+      <div class="pair" style="margin-bottom:14px"><h2 id="canonical-title" style="font-size:20px">核心组合</h2><span class="ae-badge">8 类</span></div>
       <div class="cards">
         <a class="ae-card ae-glass ae-tint-mist example-card" data-ae-container="on" href="table.html">
           <div class="canonical-preview table-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -86,6 +87,13 @@
           <h2>底栏 Dock Transport<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></h2>
           <p>根级开启容器表面时，用 <code>surface: 'none'</code> 把 dock 嵌入 <code>.ae-bottombar</code>，只保留外层底栏一层背景。</p>
           <span class="meta">dock-bar.html ↗</span>
+        </a>
+        <a class="ae-card ae-glass ae-tint-mist example-card" data-ae-container="on" href="video-player.html">
+          <div class="canonical-preview" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p class="eyebrow">视频播放器 · Video player</p>
+          <h2>自包含视频控件<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></h2>
+          <p><code>mountVideoPlayer</code> 自带玻璃控制栏、三层进度轨道、倍速菜单、字幕、全屏与错误重试，离线演示视频可直接播放。</p>
+          <span class="meta">video-player.html ↗</span>
         </a>
       </div>
     </section>
