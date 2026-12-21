@@ -328,7 +328,7 @@ public class AetherTabs extends AetherComponent {
         return animationTimer != null && animationTimer.isRunning();
     }
 
-    /** Explicit focus ring for rendering/tests; keyboard focus also shows the ring. */
+    /** Explicit focus highlight for rendering/tests; keyboard focus also shows the highlight. */
     public void setShowFocusRing(boolean show) {
         this.showFocusRing = show;
         repaint();
@@ -576,12 +576,8 @@ public class AetherTabs extends AetherComponent {
 
         double tabRadius = Math.min(effectiveRadius(RadiusShape.MICRO), tabHeight() / 2.0);
         boolean focusVisible = isFocusRingVisible();
-        Color accent = palette.color(ColorRole.ACCENT);
+        Color accent = palette.color(ColorRole.PRIMARY);
         int focusIndex = selectedIndex >= 0 ? selectedIndex : (hoverIndex >= 0 ? hoverIndex : -1);
-        if (focusVisible && focusIndex >= 0) {
-            RoundRectangle2D.Double focusRect = tabRect(focusIndex, tabRadius);
-            AetherPainter.paintFocusShadow(g2, focusRect, tabRadius, accent);
-        }
 
         double progress = Math.max(0.0, Math.min(1.0, selectionProgress));
         Font font = tabFont();
@@ -645,7 +641,7 @@ public class AetherTabs extends AetherComponent {
         }
 
         if (focusVisible && focusIndex >= 0) {
-            AetherPainter.paintFocusRing(g2, tabRect(focusIndex, tabRadius), tabRadius, accent);
+            AetherPainter.paintFocusRing(g2, tabRect(focusIndex, tabRadius), tabRadius, accent, theme());
         }
     }
 }

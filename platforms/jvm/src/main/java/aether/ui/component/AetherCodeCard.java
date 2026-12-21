@@ -1018,7 +1018,8 @@ public class AetherCodeCard extends AetherComponent {
             AetherPainter.drawCenteredText(g2, label(),
                     Typography.bold(Typography.Role.CAPTION), textColor, pill);
             if (keyboardFocus || copied) {
-                AetherPainter.paintFocusRing(g2, pill, radius, palette.color(ColorRole.ACCENT));
+                AetherPainter.paintInsetFocusRing(g2, pill, radius,
+                        palette.color(ColorRole.PRIMARY), theme());
             }
             g2.dispose();
         }

@@ -873,7 +873,7 @@ public class AetherSelect extends AetherComponent {
                 new Rectangle2D.Double(0, 0, width, height), AetherPainter.CONTROL_CHROME, radius);
 
         boolean focusVisible = isFocusRingVisible();
-        Color accent = palette.color(ColorRole.ACCENT);
+        Color accent = palette.color(ColorRole.PRIMARY);
 
         ShadowSpec directional = Tokens.shadowDirectional(theme().themeMode());
         if (hovered && emphasis > 0.0) {
@@ -887,9 +887,6 @@ public class AetherSelect extends AetherComponent {
                     Math.min(1.0, directional.opacity() * 1.25));
         }
         AetherPainter.paintSoftShadow(g2, shape, radius, directional, theme());
-        if (focusVisible) {
-            AetherPainter.paintFocusShadow(g2, shape, radius, accent);
-        }
 
         AetherPainter.paintGlassSurface(g2, shape, theme(), style,
                 palette.color(ColorRole.SURFACE), palette.color(ColorRole.MIST),
@@ -924,7 +921,7 @@ public class AetherSelect extends AetherComponent {
         paintChevron(g2, shape, palette, focusVisible);
 
         if (focusVisible) {
-            AetherPainter.paintFocusRing(g2, shape, radius, accent);
+            AetherPainter.paintFocusRing(g2, shape, radius, accent, theme());
         }
     }
 

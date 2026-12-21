@@ -692,7 +692,8 @@ public class AetherTable extends AetherComponent {
                     palette.color(ColorRole.PEACH), style.fillOpacity(), true);
         }
         if (isFocusRingVisible()) {
-            AetherPainter.paintFocusRing(g2, shape, radius, palette.color(ColorRole.ACCENT));
+            AetherPainter.paintFocusRing(g2, shape, radius,
+                    palette.color(ColorRole.PRIMARY), theme());
         }
         g2.dispose();
     }

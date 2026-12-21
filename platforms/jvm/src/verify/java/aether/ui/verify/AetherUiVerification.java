@@ -74,6 +74,7 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.event.FocusEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.awt.image.BufferedImage;
@@ -115,6 +116,7 @@ public final class AetherUiVerification {
             verifySurfaceAndRadius();
             verifyContainerModeAndShells();
             verifyButtons();
+            verifyFocusHighlight();
             verifyBadges();
             verifySwitch();
             verifyThemesAndPalettes();
@@ -1043,12 +1045,13 @@ public final class AetherUiVerification {
         boolean settled = waitUntil(() -> primary.pressScale() >= 0.999, 1500);
         check(settled, "press scale eases back to 1.0 after release");
 
-        // Focus outline (explicit hook for deterministic rendering).
+        // Focus highlight (explicit hook for deterministic rendering).
         AetherButton focusButton = new AetherButton(theme, "聚焦", AetherButton.Variant.SECONDARY);
+        BufferedImage focusBaseImg = render(focusButton);
         focusButton.setShowFocusRing(true);
         BufferedImage focusImg = render(focusButton);
-        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 45, 64) > 10,
-                "focus ring draws accent outline");
+        check(countDiffNear(focusImg, focusBaseImg, theme.color(ColorRole.PRIMARY), 12, 64) > 10,
+                "focus highlight draws primary L");
 
         // Disabled state.
         AetherButton disabled = new AetherButton(theme, "禁用", AetherButton.Variant.SECONDARY);
@@ -1100,6 +1103,104 @@ public final class AetherUiVerification {
     }
 
     // ------------------------------------------------------------------ rendering: badges
+
+    // ------------------------------------------------------------------ focus highlight style
+
+    private static void verifyFocusHighlight() {
+        AetherTheme theme = AetherTheme.defaults();
+        Color primary = theme.color(ColorRole.PRIMARY);
+        AetherButton button = new AetherButton(theme, "聚焦", AetherButton.Variant.SECONDARY);
+        Dimension pref = button.getPreferredSize();
+        BufferedImage base = render(button, pref.width, pref.height);
+        button.setShowFocusRing(true);
+        BufferedImage focused = render(button, pref.width, pref.height);
+        int w = pref.width;
+        int h = pref.height;
+        int shapeX = AetherPainter.CONTROL_CHROME;
+        int shapeY = AetherPainter.CONTROL_CHROME;
+        int shapeW = w - AetherPainter.CONTROL_CHROME * 2;
+        int shapeH = h - AetherPainter.CONTROL_CHROME * 2;
+        int shapeMaxX = shapeX + shapeW;
+        int shapeMaxY = shapeY + shapeH;
+        int radius = button.effectiveRadius(RadiusShape.CONTROL);
+        int midX = shapeX + shapeW / 2;
+        int midY = shapeY + shapeH / 2;
+
+        check(countDiffNear(focused, base, primary, 12, 64) > 10,
+                "focus highlight draws primary L on bottom-left corner");
+        check(countDiffNearRect(focused, base, primary, 12, 64, 0, 0, w, shapeY) == 0,
+                "focus highlight leaves the top edge clear (no full ring)");
+        check(countDiffNearRect(focused, base, primary, 12, 64, shapeMaxX + 1, 0, w, h) == 0,
+                "focus highlight leaves the right edge clear (no full ring)");
+        check(countDiffNearRect(focused, base, primary, 12, 64, 0, 0, shapeX + 1, midY - 2) == 0,
+                "focus highlight fades out above the left edge midpoint");
+        check(countDiffNearRect(focused, base, primary, 12, 64, midX + 3, shapeMaxY - 3, w, h) == 0,
+                "focus highlight fades out past the bottom edge midpoint");
+
+        int startX = shapeX + radius + 2;
+        int endX = midX - 5;
+        int longestRun = 0;
+        int currentRun = 0;
+        for (int x = startX; x <= endX; x++) {
+            boolean present = countDiffPixelsInRect(focused, base, x, shapeMaxY - 2,
+                    x + 1, Math.min(h, shapeMaxY + 2)) > 0;
+            if (present) {
+                currentRun++;
+                longestRun = Math.max(longestRun, currentRun);
+            } else {
+                currentRun = 0;
+            }
+        }
+        check(longestRun >= endX - startX + 1,
+                "focus highlight bottom segment is continuous with no dashes");
+        int cornerMagnitude = maxDiffMagnitudeInRect(focused, base,
+                shapeX + radius, shapeMaxY - 2, shapeX + radius + 5, shapeMaxY + 1);
+        int midpointMagnitude = maxDiffMagnitudeInRect(focused, base,
+                midX - 8, shapeMaxY - 2, midX - 2, shapeMaxY + 1);
+        check(cornerMagnitude > midpointMagnitude && midpointMagnitude > 0,
+                "focus highlight fades toward the bottom edge midpoint ("
+                        + cornerMagnitude + " > " + midpointMagnitude + ")");
+        int leftCornerMagnitude = maxDiffMagnitudeInRect(focused, base,
+                Math.max(0, shapeX - 3), shapeMaxY - 8, shapeX + 5, shapeMaxY - 2);
+        int leftMidMagnitude = maxDiffMagnitudeInRect(focused, base,
+                Math.max(0, shapeX - 3), midY, shapeX + 3, midY + 4);
+        check(leftCornerMagnitude > leftMidMagnitude,
+                "focus highlight fades toward the left edge midpoint");
+
+        // High contrast keeps a clear solid system-style outline and drops the primary L.
+        AetherTheme highContrast = theme.withHighContrast(true);
+        Color hcText = highContrast.color(ColorRole.TEXT);
+        Color hcPrimary = highContrast.color(ColorRole.PRIMARY);
+        AetherButton hcButton = new AetherButton(highContrast, "聚焦", AetherButton.Variant.SECONDARY);
+        BufferedImage hcBase = render(hcButton, pref.width, pref.height);
+        hcButton.setShowFocusRing(true);
+        BufferedImage hcFocus = render(hcButton, pref.width, pref.height);
+        check(countDiffNear(hcFocus, hcBase, hcText, 12, 200) > 30,
+                "high contrast focus falls back to solid text-colour outline");
+        check(countDiffNearRect(hcFocus, hcBase, hcText, 12, 200, 0, 0, w, shapeY) > 10,
+                "high contrast outline covers the top edge (complete ring)");
+        check(countDiffNearRect(hcFocus, hcBase, hcText, 12, 200, shapeMaxX + 1, 0, w, h) > 10,
+                "high contrast outline covers the right edge (complete ring)");
+        check(countDiffNear(hcFocus, hcBase, hcPrimary, 12, 64) == 0,
+                "high contrast focus drops the primary L highlight and glow");
+
+        // Every palette/theme pair keeps the primary L highlight visible.
+        for (PaletteName paletteName : PaletteName.values()) {
+            for (ThemeMode mode : ThemeMode.values()) {
+                AetherTheme pair = AetherTheme.defaults()
+                        .withPaletteName(paletteName).withThemeMode(mode);
+                AetherButton pairButton = new AetherButton(pair, "聚焦",
+                        AetherButton.Variant.SECONDARY);
+                Dimension pairPref = pairButton.getPreferredSize();
+                BufferedImage pairBase = render(pairButton, pairPref.width, pairPref.height);
+                pairButton.setShowFocusRing(true);
+                BufferedImage pairFocus = render(pairButton, pairPref.width, pairPref.height);
+                check(countDiffNear(pairFocus, pairBase, pair.color(ColorRole.PRIMARY), 30, 64) > 5,
+                        "focus highlight uses palette primary in "
+                                + paletteName.key() + "/" + mode.key());
+            }
+        }
+    }
 
     private static void verifyBadges() {
         AetherTheme theme = AetherTheme.defaults();
@@ -1198,12 +1299,14 @@ public final class AetherUiVerification {
         check(nearColor(midImg.getRGB(offX + 6, knobY), midExpected, 70),
                 "mid track colour blends off/on inks");
 
-        // Focus ring.
-        sw.setShowFocusRing(true);
+        // Focus highlight.
+        sw.setShowFocusRing(false);
         sw.setKnobProgress(0.0);
+        BufferedImage switchRestImg = render(sw, pref.width, pref.height);
+        sw.setShowFocusRing(true);
         BufferedImage focusImg = render(sw, pref.width, pref.height);
-        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 45, 64) > 5,
-                "switch focus ring uses accent colour");
+        check(countDiffNear(focusImg, switchRestImg, theme.color(ColorRole.PRIMARY), 12, 64) > 5,
+                "switch focus highlight uses primary colour");
         sw.setShowFocusRing(false);
 
         // Disabled.
@@ -1394,13 +1497,18 @@ public final class AetherUiVerification {
         check(!containsOpaqueColor(placeholderImg, theme.color(ColorRole.BORDER)),
                 "text field draws no border");
 
-        // Focus ring.
+        // Focus highlight.
+        field.setShowFocusRing(false);
+        field.setEmphasisProgress(0.0);
+        BufferedImage fieldRestImg = render(field);
         field.setShowFocusRing(true);
+        field.setEmphasisProgress(0.0);
         BufferedImage focusImg = render(field);
         check(field.isFocusRingVisible(), "showFocusRing marks field focused");
-        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 45, 64) > 10,
-                "text field focus ring uses accent outline");
+        check(countDiffNear(focusImg, fieldRestImg, theme.color(ColorRole.PRIMARY), 12, 64) > 10,
+                "text field focus highlight uses primary colour");
         field.setShowFocusRing(false);
+        field.setEmphasisProgress(0.0);
 
         // Text and action event.
         field.setText("25 分钟");
@@ -1414,16 +1522,19 @@ public final class AetherUiVerification {
                 "text field renders entered text in text colour");
         check(diffPixels(placeholderImg, textImg) > 20, "text replaces placeholder");
 
-        // Invalid state uses dangerSoft fill and danger focus outline.
+        // Invalid state uses dangerSoft fill and danger focus highlight.
         AetherTextField invalid = new AetherTextField(theme, "出错");
         invalid.setInvalid(true);
+        invalid.setEmphasisProgress(0.0);
+        BufferedImage invalidRestImg = render(invalid);
         invalid.setShowFocusRing(true);
+        invalid.setEmphasisProgress(0.0);
         BufferedImage invalidImg = render(invalid);
         ShapeSample invalidPoint = new ShapeSample(invalid.getPreferredSize());
         check(nearColor(invalidImg.getRGB(invalidPoint.rightInsideX, invalidPoint.centerY),
                 theme.color(ColorRole.DANGER_SOFT), 45), "invalid field uses dangerSoft fill");
-        check(countNear(invalidImg, theme.color(ColorRole.DANGER), 45, 64) > 8,
-                "invalid field focus ring uses danger colour");
+        check(countDiffNear(invalidImg, invalidRestImg, theme.color(ColorRole.DANGER), 20, 64) > 8,
+                "invalid field focus highlight uses danger colour");
 
         // Hover emphasis transition runs with fast ease and returns to rest.
         AetherTextField hovering = new AetherTextField(theme, "悬停");
@@ -1544,11 +1655,13 @@ public final class AetherUiVerification {
         check(countNearOpaque(indetImg, theme.color(ColorRole.ON_PRIMARY), 40) > 3,
                 "indeterminate checkbox draws onPrimary dash");
 
-        // Focus ring.
+        // Focus highlight.
+        checkbox.setShowFocusRing(false);
+        BufferedImage checkboxRestImg = render(checkbox);
         checkbox.setShowFocusRing(true);
         BufferedImage focusImg = render(checkbox);
-        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 45, 64) > 5,
-                "checkbox focus ring uses accent colour");
+        check(countDiffNear(focusImg, checkboxRestImg, theme.color(ColorRole.PRIMARY), 12, 64) > 5,
+                "checkbox focus highlight uses primary colour");
         checkbox.setShowFocusRing(false);
 
         // Reduced motion jumps immediately.
@@ -1657,10 +1770,11 @@ public final class AetherUiVerification {
         check(radioReducedChanges.get() == 1, "reduced motion fires radio change");
 
         AetherRadio radioFocus = new AetherRadio(theme, "焦点", false);
+        BufferedImage radioRestImg = render(radioFocus);
         radioFocus.setShowFocusRing(true);
         BufferedImage radioFocusImg = render(radioFocus);
-        check(countNear(radioFocusImg, theme.color(ColorRole.ACCENT), 45, 64) > 5,
-                "radio focus ring uses accent colour");
+        check(countDiffNear(radioFocusImg, radioRestImg, theme.color(ColorRole.PRIMARY), 12, 64) > 5,
+                "radio focus highlight uses primary colour");
 
         // Radio default is circular; radius none squares corners.
         AetherRadio radioCircle = new AetherRadio(theme, "圆", false);
@@ -1767,10 +1881,12 @@ public final class AetherUiVerification {
 
         // Focus ring, disabled state and translucent surface.
         AetherSlider focusSlider = new AetherSlider(theme, 0, 100, 50);
+        focusSlider.setValueImmediate(50);
+        BufferedImage sliderRestImg = render(focusSlider, pref.width, pref.height);
         focusSlider.setShowFocusRing(true);
         BufferedImage focusImg = render(focusSlider, pref.width, pref.height);
-        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 45, 64) > 10,
-                "slider focus ring uses accent colour");
+        check(countDiffNear(focusImg, sliderRestImg, theme.color(ColorRole.PRIMARY), 12, 64) > 10,
+                "slider focus highlight uses primary colour");
         AetherSlider disabledSlider = new AetherSlider(theme, 0, 100, 50);
         disabledSlider.setEnabled(false);
         BufferedImage disabledSliderImg = render(disabledSlider, pref.width, pref.height);
@@ -2001,10 +2117,12 @@ public final class AetherUiVerification {
         AetherTabs focusTabs = new AetherTabs(theme);
         focusTabs.addTab("焦点");
         focusTabs.addTab("其他");
+        focusTabs.setSelectionProgress(1.0);
+        BufferedImage tabsRestImg = render(focusTabs);
         focusTabs.setShowFocusRing(true);
         BufferedImage focusImg = render(focusTabs);
-        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 45, 64) > 10,
-                "tabs focus ring uses accent colour");
+        check(countDiffNear(focusImg, tabsRestImg, theme.color(ColorRole.PRIMARY), 12, 64) > 10,
+                "tabs focus highlight uses primary colour");
         AetherTabs disabledTabs = new AetherTabs(reducedTheme);
         disabledTabs.addTab("禁用");
         disabledTabs.addTab("次项");
@@ -2109,22 +2227,30 @@ public final class AetherUiVerification {
         check(countNear(textImg, theme.color(ColorRole.TEXT), 55, 120) > 6,
                 "text area renders entered text in text colour");
 
+        area.setShowFocusRing(false);
+        area.setEmphasisProgress(0.0);
+        BufferedImage areaRestImg = render(area);
         area.setShowFocusRing(true);
+        area.setEmphasisProgress(0.0);
         check(area.isFocusRingVisible(), "showFocusRing marks text area focused");
         BufferedImage focusImg = render(area);
-        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 45, 64) > 10,
-                "text area focus ring uses accent outline");
+        check(countDiffNear(focusImg, areaRestImg, theme.color(ColorRole.PRIMARY), 12, 64) > 10,
+                "text area focus highlight uses primary colour");
         area.setShowFocusRing(false);
+        area.setEmphasisProgress(0.0);
 
         AetherTextArea invalid = new AetherTextArea(theme, "出错");
         invalid.setInvalid(true);
+        invalid.setEmphasisProgress(0.0);
+        BufferedImage invalidAreaRestImg = render(invalid);
         invalid.setShowFocusRing(true);
+        invalid.setEmphasisProgress(0.0);
         BufferedImage invalidImg = render(invalid);
         ShapeSample invalidPoint = new ShapeSample(invalid.getPreferredSize());
         check(nearColor(invalidImg.getRGB(invalidPoint.rightInsideX, invalidPoint.centerY),
                 theme.color(ColorRole.DANGER_SOFT), 45), "invalid text area uses dangerSoft fill");
-        check(countNear(invalidImg, theme.color(ColorRole.DANGER), 45, 64) > 8,
-                "invalid text area focus ring uses danger colour");
+        check(countDiffNear(invalidImg, invalidAreaRestImg, theme.color(ColorRole.DANGER), 20, 64) > 8,
+                "invalid text area focus highlight uses danger colour");
 
         AetherTextArea hovering = new AetherTextArea(theme, "悬停");
         check(close(hovering.emphasisProgress(), 0.0), "text area starts at zero emphasis");
@@ -2209,12 +2335,16 @@ public final class AetherUiVerification {
         check(!containsOpaqueColor(closedImg, theme.color(ColorRole.BORDER)),
                 "select draws no border");
 
+        select.setEmphasisProgress(0.0);
+        BufferedImage selectRestImg = render(select);
         select.setShowFocusRing(true);
+        select.setEmphasisProgress(0.0);
         check(select.isFocusRingVisible(), "showFocusRing marks select focused");
         BufferedImage focusImg = render(select);
-        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 45, 64) > 10,
-                "select focus ring uses accent outline");
+        check(countDiffNear(focusImg, selectRestImg, theme.color(ColorRole.PRIMARY), 12, 64) > 10,
+                "select focus highlight uses primary colour");
         select.setShowFocusRing(false);
+        select.setEmphasisProgress(0.0);
 
         AetherSelect hovering = new AetherSelect(theme, "悬停");
         hovering.addOption("甲");
@@ -2480,6 +2610,12 @@ public final class AetherUiVerification {
         check(card.contains(cancel.getBounds()) && card.contains(confirm.getBounds()),
                 "dialog actions stay inside card");
         check(opened.get() == 1, "dialog fires opened listener");
+        dialog.setShowFocusRing(true);
+        check(dialog.isFocusRingVisible(), "dialog showFocusRing marks focus highlight visible");
+        BufferedImage dialogFocusImg = render(dialog, 640, 480);
+        check(countDiffNear(dialogFocusImg, openImg, theme.color(ColorRole.PRIMARY), 30, 64) > 5,
+                "dialog focus highlight draws primary L on card");
+        dialog.setShowFocusRing(false);
 
         int pad = theme.density().cardPadding();
         int closeCenterX = card.x + card.width - pad - Tokens.SPACING[4] / 2;
@@ -2978,12 +3114,14 @@ public final class AetherUiVerification {
         check(close(hoverMenu.hoverProgress(), 0.5),
                 "menu hover progress can be set deterministically");
 
-        // Focus ring, disabled state and scrolling.
+        // Focus highlight, disabled state and scrolling.
         clickMenu.setHighlightedIndex(0);
+        clickMenu.setShowFocusRing(false);
+        BufferedImage menuRestImg = render(clickMenu, clickPref.width, clickPref.height);
         clickMenu.setShowFocusRing(true);
         BufferedImage focusMenuImg = render(clickMenu, clickPref.width, clickPref.height);
-        check(countNear(focusMenuImg, theme.color(ColorRole.ACCENT), 45, 64) > 5,
-                "menu focus ring uses accent colour");
+        check(countDiffNear(focusMenuImg, menuRestImg, theme.color(ColorRole.PRIMARY), 30, 64) > 5,
+                "menu focus highlight uses primary colour");
         clickMenu.setShowFocusRing(false);
 
         AetherMenu disabledMenu = new AetherMenu(reducedTheme);
@@ -3406,12 +3544,14 @@ public final class AetherUiVerification {
                         > alpha(roundedTableImg.getRGB(chrome + 2, chrome + 2)),
                 "table radius none fills outer corner more than default radius");
 
-        // Focus ring and disabled state.
+        // Focus highlight and disabled state.
         AetherTable focusTable = buildSampleTable(onTheme);
+        focusTable.setSelectedRow(-1);
+        BufferedImage tableRestImg = render(focusTable);
         focusTable.setShowFocusRing(true);
         BufferedImage focusTableImg = render(focusTable);
-        check(countNear(focusTableImg, theme.color(ColorRole.ACCENT), 45, 64) > 5,
-                "table focus ring uses accent colour");
+        check(countDiffNear(focusTableImg, tableRestImg, theme.color(ColorRole.PRIMARY), 12, 64) > 5,
+                "table focus highlight uses primary colour");
         AetherTable disabledTable = buildSampleTable(onTheme);
         disabledTable.setEnabled(false);
         BufferedImage disabledTableImg = render(disabledTable);
@@ -3648,6 +3788,8 @@ public final class AetherUiVerification {
                 "performCopy triggers callback and action listener once");
         BufferedImage afterCopyImg = render(copyCard, copyCardPref.width, copyCardPref.height);
         check(diffPixels(beforeCopyImg, afterCopyImg) > 5, "copied state changes copy button render");
+        check(countDiffNear(afterCopyImg, beforeCopyImg, theme.color(ColorRole.PRIMARY), 30, 64) > 4,
+                "code card copy button draws inset primary focus highlight");
         copyCard.resetCopied();
         check(!copyCard.isCopied(), "resetCopied clears copied state");
         copyCard.copyButton().getActionMap().get("aether-copy").actionPerformed(null);
@@ -4122,10 +4264,11 @@ public final class AetherUiVerification {
 
         AetherChart focusChart = new AetherChart(theme);
         focusChart.setData(labels, series);
+        BufferedImage chartRestImg = render(focusChart);
         focusChart.setShowFocusRing(true);
         BufferedImage focusImg = render(focusChart);
-        check(countNear(focusImg, theme.color(ColorRole.ACCENT), 50, 64) > 5,
-                "chart focus ring uses accent colour");
+        check(countDiffNear(focusImg, chartRestImg, theme.color(ColorRole.PRIMARY), 12, 64) > 5,
+                "chart focus highlight uses primary colour");
 
         AetherChart anim = new AetherChart(theme);
         anim.setAnimate(true);
@@ -4363,6 +4506,19 @@ public final class AetherUiVerification {
         check(waitUntil(() -> !editor.isAnimating()
                 && editor.rowStates().get(0).hoverProgress() <= 0.001, 1500),
                 "path row hover returns to rest");
+
+        BufferedImage pathFocusBase = render(editor, rowsPref.width, rowsPref.height);
+        FocusEvent gain = new FocusEvent(editor.editButton(0), FocusEvent.FOCUS_GAINED);
+        for (java.awt.event.FocusListener listener : editor.editButton(0).getFocusListeners()) {
+            listener.focusGained(gain);
+        }
+        BufferedImage pathFocusImg = render(editor, rowsPref.width, rowsPref.height);
+        check(countDiffNear(pathFocusImg, pathFocusBase, theme.color(ColorRole.PRIMARY), 30, 64) > 4,
+                "path editor row button draws inset primary focus highlight");
+        FocusEvent lost = new FocusEvent(editor.editButton(0), FocusEvent.FOCUS_LOST);
+        for (java.awt.event.FocusListener listener : editor.editButton(0).getFocusListeners()) {
+            listener.focusLost(lost);
+        }
 
         int changesBeforeEdit = changeCalls.get();
         editor.editButton(0).doClick();
@@ -6334,6 +6490,65 @@ public final class AetherUiVerification {
         return Math.abs(r - expected.getRed()) <= tolerance
                 && Math.abs(g - expected.getGreen()) <= tolerance
                 && Math.abs(b - expected.getBlue()) <= tolerance;
+    }
+
+    private static int countDiffNear(BufferedImage focused, BufferedImage base, Color target,
+                                     int tolerance, int minAlpha) {
+        return countDiffNearRect(focused, base, target, tolerance, minAlpha,
+                0, 0, Math.min(focused.getWidth(), base.getWidth()),
+                Math.min(focused.getHeight(), base.getHeight()));
+    }
+
+    private static int countDiffNearRect(BufferedImage focused, BufferedImage base, Color target,
+                                         int tolerance, int minAlpha,
+                                         int x0, int y0, int x1, int y1) {
+        int maxX = Math.min(Math.min(focused.getWidth(), base.getWidth()), x1);
+        int maxY = Math.min(Math.min(focused.getHeight(), base.getHeight()), y1);
+        int count = 0;
+        for (int y = Math.max(0, y0); y < maxY; y++) {
+            for (int x = Math.max(0, x0); x < maxX; x++) {
+                int argb = focused.getRGB(x, y);
+                if (argb != base.getRGB(x, y) && alpha(argb) >= minAlpha
+                        && nearRgb(argb, target, tolerance)) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    private static int countDiffPixelsInRect(BufferedImage focused, BufferedImage base,
+                                             int x0, int y0, int x1, int y1) {
+        int maxX = Math.min(Math.min(focused.getWidth(), base.getWidth()), x1);
+        int maxY = Math.min(Math.min(focused.getHeight(), base.getHeight()), y1);
+        int count = 0;
+        for (int y = Math.max(0, y0); y < maxY; y++) {
+            for (int x = Math.max(0, x0); x < maxX; x++) {
+                if (focused.getRGB(x, y) != base.getRGB(x, y)) {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    private static int maxDiffMagnitudeInRect(BufferedImage focused, BufferedImage base,
+                                              int x0, int y0, int x1, int y1) {
+        int maxX = Math.min(Math.min(focused.getWidth(), base.getWidth()), x1);
+        int maxY = Math.min(Math.min(focused.getHeight(), base.getHeight()), y1);
+        int max = 0;
+        for (int y = Math.max(0, y0); y < maxY; y++) {
+            for (int x = Math.max(0, x0); x < maxX; x++) {
+                int a = focused.getRGB(x, y);
+                int b = base.getRGB(x, y);
+                int mag = Math.abs(alpha(a) - alpha(b));
+                mag = Math.max(mag, Math.abs(((a >> 16) & 0xFF) - ((b >> 16) & 0xFF)));
+                mag = Math.max(mag, Math.abs(((a >> 8) & 0xFF) - ((b >> 8) & 0xFF)));
+                mag = Math.max(mag, Math.abs((a & 0xFF) - (b & 0xFF)));
+                max = Math.max(max, mag);
+            }
+        }
+        return max;
     }
 
     private static int countNear(BufferedImage img, Color target, int tolerance, int minAlpha) {

@@ -218,7 +218,7 @@ public class AetherSwitch extends AetherComponent {
         return animationTimer != null && animationTimer.isRunning();
     }
 
-    /** Explicit focus ring for rendering/tests; keyboard focus also shows the ring. */
+    /** Explicit focus highlight for rendering/tests; keyboard focus also shows the highlight. */
     public void setShowFocusRing(boolean show) {
         this.showFocusRing = show;
         repaint();
@@ -394,7 +394,8 @@ public class AetherSwitch extends AetherComponent {
         knobFill.dispose();
 
         if (isFocusRingVisible()) {
-            AetherPainter.paintFocusRing(g2, track, radius, palette.color(ColorRole.ACCENT));
+            AetherPainter.paintFocusRing(g2, track, radius,
+                    palette.color(ColorRole.PRIMARY), theme());
         }
     }
 }

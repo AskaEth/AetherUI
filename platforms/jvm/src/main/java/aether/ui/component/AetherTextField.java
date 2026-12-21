@@ -44,7 +44,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Single-line frosted input field wrapping a transparent {@link JTextField} for native
- * text editing and IME support. Supports placeholder, focus ring, invalid and disabled states.
+ * text editing and IME support. Supports placeholder, focus highlight, invalid and disabled states.
  * Hover and focus emphasis animate with the shared fast duration and ease curve.
  */
 public class AetherTextField extends AetherComponent {
@@ -194,7 +194,7 @@ public class AetherTextField extends AetherComponent {
         return field;
     }
 
-    /** Explicit focus ring for rendering/tests; inner field focus also shows the ring. */
+    /** Explicit focus highlight for rendering/tests; inner field focus also shows the highlight. */
     public void setShowFocusRing(boolean show) {
         this.showFocusRing = show;
         updateEmphasisTarget();
@@ -349,7 +349,7 @@ public class AetherTextField extends AetherComponent {
                 new Rectangle2D.Double(0, 0, width, height), AetherPainter.CONTROL_CHROME, radius);
 
         boolean focusVisible = isFocusRingVisible();
-        Color accent = invalid ? palette.color(ColorRole.DANGER) : palette.color(ColorRole.ACCENT);
+        Color accent = invalid ? palette.color(ColorRole.DANGER) : palette.color(ColorRole.PRIMARY);
 
         ShadowSpec directional = Tokens.shadowDirectional(theme().themeMode());
         if (hovered && emphasis > 0.0) {
@@ -363,9 +363,6 @@ public class AetherTextField extends AetherComponent {
                     Math.min(1.0, directional.opacity() * 1.25));
         }
         AetherPainter.paintSoftShadow(g2, shape, radius, directional, theme());
-        if (focusVisible) {
-            AetherPainter.paintFocusShadow(g2, shape, radius, accent);
-        }
 
         Color base;
         Color tint;
@@ -398,7 +395,7 @@ public class AetherTextField extends AetherComponent {
         }
 
         if (focusVisible) {
-            AetherPainter.paintFocusRing(g2, shape, radius, accent);
+            AetherPainter.paintFocusRing(g2, shape, radius, accent, theme());
         }
     }
 

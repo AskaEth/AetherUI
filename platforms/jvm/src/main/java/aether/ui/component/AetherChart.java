@@ -1264,7 +1264,7 @@ public class AetherChart extends AetherComponent {
                         Math.min(8, effectiveRadius(RadiusShape.MICRO)));
                 AetherPainter.paintFocusRing(g2, plotShape,
                         Math.min(8, effectiveRadius(RadiusShape.MICRO)),
-                        palette.color(ColorRole.ACCENT));
+                        palette.color(ColorRole.PRIMARY), theme());
             }
         }
         paintReadout(g2, layout, palette);

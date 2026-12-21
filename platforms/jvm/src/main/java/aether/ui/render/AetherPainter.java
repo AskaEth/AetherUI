@@ -22,6 +22,7 @@ import java.awt.MultipleGradientPaint;
 import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
 import java.awt.Shape;
+import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
@@ -189,32 +190,134 @@ public final class AetherPainter {
         gg.dispose();
     }
 
-    /** Dashed accent focus outline with a short directional offset (no blur halo). */
+    private static final double FOCUS_INSET = 1.0;
+    private static final float FOCUS_HIGHLIGHT_STROKE = 2f;
+    private static final double FOCUS_HIGHLIGHT_ALPHA = 0.95;
+    private static final double FOCUS_HIGH_CONTRAST_OFFSET = 2.5;
+    private static final float FOCUS_HIGH_CONTRAST_STROKE = 3f;
+
+    /**
+     * Paints the Aether focus highlight: a bright 2px primary L along the bottom-left corner,
+     * half the height of the left edge and half the width of the bottom edge, fading toward
+     * both edge midpoints and following the component's rounded shape. No full ring, no
+     * four-sided outline and no shadow. High-contrast themes fall back to a solid outline.
+     */
     public static void paintFocusRing(Graphics2D g, RoundRectangle2D.Double shape, double radius, Color accent) {
+        paintFocusHighlight(g, shape, radius, accent, null, false);
+    }
+
+    /** Theme-aware focus highlight; high-contrast themes use a solid text-colour outline. */
+    public static void paintFocusRing(Graphics2D g, RoundRectangle2D.Double shape, double radius,
+                                      Color accent, AetherTheme theme) {
+        paintFocusHighlight(g, shape, radius, accent, theme, false);
+    }
+
+    /**
+     * Focus highlight drawn just inside the component outline, for compact controls whose
+     * painted shape fills its bounds and would otherwise clip the highlight.
+     */
+    public static void paintInsetFocusRing(Graphics2D g, RoundRectangle2D.Double shape, double radius,
+                                           Color accent, AetherTheme theme) {
+        paintFocusHighlight(g, shape, radius, accent, theme, true);
+    }
+
+    private static void paintFocusHighlight(Graphics2D g, RoundRectangle2D.Double shape, double radius,
+                                            Color accent, AetherTheme theme, boolean inset) {
+        if (shape == null || shape.getWidth() <= 0 || shape.getHeight() <= 0) {
+            return;
+        }
         Graphics2D gg = (Graphics2D) g.create();
         enableQuality(gg);
-        double offset = 3.0;
-        RoundRectangle2D.Double ring = new RoundRectangle2D.Double(
-                shape.getX() - offset, shape.getY() - offset,
-                shape.getWidth() + offset * 2, shape.getHeight() + offset * 2,
-                (radius + offset) * 2, (radius + offset) * 2);
-        gg.setColor(accent);
-        gg.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND,
-                10f, new float[] {4f, 4f}, 0f));
-        gg.draw(ring);
+        if (theme != null && theme.highContrast()) {
+            double offset = inset ? -FOCUS_INSET - 0.5 : FOCUS_HIGH_CONTRAST_OFFSET;
+            strokeFocusRing(gg, shape, radius, offset, FOCUS_HIGH_CONTRAST_STROKE,
+                    theme.color(ColorRole.TEXT));
+        } else {
+            RoundRectangle2D.Double target = shape;
+            double targetRadius = radius;
+            if (inset) {
+                double w = Math.max(0.0, shape.getWidth() - FOCUS_INSET * 2);
+                double h = Math.max(0.0, shape.getHeight() - FOCUS_INSET * 2);
+                targetRadius = Math.max(0.0, radius - FOCUS_INSET);
+                target = new RoundRectangle2D.Double(shape.getX() + FOCUS_INSET,
+                        shape.getY() + FOCUS_INSET, w, h,
+                        targetRadius * 2, targetRadius * 2);
+            }
+            paintBottomLeftHighlight(gg, target, targetRadius, accent);
+        }
         gg.dispose();
     }
 
-    /** Short directional accent underlay used together with the focus ring. */
-    public static void paintFocusShadow(Graphics2D g, RoundRectangle2D.Double shape, double radius, Color accent) {
-        Graphics2D gg = (Graphics2D) g.create();
-        enableQuality(gg);
-        RoundRectangle2D.Double under = new RoundRectangle2D.Double(
-                shape.getX() + 2, shape.getY() + 3, shape.getWidth(), shape.getHeight(),
-                radius * 2, radius * 2);
-        gg.setColor(AetherColors.withAlpha(accent, 0.55));
-        gg.fill(under);
-        gg.dispose();
+    private static void paintBottomLeftHighlight(Graphics2D gg, RoundRectangle2D.Double shape,
+                                                 double radius, Color accent) {
+        double x = shape.getX();
+        double maxY = shape.getMaxY();
+        double halfW = shape.getWidth() / 2.0;
+        double halfH = shape.getHeight() / 2.0;
+        double r = Math.max(0.0, Math.min(radius, Math.min(shape.getWidth(), shape.getHeight()) / 2.0));
+        double leftMidY = shape.getY() + halfH;
+        double bottomMidX = x + halfW;
+        double cornerX = x + r * (1.0 - Math.cos(Math.PI / 4.0));
+        double cornerY = maxY - r * (1.0 - Math.sin(Math.PI / 4.0));
+        double arcCx = x + r;
+        double arcCy = maxY - r;
+        int arcSteps = Math.max(4, (int) Math.ceil(r / 2.0));
+        boolean hasCornerArc = r > 1e-6;
+
+        Path2D.Double left = new Path2D.Double();
+        left.moveTo(x, leftMidY);
+        if (arcCy > leftMidY + 1e-6) {
+            left.lineTo(x, arcCy);
+        }
+        if (hasCornerArc) {
+            for (int i = 1; i <= arcSteps; i++) {
+                double theta = Math.PI - (i / (double) arcSteps) * (Math.PI / 4.0);
+                left.lineTo(arcCx + r * Math.cos(theta), arcCy + r * Math.sin(theta));
+            }
+        }
+
+        Path2D.Double bottom = new Path2D.Double();
+        if (hasCornerArc) {
+            bottom.moveTo(cornerX, cornerY);
+            for (int i = 1; i <= arcSteps; i++) {
+                double theta = 3.0 * Math.PI / 4.0 - (i / (double) arcSteps) * (Math.PI / 4.0);
+                bottom.lineTo(arcCx + r * Math.cos(theta), arcCy + r * Math.sin(theta));
+            }
+        } else {
+            bottom.moveTo(x, maxY);
+        }
+        if (bottomMidX > x + r + 1e-6) {
+            bottom.lineTo(bottomMidX, maxY);
+        }
+
+        Point2D.Float start = new Point2D.Float((float) x, (float) leftMidY);
+        Point2D.Float peak = new Point2D.Float((float) cornerX, (float) cornerY);
+        Point2D.Float end = new Point2D.Float((float) bottomMidX, (float) maxY);
+        Color clear = AetherColors.withAlpha(accent, 0.0);
+        Color solid = AetherColors.withAlpha(accent, FOCUS_HIGHLIGHT_ALPHA);
+        gg.setStroke(new BasicStroke(FOCUS_HIGHLIGHT_STROKE, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        if (start.distance(peak) > 0.01) {
+            gg.setPaint(new LinearGradientPaint(start, peak, new float[] {0f, 1f},
+                    new Color[] {clear, solid}));
+            gg.draw(left);
+        }
+        if (peak.distance(end) > 0.01) {
+            gg.setPaint(new LinearGradientPaint(peak, end, new float[] {0f, 1f},
+                    new Color[] {solid, clear}));
+            gg.draw(bottom);
+        }
+    }
+
+    private static void strokeFocusRing(Graphics2D gg, RoundRectangle2D.Double shape, double radius,
+                                        double offset, float width, Color color) {
+        double ringRadius = Math.max(0.0, radius + offset);
+        RoundRectangle2D.Double ring = new RoundRectangle2D.Double(
+                shape.getX() - offset, shape.getY() - offset,
+                shape.getWidth() + offset * 2, shape.getHeight() + offset * 2,
+                ringRadius * 2, ringRadius * 2);
+        gg.setColor(color);
+        gg.setStroke(new BasicStroke(width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        gg.draw(ring);
     }
 
     public static void drawCenteredText(Graphics2D g, String text, Font font, Color color, Shape shape) {

@@ -769,7 +769,8 @@ public class AetherDrawer extends AetherComponent {
             g2.draw(new Line2D.Double(cx - half, cy - half, cx + half, cy + half));
             g2.draw(new Line2D.Double(cx + half, cy - half, cx - half, cy + half));
             if (isFocusOwner()) {
-                AetherPainter.paintFocusRing(g2, shape, radius, palette.color(ColorRole.ACCENT));
+                AetherPainter.paintInsetFocusRing(g2, shape, radius,
+                        palette.color(ColorRole.PRIMARY), theme());
             }
             g2.dispose();
         }

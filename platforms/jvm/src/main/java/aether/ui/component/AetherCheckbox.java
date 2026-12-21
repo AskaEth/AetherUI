@@ -256,7 +256,7 @@ public class AetherCheckbox extends AetherComponent {
         return animationTimer != null && animationTimer.isRunning();
     }
 
-    /** Explicit focus ring for rendering/tests; keyboard focus also shows the ring. */
+    /** Explicit focus highlight for rendering/tests; keyboard focus also shows the highlight. */
     public void setShowFocusRing(boolean show) {
         this.showFocusRing = show;
         repaint();
@@ -394,7 +394,7 @@ public class AetherCheckbox extends AetherComponent {
         RoundRectangle2D.Double box = AetherPainter.rounded(boxX, boxY, BOX_SIZE, BOX_SIZE, radius);
 
         boolean focusVisible = isFocusRingVisible();
-        Color accent = palette.color(ColorRole.ACCENT);
+        Color accent = palette.color(ColorRole.PRIMARY);
 
         ShadowSpec shadow = Tokens.shadows(mode).get(0);
         if (hovered) {
@@ -402,9 +402,6 @@ public class AetherCheckbox extends AetherComponent {
                     shadow.rgb(), Math.min(1.0, shadow.opacity() * 1.4));
         }
         AetherPainter.paintSoftShadow(g2, box, radius, shadow, theme());
-        if (focusVisible) {
-            AetherPainter.paintFocusShadow(g2, box, radius, accent);
-        }
 
         Color offColor = Tokens.trackInk(mode);
         Color onColor = style.translucent() ? Tokens.actionInk(mode) : palette.color(ColorRole.PRIMARY);
@@ -462,7 +459,7 @@ public class AetherCheckbox extends AetherComponent {
         }
 
         if (focusVisible) {
-            AetherPainter.paintFocusRing(g2, box, radius, accent);
+            AetherPainter.paintFocusRing(g2, box, radius, accent, theme());
         }
     }
 }
