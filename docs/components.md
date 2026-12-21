@@ -177,9 +177,10 @@ Web 容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-
 <section id="records"><h2>专注记录</h2></section>
 ```
 
-- 一组 `.ae-spatial-scene` 与直接子元素 `.ae-spatial-panel` 对应一个可独立开关的组件。侧栏用 `data-ae-pose="sidebar"`，摘要卡用 `card`，工具栏用 `dock`。保留 `.ae-card` 和染色类即可沿用同款磨砂；面板的 `::before` 用于独立绘制背景。避免在面板上设置 `filter`、`opacity` 小于 1 或 `overflow: hidden`，以免压平子层。
-- 直接子元素用 `data-ae-depth="far"`（4px）或 `near`（16px），整组图文和控件可放在同一层。普通行内文字用块级或 `inline-block` 容器承载。未标记的内容随面板投影。为键盘焦点和变形后的命中区留足空间。展开下拉菜单时，面板保持原有姿态，内部暂用平面堆叠以保障菜单可见和可点，收起后恢复层深。
-- 仅当场景同时设置 `data-ae-spatial="on"` 与 `data-ae-breathe="on"` 时浮动。悬停、按下或焦点进入时暂停，`prefers-reduced-motion: reduce` 时静止。移除呼吸属性或设为 `off` 即停；移除透视属性或设为 `off`，整组恢复平面。降低透明度沿用实色回退，高对比、强制颜色、缺少 3D 变换或 `:has()` 时使用平面版，保证下拉菜单的命中顺序。
+- 一组 `.ae-spatial-scene` 与直接子元素 `.ae-spatial-panel` 对应一个可独立开关的组件。侧栏用 `data-ae-pose="sidebar"`，摘要卡用 `card`，工具栏用 `dock`。保留 `.ae-card` 和染色类即可沿用同款磨砂；面板的 `::before` 用于独立绘制背景。面板姿态以 2D 仿射矩阵近似原 3D 投影（侧栏为水平压缩加轻微斜切，卡片保留横纵倾斜，工具栏为纵向压缩），不启用 `perspective` 与 `transform-style: preserve-3d`，避免 Chrome 把 3D 合成层按 1× CSS 像素光栅化后再放大产生边缘锯齿；面板始终是平面合成，避免在面板上设置 `filter`、`opacity` 小于 1 或 `overflow: hidden`，以免压平子层。
+- 直接子元素用 `data-ae-depth="far"`（4）或 `near`（16），整组图文和控件可放在同一层。普通行内文字用块级或 `inline-block` 容器承载。未标记的内容随面板投影。层深不再使用 `translateZ`，而是沿当前姿态方向做 2D 位移（位移量 = `--ae-depth-near` / `--ae-depth-far` × `--ae-spatial-depth-x` / `--ae-spatial-depth-y`），保留近远层视差。为键盘焦点和变形后的命中区留足空间。展开下拉菜单时，面板保持原有姿态，菜单及其祖先提升 `z-index` 堆叠顺序以保障菜单可见和可点。
+- 仅当场景同时设置 `data-ae-spatial="on"` 与 `data-ae-breathe="on"` 时浮动。悬停、按下或焦点进入时暂停，`prefers-reduced-motion: reduce` 时静止。移除呼吸属性或设为 `off` 即停；移除 `data-ae-spatial` 属性或设为 `off`，整组恢复平面。降低透明度沿用实色回退，高对比、强制颜色、缺少 `translate` 属性或 `:has()` 时使用平面版，保证下拉菜单的命中顺序。
+- 姿态覆盖：在 `.ae-spatial-scene`（或单个 `.ae-spatial-panel`）上设置 `--ae-spatial-tilt`（2D `matrix()`）、`--ae-spatial-shift`（水平位移，百分比或长度）与 `--ae-spatial-depth-x` / `--ae-spatial-depth-y`（无单位深度投影系数，即每 1 逻辑单位层深的 2D 位移）即可调整姿态与层深视差，未设置的项沿用当前 `data-ae-pose` 的默认值。旧的 `--ae-spatial-perspective`、`--ae-spatial-sidebar`、`--ae-spatial-card`、`--ae-spatial-dock` 仍保留为设计令牌（供 `token-check` 校验与文档引用），但不再驱动 Web 姿态；Web 的空间效果已是 2D 仿射近似，不再有梯形透视汇聚。
 
 ## 布局外壳 Topbar / Bottombar / Sidebar
 
@@ -219,7 +220,7 @@ Web 容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-
 - 顶栏与底栏：`.ae-topbar` / `.ae-bottombar` 为横向 flex，默认 `flex-wrap: wrap`、居中、`gap: 12px`、`width: 100%`、最小高度 56px；直接子项允许收缩并限制在容器宽度内，长文本自动换行，窄屏不会横向溢出。两者默认 `position: sticky`（顶栏 `top: 0`、底栏 `bottom: 0`，层级 20）；加 `data-ae-sticky="off"` 改为静态，添加 `.ae-topbar-fixed` / `.ae-bottombar-fixed` 改为横向铺满视口的固定栏（层级 30，可配合页面内边距使用）。上下左右内边距与 `env(safe-area-inset-*)` 取最大值，适配刘海与圆角屏幕。间距、内边距、最小高度、偏移与层级可用 `--ae-topbar-gap`、`--ae-topbar-padding-block`、`--ae-topbar-padding-inline`、`--ae-topbar-min-height`、`--ae-topbar-top`、`--ae-topbar-z`（底栏对应 `--ae-bottombar-*`）局部覆盖。
 - 侧边栏：`.ae-sidebar` 为纵向 flex，默认宽度 `264px`、`max-width: 100%`、`max-height: 100dvh`、`overflow-y: auto` 且 `overscroll-behavior: contain`；内容超高时在自身内部滚动，不把整页拉宽。使用 `--ae-sidebar-width`、`--ae-sidebar-max-width`、`--ae-sidebar-max-height`、`--ae-sidebar-gap` 与 `--ae-sidebar-padding-block` / `--ae-sidebar-padding-inline` 调整宽度、最大尺寸、间距与内边距。720px 以下自动改为全宽、取消最大高度与内部滚动并解除固定宽度，按正常文档流堆叠。
 - 表面与无障碍：容器表面开启后三者使用磨砂玻璃表面（默认 `data-ae-container` 关闭时不绘制容器表面），与新增的 `.ae-stat`、`.ae-list`、`.ae-empty-state`、`.ae-detail-header`、`.ae-summary` 及媒体组件一致；可在根级或单个组件上用 `data-ae-surface="solid|mica|frosted|ultra"`、`data-ae-transparency="mica|frosted|ultra"`、`data-ae-radius="default|subtle|none"` 及色卡 `data-ae-palette` 控制；移除局部属性即恢复跟随全局。`data-ae-transparency="reduced"`、系统减少透明度、高对比、强制颜色以及缺少背景模糊支持时回退为实色表面与清晰系统轮廓；`prefers-reduced-motion: reduce` 下不产生额外位移或动画。键盘焦点沿用左下角 L 形半边长高光（向中点渐隐）：非填充控件保持 primary 主色高光，填充 primary/danger 的主色按钮与选中/开启的开关、复选框、单选等填充控件按填充明暗自适应（深色填充用浅色高光，浅色填充用深色半透明高光，约 55%），不绘制虚线、整圈焦点环或四边阴影（非交互容器不绘制焦点框；高对比/强制颜色用清晰系统实线轮廓），按 DOM 顺序在链接、按钮和开关间移动；为固定或粘性栏预留 `scroll-padding`，避免焦点被遮挡。固定高度产生内部滚动时，可为滚动区域补充可聚焦名称，或保证内部控件可键盘滚动且不被裁切。
-- 与 Spatial 2D 的关系：空间版演示继续使用 `.ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel[data-ae-pose="sidebar|dock|card"]` 与 `.ae-card`，原有透视、呼吸和层深行为不受影响。常规 `.ae-topbar` / `.ae-bottombar` / `.ae-sidebar` 是平面布局外壳，可与空间版组件同页共存；不要把 `.ae-sidebar` 与 `.ae-spatial-panel` 或 `data-ae-pose` 加在同一元素上，空间姿态面板请继续使用 `.ae-card.ae-spatial-panel`。
+- 与 Spatial 2D 的关系：空间版演示继续使用 `.ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel[data-ae-pose="sidebar|dock|card"]` 与 `.ae-card`，空间姿态、呼吸和层深行为不受影响（Web 以 2D 仿射近似原透视投影）。常规 `.ae-topbar` / `.ae-bottombar` / `.ae-sidebar` 是平面布局外壳，可与空间版组件同页共存；不要把 `.ae-sidebar` 与 `.ae-spatial-panel` 或 `data-ae-pose` 加在同一元素上，空间姿态面板请继续使用 `.ae-card.ae-spatial-panel`。
 
 ## 抽屉 Drawer
 
