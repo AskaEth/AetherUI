@@ -180,6 +180,7 @@
 | 稳定槽位 | 生成节点带 `data-ae-slot`：`cover`（封面）、`info`（标题/艺人）、`status`（`role="status"` 状态标签）、`progress`（时间与进度条）、`controls`（播放控制）、`sound`（音量组，非 mini），以及 `sound` 内子槽位 `mute`（静音按钮）、`volume`（音量滑块）、`volume-value`（百分比）与 `queue`（队列按钮，仅在提供 `onOpenQueue` 且为 `mini`/`dock` 时渲染；mini 位于 `controls` 内，dock 位于 `sound` 内第 4 列）。 |
 | 队列动作 | 提供 `onOpenQueue(player)` 时在 `mini`（含 `compact`）与 `dock` 渲染语义 `<button type="button">` 队列按钮（键盘可达、焦点样式、`aria-label`/`title` 取 `queueLabel`，默认 `'播放队列'`），点击调用 `onOpenQueue(player)`；未提供时不渲染。`full` 不渲染该按钮，相邻槽位组合仍可作为替代方案。 |
 | 导航钩子 | 提供 `trackHref(track)` 时，封面与曲目信息使用语义 `<a href>` 包装（优先于 `onOpenTrack`）；仅提供 `onOpenTrack(track)` 时使用 `<button type="button">` 包装。两种模式均原生支持键盘激活与读屏，`aria-label` 包含当前曲目名；无当前条目时按钮禁用、链接移除 `href` 并设 `aria-disabled="true"`。宿主不需要查询生成的内部 class 或手动绑定点击事件。 |
+| 轨道三层 | 进度与音量滑块（`.ae-transport .ae-range`）共用三层背景：已播放主色 `--ae-primary`（按 `--played`）→ 已缓冲分段 `--buffered` / `--ae-buffer-ink`（分段缓冲计算不变）→ 低对比连续底轨 `--ae-transport-base`（支持 `color-mix` 时为 `--ae-line` 24% 透明混合，否则回退 `--ae-border`，深浅色自动适配）。零缓冲、分段缓冲与 100% 缓冲下底轨连续不中断，三层保持可区分；`prefers-contrast: more` 将底轨加深至 48%，`forced-colors` 下已播放 / 已缓冲 / 底轨依次使用 `Highlight` / `ButtonText` / `GrayText`。 |
 | 安全区与定位 | 组件自身不设置固定定位；宿主定位时处理安全区，例如底部导航上方使用 `padding-block-end: env(safe-area-inset-bottom)` 或 `bottom: calc(env(safe-area-inset-bottom) + <导航高度>)`，页面 `viewport` 启用 `viewport-fit=cover`。相邻槽位组合可由宿主在自身容器/相邻插槽放置语义按钮或链接并自行绑定。 |
 
 ### 组件表
