@@ -105,14 +105,7 @@ func paintFieldSurface(g *image.NRGBA, rect Rect, c *Component, hovered, pressed
 		directional = ShadowSpec{directional.X, directional.Y, directional.Blur + 1,
 			directional.Spread, math.Min(1.0, directional.Opacity*1.25), directional.Color}
 	}
-	if focusVisible {
-		directional = ShadowSpec{directional.X, directional.Y + 1, directional.Blur + 2,
-			directional.Spread, math.Min(1.0, directional.Opacity*1.25), directional.Color}
-	}
 	PaintSoftShadow(g, shape, radius, directional)
-	if focusVisible {
-		PaintFocusShadow(g, shape, radius, accent)
-	}
 
 	var base, tint, pair color.NRGBA
 	if invalid {
@@ -195,7 +188,7 @@ func (f *AetherTextField) paintContent(g *image.NRGBA) {
 			RoleControl.Size(), textColor, textRect.X, textRect, true)
 	}
 	if f.ShowFocusRing {
-		PaintFocusRing(g, shape, float64(f.EffectiveRadius(ShapeControl)), accent)
+		PaintFocusRing(g, shape, float64(f.EffectiveRadius(ShapeControl)), accent, f.theme())
 	}
 }
 
@@ -286,7 +279,7 @@ func (a *AetherTextArea) paintContent(g *image.NRGBA) {
 		}
 	}
 	if a.ShowFocusRing {
-		PaintFocusRing(g, shape, float64(a.EffectiveRadius(ShapeControl)), accent)
+		PaintFocusRing(g, shape, float64(a.EffectiveRadius(ShapeControl)), accent, a.theme())
 	}
 }
 
@@ -596,7 +589,7 @@ func (s *AetherSelect) paintContent(g *image.NRGBA) {
 	paintCapsuleLine(g, x2, y2, x3, y3, selectChevronStroke, chevronColor, 1.0)
 
 	if s.ShowFocusRing {
-		PaintFocusRing(g, shape, float64(s.EffectiveRadius(ShapeControl)), accent)
+		PaintFocusRing(g, shape, float64(s.EffectiveRadius(ShapeControl)), accent, s.theme())
 	}
 }
 

@@ -6208,3 +6208,173 @@ func TestSpinnerRendering(t *testing.T) {
 		t.Fatalf("spinner Draw must allocate PreferredSize when Rect is empty")
 	}
 }
+
+func TestFocusRingStyling(t *testing.T) {
+	theme := DefaultTheme()
+	shape := Rect{40, 40, 160, 48}
+	radius := 12.0
+	renderRing := func(th *Theme, r float64) *image.NRGBA {
+		img := newImage(240, 140)
+		PaintFocusRing(img, shape, r, th.Color(ColorAccent), th)
+		return img
+	}
+	xLeft := shape.X - 1
+	yBottom := shape.Y + shape.H
+	xMid := shape.X + shape.W/2
+	yMid := shape.Y + shape.H/2
+	yArcStart := shape.Y + shape.H - int(radius)
+
+	// Light/dark + five palettes + ReducedMotion keep a visible static accent L,
+	// with no four-sided ring, outline or glow.
+	for _, mode := range []ThemeMode{ThemeLight, ThemeDark} {
+		for _, palette := range []PaletteName{PaletteDefault, PaletteIce, PaletteBlush, PaletteTwilight, PaletteMidnight} {
+			th := DefaultTheme().WithThemeMode(mode).WithPaletteName(palette)
+			accent := th.Color(ColorAccent)
+			img := renderRing(th, radius)
+			corner := img.NRGBAAt(43, 85)
+			if int(corner.A) < 200 || !near(corner, accent, 20) {
+				t.Fatalf("focus L corner %s/%s = %+v, want accent %+v",
+					mode.Key(), palette.Key(), corner, accent)
+			}
+			for _, pt := range [][2]int{
+				{xMid, shape.Y - 2},
+				{xMid, shape.Y - 1},
+				{shape.X + 40, yBottom + 2},
+				{shape.X + shape.W + 1, yMid},
+				{shape.X + shape.W + 2, yMid},
+				{xMid + 2, yBottom + 1},
+				{xLeft, yMid - 2},
+			} {
+				if a := int(img.NRGBAAt(pt[0], pt[1]).A); a != 0 {
+					t.Fatalf("focus L %s/%s must not draw at (%d,%d), alpha=%d",
+						mode.Key(), palette.Key(), pt[0], pt[1], a)
+				}
+			}
+			if rm := renderRing(th.WithReducedMotion(true), radius); diffPixels(img, rm) != 0 {
+				t.Fatalf("ReducedMotion must keep the same static focus L")
+			}
+		}
+	}
+
+	// Focus L is continuous along the lower half of the left edge (no dashes) and fades
+	// toward the edge midpoints.
+	ring := renderRing(theme, radius)
+	accent := theme.Color(ColorAccent)
+	firstLeft := int(ring.NRGBAAt(xLeft, yMid+2).A)
+	lastLeft := int(ring.NRGBAAt(xLeft, yArcStart-1).A)
+	for y := yMid + 2; y <= yArcStart-1; y++ {
+		c := ring.NRGBAAt(xLeft, y)
+		if c.A == 0 || !near(c, accent, 20) {
+			t.Fatalf("left focus L must be continuous accent at y=%d, got %+v", y, c)
+		}
+	}
+	if lastLeft <= firstLeft*2 {
+		t.Fatalf("left focus L must fade toward the edge midpoint: first=%d last=%d", firstLeft, lastLeft)
+	}
+	if a := int(ring.NRGBAAt(xLeft, yMid-1).A); a != 0 {
+		t.Fatalf("left focus L must fade to zero above the midpoint, alpha=%d", a)
+	}
+
+	// Bottom edge lower-left half is continuous and fades toward the midpoint.
+	firstBottom := int(ring.NRGBAAt(shape.X+int(radius)+2, yBottom).A)
+	lastBottom := int(ring.NRGBAAt(xMid-2, yBottom).A)
+	for x := shape.X + int(radius) + 2; x <= xMid-2; x++ {
+		c := ring.NRGBAAt(x, yBottom)
+		if c.A == 0 || !near(c, accent, 20) {
+			t.Fatalf("bottom focus L must be continuous accent at x=%d, got %+v", x, c)
+		}
+	}
+	if lastBottom >= firstBottom {
+		t.Fatalf("bottom focus L must fade toward the edge midpoint: first=%d last=%d", firstBottom, lastBottom)
+	}
+	if a := int(ring.NRGBAAt(xMid+1, yBottom).A); a != 0 {
+		t.Fatalf("bottom focus L must stop at the edge midpoint, alpha=%d", a)
+	}
+
+	// Rounding follows the component radius: a square shape keeps the corner highlight.
+	square := renderRing(theme, 0)
+	if a := int(square.NRGBAAt(shape.X-1, yBottom).A); a < 180 {
+		t.Fatalf("square focus L corner alpha = %d, want visible highlight", a)
+	}
+	if a := int(ring.NRGBAAt(shape.X-1, yBottom).A); a != 0 {
+		t.Fatalf("rounded focus L must not fill the outer square corner, alpha=%d", a)
+	}
+
+	// ReducedTransparency falls back to a solid, opaque L without the fade.
+	rt := renderRing(theme.WithReducedTransparency(true), radius)
+	if a := int(rt.NRGBAAt(xLeft, yMid).A); a < 200 {
+		t.Fatalf("reduced transparency focus L must be solid at midpoint, alpha=%d", a)
+	}
+	if a := int(rt.NRGBAAt(xMid+5, yBottom).A); a != 0 {
+		t.Fatalf("reduced transparency focus indicator must still be the lower-left L, alpha=%d", a)
+	}
+
+	// High contrast keeps a clear solid text-colour outline around the shape, no glow.
+	hcTheme := theme.WithHighContrast(true)
+	hcRing := renderRing(hcTheme, radius)
+	hcText := hcTheme.Color(ColorText)
+	for _, pt := range [][2]int{
+		{xMid, shape.Y - 4},
+		{xMid, yBottom + 3},
+		{shape.X - 4, yMid},
+		{shape.X + shape.W + 3, yMid},
+	} {
+		c := hcRing.NRGBAAt(pt[0], pt[1])
+		if int(c.A) < 240 || !near(c, hcText, 12) {
+			t.Fatalf("high contrast focus outline at (%d,%d) = %+v, want solid %+v",
+				pt[0], pt[1], c, hcText)
+		}
+	}
+	if a := int(hcRing.NRGBAAt(xMid, shape.Y-7).A); a != 0 {
+		t.Fatalf("high contrast focus outline must not draw a glow, alpha=%d", a)
+	}
+
+	// Component integration: Button adds only the lower-left L (no focus shadow/ring).
+	btn := NewButton(theme, "Focus", ButtonSecondary)
+	bw, bh := btn.PreferredSize()
+	btn.Rect = Rect{0, 0, bw, bh}
+	baseImg := newImage(bw, bh)
+	btn.Draw(baseImg)
+	btn.ShowFocusRing = true
+	focusImg := newImage(bw, bh)
+	btn.Draw(focusImg)
+	bshape := (Rect{0, 0, bw, bh}).Inset(ControlChrome)
+	bradius := float64(btn.EffectiveRadius(ShapeControl))
+	if diffPixels(baseImg, focusImg) <= 10 {
+		t.Fatalf("button focus must draw the lower-left L highlight")
+	}
+	cornerCX := float64(bshape.X) + bradius
+	cornerCY := float64(bshape.Y+bshape.H) - bradius
+	for y := 0; y < bh; y++ {
+		for x := 0; x < bw; x++ {
+			ba, fa := baseImg.NRGBAAt(x, y), focusImg.NRGBAAt(x, y)
+			if ba == fa {
+				continue
+			}
+			// The L sits on the lower-left edges and rounded corner, with
+			// anti-aliasing straddling the boundary pixel.
+			inLeftLeg := x >= bshape.X-2 && x <= bshape.X+2 &&
+				y >= bshape.Y+bshape.H/2-2 && y <= bshape.Y+bshape.H+2
+			inBottomLeg := y >= bshape.Y+bshape.H-2 && y <= bshape.Y+bshape.H+2 &&
+				x >= bshape.X-2 && x <= bshape.X+bshape.W/2+2
+			rad := math.Hypot(float64(x)+0.5-cornerCX, float64(y)+0.5-cornerCY)
+			inCorner := x <= bshape.X+int(bradius)+2 &&
+				y >= bshape.Y+bshape.H-int(bradius)-2 &&
+				rad >= bradius-2 && rad <= bradius+2
+			if !inLeftLeg && !inBottomLeg && !inCorner {
+				t.Fatalf("button focus changed pixel outside lower-left L at (%d,%d)", x, y)
+			}
+		}
+	}
+
+	// High contrast reaches input controls through the theme.
+	field := NewTextField(hcTheme, "EMAIL")
+	fw, fh := field.PreferredSize()
+	field.Rect = Rect{0, 0, fw, fh}
+	field.ShowFocusRing = true
+	fieldImg := newImage(fw, fh)
+	field.Draw(fieldImg)
+	if countNear(fieldImg, hcText, 20, 230) < 100 {
+		t.Fatalf("high contrast text field focus outline must be clearly visible")
+	}
+}

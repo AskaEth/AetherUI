@@ -18,6 +18,7 @@ type Theme struct {
 	ContainerMode         ContainerMode
 	ReducedTransparency   bool
 	ReducedMotion         bool
+	HighContrast          bool
 	BackdropBlurAvailable bool
 }
 
@@ -69,6 +70,7 @@ func (t *Theme) WithReducedTransparency(v bool) *Theme {
 	return c
 }
 func (t *Theme) WithReducedMotion(v bool) *Theme { c := t.Clone(); c.ReducedMotion = v; return c }
+func (t *Theme) WithHighContrast(v bool) *Theme  { c := t.Clone(); c.HighContrast = v; return c }
 func (t *Theme) WithBackdropBlurAvailable(v bool) *Theme {
 	c := t.Clone()
 	c.BackdropBlurAvailable = v

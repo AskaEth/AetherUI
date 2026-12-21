@@ -522,7 +522,7 @@ func (c *AetherCodeCard) paintCopyButton(layer *image.NRGBA, rect Rect, style Su
 	label := fitTextWidth(c.copyLabel(), RoleCaption.Size(), maxInt(0, rect.W-codeCopyPaddingH*2))
 	DrawTextCentered(layer, label, RoleCaption.Size(), textColor, rect, RoleCaption.Weight() >= 600)
 	if c.CopyFocus || c.Copied {
-		PaintFocusRing(layer, rect, radius, palette.Color(ColorAccent))
+		PaintFocusRing(layer, rect, radius, palette.Color(ColorAccent), theme)
 	}
 }
 

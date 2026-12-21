@@ -537,7 +537,7 @@ func (d *AetherDrawer) paintClose(layer *image.NRGBA, layout drawerLayout, style
 	paintCapsuleLine(layer, cx-half, cy-half, cx+half, cy+half, drawerCloseStroke, glyph, 1.0)
 	paintCapsuleLine(layer, cx+half, cy-half, cx-half, cy+half, drawerCloseStroke, glyph, 1.0)
 	if d.ShowFocusRing {
-		PaintFocusRing(layer, rect, radius, palette.Color(ColorAccent))
+		PaintFocusRing(layer, rect, radius, palette.Color(ColorAccent), d.theme())
 	}
 }
 
