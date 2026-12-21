@@ -1353,20 +1353,27 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 :is(.ae-switch, .ae-radio, .ae-range)[data-ae-radius="none"] { --ae-part-radius: var(--ae-radius-none); }
 
 /* 姿态、按压分别用 transform 与 scale；面板呼吸和子层深度各自占用 translate。 */
-@supports (transform-style: preserve-3d) and (perspective: 1px) and (translate: 0 0 1px) and selector(:has(*)) {
+@supports (translate: 0 0 1px) and selector(:has(*)) {
   @media not ((forced-colors: active) or (prefers-contrast: more)) {
-    .ae-spatial-scene[data-ae-spatial="on"] {
-      perspective: var(--ae-spatial-perspective);
-    }
+    /* 姿态以 2D 仿射近似透视投影，避免 3D 合成层按 1x CSS 光栅化后放大产生的锯齿；层深用 2D 位移保留视差。 */
     .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel {
-      transform-style: preserve-3d;
-      transform: var(--ae-spatial-card);
+      --ae-spatial-tilt: matrix(.9824, -.0197, .0007, .9953, 0, 0);
+      --ae-spatial-shift: 1.3%;
+      --ae-spatial-depth-x: -.1908;
+      --ae-spatial-depth-y: -.1026;
+      transform: translateX(var(--ae-spatial-shift)) var(--ae-spatial-tilt);
     }
     .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel[data-ae-pose="sidebar"] {
-      transform: var(--ae-spatial-sidebar);
+      --ae-spatial-tilt: matrix(.9522, 0, 0, 1.0012, 0, 0);
+      --ae-spatial-shift: -1.6%;
+      --ae-spatial-depth-x: .309;
+      --ae-spatial-depth-y: 0;
     }
     .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel[data-ae-pose="dock"] {
-      transform: var(--ae-spatial-dock);
+      --ae-spatial-tilt: matrix(1.0002, 0, 0, .94, 0, 0);
+      --ae-spatial-shift: 0%;
+      --ae-spatial-depth-x: 0;
+      --ae-spatial-depth-y: -.342;
     }
     /* 将磨砂采样隔离在最底层，避免滤镜压平子层；圆角跟随当前面板。 */
     .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel.ae-card:not(.ae-solid) {
@@ -1388,15 +1395,12 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
       backdrop-filter: var(--ae-filter);
     }
     .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel > [data-ae-depth="near"] {
-      translate: 0 0 var(--ae-depth-near);
+      translate: calc(var(--ae-depth-near) * var(--ae-spatial-depth-x)) calc(var(--ae-depth-near) * var(--ae-spatial-depth-y));
     }
     .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel > [data-ae-depth="far"] {
-      translate: 0 0 var(--ae-depth-far);
+      translate: calc(var(--ae-depth-far) * var(--ae-spatial-depth-x)) calc(var(--ae-depth-far) * var(--ae-spatial-depth-y));
     }
-    /* 展开时改用平面堆叠顺序，避免相邻的近层挡住菜单；保留面板姿态。 */
-    .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel:has(.ae-dropdown[open]) {
-      transform-style: flat;
-    }
+    /* 展开时抬高菜单堆叠顺序，避免相邻的近层挡住菜单；保留面板姿态。 */
     .ae-spatial-scene[data-ae-spatial="on"] > .ae-spatial-panel > :is(.ae-dropdown[open], :has(.ae-dropdown[open])),
     .ae-spatial-scene[data-ae-spatial="on"]:has(.ae-dropdown[open]) {
       position: relative;

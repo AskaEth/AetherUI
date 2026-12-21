@@ -160,6 +160,12 @@ small { margin-left: 10px; font: 500 14px/1 var(--ae-font); color: var(--ae-mute
 .preview label { cursor: pointer; }
 .preview .ae-menu { text-align: left; }
 #spatial-guide { margin: 0; font-size: 14px; }
+/* 空间示例侧栏的 26deg / 820px 姿态 2D 近似投影。 */
+.ae-spatial-scene[data-ae-spatial="on"][style*="--ae-spatial-sidebar"] > .ae-spatial-panel[data-ae-pose="sidebar"] {
+  --ae-spatial-tilt: matrix(.9034, 0, 0, 1.0052, 0, 0);
+  --ae-spatial-shift: -3.2%;
+  --ae-spatial-depth-x: .4384;
+}
 .tile[data-category="空间"] { grid-column: 1 / -1; }
 .tile[data-category="空间"] .preview {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start;
