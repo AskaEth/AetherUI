@@ -367,7 +367,7 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 
 - 全部绘制基于 `image`、`image/draw`、`image/color`、`image/png` 标准库，无第三方字体或图形库。
 - 圆角通过抗锯齿 SDF 蒙版 + `draw.DrawMask` 合成；柔影按 `ShadowSpec` 多层扩展圆角矩形叠加，只向右下外扩；玻璃面先铺基础填充，再叠加 115° 三停靠 wash 渐变与左上角高光；不绘制实线边框与内阴影。
-- 焦点高光：`PaintFocusRing(dst, rect, radius, accent, theme)` 绘制 Aether 左下角 L 形柔光高光——沿左侧边从下往上 50% 与沿底边从左往右 50% 的两段 2px 主色线在左下角圆角处相接，向各自边缘中点渐隐，随组件形状与圆角（radio 圆形、checkbox MICRO 圆角等）绘制；无虚线、无整圈 ring/outline、无四边投影/光晕。颜色取当前色卡与浅/深主题的主色（`ColorAccent`，输入非法状态用 `ColorDanger`）。`ReducedTransparency` 回退为不透明实线 L；`ReducedMotion` 保持静态高光；`HighContrast`（`Theme.WithHighContrast(true)`）改用 3px 偏移 3px 的清晰文字色实线轮廓。所有 `ShowFocusRing` 控件（按钮、开关、复选框、单选、滑块、标签页、菜单、对话框/抽屉关闭按钮、代码卡片复制胶囊、输入/文本域/选择框）统一使用该高光，控件不因此增加实线边框、内阴影或焦点专用方向阴影。
+- 焦点高光：`PaintFocusRing(dst, rect, radius, focusColor, theme)` 绘制 Aether 左下角 L 形柔光高光——沿左侧边从下往上 50% 与沿底边从左往右 50% 的两段 2px 主色线在左下角圆角处相接，向各自边缘中点渐隐，随组件形状与圆角（radio 圆形、checkbox MICRO 圆角等）绘制；无虚线、无整圈 ring/outline、无四边投影/光晕。颜色取当前色卡与浅/深主题的主色（`ColorPrimary`，输入非法状态用 `ColorDanger`）。`ReducedTransparency` 回退为不透明实线 L；`ReducedMotion` 保持静态高光；`HighContrast`（`Theme.WithHighContrast(true)`）改用 3px 偏移 3px 的清晰文字色实线轮廓。所有 `ShowFocusRing` 控件（按钮、开关、复选框、单选、滑块、标签页、菜单、对话框/抽屉关闭按钮、代码卡片复制胶囊、输入/文本域/选择框）统一使用该高光，控件不因此增加实线边框、内阴影或焦点专用方向阴影。
 - Go 标准库不含字体光栅器，文本使用内置 5×7 位图字体（ASCII，小写映射为大写）；非 ASCII 字符渲染为占位方框，仅保证布局稳定。展示示例因此采用英文文本，中文说明见本 README。
 - 标准库无法对背景做真实高斯模糊，`BlurRadius` 作为逻辑参考值保留；宿主可选择开启 `WithBackdropBlurAvailable(true)` 将半透明填充静态叠加到自绘环境背景上，库默认采用实色无障碍回退。
 

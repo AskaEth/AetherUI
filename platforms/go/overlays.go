@@ -354,7 +354,7 @@ func (d *AetherDialog) Draw(dst *image.NRGBA) {
 	if d.ShowFocusRing && shape.W > 0 && shape.H > 0 {
 		focusLayer := image.NewNRGBA(image.Rect(0, 0, d.Rect.W, d.Rect.H))
 		closeRadius := float64(d.EffectiveRadius(ShapeMicro))
-		PaintFocusRing(focusLayer, layout.close, closeRadius, palette.Color(ColorAccent), theme)
+		PaintFocusRing(focusLayer, layout.close, closeRadius, palette.Color(ColorPrimary), theme)
 		if d.Disabled {
 			compositeLayerAlpha(dst, d.Rect, focusLayer, disabledAlpha)
 		} else {

@@ -352,8 +352,8 @@ func TestButtonRendering(t *testing.T) {
 	focusBtn.ShowFocusRing = true
 	fi := newImage(fw, fh)
 	focusBtn.Draw(fi)
-	if countNear(fi, theme.Color(ColorAccent), 45, 64) <= 10 {
-		t.Fatalf("focus ring must draw accent outline")
+	if countNear(fi, theme.Color(ColorPrimary), 45, 64) <= 10 {
+		t.Fatalf("focus ring must draw primary outline")
 	}
 
 	// Disabled state.
@@ -486,8 +486,8 @@ func TestSwitchRendering(t *testing.T) {
 	focusSwitch.ShowFocusRing = true
 	fi := newImage(w, h)
 	focusSwitch.Draw(fi)
-	if countNear(fi, theme.Color(ColorAccent), 45, 64) <= 5 {
-		t.Fatalf("switch focus ring must draw accent")
+	if countNear(fi, theme.Color(ColorPrimary), 45, 64) <= 5 {
+		t.Fatalf("switch focus ring must draw primary")
 	}
 
 	disabled := NewSwitch(theme, true)
@@ -733,8 +733,8 @@ func TestCheckboxRendering(t *testing.T) {
 	cb.ShowFocusRing = true
 	focus := newImage(w, h)
 	cb.Draw(focus)
-	if countNear(focus, theme.Color(ColorAccent), 45, 64) <= 5 {
-		t.Fatalf("checkbox focus ring must use accent")
+	if countNear(focus, theme.Color(ColorPrimary), 45, 64) <= 5 {
+		t.Fatalf("checkbox focus ring must use primary")
 	}
 	cb.ShowFocusRing = false
 
@@ -863,8 +863,8 @@ func TestRadioRendering(t *testing.T) {
 	offRadio.ShowFocusRing = true
 	focus := newImage(ow, oh)
 	offRadio.Draw(focus)
-	if countNear(focus, theme.Color(ColorAccent), 45, 64) <= 5 {
-		t.Fatalf("radio focus ring must draw accent")
+	if countNear(focus, theme.Color(ColorPrimary), 45, 64) <= 5 {
+		t.Fatalf("radio focus ring must draw primary")
 	}
 	offRadio.ShowFocusRing = false
 
@@ -1041,8 +1041,8 @@ func TestSliderRendering(t *testing.T) {
 	slider3.ShowFocusRing = true
 	focus := newImage(w, h)
 	slider3.Draw(focus)
-	if countNear(focus, theme.Color(ColorAccent), 45, 64) <= 5 {
-		t.Fatalf("slider focus ring must draw accent")
+	if countNear(focus, theme.Color(ColorPrimary), 45, 64) <= 5 {
+		t.Fatalf("slider focus ring must draw primary")
 	}
 	slider3.ShowFocusRing = false
 
@@ -1255,8 +1255,8 @@ func TestTabsRendering(t *testing.T) {
 	tabs.ShowFocusRing = true
 	focus := newImage(w, h)
 	tabs.Draw(focus)
-	if countNear(focus, theme.Color(ColorAccent), 45, 64) <= 5 {
-		t.Fatalf("tabs focus ring must draw accent")
+	if countNear(focus, theme.Color(ColorPrimary), 45, 64) <= 5 {
+		t.Fatalf("tabs focus ring must draw primary")
 	}
 	tabs.ShowFocusRing = false
 
@@ -1651,8 +1651,8 @@ func TestTextFieldRendering(t *testing.T) {
 	f.ShowFocusRing = true
 	focusImg := newImage(w, h)
 	f.Draw(focusImg)
-	if countNear(focusImg, theme.Color(ColorAccent), 45, 64) <= 5 {
-		t.Fatalf("text field focus ring must draw accent")
+	if countNear(focusImg, theme.Color(ColorPrimary), 45, 64) <= 5 {
+		t.Fatalf("text field focus ring must draw primary")
 	}
 	f.ShowFocusRing = false
 
@@ -1775,8 +1775,8 @@ func TestTextAreaRendering(t *testing.T) {
 	a.ShowFocusRing = true
 	focusImg := newImage(w, h)
 	a.Draw(focusImg)
-	if countNear(focusImg, theme.Color(ColorAccent), 45, 64) <= 5 {
-		t.Fatalf("text area focus ring must draw accent")
+	if countNear(focusImg, theme.Color(ColorPrimary), 45, 64) <= 5 {
+		t.Fatalf("text area focus ring must draw primary")
 	}
 
 	a.Invalid = true
@@ -1883,8 +1883,8 @@ func TestSelectRendering(t *testing.T) {
 	s.ShowFocusRing = true
 	focusImg := newImage(w, h)
 	s.Draw(focusImg)
-	if countNear(focusImg, theme.Color(ColorAccent), 45, 64) <= 5 {
-		t.Fatalf("select focus ring must draw accent")
+	if countNear(focusImg, theme.Color(ColorPrimary), 45, 64) <= 5 {
+		t.Fatalf("select focus ring must draw primary")
 	}
 	s.ShowFocusRing = false
 
@@ -2185,8 +2185,8 @@ func TestDialogRendering(t *testing.T) {
 	d.ShowFocusRing = true
 	focusImg := newImage(640, 480)
 	d.Draw(focusImg)
-	if countNear(focusImg, theme.Color(ColorAccent), 45, 64) <= 5 {
-		t.Fatalf("dialog focus ring must draw accent")
+	if countNear(focusImg, theme.Color(ColorPrimary), 45, 64) <= 5 {
+		t.Fatalf("dialog focus ring must draw primary")
 	}
 	d.ShowFocusRing = false
 	d.Hovered = true
@@ -2971,7 +2971,7 @@ func TestMenuRendering(t *testing.T) {
 		t.Fatalf("menu disabled item text colour missing")
 	}
 
-	// Hover and focus change row rendering; focus ring draws accent.
+	// Hover and focus change row rendering; focus ring draws primary.
 	menu.HoverIndex = 0
 	menu.FocusIndex = -1
 	hoverImg := newImage(mw, mh)
@@ -2992,8 +2992,8 @@ func TestMenuRendering(t *testing.T) {
 	menu.ShowFocusRing = true
 	focusRing := newImage(mw, mh)
 	menu.Draw(focusRing)
-	if countNear(focusRing, theme.Color(ColorAccent), 45, 64) <= countNear(focusText, theme.Color(ColorAccent), 45, 64) {
-		t.Fatalf("menu ShowFocusRing must add accent focus ring")
+	if countNear(focusRing, theme.Color(ColorPrimary), 45, 64) <= countNear(focusText, theme.Color(ColorPrimary), 45, 64) {
+		t.Fatalf("menu ShowFocusRing must add primary focus ring")
 	}
 	menu.ShowFocusRing = false
 	menu.FocusIndex = 0
@@ -3626,6 +3626,9 @@ func TestCodeCardRendering(t *testing.T) {
 	card.Draw(focusImg)
 	if diffPixels(plainImg, focusImg) <= 10 {
 		t.Fatalf("copy focus state must change rendering")
+	}
+	if countNear(focusImg, theme.Color(ColorPrimary), 45, 64) <= countNear(plainImg, theme.Color(ColorPrimary), 45, 64) {
+		t.Fatalf("code card copy focus ring must draw primary")
 	}
 	card.CopyFocus = false
 	card.Disabled = true
@@ -5660,8 +5663,8 @@ func TestDrawerRendering(t *testing.T) {
 	d.ShowFocusRing = true
 	focusImg := newImage(w, h)
 	d.Draw(focusImg)
-	if countNear(focusImg, theme.Color(ColorAccent), 45, 64) <= 5 {
-		t.Fatalf("drawer close focus ring must draw accent")
+	if countNear(focusImg, theme.Color(ColorPrimary), 45, 64) <= 5 {
+		t.Fatalf("drawer close focus ring must draw primary")
 	}
 	d.ShowFocusRing = false
 
@@ -6215,7 +6218,7 @@ func TestFocusRingStyling(t *testing.T) {
 	radius := 12.0
 	renderRing := func(th *Theme, r float64) *image.NRGBA {
 		img := newImage(240, 140)
-		PaintFocusRing(img, shape, r, th.Color(ColorAccent), th)
+		PaintFocusRing(img, shape, r, th.Color(ColorPrimary), th)
 		return img
 	}
 	xLeft := shape.X - 1
@@ -6224,17 +6227,17 @@ func TestFocusRingStyling(t *testing.T) {
 	yMid := shape.Y + shape.H/2
 	yArcStart := shape.Y + shape.H - int(radius)
 
-	// Light/dark + five palettes + ReducedMotion keep a visible static accent L,
+	// Light/dark + five palettes + ReducedMotion keep a visible static primary L,
 	// with no four-sided ring, outline or glow.
 	for _, mode := range []ThemeMode{ThemeLight, ThemeDark} {
 		for _, palette := range []PaletteName{PaletteDefault, PaletteIce, PaletteBlush, PaletteTwilight, PaletteMidnight} {
 			th := DefaultTheme().WithThemeMode(mode).WithPaletteName(palette)
-			accent := th.Color(ColorAccent)
+			primary := th.Color(ColorPrimary)
 			img := renderRing(th, radius)
 			corner := img.NRGBAAt(43, 85)
-			if int(corner.A) < 200 || !near(corner, accent, 20) {
-				t.Fatalf("focus L corner %s/%s = %+v, want accent %+v",
-					mode.Key(), palette.Key(), corner, accent)
+			if int(corner.A) < 200 || !near(corner, primary, 20) {
+				t.Fatalf("focus L corner %s/%s = %+v, want primary %+v",
+					mode.Key(), palette.Key(), corner, primary)
 			}
 			for _, pt := range [][2]int{
 				{xMid, shape.Y - 2},
@@ -6259,13 +6262,13 @@ func TestFocusRingStyling(t *testing.T) {
 	// Focus L is continuous along the lower half of the left edge (no dashes) and fades
 	// toward the edge midpoints.
 	ring := renderRing(theme, radius)
-	accent := theme.Color(ColorAccent)
+	accent := theme.Color(ColorPrimary)
 	firstLeft := int(ring.NRGBAAt(xLeft, yMid+2).A)
 	lastLeft := int(ring.NRGBAAt(xLeft, yArcStart-1).A)
 	for y := yMid + 2; y <= yArcStart-1; y++ {
 		c := ring.NRGBAAt(xLeft, y)
 		if c.A == 0 || !near(c, accent, 20) {
-			t.Fatalf("left focus L must be continuous accent at y=%d, got %+v", y, c)
+			t.Fatalf("left focus L must be continuous primary at y=%d, got %+v", y, c)
 		}
 	}
 	if lastLeft <= firstLeft*2 {
@@ -6281,7 +6284,7 @@ func TestFocusRingStyling(t *testing.T) {
 	for x := shape.X + int(radius) + 2; x <= xMid-2; x++ {
 		c := ring.NRGBAAt(x, yBottom)
 		if c.A == 0 || !near(c, accent, 20) {
-			t.Fatalf("bottom focus L must be continuous accent at x=%d, got %+v", x, c)
+			t.Fatalf("bottom focus L must be continuous primary at x=%d, got %+v", x, c)
 		}
 	}
 	if lastBottom >= firstBottom {

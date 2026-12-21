@@ -246,7 +246,7 @@ func (c *AetherCheckbox) paintContent(g *image.NRGBA) {
 		return
 	}
 	focusVisible := c.ShowFocusRing
-	accent := palette.Color(ColorAccent)
+	primary := palette.Color(ColorPrimary)
 
 	shadow := Shadows(mode)[0]
 	if c.Pressed && !c.Disabled {
@@ -304,7 +304,7 @@ func (c *AetherCheckbox) paintContent(g *image.NRGBA) {
 			box.X+checkboxBoxSize+checkboxLabelGap, Rect{0, 0, c.Rect.W, c.Rect.H}, true)
 	}
 	if focusVisible {
-		PaintFocusRing(g, box, radius, accent, theme)
+		PaintFocusRing(g, box, radius, primary, theme)
 	}
 }
 
@@ -427,7 +427,7 @@ func (r *AetherRadio) paintContent(g *image.NRGBA) {
 		return
 	}
 	focusVisible := r.ShowFocusRing
-	accent := palette.Color(ColorAccent)
+	primary := palette.Color(ColorPrimary)
 
 	shadow := Shadows(mode)[0]
 	if r.Pressed && !r.Disabled {
@@ -472,7 +472,7 @@ func (r *AetherRadio) paintContent(g *image.NRGBA) {
 			box.X+radioBoxSize+radioLabelGap, Rect{0, 0, r.Rect.W, r.Rect.H}, true)
 	}
 	if focusVisible {
-		PaintFocusRing(g, box, radius, accent, theme)
+		PaintFocusRing(g, box, radius, primary, theme)
 	}
 }
 
@@ -784,7 +784,7 @@ func (s *AetherSlider) paintContent(g *image.NRGBA) {
 		focusRadius := float64(s.EffectiveRadius(ShapeControl))
 		focusShape := (Rect{0, 0, s.Rect.W, s.Rect.H}).Inset(ControlChrome)
 		if focusShape.W > 0 && focusShape.H > 0 {
-			PaintFocusRing(g, focusShape, focusRadius, palette.Color(ColorAccent), theme)
+			PaintFocusRing(g, focusShape, focusRadius, palette.Color(ColorPrimary), theme)
 		}
 	}
 }
@@ -1268,7 +1268,6 @@ func (t *AetherTabs) paintContent(g *image.NRGBA) {
 	} else if t.HoverIndex >= 0 && t.HoverIndex < len(t.Labels) {
 		focusIndex = t.HoverIndex
 	}
-	accent := palette.Color(ColorAccent)
 	primary := palette.Color(ColorPrimary)
 	textColor := palette.Color(ColorText)
 	muted := palette.Color(ColorMuted)
@@ -1324,6 +1323,6 @@ func (t *AetherTabs) paintContent(g *image.NRGBA) {
 	if t.ShowFocusRing && focusIndex >= 0 {
 		focusRect := t.tabRect(focusIndex, widths)
 		focusRect.H = tabHeight
-		PaintFocusRing(g, focusRect, tabRadius, accent, theme)
+		PaintFocusRing(g, focusRect, tabRadius, primary, theme)
 	}
 }
