@@ -663,9 +663,11 @@ html[data-ae-radius="none"] {
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--ae-fast) var(--ae-state-ease),
               background-position var(--ae-fast) var(--ae-state-ease),
+              background-size var(--ae-fast) var(--ae-state-ease),
               color var(--ae-fast) var(--ae-state-ease),
               border-color var(--ae-fast) var(--ae-state-ease),
               box-shadow var(--ae-fast) var(--ae-state-ease),
+              text-decoration-color var(--ae-fast) var(--ae-state-ease),
               opacity var(--ae-slow) var(--ae-state-ease),
               transform var(--ae-slow) var(--ae-release-ease),
               scale var(--ae-slow) var(--ae-release-ease),
@@ -685,6 +687,7 @@ html[data-ae-radius="none"] {
 
 .ae-btn {
   --ae-size: var(--ae-control-height);
+  --ae-btn-radius: var(--ae-radius-md);
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -699,11 +702,11 @@ html[data-ae-radius="none"] {
   line-height: 1.4;
   color: var(--ae-text);
   --ae-elevation: 1px 3px 8px var(--ae-btn-shadow, rgb(75 85 122 / 20%));
-  border-radius: var(--ae-radius-md);
+  border-radius: var(--ae-btn-radius);
   user-select: none;
 }
-.ae-btn-sm { --ae-size: calc(var(--ae-control-height) - 8px); padding-inline: 12px; font-size: .8125rem; border-radius: var(--ae-radius-sm); }
-.ae-btn-lg { --ae-size: calc(var(--ae-control-height) + 8px); padding-inline: 22px; font-size: 1rem; border-radius: var(--ae-radius-lg); }
+.ae-btn-sm { --ae-size: calc(var(--ae-control-height) - 8px); --ae-btn-radius: var(--ae-radius-sm); padding-inline: 12px; font-size: .8125rem; border-radius: var(--ae-btn-radius); }
+.ae-btn-lg { --ae-size: calc(var(--ae-control-height) + 8px); --ae-btn-radius: var(--ae-radius-lg); padding-inline: 22px; font-size: 1rem; border-radius: var(--ae-btn-radius); }
 .ae-btn-icon { width: var(--ae-size); padding: 0; flex: none; }
 .ae-btn-primary, .ae-btn-danger {
   --ae-paint: var(--ae-primary);
@@ -718,7 +721,7 @@ html[data-ae-radius="none"] {
 .ae-btn-danger { --ae-paint: var(--ae-danger); --ae-danger-ink: var(--ae-paint); --ae-focus-ring: var(--ae-focus-on-danger); color: var(--ae-on-danger); }
 .ae-btn-soft { color: var(--ae-accent); }
 .ae-btn-ghost {
-  background: transparent;
+  background-color: transparent;
   background-image: none;
   --ae-filter: none;
   box-shadow: none;
@@ -830,7 +833,10 @@ html[data-ae-radius="none"] {
 :is(.ae-switch, .ae-radio, .ae-check):checked, .ae-check:indeterminate { background-color: var(--ae-action-fill, var(--ae-primary)); --ae-focus-ring: var(--ae-focus-on-primary); }
 :is(.ae-check, .ae-radio, .ae-switch)::after {
   content: "";
-  transition: transform var(--ae-fast) var(--ae-ease);
+  transition: transform var(--ae-fast) var(--ae-ease),
+              background-color var(--ae-fast) var(--ae-state-ease),
+              width var(--ae-fast) var(--ae-state-ease),
+              height var(--ae-fast) var(--ae-state-ease);
 }
 .ae-switch::after {
   width: 18px;
@@ -840,7 +846,7 @@ html[data-ae-radius="none"] {
   box-shadow: 0 1px 3px rgb(30 34 76 / 15%);
   transform: translateX(-10px);
 }
-.ae-switch:checked::after { background: var(--ae-on-primary); transform: translateX(10px); }
+.ae-switch:checked::after { background-color: var(--ae-on-primary); transform: translateX(10px); }
 .ae-check::after {
   width: 14px;
   height: 12px;
@@ -1071,8 +1077,8 @@ html[data-ae-radius="none"] {
 .ae-table tbody tr:last-child > :first-child { border-bottom-left-radius: var(--ae-table-radius); }
 .ae-table tbody tr:last-child > :last-child { border-bottom-right-radius: var(--ae-table-radius); }
 .ae-table tbody tr:where(:nth-child(even)) { background-color: var(--ae-table-row, var(--ae-surface)); }
-.ae-table tbody tr { transition: background-color var(--ae-fast); }
-.ae-table tbody tr:hover { background: var(--ae-table-hover, var(--ae-soft)); }
+.ae-table tbody tr { transition: background-color var(--ae-fast) var(--ae-state-ease); }
+.ae-table tbody tr:hover { background-color: var(--ae-table-hover, var(--ae-soft)); }
 
 .ae-tabs [role="tablist"] {
   display: inline-flex;
@@ -1331,6 +1337,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
     .ae-chart-data-toggle, .ae-tabs [role="tablist"], .ae-menu > button, .ae-list-item, .ae-path-editor-row, .ae-radius-control):not([data-ae-radius]) {
   border-radius: var(--ae-page-control-radius);
   --ae-focus-corner: var(--ae-page-control-radius);
+  --ae-btn-radius: var(--ae-page-control-radius);
 }
 html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-dialog, .ae-menu, .ae-table, .ae-spatial-panel, .ae-radius-panel):not([data-ae-radius]) {
@@ -1352,6 +1359,8 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 :is(.ae-switch, .ae-radio, .ae-check, .ae-range, .ae-progress, .ae-badge, .ae-radius-micro)[data-ae-radius="subtle"] {
   border-radius: var(--ae-radius-subtle-micro);
 }
+.ae-btn[data-ae-radius="subtle"] { --ae-btn-radius: var(--ae-radius-subtle-control); }
+.ae-btn[data-ae-radius="none"] { --ae-btn-radius: var(--ae-radius-none); }
 :root [data-ae-radius="none"] { border-radius: var(--ae-radius-none); }
 :is(.ae-switch, .ae-radio, .ae-range):not([data-ae-radius]) { --ae-part-radius: var(--ae-page-micro-radius); }
 :is(.ae-switch, .ae-radio, .ae-range)[data-ae-radius="subtle"] { --ae-part-radius: var(--ae-radius-subtle-micro); }
@@ -1459,7 +1468,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 @keyframes ae-toast-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* 焦点最后绘制，覆盖 hover/active；交互控件统一使用左下角半边长 L 形高光，容器不绘制焦点框。 */
-:is(.ae-btn, .ae-check, .ae-switch, .ae-radio, :where(.ae-dropdown) > summary, .ae-chart-data-toggle)::before,
+:is(.ae-check, .ae-switch, .ae-radio, :where(.ae-dropdown) > summary, .ae-chart-data-toggle)::before,
 :is(:where(.ae-menu) > button, .ae-list-item, .ae-chart-plot, a.ae-card)::after {
   content: "";
   position: absolute;
@@ -1483,17 +1492,46 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
   transition: opacity var(--ae-slow) var(--ae-state-ease),
               transform var(--ae-slow) var(--ae-release-ease);
 }
+/* 按钮高光绘制在边框外沿，圆角同步外扩 2px，不占布局、不拦截指针。 */
+.ae-btn::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: 2;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 0 solid transparent;
+  border-left: 2px solid var(--ae-focus-ring);
+  border-bottom: 2px solid var(--ae-focus-ring);
+  border-radius: calc(var(--ae-btn-radius, var(--ae-radius-md)) + 2px);
+  -webkit-mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+                      linear-gradient(to right, #000 0 38%, transparent 50%);
+  mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+              linear-gradient(to right, #000 0 38%, transparent 50%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  opacity: 0;
+  transform: scale(.94);
+  transform-origin: left bottom;
+  transition: opacity var(--ae-slow) var(--ae-state-ease),
+              transform var(--ae-slow) var(--ae-release-ease);
+}
 :is(.ae-btn, .ae-check, .ae-switch, .ae-radio, :where(.ae-dropdown) > summary, .ae-chart-data-toggle):focus-visible,
 :is(:where(.ae-menu) > button, .ae-list-item, .ae-chart-plot):focus-visible,
 a.ae-card:focus-visible {
   outline: none;
   outline-offset: 0;
   transition: background-color var(--ae-fast) var(--ae-state-ease),
+              background-position var(--ae-fast) var(--ae-state-ease),
+              background-size var(--ae-fast) var(--ae-state-ease),
               color var(--ae-fast) var(--ae-state-ease),
               border-color var(--ae-fast) var(--ae-state-ease),
               box-shadow var(--ae-fast) var(--ae-state-ease),
+              text-decoration-color var(--ae-fast) var(--ae-state-ease),
+              opacity var(--ae-slow) var(--ae-state-ease),
               transform var(--ae-slow) var(--ae-release-ease),
-              scale var(--ae-slow) var(--ae-release-ease);
+              scale var(--ae-slow) var(--ae-release-ease),
+              filter var(--ae-slow) var(--ae-state-ease);
 }
 :is(.ae-btn, .ae-check, .ae-switch, .ae-radio, :where(.ae-dropdown) > summary, .ae-chart-data-toggle):focus-visible::before,
 :is(:where(.ae-menu) > button, .ae-list-item, .ae-chart-plot, a.ae-card):focus-visible::after {
@@ -1604,7 +1642,8 @@ a.ae-card { position: relative; }
 .ae-chart-legend:not(:empty) { margin-top: .75rem; }
 .ae-chart-legend svg { flex: none; }
 .ae-chart-legend .ae-btn { min-width: 44px; min-height: 44px; max-width: 100%; padding-inline: .75rem; overflow-wrap: anywhere; }
-.ae-chart-legend [aria-pressed="false"] { font-weight: 400; text-decoration: line-through; }
+.ae-chart-legend [aria-pressed] { text-decoration: line-through transparent; }
+.ae-chart-legend [aria-pressed="false"] { font-weight: 400; text-decoration-color: currentColor; }
 .ae-chart-legend [aria-disabled="true"] { opacity: 1; }
 .ae-chart-value { margin-top: .75rem; font-weight: 600; }
 .ae-chart-value > :first-child { color: var(--ae-muted); font-weight: 400; }

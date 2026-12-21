@@ -79,7 +79,13 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.ae-transport-title { font-size: 1.25rem; font-weight: 650; }
+.ae-transport-title {
+  font-size: 1.25rem;
+  font-weight: 650;
+  text-decoration: underline transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--ae-fast) var(--ae-state-ease);
+}
 .ae-transport-artist { color: var(--ae-muted); }
 .ae-transport-status {
   grid-area: status;
@@ -88,6 +94,7 @@
   color: var(--ae-muted);
   font-size: .8125rem;
   letter-spacing: .08em;
+  transition: color var(--ae-fast) var(--ae-state-ease);
 }
 .ae-transport-status.is-error { color: var(--ae-danger); letter-spacing: normal; }
 .ae-transport-open {
@@ -101,6 +108,8 @@
   text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: border-radius var(--ae-fast) var(--ae-state-ease),
+              color var(--ae-fast) var(--ae-state-ease);
 }
 .ae-transport-info.ae-transport-open {
   display: block;
@@ -141,8 +150,7 @@
   transform: none;
 }
 .ae-transport-info.ae-transport-open:is(:hover:not(:disabled, [aria-disabled="true"]), :focus-visible) .ae-transport-title {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: currentColor;
 }
 .ae-transport-controls, .ae-transport-time, .ae-transport-sound {
   display: flex;
@@ -172,15 +180,25 @@
 .ae-transport-controls .ae-btn:is([aria-pressed='true'], .is-active) {
   position: relative;
   color: var(--ae-accent);
-  background: var(--ae-pressed-fill, var(--ae-mist));
+  background-color: var(--ae-pressed-fill, var(--ae-mist));
 }
-.ae-transport-controls .ae-btn:is([aria-pressed='true'], .is-active)::after {
+.ae-transport-controls .ae-btn::after {
   content: '';
   position: absolute;
   bottom: 5px;
   width: 10px;
   height: 3px;
   background: currentColor;
+  opacity: 0;
+  transform: scaleX(.4);
+  transform-origin: center;
+  pointer-events: none;
+  transition: opacity var(--ae-fast) var(--ae-state-ease),
+              transform var(--ae-fast) var(--ae-release-ease);
+}
+.ae-transport-controls .ae-btn:is([aria-pressed='true'], .is-active)::after {
+  opacity: 1;
+  transform: none;
 }
 .ae-transport .ae-range {
   flex: 1;
@@ -331,7 +349,9 @@
   .ae-transport-dock .ae-transport-sound { justify-self: stretch; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ae-transport-open::after { transition-duration: 0ms; }
+  .ae-transport-open::after,
+  .ae-transport-title,
+  .ae-transport-controls .ae-btn::after { transition-duration: 0ms; }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
   .ae-transport-open:focus-visible,
