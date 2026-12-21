@@ -2783,7 +2783,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
   }
   .ae-summary-item, .ae-summary-row:nth-child(odd) { background-color: transparent; }
   :is(.ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-check, .ae-switch,
-      .ae-radio, :where(.ae-menu) > button, :where(.ae-dropdown) > summary, .ae-list-item, .ae-chart-data-toggle, .ae-data-scroll):focus-visible {
+      .ae-radio, :where(.ae-menu) > button, :where(.ae-dropdown) > summary, .ae-list-item, .ae-chart-data-toggle, .ae-data-scroll, a.ae-card):focus-visible {
     outline: 3px solid var(--ae-text);
     outline-offset: 2px;
     box-shadow: none;
