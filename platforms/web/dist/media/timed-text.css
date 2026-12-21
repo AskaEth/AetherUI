@@ -68,6 +68,7 @@
   display: none;
 }
 .ae-timed-text .ae-timed-text-view {
+  --ae-focus-corner: var(--ae-radius-md);
   height: 100%;
   overflow: auto;
   overflow-anchor: none;
@@ -79,7 +80,24 @@
   color: var(--ae-muted);
   padding: 4rem 6px;
   box-sizing: border-box;
-  background-image: var(--ae-light), linear-gradient(115deg, var(--ae-fill-glass), var(--ae-fill-frosted) 46%, var(--ae-fill-glass));
+  background-image:
+    radial-gradient(circle at 100% 0,
+      transparent calc(var(--ae-focus-corner) - 2px),
+      var(--ae-focus-ring) calc(var(--ae-focus-corner) - 2px),
+      var(--ae-focus-ring) var(--ae-focus-corner),
+      transparent var(--ae-focus-corner)),
+    var(--ae-focus-edge-h),
+    var(--ae-focus-edge-v),
+    var(--ae-light),
+    linear-gradient(115deg, var(--ae-fill-glass), var(--ae-fill-frosted) 46%, var(--ae-fill-glass));
+  background-size: 0px 0px, 0px 2px, 2px 0px, auto, auto;
+  background-position:
+    left bottom,
+    left var(--ae-focus-corner) bottom 0,
+    left 0 bottom var(--ae-focus-corner),
+    0 0, 0 0;
+  background-repeat: no-repeat;
+  transition: background-size var(--ae-slow) var(--ae-state-ease);
 }
 .ae-timed-text :where(.ae-timed-text-view, .ae-timed-text-line) {
   border-radius: var(--ae-radius-md);
@@ -196,44 +214,7 @@
   font-size: .9375rem;
   text-align: center;
 }
-.ae-timed-text .ae-timed-text-view:focus-visible {
-  position: relative;
-  z-index: 3;
-  outline: none;
-  box-shadow: none;
-  --ae-focus-corner: var(--ae-radius-md);
-  background-image:
-    radial-gradient(circle at 100% 0,
-      transparent calc(var(--ae-focus-corner) - 2px),
-      var(--ae-focus-ring) calc(var(--ae-focus-corner) - 2px),
-      var(--ae-focus-ring) var(--ae-focus-corner),
-      transparent var(--ae-focus-corner)),
-    var(--ae-focus-edge-h),
-    var(--ae-focus-edge-v),
-    var(--ae-light),
-    linear-gradient(115deg, var(--ae-fill-glass), var(--ae-fill-frosted) 46%, var(--ae-fill-glass));
-  background-size:
-    var(--ae-focus-corner) var(--ae-focus-corner),
-    calc(50% - var(--ae-focus-corner)) 2px,
-    2px calc(50% - var(--ae-focus-corner)),
-    auto, auto;
-  background-position:
-    left bottom,
-    left var(--ae-focus-corner) bottom 0,
-    left 0 bottom var(--ae-focus-corner),
-    0 0, 0 0;
-  background-repeat: no-repeat;
-  transition-duration: 0ms;
-}
-.ae-timed-text .ae-timed-text-line:focus-visible {
-  position: relative;
-  z-index: 3;
-  outline: none;
-  opacity: 1;
-  filter: none;
-  transition-duration: 0ms;
-}
-.ae-timed-text .ae-timed-text-line:focus-visible::after {
+.ae-timed-text .ae-timed-text-line::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -250,15 +231,44 @@
               linear-gradient(to right, #000 0 38%, transparent 50%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
+  opacity: 0;
+  transform: scale(.94);
+  transform-origin: left bottom;
+  transition: opacity var(--ae-slow) var(--ae-state-ease),
+              transform var(--ae-slow) var(--ae-release-ease);
+}
+.ae-timed-text .ae-timed-text-view:focus-visible {
+  position: relative;
+  z-index: 3;
+  outline: none;
+  box-shadow: none;
+  background-size:
+    var(--ae-focus-corner) var(--ae-focus-corner),
+    calc(50% - var(--ae-focus-corner)) 2px,
+    2px calc(50% - var(--ae-focus-corner)),
+    auto, auto;
+}
+.ae-timed-text .ae-timed-text-line:focus-visible {
+  position: relative;
+  z-index: 3;
+  outline: none;
+  opacity: 1;
+  filter: none;
+  transition-duration: 0ms;
+}
+.ae-timed-text .ae-timed-text-line:focus-visible::after {
+  opacity: 1;
+  transform: none;
 }
 html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 .ae-timed-text .ae-timed-text-view:not([data-ae-radius]) {
   --ae-focus-corner: var(--ae-page-control-radius);
 }
 @media (prefers-reduced-motion: reduce) {
-  .ae-timed-text .ae-timed-text-view { scroll-behavior: auto; }
+  .ae-timed-text .ae-timed-text-view { scroll-behavior: auto; transition-duration: 0ms; }
   .ae-timed-text .ae-timed-text-line,
   .ae-timed-text .ae-timed-text-words { transition-duration: 0ms; filter: none; }
+  .ae-timed-text .ae-timed-text-line::after { transition-duration: 0ms; }
 }
 @media (max-width: 360px) {
   .ae-timed-text .ae-timed-text-header { margin-inline: 0; gap: 4px 8px; }
