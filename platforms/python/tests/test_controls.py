@@ -466,6 +466,23 @@ class SliderTest(unittest.TestCase):
         focus.show_focus_ring = True
         focus_img = draw_component(focus, w, h)
         self.assertGreater(count_near(focus_img, theme.color(ColorRole.ACCENT), 45, 64), 5)
+        accent = theme.color(ColorRole.ACCENT)
+        track_inset = CONTROL_CHROME + C.SLIDER_THUMB_WIDTH / 2
+        center_x = track_inset + (w - track_inset * 2) * 0.5
+        thumb_x = round(center_x - C.SLIDER_THUMB_WIDTH / 2)
+        thumb_y = round(h / 2 - C.SLIDER_THUMB_HEIGHT / 2)
+        highlight_points = [
+            (x, y)
+            for y in range(h)
+            for x in range(w)
+            if focus_img.get(x, y).a >= 64 and near(focus_img.get(x, y), accent, 45)
+        ]
+        self.assertTrue(highlight_points)
+        for x, y in highlight_points:
+            self.assertGreaterEqual(x, thumb_x - 3)
+            self.assertLessEqual(x, thumb_x + C.SLIDER_THUMB_WIDTH + 3)
+            self.assertGreaterEqual(y, thumb_y - 3)
+            self.assertLessEqual(y, thumb_y + C.SLIDER_THUMB_HEIGHT + 3)
 
     def test_slider_radius_surface_and_transparency_overrides(self):
         theme = default_theme()

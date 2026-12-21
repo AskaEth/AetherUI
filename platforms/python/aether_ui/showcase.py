@@ -332,7 +332,7 @@ def _draw_state_card(canvas: Canvas, theme: Theme) -> None:
     _label(
         canvas,
         theme,
-        "Variants, focus ring, disabled and badges.",
+        "Variants, focus highlight, disabled and badges.",
         TypographyRole.CAPTION,
         ColorRole.MUTED,
         x,

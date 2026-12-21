@@ -24,7 +24,6 @@ from .render import (
     paint_capsule_line,
     paint_circle,
     paint_focus_ring,
-    paint_focus_shadow,
     paint_glass_surface,
     paint_highlight,
     paint_soft_shadow,
@@ -245,8 +244,6 @@ class AetherCheckbox(Component):
         accent = palette.color(ColorRole.ACCENT)
         shadow = _state_shadow(shadows(mode)[0], self.hovered, self.pressed, self.disabled)
         paint_soft_shadow(layer, box, radius, shadow)
-        if self.show_focus_ring:
-            paint_focus_shadow(layer, box, radius, accent)
 
         fill_color, fill_alpha = _control_fill(style, mode, palette, progress)
         fill_masked(layer, box, radius, with_alpha(fill_color, fill_alpha))
@@ -384,8 +381,6 @@ class AetherRadio(Component):
         accent = palette.color(ColorRole.ACCENT)
         shadow = _state_shadow(shadows(mode)[0], self.hovered, self.pressed, self.disabled)
         paint_soft_shadow(layer, box, radius, shadow)
-        if self.show_focus_ring:
-            paint_focus_shadow(layer, box, radius, accent)
 
         fill_color, fill_alpha = _control_fill(style, mode, palette, progress)
         fill_masked(layer, box, radius, with_alpha(fill_color, fill_alpha))
@@ -669,14 +664,12 @@ class AetherSlider(Component):
         paint_highlight(layer, thumb, thumb_radius, theme)
 
         if self.show_focus_ring:
-            focus_shape = Rect(0, 0, self.rect.w, self.rect.h).inset(CONTROL_CHROME)
-            if focus_shape.w > 0 and focus_shape.h > 0:
-                paint_focus_ring(
-                    layer,
-                    focus_shape,
-                    float(self.effective_radius(RadiusShape.CONTROL)),
-                    palette.color(ColorRole.ACCENT),
-                )
+            paint_focus_ring(
+                layer,
+                thumb,
+                thumb_radius,
+                palette.color(ColorRole.ACCENT),
+            )
 
 
 class AetherProgress(Component):
@@ -1075,11 +1068,6 @@ class AetherTabs(Component):
         primary = palette.color(ColorRole.PRIMARY)
         text_color = palette.color(ColorRole.TEXT)
         muted = palette.color(ColorRole.MUTED)
-        if self.show_focus_ring and focus_index >= 0:
-            focus_rect = self.tab_rect(focus_index, widths)
-            focus_rect.h = tab_height
-            paint_focus_shadow(layer, focus_rect, tab_radius, accent)
-
         progress = clamp01(self.selection_progress)
         for i, label in enumerate(self.labels):
             rect = self.tab_rect(i, widths)

@@ -22,7 +22,6 @@ from .render import (
     Rect,
     fill_masked,
     paint_focus_ring,
-    paint_focus_shadow,
     paint_glass_surface,
     paint_highlight,
     paint_shadows,
@@ -304,8 +303,6 @@ class AetherButton(Component):
                 directional.color,
             )
         paint_soft_shadow(layer, shape, radius, directional)
-        if focus_visible:
-            paint_focus_shadow(layer, shape, radius, accent)
 
         white = Color(255, 255, 255, 255)
         if self.variant in (ButtonVariant.PRIMARY, ButtonVariant.DANGER):

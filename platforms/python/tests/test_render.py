@@ -723,6 +723,118 @@ class PNGEncoderTest(unittest.TestCase):
                 os.rmdir(parent)
 
 
+class FocusHighlightTest(unittest.TestCase):
+    ACCENT = parse_hex("#77324e")
+
+    def _painted(self, radius):
+        canvas = new_canvas(140, 90)
+        rect = Rect(24, 20, 92, 50)
+        A.paint_focus_ring(canvas, rect, radius, self.ACCENT)
+        return canvas, rect
+
+    def _region_max_alpha(self, canvas, x0, y0, x1, y1):
+        best = 0
+        for y in range(max(0, y0), min(canvas.height, y1)):
+            for x in range(max(0, x0), min(canvas.width, x1)):
+                alpha = canvas.get(x, y).a
+                if alpha > best:
+                    best = alpha
+        return best
+
+    def test_focus_highlight_is_bottom_left_l_without_ring_or_dashes(self):
+        canvas, rect = self._painted(14.0)
+        cx = rect.x + rect.w // 2
+        cy = rect.y + rect.h // 2
+        bottom = rect.y + rect.h
+        painted = [
+            (x, y)
+            for y in range(canvas.height)
+            for x in range(canvas.width)
+            if canvas.get(x, y).a > 0
+        ]
+        self.assertGreater(len(painted), 20)
+        for x, y in painted:
+            self.assertLessEqual(x, cx + 1)
+            self.assertGreaterEqual(y, cy - 1)
+        self.assertEqual(self._region_max_alpha(canvas, cx, 0, canvas.width, cy), 0)
+        self.assertEqual(self._region_max_alpha(canvas, 0, 0, canvas.width, cy - 1), 0)
+        self.assertEqual(
+            self._region_max_alpha(canvas, cx + 1, 0, canvas.width, canvas.height), 0
+        )
+
+        corner = self._region_max_alpha(
+            canvas, rect.x, bottom - 16, rect.x + 18, bottom + 2
+        )
+        bottom_mid = self._region_max_alpha(canvas, cx - 6, bottom - 3, cx, bottom + 3)
+        left_mid = self._region_max_alpha(canvas, rect.x - 3, cy, rect.x + 3, cy + 3)
+        self.assertGreaterEqual(corner, 240)
+        self.assertGreater(corner, bottom_mid + 120)
+        self.assertGreater(corner, left_mid + 120)
+        self.assertGreater(bottom_mid, 0)
+        self.assertGreater(left_mid, 0)
+
+        # Continuous along both straight arms: no per-dash transparent gaps.
+        for x in range(rect.x + 14 + 2, cx - 4):
+            self.assertGreater(
+                self._region_max_alpha(canvas, x, bottom - 3, x + 1, bottom + 4), 0, x
+            )
+        for y in range(cy + 2, bottom - 14 - 1):
+            self.assertGreater(
+                self._region_max_alpha(canvas, rect.x - 3, y, rect.x + 4, y + 1), 0, y
+            )
+
+    def test_focus_highlight_follows_radius_and_has_no_shadow_layer(self):
+        sharp, rect = self._painted(0.0)
+        rounded, _ = self._painted(14.0)
+        sharp_corner = sharp.get(rect.x, rect.y + rect.h - 1)
+        rounded_corner = rounded.get(rect.x, rect.y + rect.h - 1)
+        self.assertGreaterEqual(sharp_corner.a, 240)
+        self.assertTrue(near(sharp_corner, self.ACCENT, 2), sharp_corner)
+        self.assertEqual(rounded_corner.a, 0)
+
+        blank = new_canvas(140, 90)
+        A.paint_focus_shadow(blank, Rect(24, 20, 92, 50), 14.0, self.ACCENT)
+        self.assertEqual(max_alpha(blank), 0)
+
+    def test_focus_highlight_themes_palettes_and_reduced_motion(self):
+        palettes = (
+            PaletteName.DEFAULT,
+            PaletteName.ICE,
+            PaletteName.BLUSH,
+            PaletteName.TWILIGHT,
+            PaletteName.MIDNIGHT,
+        )
+        for mode in (ThemeMode.LIGHT, ThemeMode.DARK):
+            for palette in palettes:
+                theme = default_theme().with_theme_mode(mode).with_palette_name(palette)
+                accent = theme.color(ColorRole.ACCENT)
+                button = AetherButton(theme, "Focus", ButtonVariant.SECONDARY)
+                w, h = button.preferred_size()
+                button.rect = Rect(0, 0, w, h)
+                button.show_focus_ring = True
+                img = new_canvas(w, h)
+                button.draw(img)
+                self.assertGreater(count_near(img, accent, 45, 64), 5)
+                self.assertGreater(count_near(img, accent, 12, 240), 5)
+                for y in range(h // 2):
+                    for x in range(w // 2, w):
+                        pixel = img.get(x, y)
+                        if pixel.a >= 240:
+                            self.assertFalse(
+                                near(pixel, accent, 12), (mode, palette, x, y, pixel)
+                            )
+
+                reduced = AetherButton(
+                    theme.with_reduced_motion(True), "Focus", ButtonVariant.SECONDARY
+                )
+                reduced.rect = Rect(0, 0, w, h)
+                reduced.show_focus_ring = True
+                reduced_img = new_canvas(w, h)
+                reduced.draw(reduced_img)
+                self.assertEqual(diff_pixels(img, reduced_img), 0)
+                self.assertGreater(count_near(reduced_img, accent, 45, 64), 5)
+
+
 class ShowcaseArgsTest(unittest.TestCase):
     def test_parse_args_and_theme_flags(self):
         from aether_ui import showcase
