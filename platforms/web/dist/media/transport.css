@@ -91,6 +91,7 @@
 }
 .ae-transport-status.is-error { color: var(--ae-danger); letter-spacing: normal; }
 .ae-transport-open {
+  position: relative;
   appearance: none;
   margin: 0;
   padding: 0;
@@ -108,11 +109,28 @@
 }
 .ae-transport-open:is(:disabled, [aria-disabled="true"]) { cursor: default; }
 .ae-transport-open:focus-visible {
-  outline: 2px dashed var(--ae-accent);
-  outline-offset: 2px;
-  box-shadow: var(--ae-focus-shadow);
+  outline: none;
+  outline-offset: 0;
+  border-radius: var(--ae-radius-md);
 }
-.ae-transport-cover.ae-transport-open:focus-visible { box-shadow: var(--ae-shadow), var(--ae-focus-shadow); }
+.ae-transport-open:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 0 solid transparent;
+  border-left: 2px solid var(--ae-focus-ring);
+  border-bottom: 2px solid var(--ae-focus-ring);
+  border-bottom-left-radius: inherit;
+  -webkit-mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+                      linear-gradient(to right, #000 0 38%, transparent 50%);
+  mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+              linear-gradient(to right, #000 0 38%, transparent 50%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
 .ae-transport-info.ae-transport-open:is(:hover:not(:disabled, [aria-disabled="true"]), :focus-visible) .ae-transport-title {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -240,12 +258,6 @@
   min-width: 4ch;
   white-space: nowrap;
 }
-.ae-transport-queue:focus-visible {
-  outline: 2px dashed var(--ae-accent);
-  outline-offset: 2px;
-  box-shadow: var(--ae-focus-shadow);
-}
-
 @container ae-transport (min-width: 520px) {
   .ae-transport:not(.ae-transport-mini, .ae-transport-dock) .ae-transport-deck {
     grid-template-columns: min(36%, 300px) minmax(0, 1fr);
@@ -300,6 +312,15 @@
   }
   .ae-transport-dock .ae-transport-cover { width: 44px; }
   .ae-transport-dock .ae-transport-sound { justify-self: stretch; }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .ae-transport-open:focus-visible,
+  .ae-transport-queue:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  .ae-transport-open:focus-visible::after { content: none; }
 }
 @media (forced-colors: active) {
   .ae-transport-controls .ae-btn::after { forced-color-adjust: none; background: ButtonText; }

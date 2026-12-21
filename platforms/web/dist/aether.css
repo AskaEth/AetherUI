@@ -39,7 +39,10 @@
   --ae-shadow-float: 3px 9px 18px -8px rgb(39 44 95 / 26%);
   --ae-light: radial-gradient(ellipse at top left, var(--ae-highlight), transparent 56%);
   --ae-edge: 0 0 transparent;
-  --ae-focus-shadow: 2px 3px 0 -1px var(--ae-accent);
+  --ae-focus-ring: var(--ae-primary);
+  --ae-focus-edge-h: linear-gradient(to right, var(--ae-focus-ring), transparent);
+  --ae-focus-edge-v: linear-gradient(to top, var(--ae-focus-ring), transparent);
+  --ae-focus-shadow: none;
   --ae-modal-backdrop-alpha: 42%;
   --ae-modal-backdrop-ink: 17 21 45;
   --ae-radius-sm: 8px;
@@ -678,6 +681,7 @@ html[data-ae-radius="none"] {
 
 .ae-btn {
   --ae-size: var(--ae-control-height);
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -746,16 +750,27 @@ html[data-ae-radius="none"] {
   line-height: 1.5;
   border-radius: var(--ae-radius-md);
   --ae-field-color: var(--ae-line);
+  --ae-focus-corner: var(--ae-radius-md);
   background-image: var(--ae-light), var(--ae-wash);
   background-repeat: no-repeat;
   --ae-elevation: 2px 5px 12px -8px var(--ae-field-shadow, rgb(81 84 119 / 22%));
   box-shadow: var(--ae-elevation);
 }
-.ae-input, .ae-select { border-radius: 999px; }
+.ae-input, .ae-select { border-radius: 999px; --ae-focus-corner: calc(var(--ae-control-height) / 2); }
 :is(.ae-input, .ae-textarea)::placeholder { color: var(--ae-muted); opacity: 1; }
 .ae-textarea { min-height: calc(var(--ae-control-height) * 2.5); padding-block: 10px; resize: vertical; }
 .ae-select option { color: var(--ae-text); background: var(--ae-surface); }
 :is(.ae-input, .ae-textarea)[readonly] { background-color: var(--ae-bg); }
+:is(.ae-input, .ae-select, .ae-textarea):is(.ae-input, .ae-select, .ae-textarea) {
+  transition: background-color var(--ae-fast) var(--ae-state-ease),
+              color var(--ae-fast) var(--ae-state-ease),
+              border-color var(--ae-fast) var(--ae-state-ease),
+              box-shadow var(--ae-fast) var(--ae-state-ease),
+              opacity var(--ae-slow) var(--ae-state-ease),
+              transform var(--ae-slow) var(--ae-release-ease),
+              scale var(--ae-slow) var(--ae-release-ease),
+              filter var(--ae-slow) var(--ae-state-ease);
+}
 :is(.ae-input, .ae-select, .ae-textarea):is(:where(:hover:not(:disabled)), :focus) {
   --ae-field-color: var(--ae-primary);
   box-shadow: var(--ae-elevation), 2px 4px 0 -2px var(--ae-field-color);
@@ -775,6 +790,7 @@ html[data-ae-radius="none"] {
   backdrop-filter: var(--ae-filter-soft);
 }
 .ae-switch, .ae-check, .ae-radio {
+  position: relative;
   display: inline-grid;
   place-items: center;
   vertical-align: middle;
@@ -874,10 +890,52 @@ html[data-ae-radius="none"] {
 .ae-range:not(:disabled, [aria-disabled="true"])[data-ae-pressed]::-moz-range-thumb { transform: scale(1.1); }
 .ae-range:focus-visible { outline: none; box-shadow: none; }
 .ae-range:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 2px var(--ae-bg), 0 0 0 4px var(--ae-accent);
+  box-shadow: none;
+  background-image:
+    radial-gradient(circle at 100% 0,
+      transparent calc(var(--ae-part-radius, 5px) - 2px),
+      var(--ae-on-primary) calc(var(--ae-part-radius, 5px) - 2px),
+      var(--ae-on-primary) var(--ae-part-radius, 5px),
+      transparent var(--ae-part-radius, 5px)),
+    linear-gradient(to right, var(--ae-on-primary), transparent),
+    linear-gradient(to top, var(--ae-on-primary), transparent),
+    var(--ae-light);
+  background-size:
+    var(--ae-part-radius, 5px) var(--ae-part-radius, 5px),
+    calc(50% - var(--ae-part-radius, 5px)) 2px,
+    2px calc(50% - var(--ae-part-radius, 5px)),
+    auto;
+  background-position:
+    left bottom,
+    left var(--ae-part-radius, 5px) bottom 0,
+    left 0 bottom var(--ae-part-radius, 5px),
+    0 0;
+  background-repeat: no-repeat;
+  background-color: var(--ae-action-fill, var(--ae-primary));
 }
 .ae-range:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 2px var(--ae-bg), 0 0 0 4px var(--ae-accent);
+  box-shadow: none;
+  background-image:
+    radial-gradient(circle at 100% 0,
+      transparent calc(var(--ae-part-radius, 5px) - 2px),
+      var(--ae-on-primary) calc(var(--ae-part-radius, 5px) - 2px),
+      var(--ae-on-primary) var(--ae-part-radius, 5px),
+      transparent var(--ae-part-radius, 5px)),
+    linear-gradient(to right, var(--ae-on-primary), transparent),
+    linear-gradient(to top, var(--ae-on-primary), transparent),
+    var(--ae-light);
+  background-size:
+    var(--ae-part-radius, 5px) var(--ae-part-radius, 5px),
+    calc(50% - var(--ae-part-radius, 5px)) 2px,
+    2px calc(50% - var(--ae-part-radius, 5px)),
+    auto;
+  background-position:
+    left bottom,
+    left var(--ae-part-radius, 5px) bottom 0,
+    left 0 bottom var(--ae-part-radius, 5px),
+    0 0;
+  background-repeat: no-repeat;
+  background-color: var(--ae-action-fill, var(--ae-primary));
 }
 @media (prefers-reduced-motion: reduce) {
   .ae-range:not(:disabled, [aria-disabled="true"]):active::-webkit-slider-thumb { transform: scale(1) !important; }
@@ -1050,6 +1108,7 @@ html[data-ae-radius="none"] {
 }
 .ae-tab:hover,
 .ae-tab:focus-visible { color: var(--ae-text); }
+.ae-tab:focus-visible { outline: none; outline-offset: 0; }
 .ae-tab:hover::before,
 .ae-tab:focus-visible::before {
   opacity: 1;
@@ -1067,6 +1126,29 @@ html[data-ae-radius="none"] {
 .ae-tab[aria-selected="true"]::after {
   opacity: 1;
   transform: translateX(-50%) scaleX(1);
+}
+.ae-tab:focus-visible::after,
+.ae-tab[aria-selected="true"]:focus-visible::after {
+  inset: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  width: auto;
+  height: auto;
+  border-radius: 0 0 0 inherit;
+  background: none;
+  border: 0 solid transparent;
+  border-left: 2px solid var(--ae-focus-ring);
+  border-bottom: 2px solid var(--ae-focus-ring);
+  border-bottom-left-radius: inherit;
+  -webkit-mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+                      linear-gradient(to right, #000 0 38%, transparent 50%);
+  mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+              linear-gradient(to right, #000 0 38%, transparent 50%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  opacity: 1;
+  transform: none;
 }
 .ae-tabs {
   position: relative;
@@ -1154,7 +1236,7 @@ html[data-ae-radius="none"] {
   }
 }
 .ae-dropdown { position: relative; display: inline-block; }
-.ae-dropdown > summary { list-style: none; cursor: pointer; }
+.ae-dropdown > summary { position: relative; list-style: none; cursor: pointer; }
 .ae-dropdown > summary::-webkit-details-marker { display: none; }
 .ae-dropdown > summary::marker { display: none; }
 .ae-dropdown[open] > summary { position: relative; z-index: 11; }
@@ -1201,6 +1283,7 @@ html[data-ae-radius="none"] {
 .ae-menu > button {
   --ae-surface-role-paint: var(--ae-soft);
   --ae-surface-paint: var(--ae-soft);
+  position: relative;
   gap: 8px;
   overflow-wrap: anywhere;
   display: flex;
@@ -1225,12 +1308,16 @@ html[data-ae-radius="none"] {
   background-color: var(--ae-fill-soft);
   background-image: none;
 }
+.ae-menu > button:focus-visible:not(:disabled, [aria-disabled="true"]) {
+  color: var(--ae-focus-ring);
+}
 
 /* 根级只提供全局值。局部直接设置表面，独立子控件仍读取根值。 */
 html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 :is(.ae-btn, .ae-input, .ae-select, .ae-textarea, .ae-alert, .ae-toast, .ae-tab,
     .ae-chart-data-toggle, .ae-tabs [role="tablist"], .ae-menu > button, .ae-list-item, .ae-path-editor-row, .ae-radius-control):not([data-ae-radius]) {
   border-radius: var(--ae-page-control-radius);
+  --ae-focus-corner: var(--ae-page-control-radius);
 }
 html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-dialog, .ae-menu, .ae-table, .ae-spatial-panel, .ae-radius-panel):not([data-ae-radius]) {
@@ -1350,13 +1437,12 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 }
 @keyframes ae-toast-in { from { opacity: 0; transform: translateY(8px); } }
 
-/* 焦点最后绘制，覆盖 hover/active，保留输入框的出错提示。 */
-:is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-check, .ae-switch,
-    .ae-radio, :where(.ae-menu) > button, :where(.ae-dropdown) > summary, .ae-list-item, .ae-chart-data-toggle,
-    :where(.ae-tabs) [role="tabpanel"]):focus-visible {
-  outline: 2px dashed var(--ae-accent);
-  outline-offset: 2px;
-  box-shadow: var(--ae-focus-shadow);
+/* 焦点最后绘制，覆盖 hover/active；交互控件统一使用左下角半边长 L 形高光，容器不绘制焦点框。 */
+:is(.ae-btn, .ae-check, .ae-switch, .ae-radio, :where(.ae-dropdown) > summary, .ae-chart-data-toggle):focus-visible,
+:is(:where(.ae-menu) > button, .ae-list-item, .ae-chart-plot):focus-visible,
+a.ae-card:focus-visible {
+  outline: none;
+  outline-offset: 0;
   transition: background-color var(--ae-fast) var(--ae-state-ease),
               color var(--ae-fast) var(--ae-state-ease),
               border-color var(--ae-fast) var(--ae-state-ease),
@@ -1364,9 +1450,56 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
               transform var(--ae-slow) var(--ae-release-ease),
               scale var(--ae-slow) var(--ae-release-ease);
 }
-:is(.ae-input, .ae-select, .ae-textarea):focus-visible {
-  box-shadow: var(--ae-elevation);
+:is(.ae-btn, .ae-check, .ae-switch, .ae-radio, :where(.ae-dropdown) > summary, .ae-chart-data-toggle):focus-visible::before,
+:is(:where(.ae-menu) > button, .ae-list-item, .ae-chart-plot, a.ae-card):focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 0 solid transparent;
+  border-left: 2px solid var(--ae-focus-ring);
+  border-bottom: 2px solid var(--ae-focus-ring);
+  border-bottom-left-radius: inherit;
+  -webkit-mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+                      linear-gradient(to right, #000 0 38%, transparent 50%);
+  mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+              linear-gradient(to right, #000 0 38%, transparent 50%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
+:is(.ae-input, .ae-select, .ae-textarea):focus-visible {
+  outline: none;
+  outline-offset: 0;
+  box-shadow: var(--ae-elevation);
+  background-image:
+    radial-gradient(circle at 100% 0,
+      transparent calc(var(--ae-focus-corner) - 2px),
+      var(--ae-focus-ring) calc(var(--ae-focus-corner) - 2px),
+      var(--ae-focus-ring) var(--ae-focus-corner),
+      transparent var(--ae-focus-corner)),
+    var(--ae-focus-edge-h),
+    var(--ae-focus-edge-v),
+    var(--ae-light),
+    var(--ae-wash);
+  background-size:
+    var(--ae-focus-corner) var(--ae-focus-corner),
+    calc(50% - var(--ae-focus-corner)) 2px,
+    2px calc(50% - var(--ae-focus-corner)),
+    auto, auto;
+  background-position:
+    left bottom,
+    left var(--ae-focus-corner) bottom 0,
+    left 0 bottom var(--ae-focus-corner),
+    0 0, 0 0;
+  background-repeat: no-repeat;
+}
+/* 非交互容器获得焦点时不绘制焦点框；链接卡片保留 L 形高光。 */
+:is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-table, .ae-dialog, .ae-menu, .ae-tabs [role="tablist"], .ae-tabs [role="tabpanel"]):not(a, button, summary):focus-visible {
+  outline: none;
+}
+a.ae-card:focus-visible { position: relative; }
 
 .ae-chart, .ae-code-card {
   min-width: 0;
@@ -1389,6 +1522,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 .ae-chart-data-toggle {
   --ae-surface-role-paint: var(--ae-soft);
   --ae-surface-paint: var(--ae-soft);
+  position: relative;
   display: flex;
   width: fit-content;
   max-width: 100%;
@@ -1432,15 +1566,13 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
 .ae-chart details[open] > .ae-chart-data-toggle::after {
   transform: translateY(2px) rotate(-45deg);
 }
-.ae-chart :is(.ae-chart-plot, .ae-chart-data-toggle, .ae-data-scroll):focus-visible {
-  outline: 2px dashed var(--ae-accent);
-  outline-offset: 2px;
-  box-shadow: none;
-}
-.ae-code-card .ae-data-scroll:focus-visible {
-  outline: 2px dashed var(--ae-accent);
-  outline-offset: 2px;
-  box-shadow: var(--ae-focus-shadow);
+.ae-data-scroll:focus-visible {
+  outline: none;
+  outline-offset: 0;
+  background-image: var(--ae-focus-edge-h), var(--ae-focus-edge-v);
+  background-size: 50% 2px, 2px 50%;
+  background-position: left bottom, left bottom;
+  background-repeat: no-repeat;
 }
 .ae-chart-legend, .ae-code-header, .ae-chart-value {
   display: flex;
@@ -2042,6 +2174,7 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
 .ae-list-item:where(:hover:not(:disabled, [aria-disabled="true"]), :focus-visible) {
   background-color: var(--ae-fill-soft);
 }
+.ae-list-item:focus-visible { outline: none; }
 .ae-list-item:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
   background-color: var(--ae-surface-fill, var(--ae-fill-frosted));
   box-shadow: var(--ae-shadow);
@@ -2649,18 +2782,28 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
     outline: 2px solid currentColor;
   }
   .ae-summary-item, .ae-summary-row:nth-child(odd) { background-color: transparent; }
-  :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-check, .ae-switch,
-      .ae-radio, :where(.ae-menu) > button, :where(.ae-dropdown) > summary, .ae-list-item, .ae-chart-data-toggle,
-      :where(.ae-tabs) [role="tabpanel"]):focus-visible {
+  :is(.ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-check, .ae-switch,
+      .ae-radio, :where(.ae-menu) > button, :where(.ae-dropdown) > summary, .ae-list-item, .ae-chart-data-toggle, .ae-data-scroll):focus-visible {
     outline: 3px solid var(--ae-text);
-    outline-offset: 3px;
+    outline-offset: 2px;
     box-shadow: none;
   }
+  :is(.ae-btn, .ae-check, .ae-switch, .ae-radio, :where(.ae-dropdown) > summary, .ae-chart-data-toggle):focus-visible::before,
+  :is(:where(.ae-menu) > button, .ae-list-item, .ae-chart-plot, .ae-tab, a.ae-card):focus-visible::after {
+    content: none;
+  }
+  .ae-data-scroll:focus-visible { background-image: none; }
   .ae-range:focus-visible::-webkit-slider-thumb {
-    box-shadow: 0 0 0 2px var(--ae-bg), 0 0 0 4px var(--ae-text);
+    outline: 3px solid var(--ae-text);
+    outline-offset: 2px;
+    background-image: none;
+    box-shadow: none;
   }
   .ae-range:focus-visible::-moz-range-thumb {
-    box-shadow: 0 0 0 2px var(--ae-bg), 0 0 0 4px var(--ae-text);
+    outline: 3px solid var(--ae-text);
+    outline-offset: 2px;
+    background-image: none;
+    box-shadow: none;
   }
   .ae-tabs .ae-tab:focus-visible { outline-offset: 0; }
 }
@@ -2924,12 +3067,4 @@ html:is([data-ae-radius="subtle"], [data-ae-radius="none"]) .ae-skeleton.ae-skel
   box-shadow: none;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-}
-@media not ((prefers-contrast: more) or (forced-colors: active)) {
-  :root:not([data-ae-container="on"])
-  :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-table, .ae-tabs [role="tablist"]):not([data-ae-container="on"]):focus-visible,
-  :root[data-ae-container="on"]
-  :is(.ae-card, .ae-content-panel, .ae-topbar, .ae-bottombar, .ae-sidebar, .ae-stat, .ae-list, .ae-path-editor, .ae-empty-state, .ae-detail-header, .ae-summary, .ae-table, .ae-tabs [role="tablist"])[data-ae-container="off"]:focus-visible {
-    box-shadow: var(--ae-focus-shadow);
-  }
 }

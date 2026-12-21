@@ -196,14 +196,64 @@
   font-size: .9375rem;
   text-align: center;
 }
-.ae-timed-text :is(.ae-timed-text-view, .ae-timed-text-line):focus-visible {
+.ae-timed-text .ae-timed-text-view:focus-visible {
+  position: relative;
+  z-index: 3;
+  outline: none;
+  box-shadow: none;
+  --ae-focus-corner: var(--ae-radius-md);
+  background-image:
+    radial-gradient(circle at 100% 0,
+      transparent calc(var(--ae-focus-corner) - 2px),
+      var(--ae-focus-ring) calc(var(--ae-focus-corner) - 2px),
+      var(--ae-focus-ring) var(--ae-focus-corner),
+      transparent var(--ae-focus-corner)),
+    var(--ae-focus-edge-h),
+    var(--ae-focus-edge-v),
+    var(--ae-light),
+    linear-gradient(115deg, var(--ae-fill-glass), var(--ae-fill-frosted) 46%, var(--ae-fill-glass));
+  background-size:
+    var(--ae-focus-corner) var(--ae-focus-corner),
+    calc(50% - var(--ae-focus-corner)) 2px,
+    2px calc(50% - var(--ae-focus-corner)),
+    auto, auto;
+  background-position:
+    left bottom,
+    left var(--ae-focus-corner) bottom 0,
+    left 0 bottom var(--ae-focus-corner),
+    0 0, 0 0;
+  background-repeat: no-repeat;
+  transition-duration: 0ms;
+}
+.ae-timed-text .ae-timed-text-line:focus-visible {
   position: relative;
   z-index: 3;
   outline: none;
   opacity: 1;
   filter: none;
-  box-shadow: var(--ae-focus-shadow);
   transition-duration: 0ms;
+}
+.ae-timed-text .ae-timed-text-line:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 0 solid transparent;
+  border-left: 2px solid var(--ae-focus-ring);
+  border-bottom: 2px solid var(--ae-focus-ring);
+  border-bottom-left-radius: inherit;
+  -webkit-mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+                      linear-gradient(to right, #000 0 38%, transparent 50%);
+  mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+              linear-gradient(to right, #000 0 38%, transparent 50%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+html:is([data-ae-radius="subtle"], [data-ae-radius="none"])
+.ae-timed-text .ae-timed-text-view:not([data-ae-radius]) {
+  --ae-focus-corner: var(--ae-page-control-radius);
 }
 @media (prefers-reduced-motion: reduce) {
   .ae-timed-text .ae-timed-text-view { scroll-behavior: auto; }
@@ -238,5 +288,8 @@
   .ae-timed-text :is(.ae-timed-text-view, .ae-timed-text-line):focus-visible {
     outline: 3px solid var(--ae-text);
     outline-offset: 1px;
+    background-image: none;
+    box-shadow: none;
   }
+  .ae-timed-text .ae-timed-text-line:focus-visible::after { content: none; }
 }

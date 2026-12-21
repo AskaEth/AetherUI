@@ -66,6 +66,7 @@
   border-radius: var(--ae-radius-md);
 }
 .ae-media-list-open, .ae-media-list-remove {
+  position: relative;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -139,9 +140,31 @@
 .ae-media-list-open[aria-current] strong { font-weight: 750; }
 .ae-media-list-open[aria-current] .ae-media-list-action svg { fill: currentColor; }
 .ae-media-list-open[aria-current] .ae-media-list-action { color: var(--ae-action-ink); }
-.ae-media-list-open:focus-visible, .ae-media-list-remove:focus-visible, .ae-media-list-head h2:focus-visible {
+.ae-media-list-open:focus-visible, .ae-media-list-remove:focus-visible {
   outline: none;
-  box-shadow: var(--ae-focus-shadow);
+  outline-offset: 0;
+}
+.ae-media-list-open:focus-visible::after, .ae-media-list-remove:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 0 solid transparent;
+  border-left: 2px solid var(--ae-focus-ring);
+  border-bottom: 2px solid var(--ae-focus-ring);
+  border-bottom-left-radius: inherit;
+  -webkit-mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+                      linear-gradient(to right, #000 0 38%, transparent 50%);
+  mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+              linear-gradient(to right, #000 0 38%, transparent 50%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.ae-media-list-head h2:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .ae-media-list-grid {
@@ -172,5 +195,7 @@
   .ae-media-list-open:focus-visible, .ae-media-list-remove:focus-visible, .ae-media-list-head h2:focus-visible {
     outline: 3px solid currentColor;
     outline-offset: 2px;
+    box-shadow: none;
   }
+  .ae-media-list-open:focus-visible::after, .ae-media-list-remove:focus-visible::after { content: none; }
 }
