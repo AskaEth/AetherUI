@@ -152,7 +152,7 @@ cd platforms/python
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 ```
 
-测试要求工作树内存在 `../../foundations/tokens.json`（即仓库根目录的 `foundations/tokens.json`），并包含零第三方依赖 / SPDX 头检查。当前共 127 项测试（`tests/` 下 10 个文件，含 `test_contentpanel.py` 12 项与 `test_render.py` 焦点高光几何/主题/色卡/ReducedMotion 校验 3 项）。
+测试要求工作树内存在 `../../foundations/tokens.json`（即仓库根目录的 `foundations/tokens.json`），并包含零第三方依赖 / SPDX 头检查。当前共 133 项测试（`tests/` 下 10 个文件，含 `test_contentpanel.py` 12 项与 `test_render.py` 焦点高光几何/主题/色卡/ReducedMotion 与填充对比自适应校验 6 项）。
 
 ### 导出展示 PNG
 
@@ -210,19 +210,19 @@ python3 -m aether_ui.showcase --dark --palette ice --fallback build/showcase-dar
 ## 控件与状态
 
 - `GlassCard`：玻璃卡片/面板，支持 `tint`/`pair` 染色（`set_tint` / `set_tint_pair`）、`elevated` 浮起阴影、`nesting_depth` 嵌套分层（0..3）；容器外壳遵循 `ContainerMode`（默认 OFF）。
-- `AetherButton`：`ButtonVariant.PRIMARY` / `SECONDARY` / `DANGER`，支持 `hovered`、`pressed`、`disabled`、`show_focus_ring`、`press_scale`（0.98）与 `press()` / `release()`；禁用整体 55% 透明并忽略 `press()`；`ReducedMotion` 下按压缩放保持 1。
+- `AetherButton`：`ButtonVariant.PRIMARY` / `SECONDARY` / `DANGER`，支持 `hovered`、`pressed`、`disabled`、`show_focus_ring`、`press_scale`（0.98）与 `press()` / `release()`；禁用整体 55% 透明并忽略 `press()`；`ReducedMotion` 下按压缩放保持 1。主色/危险填充按钮的 L 形焦点高光随填充亮度自适应：深色填充配不透明浅色 `onPrimary` / `onDanger` 高光，浅色填充配约 55% 透明的深色 `onPrimary` / `onDanger` 高光，深浅主题与五套色卡一致；次按钮保持原 `primary` 焦点高光。
 - `AetherBadge`：`BadgeTone.NEUTRAL` / `SUCCESS` / `WARNING` / `DANGER`，微圆角、柔和状态底色（`successSoft` / `warningSoft` / `dangerSoft`）与对应语义文字色。
-- `AetherSwitch`：`checked`、`knob_progress`（0..1）、`hovered`、`disabled`、`show_focus_ring`，轨道与滑块颜色随进度混合；`set_checked` / `toggle` / `set_knob_progress`；轨道 44×24、滑块 18×18；`knob_radius` 走 default 5 / subtle 3 / none 0。
+- `AetherSwitch`：`checked`、`knob_progress`（0..1）、`hovered`、`disabled`、`show_focus_ring`，轨道与滑块颜色随进度混合；`set_checked` / `toggle` / `set_knob_progress`；轨道 44×24、滑块 18×18；`knob_radius` 走 default 5 / subtle 3 / none 0。开启（`checked` 或进度 ≥ 0.5）时使用 `primary` 填充，焦点 L 高光按填充亮度切换浅色/深色半透明；关闭态保持原 `primary` 焦点色。
 - `AetherLabel`：按 `TypographyRole` 与语义色角色绘制文本，`bold` 可加粗；`new_label(theme, text)` / `new_label_with_role(theme, text, role, color_role)` 提供便捷构造。
-- **焦点高光**：所有 `show_focus_ring` 组件统一使用 Aether 左下角 L 形焦点高光——沿左侧边下半段与底边左半段的两条约 2px 宽主色柔光线在左下圆角处相接，随组件圆角/形状绘制并向两边边缘中点渐隐；不含虚线、整圈环、四边阴影或光晕。焦点色取色卡 `primary`（非法输入切 `danger`），`ReducedMotion` 下保持静态清晰可见，高对比/强制颜色由宿主保留系统实线轮廓。
+- **焦点高光**：所有 `show_focus_ring` 组件统一使用 Aether 左下角 L 形焦点高光——沿左侧边下半段与底边左半段的两条约 2px 宽柔光线在左下圆角处相接，随组件圆角/形状绘制并向两边边缘中点渐隐；不含虚线、整圈环、四边阴影或光晕。非填充控件焦点色取色卡 `primary`（非法输入切 `danger`），`ReducedMotion` 下保持静态清晰可见，高对比/强制颜色由宿主保留系统实线轮廓。
 
 ### 交互控件（`controls.py`）
 
 以下控件对齐 Go 参考实现（`platforms/go/controls.go`），全部内嵌 `Component`，状态字段由宿主驱动，辅助方法只做确定性状态切换，不包含事件循环或动画计时器。
 
-- `AetherCheckbox`：可选标签、20px 方框、8px 标签间距；字段 `label` / `checked` / `indeterminate` / `check_progress`（0..1）/ `hovered` / `pressed` / `disabled` / `show_focus_ring`；方法 `set_checked` / `check` / `uncheck` / `set_indeterminate` / `toggle` / `set_check_progress` / `press` / `release`；`AetherCheck` / `NewCheckbox` / `NewCheck` 别名。勾选勾线与不确定横杠用抗锯齿胶囊线绘制，轨道→主色混合并随进度过渡。
-- `AetherRadio` + `AetherRadioGroup`：20px 圆形控件（default/subtle 为圆，`RadiusMode.NONE` 退化为方角）与 8px 内点；字段 `label` / `selected` / `selection_progress` / `hovered` / `pressed` / `disabled` / `show_focus_ring`；方法 `set_selected` / `select` / `set_selection_progress` / `press` / `release`。`AetherRadioGroup` 通过 `add` / `select` / `selected` 强制互斥，选中一个时同组其余控件 `selected=False` 且 `selection_progress=0`。
-- `AetherSlider`：6px 轨道 + 14×18 滑块（按下 1.1 倍缩放，`reduced_motion` 下保持 1）；字段 `min` / `max` / `step` / `value` / `displayed_fraction` / `thumb_scale` / `hovered` / `pressed` / `disabled` / `show_focus_ring`；方法 `set_range` / `set_step` / `set_value` / `set_value_immediate` / `set_displayed_fraction` / `fraction` / `fraction_of` / `clamp_snap` / `adjust` / `increment` / `decrement` / `page_step` / `page_up` / `page_down` / `home` / `end` / `press` / `release`。默认宽度 240（`SPACING[6] * 5`），高度为 `density.control_height + 2 * CONTROL_CHROME`。`show_focus_ring` 的高光落在滑块（拇指）左下角，而不是环绕整条轨道。
+- `AetherCheckbox`：可选标签、20px 方框、8px 标签间距；字段 `label` / `checked` / `indeterminate` / `check_progress`（0..1）/ `hovered` / `pressed` / `disabled` / `show_focus_ring`；方法 `set_checked` / `check` / `uncheck` / `set_indeterminate` / `toggle` / `set_check_progress` / `press` / `release`；`AetherCheck` / `NewCheckbox` / `NewCheck` 别名。勾选勾线与不确定横杠用抗锯齿胶囊线绘制，轨道→主色混合并随进度过渡；选中/不确定（`checked` / `indeterminate` 或进度 ≥ 0.5）时焦点 L 高光随 `primary` 填充亮度自适应，未选中保持原 `primary`。
+- `AetherRadio` + `AetherRadioGroup`：20px 圆形控件（default/subtle 为圆，`RadiusMode.NONE` 退化为方角）与 8px 内点；字段 `label` / `selected` / `selection_progress` / `hovered` / `pressed` / `disabled` / `show_focus_ring`；方法 `set_selected` / `select` / `set_selection_progress` / `press` / `release`。`AetherRadioGroup` 通过 `add` / `select` / `selected` 强制互斥，选中一个时同组其余控件 `selected=False` 且 `selection_progress=0`。选中（`selected` 或进度 ≥ 0.5）时焦点 L 高光随 `primary` 填充亮度自适应，未选中保持原 `primary`。
+- `AetherSlider`：6px 轨道 + 14×18 滑块（按下 1.1 倍缩放，`reduced_motion` 下保持 1）；字段 `min` / `max` / `step` / `value` / `displayed_fraction` / `thumb_scale` / `hovered` / `pressed` / `disabled` / `show_focus_ring`；方法 `set_range` / `set_step` / `set_value` / `set_value_immediate` / `set_displayed_fraction` / `fraction` / `fraction_of` / `clamp_snap` / `adjust` / `increment` / `decrement` / `page_step` / `page_up` / `page_down` / `home` / `end` / `press` / `release`。默认宽度 240（`SPACING[6] * 5`），高度为 `density.control_height + 2 * CONTROL_CHROME`。`show_focus_ring` 的高光落在滑块（拇指）左下角，而不是环绕整条轨道；拇指常为 `primary` 填充，其 L 高光随填充亮度自适应（深色填充配浅色高光，浅色填充配约 55% 深色半透明高光）。
 - `AetherProgress`：8px 轨道与主色进度填充；字段 `value` / `displayed_value`（均钳制 0..1）/ `disabled`；方法 `set_value` / `set_value_immediate` / `set_displayed_value` / `fraction`；默认尺寸 240 × 24。
 - `AetherAlert`：`AlertTone.INFO` / `SUCCESS` / `WARNING` / `DANGER`，可选粗体 `title`、`text` 支持 `\n` 多行、状态圆点（8px）、最小高度 48；仅显示首行标题（`trim_text`），消息逐行绘制；无边框/内阴影。
 - `AetherTabs`：字段 `labels` / `selected_index` / `selection_progress` / `hover_index`（`hover` 属性别名）/ `pressed_index`（`pressed` 属性别名）/ `disabled` / `show_focus_ring`；方法 `add_tab`（返回索引，首个标签自动选中）/ `tab_count` / `tab_label` / `selected_label` / `set_selected_index` / `set_selected_index_immediate` / `set_selection_progress` / `move_selection`（循环切换）/ `select_first` / `select_last` / `tab_width` / `tab_widths` / `tab_rect` / `tab_index_at(x, y)`（局部坐标命中测试）。选中页签以 0.94→1 缩放、18×3 主色下划线（scaleX 0.35→1）和 muted→text 文本色过渡。**标签栏外壳（阴影/填充/洗色/高光）遵循 `ContainerMode`，默认 OFF 不绘制；页签自身表面始终绘制**；局部 `set_container_mode_override` 优先于主题。
@@ -289,7 +289,7 @@ python3 -m aether_ui.showcase --dark --palette ice --fallback build/showcase-dar
 
 - 全部绘制基于标准库：`zlib` / `struct` 手写 PNG 编码器（RGBA 8-bit、filter 0、chunk CRC32），`math` 负责 SDF 与渐变；不导入第三方图形库或其它平台运行时。
 - `Canvas` 为直通 alpha 的 RGBA `bytearray`；`encode_png` / `Canvas.to_png_bytes()` / `Canvas.save_png()` 输出标准 PNG。
-- 圆角通过抗锯齿 SDF 蒙版合成（仅圆角区域需 `hypot` 求值，其余内部像素全覆 盖）；柔影按 `ShadowSpec` 的偏移、模糊、扩散与不透明度做圆角距离衰减，只向右下外扩；玻璃面先铺基础填充，再叠加 115° 三停靠 wash 渐变与左上角高光；焦点高光为左下角 L 形半边长主色柔光线：左侧边下半段与底边左半段在圆角处相接、约 2px 宽并向边缘中点渐隐，随组件圆角/形状变化；不含虚线、整圈环、四边阴影或光晕，`paint_focus_shadow` 仅保留为无绘制兼容占位；不绘制实线边框与内阴影。
+- 圆角通过抗锯齿 SDF 蒙版合成（仅圆角区域需 `hypot` 求值，其余内部像素全覆 盖）；柔影按 `ShadowSpec` 的偏移、模糊、扩散与不透明度做圆角距离衰减，只向右下外扩；玻璃面先铺基础填充，再叠加 115° 三停靠 wash 渐变与左上角高光；焦点高光为左下角 L 形半边长柔光线：左侧边下半段与底边左半段在圆角处相接、约 2px 宽并向边缘中点渐隐，随组件圆角/形状变化；非填充控件用 `primary`（非法输入 `danger`），`focus_highlight_color(fill, on_fill)` 为填充控件按填充相对亮度选择：深色填充（亮度 < 0.5）配不透明浅色 `on_fill` 高光，浅色填充配约 55%（`FOCUS_CONTRAST_ALPHA`）深色半透明 `on_fill` 高光；不含虚线、整圈环、四边阴影或光晕，`paint_focus_shadow` 仅保留为无绘制兼容占位；不绘制实线边框与内阴影。
 - 位图字体：内置 5×7 位图字体（ASCII，小写映射为大写）；非 ASCII 字符渲染为占位方框，仅保证布局稳定。展示示例因此采用英文文本，中文说明见本 README。
 - 标准库无法对背景做真实高斯模糊，`blur_radius` 作为逻辑参考值保留；宿主可选择开启 `with_backdrop_blur_available(True)` 将半透明填充静态叠加到自绘环境背景上，库默认采用实色无障碍回退。
 

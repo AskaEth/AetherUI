@@ -21,6 +21,7 @@ from .render import (
     Canvas,
     Rect,
     fill_masked,
+    focus_highlight_color,
     paint_capsule_line,
     paint_circle,
     paint_focus_ring,
@@ -255,6 +256,8 @@ class AetherCheckbox(Component):
             fill_masked(layer, box, radius, palette.color(ColorRole.MIST), overlay)
 
         mark_color = palette.color(ColorRole.ON_PRIMARY)
+        if self.checked or self.indeterminate or progress >= 0.5:
+            focus_color = focus_highlight_color(fill_color, mark_color)
         center_x = box.x + CHECKBOX_BOX_SIZE / 2.0
         center_y = box.y + CHECKBOX_BOX_SIZE / 2.0
         if self.indeterminate:
@@ -391,6 +394,10 @@ class AetherRadio(Component):
                 overlay = style.pressed_overlay_opacity
             fill_masked(layer, box, radius, palette.color(ColorRole.MIST), overlay)
 
+        if self.selected or progress >= 0.5:
+            focus_color = focus_highlight_color(
+                fill_color, palette.color(ColorRole.ON_PRIMARY)
+            )
         if progress > 0.001:
             center_x = box.x + RADIO_BOX_SIZE / 2.0
             center_y = box.y + RADIO_BOX_SIZE / 2.0
@@ -664,11 +671,12 @@ class AetherSlider(Component):
         paint_highlight(layer, thumb, thumb_radius, theme)
 
         if self.show_focus_ring:
+            primary = palette.color(ColorRole.PRIMARY)
             paint_focus_ring(
                 layer,
                 thumb,
                 thumb_radius,
-                palette.color(ColorRole.PRIMARY),
+                focus_highlight_color(primary, palette.color(ColorRole.ON_PRIMARY)),
             )
 
 

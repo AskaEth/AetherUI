@@ -37,6 +37,7 @@ from aether_ui import (
     TypographyRole,
     composite_over,
     contrast_ratio,
+    focus_highlight_color,
     default_theme,
     draw_text,
     measure_text,
@@ -100,6 +101,19 @@ def diff_pixels(a, b):
         ):
             diff += 1
     return diff
+
+
+def count_highlight_matches(focused, base, highlight, tol=12):
+    count = 0
+    for y in range(focused.height):
+        for x in range(focused.width):
+            pixel = focused.get(x, y)
+            before = base.get(x, y)
+            if pixel == before or pixel.a < 64:
+                continue
+            if near(pixel, composite_over(highlight, before), tol):
+                count += 1
+    return count
 
 
 def non_empty(canvas):
@@ -561,10 +575,29 @@ class SwitchRenderingTest(unittest.TestCase):
 
         focus_switch = AetherSwitch(theme, True)
         focus_switch.rect = Rect(0, 0, w, h)
+        base_on = new_canvas(w, h)
+        focus_switch.draw(base_on)
         focus_switch.show_focus_ring = True
         fi = new_canvas(w, h)
         focus_switch.draw(fi)
-        self.assertGreater(count_near(fi, theme.color(ColorRole.PRIMARY), 45, 64), 5)
+        switch_highlight = focus_highlight_color(
+            theme.color(ColorRole.PRIMARY), theme.color(ColorRole.ON_PRIMARY)
+        )
+        self.assertGreater(count_highlight_matches(fi, base_on, switch_highlight), 5)
+
+        off_focus = AetherSwitch(theme, False)
+        off_focus.rect = Rect(0, 0, w, h)
+        off_base = new_canvas(w, h)
+        off_focus.draw(off_base)
+        off_focus.show_focus_ring = True
+        off_focus_img = new_canvas(w, h)
+        off_focus.draw(off_focus_img)
+        self.assertGreater(
+            count_highlight_matches(
+                off_focus_img, off_base, theme.color(ColorRole.PRIMARY)
+            ),
+            5,
+        )
 
         disabled = AetherSwitch(theme, True)
         disabled.disabled = True
@@ -833,6 +866,90 @@ class FocusHighlightTest(unittest.TestCase):
                 reduced.draw(reduced_img)
                 self.assertEqual(diff_pixels(img, reduced_img), 0)
                 self.assertGreater(count_near(reduced_img, primary, 45, 64), 5)
+
+
+class FilledFocusHighlightTest(unittest.TestCase):
+    PALETTES = (
+        PaletteName.DEFAULT,
+        PaletteName.ICE,
+        PaletteName.BLUSH,
+        PaletteName.TWILIGHT,
+        PaletteName.MIDNIGHT,
+    )
+
+    def test_focus_highlight_color_contrast_rule(self):
+        black = Color(0, 0, 0, 255)
+        white = Color(255, 255, 255, 255)
+        light_highlight = focus_highlight_color(black, white)
+        self.assertEqual(light_highlight, white)
+        self.assertEqual(light_highlight.a, 255)
+        dark_highlight = focus_highlight_color(white, black)
+        self.assertEqual((dark_highlight.r, dark_highlight.g, dark_highlight.b), (0, 0, 0))
+        self.assertAlmostEqual(dark_highlight.a / 255.0, A.FOCUS_CONTRAST_ALPHA, places=2)
+        self.assertEqual(focus_highlight_color(black, black).a, 255)
+        fallback_dark = focus_highlight_color(white, white)
+        self.assertAlmostEqual(fallback_dark.a / 255.0, A.FOCUS_CONTRAST_ALPHA, places=2)
+
+    def test_primary_and_danger_buttons_follow_fill_contrast(self):
+        for mode in (ThemeMode.LIGHT, ThemeMode.DARK):
+            for palette in self.PALETTES:
+                theme = default_theme().with_theme_mode(mode).with_palette_name(palette)
+                for variant, role, on_role in (
+                    (ButtonVariant.PRIMARY, ColorRole.PRIMARY, ColorRole.ON_PRIMARY),
+                    (ButtonVariant.DANGER, ColorRole.DANGER, ColorRole.ON_DANGER),
+                ):
+                    button = AetherButton(theme, "Go", variant)
+                    w, h = button.preferred_size()
+                    button.rect = Rect(0, 0, w, h)
+                    base_img = new_canvas(w, h)
+                    button.draw(base_img)
+                    button.show_focus_ring = True
+                    focused = new_canvas(w, h)
+                    button.draw(focused)
+                    highlight = focus_highlight_color(
+                        theme.color(role), theme.color(on_role)
+                    )
+                    if mode == ThemeMode.LIGHT:
+                        self.assertEqual(highlight.a, 255)
+                        self.assertGreater(highlight.luminance, 0.5)
+                    else:
+                        self.assertAlmostEqual(
+                            highlight.a / 255.0, A.FOCUS_CONTRAST_ALPHA, places=2
+                        )
+                        self.assertLess(highlight.luminance, 0.5)
+                    self.assertGreater(
+                        count_highlight_matches(focused, base_img, highlight),
+                        5,
+                        (mode, palette, variant),
+                    )
+                    center_x = w / 2.0
+                    center_y = h / 2.0
+                    for y in range(h):
+                        for x in range(w):
+                            if focused.get(x, y) == base_img.get(x, y):
+                                continue
+                            self.assertLessEqual(x, center_x + 2, (mode, palette, variant))
+                            self.assertGreaterEqual(y, center_y - 2, (mode, palette, variant))
+
+    def test_secondary_button_keeps_primary_focus(self):
+        for mode in (ThemeMode.LIGHT, ThemeMode.DARK):
+            for palette in self.PALETTES:
+                theme = default_theme().with_theme_mode(mode).with_palette_name(palette)
+                button = AetherButton(theme, "More", ButtonVariant.SECONDARY)
+                w, h = button.preferred_size()
+                button.rect = Rect(0, 0, w, h)
+                base_img = new_canvas(w, h)
+                button.draw(base_img)
+                button.show_focus_ring = True
+                focused = new_canvas(w, h)
+                button.draw(focused)
+                highlight = theme.color(ColorRole.PRIMARY)
+                self.assertEqual(highlight.a, 255)
+                self.assertGreater(
+                    count_highlight_matches(focused, base_img, highlight, tol=20),
+                    5,
+                    (mode, palette),
+                )
 
 
 class ShowcaseArgsTest(unittest.TestCase):

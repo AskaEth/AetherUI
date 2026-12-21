@@ -419,6 +419,7 @@ from .patheditor import (
 from .render import (
     CARD_CHROME,
     CONTROL_CHROME,
+    FOCUS_CONTRAST_ALPHA,
     Canvas,
     PaintAmbientBackground,
     PaintCapsuleLine,
@@ -433,6 +434,7 @@ from .render import (
     RoundedMask,
     encode_png,
     fill_masked,
+    focus_highlight_color,
     paint_ambient_background,
     paint_capsule_line,
     paint_circle,

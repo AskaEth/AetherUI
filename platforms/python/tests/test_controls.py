@@ -23,6 +23,7 @@ from aether_ui import (
     Canvas,
     ColorRole,
     ContainerMode,
+    PaletteName,
     Density,
     RadiusMode,
     RadiusShape,
@@ -31,7 +32,9 @@ from aether_ui import (
     ThemeMode,
     TransparencyLevel,
     TypographyRole,
+    composite_over,
     default_theme,
+    focus_highlight_color,
     measure_text,
     track_ink,
 )
@@ -87,6 +90,19 @@ def diff_pixels(a, b):
         ):
             diff += 1
     return diff
+
+
+def count_highlight_matches(focused, base, highlight, tol=12):
+    count = 0
+    for y in range(focused.height):
+        for x in range(focused.width):
+            pixel = focused.get(x, y)
+            before = base.get(x, y)
+            if pixel == before or pixel.a < 64:
+                continue
+            if near(pixel, composite_over(highlight, before), tol):
+                count += 1
+    return count
 
 
 def draw_component(component, w, h, x=0, y=0):
@@ -467,8 +483,10 @@ class SliderTest(unittest.TestCase):
         focus = AetherSlider(theme, 0, 100, 50)
         focus.show_focus_ring = True
         focus_img = draw_component(focus, w, h)
-        focus_color = theme.color(ColorRole.PRIMARY)
-        self.assertGreater(count_near(focus_img, focus_color, 45, 64), 5)
+        focus_color = focus_highlight_color(
+            theme.color(ColorRole.PRIMARY), theme.color(ColorRole.ON_PRIMARY)
+        )
+        self.assertGreater(count_highlight_matches(focus_img, base_img, focus_color), 2)
         track_inset = CONTROL_CHROME + C.SLIDER_THUMB_WIDTH / 2
         center_x = track_inset + (w - track_inset * 2) * 0.5
         thumb_x = round(center_x - C.SLIDER_THUMB_WIDTH / 2)
@@ -479,7 +497,11 @@ class SliderTest(unittest.TestCase):
             for x in range(w)
             if focus_img.get(x, y).a >= 64
             and focus_img.get(x, y) != base_img.get(x, y)
-            and near(focus_img.get(x, y), focus_color, 45)
+            and near(
+                focus_img.get(x, y),
+                composite_over(focus_color, base_img.get(x, y)),
+                12,
+            )
         ]
         self.assertTrue(highlight_points)
         for x, y in highlight_points:
@@ -708,6 +730,89 @@ class AlertTest(unittest.TestCase):
         ):
             pixel = default_img.get(px, py)
             self.assertFalse(pixel.a >= 200 and near(pixel, border, 12), pixel)
+
+
+class FilledControlFocusTest(unittest.TestCase):
+    PALETTES = (
+        PaletteName.DEFAULT,
+        PaletteName.ICE,
+        PaletteName.BLUSH,
+        PaletteName.TWILIGHT,
+        PaletteName.MIDNIGHT,
+    )
+
+    def _focused_pair(self, component, w, h):
+        base = draw_component(component, w, h)
+        component.show_focus_ring = True
+        focused = draw_component(component, w, h)
+        return base, focused
+
+    def test_checked_checkbox_and_selected_radio_adaptive_focus(self):
+        for mode in (ThemeMode.LIGHT, ThemeMode.DARK):
+            for palette in self.PALETTES:
+                theme = default_theme().with_theme_mode(mode).with_palette_name(palette)
+                expected = focus_highlight_color(
+                    theme.color(ColorRole.PRIMARY), theme.color(ColorRole.ON_PRIMARY)
+                )
+                checkbox = AetherCheckbox(theme, "", True)
+                w, h = checkbox.preferred_size()
+                base, focused = self._focused_pair(checkbox, w, h)
+                self.assertGreater(
+                    count_highlight_matches(focused, base, expected), 5, (mode, palette)
+                )
+
+                radio = AetherRadio(theme, "", True)
+                rw, rh = radio.preferred_size()
+                base, focused = self._focused_pair(radio, rw, rh)
+                self.assertGreater(
+                    count_highlight_matches(focused, base, expected), 5, (mode, palette)
+                )
+
+                indeterminate = AetherCheckbox(theme, "", False)
+                indeterminate.set_indeterminate(True)
+                base, focused = self._focused_pair(indeterminate, w, h)
+                self.assertGreater(
+                    count_highlight_matches(focused, base, expected), 5, (mode, palette)
+                )
+
+    def test_unselected_checkbox_and_radio_keep_primary_focus(self):
+        for mode in (ThemeMode.LIGHT, ThemeMode.DARK):
+            for palette in self.PALETTES:
+                theme = default_theme().with_theme_mode(mode).with_palette_name(palette)
+                primary = theme.color(ColorRole.PRIMARY)
+                checkbox = AetherCheckbox(theme, "", False)
+                w, h = checkbox.preferred_size()
+                base, focused = self._focused_pair(checkbox, w, h)
+                self.assertGreater(
+                    count_highlight_matches(focused, base, primary, tol=20),
+                    5,
+                    (mode, palette),
+                )
+
+                radio = AetherRadio(theme, "", False)
+                rw, rh = radio.preferred_size()
+                base, focused = self._focused_pair(radio, rw, rh)
+                self.assertGreater(
+                    count_highlight_matches(focused, base, primary, tol=20),
+                    5,
+                    (mode, palette),
+                )
+
+    def test_slider_thumb_adaptive_focus_all_palettes(self):
+        for mode in (ThemeMode.LIGHT, ThemeMode.DARK):
+            for palette in self.PALETTES:
+                theme = default_theme().with_theme_mode(mode).with_palette_name(palette)
+                expected = focus_highlight_color(
+                    theme.color(ColorRole.PRIMARY), theme.color(ColorRole.ON_PRIMARY)
+                )
+                slider = AetherSlider(theme, 0, 100, 50)
+                w, h = slider.preferred_size()
+                base, focused = self._focused_pair(slider, w, h)
+                self.assertGreater(
+                    count_highlight_matches(focused, base, expected),
+                    2,
+                    (mode, palette),
+                )
 
 
 class TabsTest(unittest.TestCase):
