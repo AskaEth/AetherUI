@@ -173,11 +173,11 @@
 | --- | --- |
 | `variant: 'full'` | 默认卡片；窄容器纵向堆叠，容器宽度 ≥520px 时封面居左、状态/信息/进度/控制/音量居右。 |
 | `variant: 'mini'` | 迷你播放条：`cover info controls` 一行、进度与状态在下；容器宽度 ≥580px 时进度并入首行，极窄容器（≤245px）折行为 `cover info` / `time` / `controls` / `status`。不渲染随机、循环与音量控件；非错误/等待状态时隐藏状态文案。`compact: true` 为等价兼容别名，同时提供时显式 `variant` 优先。 |
-| `variant: 'dock'` | 桌面停靠长条：左侧封面与标题/状态，中间播放控制与进度，右侧音量与队列；容器 ≤759px、≤559px 时通过容器查询依次折行重排。 |
+| `variant: 'dock'` | 桌面停靠长条：左侧封面与标题/状态，中间播放控制与进度，右侧音量与队列。`sound` 槽为稳定列结构 grid：静音 `auto` / 体积滑块 `minmax(0, 1fr)` / 百分比 `auto` / 可选队列 `auto`（`:has(.ae-transport-queue)`），子项 `min-width: 0`、滑块 `width: 100%`，同一基线不换行溢出。容器 ≤759px 时折行为 `cover info sound` + 时间/控制/状态整行（sound 列 190–230px）；≤559px 时 sound 整行显示，不挤压进度与控制区。 |
 | 非法 `variant` | 回退为 `'full'`。 |
 | `surface` | `'card'`（默认）保持原有卡片容器表面；`'none'` 在根节点 `.ae-card.ae-transport` 本地设置 `data-ae-container="off"` 并加 `ae-transport-surface-none` 标记，即使根元素 `data-ae-container="on"` 也关闭自身背景、背景模糊与阴影，保留内部控制填充、进度轨道、焦点轮廓与无障碍状态；`full`、`mini`、`dock` 均支持；非法值回退 `'card'`。 |
 | 内嵌底栏示例 | `<footer class="ae-bottombar" data-ae-container="on"><div id="dock"></div></footer>`，调用 `mountTransport(document.getElementById('dock'), player, { variant: 'dock', surface: 'none' })`；只有外层 `.ae-bottombar` 绘制背景，Transport 根节点透明、无模糊、无阴影。完整示例见 `showcase/examples/dock-bar.html`。 |
-| 稳定槽位 | 生成节点带 `data-ae-slot`：`cover`（封面）、`info`（标题/艺人）、`status`（`role="status"` 状态标签）、`progress`（时间与进度条）、`controls`（播放控制）、`sound`（音量组，非 mini）、`queue`（队列按钮，仅在提供 `onOpenQueue` 且为 `mini`/`dock` 时渲染；mini 位于 `controls` 内，dock 位于 `sound` 内）。 |
+| 稳定槽位 | 生成节点带 `data-ae-slot`：`cover`（封面）、`info`（标题/艺人）、`status`（`role="status"` 状态标签）、`progress`（时间与进度条）、`controls`（播放控制）、`sound`（音量组，非 mini），以及 `sound` 内子槽位 `mute`（静音按钮）、`volume`（音量滑块）、`volume-value`（百分比）与 `queue`（队列按钮，仅在提供 `onOpenQueue` 且为 `mini`/`dock` 时渲染；mini 位于 `controls` 内，dock 位于 `sound` 内第 4 列）。 |
 | 队列动作 | 提供 `onOpenQueue(player)` 时在 `mini`（含 `compact`）与 `dock` 渲染语义 `<button type="button">` 队列按钮（键盘可达、焦点样式、`aria-label`/`title` 取 `queueLabel`，默认 `'播放队列'`），点击调用 `onOpenQueue(player)`；未提供时不渲染。`full` 不渲染该按钮，相邻槽位组合仍可作为替代方案。 |
 | 导航钩子 | 提供 `trackHref(track)` 时，封面与曲目信息使用语义 `<a href>` 包装（优先于 `onOpenTrack`）；仅提供 `onOpenTrack(track)` 时使用 `<button type="button">` 包装。两种模式均原生支持键盘激活与读屏，`aria-label` 包含当前曲目名；无当前条目时按钮禁用、链接移除 `href` 并设 `aria-disabled="true"`。宿主不需要查询生成的内部 class 或手动绑定点击事件。 |
 | 安全区与定位 | 组件自身不设置固定定位；宿主定位时处理安全区，例如底部导航上方使用 `padding-block-end: env(safe-area-inset-bottom)` 或 `bottom: calc(env(safe-area-inset-bottom) + <导航高度>)`，页面 `viewport` 启用 `viewport-fit=cover`。相邻槽位组合可由宿主在自身容器/相邻插槽放置语义按钮或链接并自行绑定。 |
