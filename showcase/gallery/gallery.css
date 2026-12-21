@@ -10,6 +10,29 @@ body {
 a { color: inherit; text-decoration: none; }
 button { color: inherit; background: transparent; border: 0; font: inherit; cursor: pointer; }
 :focus-visible, .lookup:focus-within { outline: none; }
+a:not(.ae-btn):focus-visible, button:not(.ae-btn):focus-visible {
+  position: relative;
+  outline: none;
+  outline-offset: 0;
+}
+a:not(.ae-btn):focus-visible::after, button:not(.ae-btn):focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 0 solid transparent;
+  border-left: 2px solid var(--ae-focus-ring);
+  border-bottom: 2px solid var(--ae-focus-ring);
+  border-bottom-left-radius: inherit;
+  -webkit-mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+                      linear-gradient(to right, #000 0 38%, transparent 50%);
+  mask-image: linear-gradient(to top, #000 0 38%, transparent 50%),
+              linear-gradient(to right, #000 0 38%, transparent 50%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
 .lookup:focus-within,
 :is(.ae-card, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-menu > button, .ae-dropdown > summary):is(:hover, :focus),
 :is(.ae-card, .ae-btn, .ae-tab, .ae-input, .ae-select, .ae-textarea, .ae-menu > button, .ae-dropdown > summary):focus-visible {
@@ -314,6 +337,7 @@ footer { padding-block: 42px; text-align: center; font-size: 13px; color: var(--
 @media (prefers-contrast: more), (forced-colors: active) {
   html :is(a, button, .ae-card, .ae-input, .ae-select, .ae-textarea, .ae-menu > button, .ae-dropdown > summary, .ae-tabs [role="tabpanel"]):focus-visible,
   html .lookup:focus-within { outline: 3px solid CanvasText; outline-offset: 3px; box-shadow: none; }
+  a:not(.ae-btn):focus-visible::after, button:not(.ae-btn):focus-visible::after { content: none; }
   .corners label:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 3px; }
   .corners label:has(:checked), .filters [aria-pressed="true"], header nav [aria-current] { text-decoration: underline; }
 }
