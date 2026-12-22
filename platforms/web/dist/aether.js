@@ -39,10 +39,12 @@
     return value === 'vertical' || value === 'horizontal' ? value : null;
   }
 
-  function readTabsOrientation(tabs, list) {
-    return normalizeOrientation(tabs.getAttribute('data-ae-orientation'))
-      || normalizeOrientation(list.getAttribute('data-ae-orientation'))
-      || (list.getAttribute('aria-orientation') === 'vertical' ? 'vertical' : 'horizontal');
+  function readTabsOrientation(tabs, list, syncedAria) {
+    const explicit = normalizeOrientation(tabs.getAttribute('data-ae-orientation'))
+      || normalizeOrientation(list.getAttribute('data-ae-orientation'));
+    if (explicit) return explicit;
+    if (list.getAttribute('aria-orientation') === 'vertical' && syncedAria !== 'vertical') return 'vertical';
+    return 'horizontal';
   }
 
   function setupTabs(list) {
@@ -54,10 +56,13 @@
     const canAnimateTabsHeight = !inlineTabsHeight || inlineTabsHeight.trim() === 'auto';
     let tabsHeightTimer = null;
     let tabsHeightRevision = 0;
-    const isVertical = () => readTabsOrientation(tabs, list) === 'vertical';
+    let syncedAria = null;
+    const readOrientation = () => readTabsOrientation(tabs, list, syncedAria);
+    const isVertical = () => readOrientation() === 'vertical';
     function syncOrientation() {
-      const orientation = readTabsOrientation(tabs, list);
+      const orientation = readOrientation();
       if (list.getAttribute('aria-orientation') !== orientation) {
+        syncedAria = orientation;
         list.setAttribute('aria-orientation', orientation);
       }
     }
@@ -121,7 +126,7 @@
         }, duration);
       });
     }
-    function transitionPanel(panel, selected, leavingTop) {
+    function transitionPanel(panel, selected, leavingMetrics) {
       clearPanelTimer(panel);
       const duration = cssMilliseconds(panel, '--ae-slow', 220);
       if (selected) {
@@ -155,19 +160,26 @@
         return;
       }
       const vertical = isVertical();
+      const metrics = leavingMetrics && typeof leavingMetrics === 'object' ? leavingMetrics : null;
       let verticalTop = null;
       let left = null;
       let width = null;
       if (vertical) {
-        const rect = panel.getBoundingClientRect();
-        const tabsRect = tabs.getBoundingClientRect();
-        verticalTop = rect.top - tabsRect.top;
-        left = rect.left - tabsRect.left;
-        width = rect.width;
+        if (metrics && Number.isFinite(metrics.left) && Number.isFinite(metrics.width)) {
+          verticalTop = metrics.top;
+          left = metrics.left;
+          width = metrics.width;
+        } else {
+          const rect = panel.getBoundingClientRect();
+          const tabsRect = tabs.getBoundingClientRect();
+          verticalTop = rect.top - tabsRect.top;
+          left = rect.left - tabsRect.left;
+          width = rect.width;
+        }
       }
       const top = vertical && Number.isFinite(verticalTop)
         ? verticalTop
-        : (Number.isFinite(leavingTop) ? leavingTop : panel.offsetTop);
+        : (metrics && Number.isFinite(metrics.offsetTop) ? metrics.offsetTop : panel.offsetTop);
       panel.style.top = top + 'px';
       if (left === null || width === null) {
         panel.style.removeProperty('left');
@@ -193,9 +205,17 @@
       const duration = cssMilliseconds(tabs, '--ae-slow', 220);
       const fromHeight = tabs.getBoundingClientRect().height;
       const animateHeight = duration > 0 && canAnimateTabsHeight;
-      const leavingTops = new Map();
+      const tabsRect = tabs.getBoundingClientRect();
+      const leavingMetrics = new Map();
       panels.forEach((panel, tab) => {
-        if (target !== tab && !panel.hidden) leavingTops.set(panel, panel.offsetTop);
+        if (target === tab || panel.hidden) return;
+        const rect = panel.getBoundingClientRect();
+        leavingMetrics.set(panel, {
+          offsetTop: panel.offsetTop,
+          top: rect.top - tabsRect.top,
+          left: rect.left - tabsRect.left,
+          width: rect.width
+        });
       });
       clearTabsHeightTimer();
       if (animateHeight) {
@@ -208,7 +228,7 @@
         const selected = target === tab;
         tab.setAttribute('aria-selected', String(selected));
         tab.tabIndex = selected ? 0 : -1;
-        transitionPanel(panel, selected, leavingTops.get(panel));
+        transitionPanel(panel, selected, leavingMetrics.get(panel));
       });
       if (animateHeight) {
         const from = tabs.style.height;

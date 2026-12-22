@@ -116,7 +116,7 @@ Web 组件统一使用 `data-ae-orientation` 控制排列方向，取值 `vertic
 ```
 
 - 在 `.ae-tabs` 根设置 `data-ae-orientation="vertical"` 即可；也可在 `[role="tablist"]` 上直接写 `aria-orientation="vertical"`（或 `data-ae-orientation="vertical"`），仅靠 CSS 也能得到竖向布局。
-- `aether.js` 在初始化与 `data-ae-orientation` 变更时同步 `[role="tablist"]` 的 `aria-orientation`（`vertical` 或 `horizontal`）；无需改写项目脚本。
+- `aether.js` 在初始化与 `data-ae-orientation` 变更时同步 `[role="tablist"]` 的 `aria-orientation`（`vertical` 或 `horizontal`）；无需改写项目脚本。移除 `data-ae-orientation` 后回落为默认 `horizontal`（脚本写入的 ARIA 值不会被误当作作者设置，作者显式写出的 `aria-orientation="vertical"` 仍可直接作为竖向来源）。
 - 键盘：竖向使用 `ArrowUp` / `ArrowDown` 切换标签，`Home` / `End` 跳到首尾；横向使用 `ArrowLeft` / `ArrowRight` 与 `Home` / `End`。点击或键盘选择后更新 `aria-selected`、`tabindex` 与面板 `hidden` / `aria-hidden`，并沿用面板淡入淡出与容器高度过渡；`prefers-reduced-motion: reduce` 下立即切换。
 - 选中态底线下划线、左下角 L 形焦点高光、标签栏圆角与表面、容器表面开关及滚动条内缩沿用既有样式；竖向标签栏仍为可滚动区，`thumb` 按 `--ae-scrollbar-control-inset` 内缩。
 
