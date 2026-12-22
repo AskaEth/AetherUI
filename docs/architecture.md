@@ -25,7 +25,9 @@
 | [根入口](../index.html)（样式 [showcase/home.css](../showcase/home.css)）和 [README](../README.md) | 产品首页：品牌与柔彩磨砂主视觉、核心能力概览（表面、色卡、圆角、跨平台状态、组件概览）；链接展示中心、Aether Studio、快速上手、柔彩色卡、示例场景与 GitHub 入口；README 提供离线接入说明 | 首次使用者 |
 | [Web 0.1.0 验证记录](verification-web-v0.1.0.md) | 记录 Web v0.1.0 首版门槛逐项验证的日期、环境、结论与待确认事项（历史首版记录） | 评审、发布与接入者 |
 | [Web 0.1.5 发布说明](release-web-v0.1.5.md) | Web v0.1.5 版本对应、变更、修复、已知限制、验证摘要与发行包内容 | 评审、发布与接入者 |
+| [Unity 0.1.0 发布说明](release-unity-v0.1.0.md) | Unity v0.1.0（`unity/v0.1.0` / `com.askaeth.aether-ui@0.1.0`）版本对应、UPM 安装、功能与组件清单、Tuanjie 10 套件 9065 checks 验证摘要、要求与已知限制、发行包内容与许可证 | 评审、发布与接入者 |
 | [Web 更新日志](../platforms/web/CHANGELOG.md) | 按版本记录 Web 平台的新增、变更、修复与说明（最新版本在前），随每次发版发行包分发 | 评审、发布与接入者 |
+| [Unity 更新日志](../platforms/unity/CHANGELOG.md) | 按版本记录 Unity 平台的新增、变更、说明与已知限制（0.1.0），随 UPM 发行包分发；配套 [LICENSE.md](../platforms/unity/LICENSE.md) 与 [NOTICE.md](../platforms/unity/NOTICE.md) | 评审、发布与接入者 |
 
 ## 源码仓库与发行包边界
 
@@ -67,10 +69,10 @@
 
 ## 独立版本与发布
 
-- 共享语言与各平台分别使用 `主.次.修订` 版本号。当前版本：设计语言 `0.1.0`、Web `0.1.5`、JVM `0.1.0`、Go `0.1.0`、Python `0.1.0`、Unity `0.1.0`、tools `0.1.0`；仓库现有标签 `language/v0.1.0`、`web/v0.1.2_b`、`web/v0.1.3`、`web/v0.1.4`，`web/v0.1.5` 将在发布时创建，标签按交付单元区分。每次平台发布明确记录平台版本、对应设计语言版本、变更、支持环境、已知差异与迁移步骤。
+- 共享语言与各平台分别使用 `主.次.修订` 版本号。当前版本：设计语言 `0.1.0`、Web `0.1.5`、JVM `0.1.0`、Go `0.1.0`、Python `0.1.0`、Unity `0.1.0`、tools `0.1.0`；仓库现有标签 `language/v0.1.0`、`web/v0.1.2_b`、`web/v0.1.3`、`web/v0.1.4`、`web/v0.1.5`，`unity/v0.1.0` 随本次 Unity 0.1.0 发布创建，标签按交付单元区分。每次平台发布明确记录平台版本、对应设计语言版本、变更、支持环境、已知差异与迁移步骤。
 - 语义不变的修复升修订号；新增兼容角色或组件升次版本。删除、重命名、改变含义或默认行为需给出旧新对照与迁移期，稳定版升主版本；在 `0.x` 阶段至少升次版本并标明破坏性变更。
 - 共享变更先审查规范和 token，再列出受影响平台，各端按自己的计划采纳。未升级的平台继续声明原有语言版本。比如只修复 Web 菜单定位可发布 `web/v0.1.5`，仍对应 `language/v0.1.0`，其他端无需跟发。
-- 发包前从对应版本检查独立接入、回归结果与[许可证](../LICENSE)。每次发版必须先在 [platforms/web/CHANGELOG.md](../platforms/web/CHANGELOG.md) 按版本记录新增、变更、修复与说明（最新版本在前，注明对应设计语言版本与发布标签），并在打包时确认归档包含 `CHANGELOG.md`：当前发行包 npm 包 19 项（含 `package.json`）、静态发行包 18 个文件（运行时共 13 个 CSS/JS 文件；已发布的 Web 0.1.4 归档为 17 项 / 16 个文件，新增 `media/video.css` 与 `media/video.js`）。Web 发行包仅原样交付 `platforms/web/dist/` 运行时文件（含 `media/`，文件顶部保留 SPDX 版权头）、使用说明（`README.md`、`COMPONENTS.md`）、更新日志（`CHANGELOG.md`）、`LICENSE` 与 `NOTICE`，不包含 `showcase/` 展示、快速上手页与示例；若另行分发完整源码仓库预览，则保留展示和示例的目录关系。回退时整套恢复上一已验证版本，避免混用不同版本的 CSS 与脚本。JVM、Go 与 Python 目前以仓库源码包交付与验证：JVM 使用 JDK 17 `javac` 直接编译，未提供 JAR/Maven/Gradle 构建产物；Go 使用模块 `github.com/AskaEth/AetherUI/platforms/go`（`go 1.27`，仅标准库）；Python 使用 `platforms/python/aether_ui/` 包（Python 3，仅标准库，无需安装）；Unity 使用 `platforms/unity/` UPM 包 `com.askaeth.aether-ui`（Unity 2022.3，零外部依赖，运行时含 `AetherUI.Core` 与 `AetherUI.Components`），通过 `tools/verify-unity.sh` 在 Tuanjie 2022.3 批处理验证。
+- 发包前从对应版本检查独立接入、回归结果与[许可证](../LICENSE)。每次发版必须先在 [platforms/web/CHANGELOG.md](../platforms/web/CHANGELOG.md) 按版本记录新增、变更、修复与说明（最新版本在前，注明对应设计语言版本与发布标签），并在打包时确认归档包含 `CHANGELOG.md`：当前发行包 npm 包 19 项（含 `package.json`）、静态发行包 18 个文件（运行时共 13 个 CSS/JS 文件；已发布的 Web 0.1.4 归档为 17 项 / 16 个文件，新增 `media/video.css` 与 `media/video.js`）。Web 发行包仅原样交付 `platforms/web/dist/` 运行时文件（含 `media/`，文件顶部保留 SPDX 版权头）、使用说明（`README.md`、`COMPONENTS.md`）、更新日志（`CHANGELOG.md`）、`LICENSE` 与 `NOTICE`，不包含 `showcase/` 展示、快速上手页与示例；若另行分发完整源码仓库预览，则保留展示和示例的目录关系。回退时整套恢复上一已验证版本，避免混用不同版本的 CSS 与脚本。JVM、Go 与 Python 目前以仓库源码包交付与验证：JVM 使用 JDK 17 `javac` 直接编译，未提供 JAR/Maven/Gradle 构建产物；Go 使用模块 `github.com/AskaEth/AetherUI/platforms/go`（`go 1.27`，仅标准库）；Python 使用 `platforms/python/aether_ui/` 包（Python 3，仅标准库，无需安装）；Unity 使用 `platforms/unity/` UPM 包 `com.askaeth.aether-ui`（Unity 2022.3，零外部依赖，运行时含 `AetherUI.Core` 与 `AetherUI.Components`），通过 `tools/verify-unity.sh` 在 Tuanjie 2022.3 批处理验证（10 个套件共 9065 checks）。Unity 发行包由 `platforms/unity/package.json` 的 `files` 白名单限定为 `Runtime/`、`README.md`、`CHANGELOG.md`、`LICENSE.md` 与 `NOTICE.md`（不含 `Tests/` 与 `tools/`），每次发版必须包含 [Unity 更新日志](../platforms/unity/CHANGELOG.md)；安装方式为 UPM Git URL `https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.0` 或 GitHub Release 提供的 UPM tarball `com.askaeth.aether-ui-0.1.0.tgz`，发布说明见 [Unity 0.1.0 发布说明](release-unity-v0.1.0.md)。
 
 ## Web 首版确认门槛
 
