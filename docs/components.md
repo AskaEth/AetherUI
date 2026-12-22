@@ -6,7 +6,7 @@
 
 ## 跨平台实现范围
 
-本页其余章节以 Web v0.1.5 说明行为与用法。当前已交付的跨平台实现为 [JVM / Java Swing 包 0.1.0](../platforms/jvm/README.md)、[Go 标准库零依赖包 0.1.0](../platforms/go/README.md)、[Python 3 标准库零依赖包 0.1.0](../platforms/python/README.md) 与 [Unity C# UPM 包 0.1.0](../platforms/unity/README.md)（`com.askaeth.aether-ui`，完整 UI Toolkit 组件集；标签 `unity/v0.1.0`，可通过 UPM Git URL `https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.0` 或 Release 提供的 `com.askaeth.aether-ui-0.1.0.tgz` 安装，见 [Unity 0.1.0 发布说明](release-unity-v0.1.0.md)），各端 token 对齐由 [token-check](../tools/token-check/README.md) 校验（Web 474、JVM 323、Go 471、Python 546，共 1814 项通过；Unity 暂无校验器，动态跳过并报告）。共享的是用途、状态与结果，像素形状由各端按原生能力实现。
+本页其余章节以 Web v0.1.5 说明行为与用法，并登记 M173–M176 新增的页面/路由切换编排、跨页保留（keep-alive）与排列方向（Orientation）语义：页面/路由切换编排与 keep-alive 目前由 Web 与 Unity 提供，JVM / Go / Python 暂无编排原语；排列方向已在五端实现。当前已交付的跨平台实现为 [JVM / Java Swing 包 0.1.0](../platforms/jvm/README.md)、[Go 标准库零依赖包 0.1.0](../platforms/go/README.md)、[Python 3 标准库零依赖包 0.1.0](../platforms/python/README.md) 与 [Unity C# UPM 包 0.1.0](../platforms/unity/README.md)（`com.askaeth.aether-ui`，完整 UI Toolkit 组件集；标签 `unity/v0.1.0`，可通过 UPM Git URL `https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.0` 或 Release 提供的 `com.askaeth.aether-ui-0.1.0.tgz` 安装，见 [Unity 0.1.0 发布说明](release-unity-v0.1.0.md)），各端 token 对齐由 [token-check](../tools/token-check/README.md) 校验（Web 474、JVM 323、Go 471、Python 546，共 1814 项通过；Unity 暂无校验器，动态跳过并报告）。共享的是用途、状态与结果，像素形状由各端按原生能力实现。
 
 | 组件族 | Web v0.1.5 | JVM / Java Swing 0.1.0 | Go 0.1.0 | Python 0.1.0（`aether_ui`） | Unity 0.1.0（UI Toolkit） |
 | --- | --- | --- | --- | --- | --- |
@@ -15,11 +15,14 @@
 | 操作 | 按钮、链接按钮、图标按钮 | `AetherButton`（主/次/危险，鼠标/键盘/焦点/禁用） | `AetherButton`（主/次/危险，状态属性与 `Press`/`Release`） | `AetherButton`（主/次/危险，`hovered` / `pressed` / `disabled` / `show_focus_ring` 与 `press` / `release`，按压 0.98） | `AetherButton`（Primary / Secondary / Danger / Ghost / Soft / Icon；hover / pressed / focus / disabled；按压 0.98） |
 | 状态与信息 | 徽标、提示条、进度、Toast | `AetherBadge`、`AetherAlert`、`AetherProgress`、`AetherToast`（四档语义、过渡与 3 条队列，浮层保持自身表面） | `AetherBadge`、`AetherAlert`、`AetherProgress`、`AetherToast`（四档语义、过渡与定时进度状态，宿主驱动） | `AetherBadge`（四档语义）、`AetherAlert`（`INFO`/`SUCCESS`/`WARNING`/`DANGER`、可选标题与多行正文、状态圆点）、`AetherProgress`（轨道与主色进度，显示值由宿主驱动）、`AetherToast`（`INFO`/`SUCCESS`/`WARNING`/`DANGER`、定时进度状态与 `duration_ms`，浮层保持自身表面，自动关闭计时由宿主驱动） | `AetherBadge`（四档语义）、`AetherAlert`（四档语义、可选标题/多行正文/状态点）、`AetherProgress`、`AetherToast`（四档语义、状态点、手动关闭、定时进度宿主/调度器驱动，浮层保持自身表面） |
 | 文本标签 | 排版与文本类 | `AetherLabel` | `AetherLabel` | `AetherLabel`（按排版角色与语义色角色绘制，`bold` 可加粗） | 使用 UI Toolkit 内置 `Label` 与排版角色辅助（无独立 `AetherLabel`） |
-| 输入与选择 | 输入框、文本域、选择器、开关、复选框、单选、滑块 | `AetherSwitch`、`AetherTextField`、`AetherTextArea`、`AetherSelect`（下拉列表浮层）、`AetherCheckbox`、`AetherRadio` / `AetherRadioGroup`、`AetherSlider` | `AetherSwitch`、`AetherTextField`、`AetherTextArea`、`AetherSelect`（闭合框 + 宿主定位的 `DrawMenu` 浮层）、`AetherCheckbox` / `AetherCheck`、`AetherRadio` / `AetherRadioGroup`、`AetherSlider` | `AetherSwitch`、`AetherTextField`（占位/值/非法/焦点高光，超宽截断）、`AetherTextArea`（多行折行与裁切）、`AetherSelect`（闭合框 + `draw_menu` 定位浮层，禁用/高亮/自动滚动；浮层保持自身表面）、`AetherCheckbox`（含 `indeterminate`）、`AetherRadio` / `AetherRadioGroup`（互斥组）、`AetherSlider`（`min`/`max`/`step`/`value`）；输入为即时绘制层，不含原生输入、光标、选区、IME 与滚动 | `AetherSwitch`、`AetherTextField`（包装内置 `TextField`）、`AetherTextArea`、`AetherSelect`（树内绝对定位下拉菜单）、`AetherCheckbox`（含半选）、`AetherRadio` / `AetherRadioGroup`、`AetherSlider` |
-| 结构 | 标签页、对话框/抽屉、列表、表格、菜单、布局外壳 | `AetherTabs`（`ContainerMode` 标签栏、可选内容面板）、`AetherDialog`（宿主叠层组件，浮层保持自身表面）、`AetherMenu`（浮层菜单，保持自身表面）、`AetherTable`（`ContainerMode` 数据表）、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳（`ContainerMode`） | `AetherTabs`（`ContainerMode` 标签栏，仅标签栏，不内嵌内容面板）、`AetherDialog`（即时绘制浮层）、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳（`ContainerMode`，轻量子项）、`AetherMenu`（即时绘制浮层菜单，保持自身表面）、`AetherTable`（`ContainerMode` 即时绘制数据表） | `AetherTabs`（`ContainerMode` 标签栏，仅标签栏外壳遵循开关、页签自身表面始终绘制、不内嵌内容面板；`tab_index_at` 使用局部坐标命中测试）、`AetherDialog`（即时绘制浮层，遮罩档/预设与面板，保持自身表面）、`AetherMenu`（即时绘制浮层菜单，保持自身表面）、`AetherTable`（`ContainerMode` 即时绘制数据表）、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳（`ContainerMode`，轻量 `LayoutChild` 标签子项，顶/底栏换行居中、侧栏纵向堆叠，`child_bounds()` 取布局矩形后宿主自绘子控件） | `AetherTabs` / `AetherTabItem`（`ContainerMode` 标签栏 + 可选内容宿主）、`AetherDialog`（绝对定位浮层，保持自身表面）、`AetherDrawer`（`ContainerMode` 侧抽屉）、`AetherMenu` / `AetherMenuItem`（浮层菜单，保持自身表面）、`AetherList` / `AetherListItem`（`ContainerMode` 列表）、`AetherTable`（`ContainerMode` 数据表）、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳（`ContainerMode`） |
+| 输入与选择 | 输入框、文本域、选择器、开关、复选框、单选、滑块；字段分组与选择控件组支持 `data-ae-orientation` | `AetherSwitch`、`AetherTextField`、`AetherTextArea`、`AetherSelect`（下拉列表浮层）、`AetherCheckbox`、`AetherRadio` / `AetherRadioGroup`、`AetherFieldGroup`（横向/竖向字段分组）、`AetherSlider` | `AetherSwitch`、`AetherTextField`、`AetherTextArea`、`AetherSelect`（闭合框 + 宿主定位的 `DrawMenu` 浮层）、`AetherCheckbox` / `AetherCheck`、`AetherRadio` / `AetherRadioGroup`、`AetherFieldGroup`（横向/竖向字段分组）、`AetherSlider` | `AetherSwitch`、`AetherTextField`（占位/值/非法/焦点高光，超宽截断）、`AetherTextArea`（多行折行与裁切）、`AetherSelect`（闭合框 + `draw_menu` 定位浮层，禁用/高亮/自动滚动；浮层保持自身表面）、`AetherCheckbox`（含 `indeterminate`）、`AetherRadio` / `AetherRadioGroup`（互斥组）、`AetherFieldGroup`（横向/竖向字段分组）、`AetherSlider`（`min`/`max`/`step`/`value`）；输入为即时绘制层，不含原生输入、光标、选区、IME 与滚动 | `AetherSwitch`、`AetherTextField`（包装内置 `TextField`）、`AetherTextArea`、`AetherSelect`（树内绝对定位下拉菜单）、`AetherCheckbox`（含半选）、`AetherRadio` / `AetherRadioGroup`、`AetherFieldGroup`（横向/竖向字段分组）、`AetherSlider` |
+| 结构 | 标签页（含竖向排列）、对话框/抽屉、列表、表格、菜单、布局外壳 | `AetherTabs`（`ContainerMode` 标签栏、可选内容面板、支持 `Orientation` 竖向排列）、`AetherDialog`（宿主叠层组件，浮层保持自身表面）、`AetherMenu`（浮层菜单，保持自身表面）、`AetherTable`（`ContainerMode` 数据表）、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳（`ContainerMode`） | `AetherTabs`（`ContainerMode` 标签栏，仅标签栏，不内嵌内容面板，支持竖向排列）、`AetherDialog`（即时绘制浮层）、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳（`ContainerMode`，轻量子项）、`AetherMenu`（即时绘制浮层菜单，保持自身表面）、`AetherTable`（`ContainerMode` 即时绘制数据表） | `AetherTabs`（`ContainerMode` 标签栏，仅标签栏外壳遵循开关、页签自身表面始终绘制、不内嵌内容面板；`tab_index_at` 使用局部坐标命中测试；支持竖向排列）、`AetherDialog`（即时绘制浮层，遮罩档/预设与面板，保持自身表面）、`AetherMenu`（即时绘制浮层菜单，保持自身表面）、`AetherTable`（`ContainerMode` 即时绘制数据表）、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳（`ContainerMode`，轻量 `LayoutChild` 标签子项，顶/底栏换行居中、侧栏纵向堆叠，`child_bounds()` 取布局矩形后宿主自绘子控件） | `AetherTabs` / `AetherTabItem`（`ContainerMode` 标签栏 + 可选内容宿主、支持竖向排列）、`AetherDialog`（绝对定位浮层，保持自身表面）、`AetherDrawer`（`ContainerMode` 侧抽屉）、`AetherMenu` / `AetherMenuItem`（浮层菜单，保持自身表面）、`AetherList` / `AetherListItem`（`ContainerMode` 列表）、`AetherTable`（`ContainerMode` 数据表）、`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳（`ContainerMode`） |
 | 展示 | 图表、代码卡片、通用媒体组件 | `AetherCodeCard`（`ContainerMode` 代码卡片；纯文本绘制，未实现 Web 的 js/html/css 词法着色与手动复制文本域回退）、`AetherChart`（`ContainerMode` 图表：line/area/bar/sparkline、系列校验、缺测断线、图例与可展开数据表）；通用媒体未实现 | `AetherCodeCard`（`ContainerMode` 代码卡片：标题/语言/行号/分隔线/条纹/换行与横向滚动/复制状态；纯文本绘制，无词法着色）、`AetherChart`（`ContainerMode` 图表：line/area/bar/sparkline、最多 4 序列、缺测断线、网格/轴/图例/摘要）；通用媒体未实现 | `AetherCodeCard`（`ContainerMode` 代码卡片：标题/语言徽章/元信息/行号/分隔线/奇偶条纹/换行与横向滚动/`Copied` 状态与复制回调；纯文本绘制，无词法着色；禁用 55% 透明）、`AetherChart`（`ContainerMode` 图表：line/area/bar/sparkline、最多 4 系列、`NaN`/`Inf`/`None` 缺测断线、栅格网格/轴/图例/摘要、隐藏系列）；通用媒体未实现 | `AetherCodeCard`（`ContainerMode` 代码卡片：标题/语言徽章/元信息/行号/分隔线/条纹/换行与横向滚动/复制状态与宿主回调；纯文本，无语法高亮）、`AetherChart`（`ContainerMode` 图表：line/area/bar/sparkline、最多 4 条系列、缺测断线、网格/轴/图例/摘要/可展开数据表、键盘选点；无指针 tooltip）；`AetherVideoPlayer`（见下） |
 | 媒体播放 / 直播 UI | `Aether.media.mountVideoPlayer`（自包含视频播放器、原生 `<video>`、字幕、多来源回退、直播 UI、玻璃控制条） | 未实现 | 未实现 | 未实现 | `AetherVideoPlayer`（UI Toolkit 视频播放器：`UnityEngine.Video` 反射后端 / `IAetherVideoBackend` 可注入、自有 RenderTexture 生命周期、玻璃控制栏与中央播放/重播按钮、进度/时间/音量/静音/倍速菜单/循环/全屏/等待层/错误重试、`LiveMode` auto/true/false 与 `SetLive`、LIVE 徽标/标签、禁用 seek 与倍速、无 DVR 限制；不捆绑播放库，宿主需启用 `com.unity.modules.video`） |
 | 动态动效辅助 | `.ae-enter-fade/rise/scale`、`.ae-exit-fade/rise/scale`、`Aether.motion.enter/exit/remove` | 未实现 | 未实现 | 未实现 | `AetherMotion`（纯 opt-in：fade/rise/scale/collapse、`Enter`/`Exit`/`Remove`、可取消/等待的 `AetherMotionHandle`、延迟/错峰、减少动效、`Collapse` 需已知高度；仅动画目标元素自身、不触碰子元素；与 Web 差异：无 WAAPI/CSS keyframes，调度器约 16ms 或 `Advance` 驱动） |
+| 页面/路由切换编排 | `Aether.transition.mount(container, options)`（opt-in，路由无关；`go` / `cancel` / `destroy` / `whenIdle`，`enter`/`exit`/`motion`/`focus`/`scroll`/`ariaBusy`，生命周期回调） | 未实现 | 未实现 | 未实现 | `AetherViewTransition.Mount(container, options)` / `AetherViewTransitionController`（opt-in，路由无关；`Go` / `Cancel` / `CompleteImmediately` / `Destroy` / `Advance`、`AetherViewTransitionOptions`、handle/事件与 `AccessibleRole` / `AccessibleName` / `AccessibleDescription` / `IsBusy`；同步/异步 render、latest wins、焦点与滚动复位、减少动效） |
+| 跨页面/路由保留 keep-alive | 组件根节点 `data-ae-keep-alive="key"` + `Aether.transition` 的 `keepAlive` 选项（`context.keepAlive` / `keepAliveKeys`、`releaseKeepAlive` / `getKeepAliveKeys`、`aether:keep-alive:release`） | 未实现 | 未实现 | 未实现 | `AetherElement.KeepAlive` / `KeepAliveKey` + `AetherViewTransition`（默认识别 `KeepAliveEnabled`、`AetherKeepAliveSlot` 占位、render 上下文 `HasKeepAlive` / `TryGetKeepAlive`、`ReleaseKeepAlive` / `ClearKeepAlive`、`ReplayKeepAliveAnimation` / `RestoreKeepAliveFocus`） |
+| 排列方向 Orientation | `data-ae-orientation="horizontal\|vertical"`（默认 `horizontal`；`.ae-tabs`、`.ae-field-group`、`.ae-fieldset`、`.ae-form-actions`、`.ae-dialog` 等根/分组；Tabs 同步 `aria-orientation` 与方向键） | `Orientation.HORIZONTAL / VERTICAL`（默认横向，`Orientation.fromKey`）；`AetherTabs`、`AetherRadioGroup`、`AetherFieldGroup` | `OrientationHorizontal / OrientationVertical`（默认横向，`Orientation.Key()` / `OrientationFromKey`）；`AetherTabs`、`AetherRadioGroup`、`AetherFieldGroup` | `Orientation.HORIZONTAL / VERTICAL`（默认横向，`Orientation.from_key`）；`AetherTabs`、`AetherRadioGroup`、`AetherFieldGroup` | `AetherOrientation.Horizontal / Vertical`（默认横向，`AetherOrientations.FromKey`）；`AetherTabs`、`AetherRadioGroup`、`AetherFieldGroup` |
 | 内容组件 | `.ae-empty-state`、`.ae-stat`、`.ae-summary`、`.ae-detail-header` | `AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`（均遵循 `ContainerMode`；语义色调/封面图 fast 过渡、禁用 55% 变淡；详情头封面图由宿主提供 `BufferedImage`） | `AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`（均遵循 `ContainerMode`；静态即时绘制，图标/封面占位为内置几何装饰，不内嵌子控件，过渡进度由宿主驱动；详情头封面 `image.Image` 由宿主提供） | `AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`（均遵循 `ContainerMode`；静态即时绘制，图标/封面占位为内置几何装饰、不内嵌子控件，过渡进度由宿主驱动；详情头封面 `CoverImage` 由宿主提供原始 RGBA 像素并按 `cover_progress` 淡入，封面始终绘制、不受根容器开关影响） | `AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`（均遵循 `ContainerMode`；图标/封面占位为生成几何网格而非 SVG；详情头封面由宿主提供 `Texture2D` cover-fit 与淡入，436px 宽窄叠排；颜色/封面过渡 fast，减少动效直达终态） |
 | 内容面板 | `.ae-content-panel`（`data-ae-align="left\|center\|right"`） | `AetherContentPanel`（`ContainerMode`；标题/正文/操作区、`Align` LEFT/CENTER/RIGHT、Java2D 自绘折行与对齐、禁用 55% 变淡） | `AetherContentPanel`（`ContainerMode`；标题/正文/操作区、`ContentAlign` 左/中/右、即时绘制折行与操作行对齐） | `AetherContentPanel`（`ContainerMode` 默认 `OFF`；标题/正文/操作区、`ContentAlign` 左/中/右、`ContentPanelAction` 操作按钮、自动折行与操作行对齐、`accessible_name` / `accessible_description` 可访问辅助、禁用 55% 透明；即时绘制，不内嵌子组件树或点击事件，宿主通过 `action_bounds()` 命中操作按钮） | `AetherContentPanel`（`ContainerMode`；标题/正文/操作区、`AetherContentAlign` Left/Center/Right、真实 `AetherButton` 操作行、标题/正文/操作对齐） |
 | 抽屉 Drawer | `.ae-dialog.ae-drawer`（`data-ae-side="left\|right"`） | `AetherDrawer`（`ContainerMode`；内联 Swing 面板而非原生 `JDialog`，header/body/footer、开合 slow 位移淡入淡出、内部透明 `JScrollPane` 滚动；不接管窗口层级与焦点陷阱） | `AetherDrawer`（`ContainerMode` 容器表面组件；即时绘制面板，header/body/footer、`DrawerSide` 左/右滑入、`OpenProgress` 位移与透明度由宿主驱动、正文折行文本与关闭/页脚操作形状；无计时器、事件分发、焦点陷阱或内部滚动，正文溢出与子控件由宿主在 `BodyBounds()` 内承担） | `AetherDrawer`（`ContainerMode`；即时绘制面板，`DrawerSide` 左/右滑入、标题/正文/页脚操作与关闭按钮、`open_progress` 水平位移与透明度由宿主驱动、`disabled` 55% 透明；`ReducedMotion` 下 `start_open` / `start_close` 直达终态；`body` 为折行文本、超出高度只绘制完整可见行，内部滚动与子控件由宿主在 `body_bounds()` 内承担；关闭与页脚仅形状与可访问辅助字符串，无计时器、事件分发、焦点陷阱或点击处理） | `AetherDrawer`（`ContainerMode`；宽 380、Right/Left 滑入、header/body/footer/页脚操作、slow 过渡、`OpenProgress` 宿主可驱动；正文溢出裁剪由宿主承担） |
@@ -27,10 +30,10 @@
 | 路径列表编辑器 | `.ae-path-editor`、`Aether.pathListEditor(host, options)`（`CollectionEditor` 别名） | `AetherPathListEditor`（`ContainerMode`；Swing 行组件与紧凑按钮，增删改、行内编辑、空/禁用/错误状态，默认中文文案可覆盖） | `AetherPathListEditor`（`ContainerMode`；即时绘制状态机，宿主驱动 `EnterProgress` / `EditProgress` / `RemoveProgress` / `ErrorProgress`，ASCII 默认文案） | `AetherPathListEditor`（`ContainerMode`；即时绘制状态机，增删改、行内编辑、空/禁用/错误状态、按钮边界查询，宿主驱动 `enter_progress` / `edit_progress` / `remove_progress` / `error_progress`，ASCII 默认文案可覆盖；内部行平面填充无模糊） | `AetherPathListEditor`（`ContainerMode`；包装原生 `AetherTextField` 的添加/行内编辑、移除、空/禁用/错误状态、内置或宿主驱动进度、默认中文文案可覆盖、行仅平面填充） |
 | Spatial 2D / 折射 | 可选展示与实验 | 未实现 | 未实现 | 未实现 | 未实现 |
 
-- **JVM / Java Swing 0.1.0**：Java 17 + Swing 零外部依赖；支持鼠标/键盘、左下角 L 形焦点高光（非填充控件保持 primary 主色、非法输入 danger；主/危险填充按钮与选中/开启的复选框、单选、开关等填充控件按填充明暗自适应——深色填充用浅色高光，浅色填充用深色半透明高光，约 55%；高对比回退系统实线轮廓）、禁用与过渡，`ContainerMode` 容器表面开关（`GlassCard`、`AetherTabs` 标签栏、顶栏/底栏/侧栏布局外壳、`AetherTable`、`AetherCodeCard`、`AetherChart`、`AetherPathListEditor`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`、`AetherDrawer`；`AetherSkeleton` / `AetherSpinner` 不读取容器轴），headless `BufferedImage` 验证 2317 项。已知差异：无真实背景模糊（仅静态近似）、字体映射 `SansSerif` 且未实现系统字号缩放、无障碍/系统偏好需宿主设置、布局外壳不内置 `sticky/fixed` 定位或 720px 断点自动堆叠、表格、代码卡片、图表、路径列表编辑器、内容表面组件、内容面板与抽屉按三档圆角桶归并为 24/10/0（Web 默认表格半径为 16px，摘要条目按 Web `radius-md` 使用 CONTROL 桶 12/6/0）、`AetherDialog` 不是原生 `JDialog`、`AetherSelect` 下拉在真实窗口使用 `JPopupMenu`、`AetherToast` 需宿主定位、未提供 Maven/Gradle 或 JAR 打包；菜单为扁平操作列表（未实现分组标题语义、子菜单与分隔线），表格未实现排序、分页、列固定与行内编辑，代码卡片未实现 Web 的 js/html/css 词法着色与手动复制文本域回退（复制由宿主回调写入剪贴板），图表为 Java2D 自绘（数据表展开纵向增长，未做独立最大高度滚动区，未实现 Web SVG 布局细节与触控缩放），路径列表编辑器使用 Swing 行组件与紧凑按钮（默认中文文案，未提供 `destroy()`，编辑/查看切换会重建行内控件，宿主需重新获取按钮与输入框），空状态/统计卡/摘要/详情页头/内容面板为 Java2D 自绘文本与装饰（未实现 Web 的 SVG 占位与 `letter-spacing`/`clamp()` 视口缩放，详情头封面图由宿主以 `BufferedImage` 提供，摘要条目单行省略而不自动换行，状态/趋势胶囊固定 12px 字号而非响应式缩放，内容面板 `Align` 无过渡动画），抽屉为内联 Swing 面板而非原生 `JDialog`（不接管系统窗口层级/焦点陷阱，默认完整 PANEL 圆角而非 Web 贴边单侧圆角，关闭与页脚按钮为真实 Swing 按钮），加载骨架与加载指示器为 Java2D 自绘近似（骨架扫光为线性渐变条带，指示器不读取 CSS perspective/3D 变换，折叠变体以水平缩放与透明度近似 rotateY，减少动效需宿主设置 `withReducedMotion(true)`）；Spatial 2D 尚未实现。详见 [platforms/jvm/README.md](../platforms/jvm/README.md)。
-- **Go 0.1.0**：Go 1.27 仅标准库的即时绘制库，不是完整交互运行时；`CheckProgress`、`SelectionProgress`、`DisplayedFraction`、`DisplayedValue`、`ThumbScale`、`OpenProgress`、`Progress`、`TimerProgress`、`CoverProgress`、`ShimmerProgress`、`Angle` 等过渡状态由宿主驱动，无事件循环与动画计时器；`ContainerMode` 默认 `ContainerOff`，只控制容器外壳绘制（覆盖 `GlassCard`、`AetherTabs` 标签栏、顶栏/底栏/侧栏布局外壳、`AetherTable`、`AetherCodeCard`、`AetherChart`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`、`AetherDrawer`（抽屉，容器表面组件）与 `AetherPathListEditor`；`AetherSkeleton` / `AetherSpinner` 不绘制容器外壳）；输入框/文本域为绘制层（不含原生输入、光标、选区、IME 与滚动），选择器展开列表需宿主调用 `DrawMenu` 定位，对话框为即时绘制浮层（无模态焦点陷阱），Toast 定时由宿主驱动；布局外壳子项为轻量 `LayoutChild`（不内嵌任意组件树或事件分发，不提供 sticky/fixed、安全区、滚动或 720px 断点自动堆叠）；菜单为即时绘制浮层（无真实滚动条、滚轮事件、子菜单或点击外部收起）；表格为即时绘制数据表（单元格单行文本，不支持换行、自定义单元格、排序、分页、列宽拖拽、表头固定或点击事件，滚动由宿主承载；圆角按 Web `--ae-radius-lg` 取 16/10/0）；代码卡片为即时绘制视图（纯文本绘制，无词法着色、文本选择、光标或独立滚动条交互，`ScrollX` 与 `Copied` 由宿主驱动，剪贴板由 `CopyAction` 回调完成）；图表为即时绘制数据图（不做指针/键盘查值、不渲染可展开数据表、不做淡入动画、不自动计算刻度间隔，未实现缩放/平移，序列最多 4 条，`AddSeries` / `SetSeriesValues` 要求值数量与标签一致）；内容组件为静态即时绘制（`AetherEmptyState` 图标为内置几何装饰，描述按 `\n` 换行、不自动折词，超宽文本按位图字体截断；`AetherStat` / `AetherSummary` 不内嵌子控件、图表或可展开内容，摘要条目为单行键/值与可选元信息，超宽截断由宿主选择合适宽度，操作按钮仅绘制形状由宿主响应；`AetherDetailHeader` 的封面占位为内置折面三角而非 SVG，封面 `image.Image` 由宿主提供并按 cover-fit 采样，`CoverProgress` 淡入由宿主推进、宽/窄叠排（内容宽 < 436px）自动计算，不内嵌子组件树或点击事件）；`AetherContentPanel` 为即时绘制（标题/正文/对齐操作形状按 `ContentAlign` 左/中/右排布与折行，不内嵌子组件树）；`AetherDrawer` 为即时绘制面板（不启动计时器或动画循环，`Open` / `OpenProgress` 由宿主写入，`StartOpen` / `StartClose` 仅标记开合并于减少动效时直达终态；`Body` 为位图字体折行文本而非子组件树，超出可用高度只绘制完整可见行，内部滚动/裁剪与自定义子控件由宿主在 `BodyBounds()` 内承担；关闭按钮与页脚操作仅绘制形状与命名的可访问辅助字符串，不含点击事件、焦点陷阱或键盘分发，宿主通过 `CloseBounds()` / `FooterActionBounds(index)` 命中测试后调用 `Hide()` 等状态方法，非 ASCII 字符仍为占位方框）；`AetherSkeleton` / `AetherSpinner` 为静态即时绘制（`ShimmerProgress` / `Angle` / `Progress` 仅保存宿主写入状态，`ReducedMotion` 回退静态轮廓，prism/fold/echo 用 2D 栅格近似 Web CSS 效果，不绘制外圈文字或无障碍角色）；路径列表编辑器为即时绘制状态机（不含原生输入框、光标、选区、IME、滚动或键盘事件分发，`Input` / `EditBuffer` 由宿主维护，`EnterProgress` / `EditProgress` / `RemoveProgress` / `ErrorProgress` 由宿主结合 `Ease` / `Motion*Ms` / `ReducedMotion` 自行推进，行数超过高度按图像边界裁切，默认 ASCII 文案，允许重复条目）；内置 5×7 位图字体仅覆盖 ASCII（非 ASCII 显示占位方框，普通控件未实现自动换行，代码卡片支持按宽度换行）；无真实背景模糊与背景采样；Spatial 2D 尚未实现。验证为 `go vet ./...` 与 `go test ./...`（`tokens_test.go` 校验 tokens/表面/容器开关与控件尺寸，`render_test.go` 断言渲染、控件状态、容器模式、布局外壳、菜单、表格、代码卡片、图表、内容组件、详情页头/内容面板/抽屉、加载骨架/指示器、路径编辑器与输入/浮层控件），详见 [platforms/go/README.md](../platforms/go/README.md)。
-- **Python 0.1.0（`aether_ui`）**：位于 [platforms/python/](../platforms/python/README.md)，Python 3 标准库零第三方依赖的即时绘制包，对应 `language/v0.1.0`。覆盖 token/色卡/主题、`resolve_surface` 表面解析、`ContainerMode` 容器表面开关（默认 `OFF`；`GlassCard`、`AetherTabs` 标签栏、布局外壳 `AetherTopbar` / `AetherBottombar` / `AetherSidebar`、`AetherDrawer`、`AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader`、`AetherContentPanel`、`AetherPathListEditor`、`AetherTable`、`AetherCodeCard` 与 `AetherChart` 的根/容器外壳遵循开关；`AetherSkeleton` / `AetherSpinner` 为平面加载元素、不绘制容器外壳；`AetherMenu`、`AetherSelect` 下拉、`AetherDialog` 与 `AetherToast` 浮层及按钮、输入、文本域、开关、标签、复选框、单选、滑块、进度条与提示条等控件保持自身表面）、纯标准库 RGBA Canvas 绘制核心与内置 5×7 位图字体，以及基础组件 `GlassCard`、`AetherButton`、`AetherBadge`、`AetherSwitch`、`AetherLabel`；交互控件 `AetherCheckbox`、`AetherRadio` / `AetherRadioGroup`、`AetherSlider`、`AetherProgress`、`AetherAlert`、`AetherTabs`；高级输入与浮层 `AetherTextField`、`AetherTextArea`、`AetherSelect`、`AetherDialog`、`AetherToast`；内容与路径 `AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`（含 `ContentAlign`）、`AetherPathListEditor`；数据展示 `AetherMenu`、`AetherTable`、`AetherCodeCard`、`AetherChart`；布局与加载 `AetherTopbar`、`AetherBottombar`、`AetherSidebar`、`AetherDrawer`、`AetherSkeleton`、`AetherSpinner`。验证为 `platforms/python` 下 `python3 -m unittest discover -s tests`（133 项，读取 `foundations/tokens.json` 逐项校验，覆盖渲染像素、各组件状态与局部覆盖、`ContainerMode` 与浮层表面、SPDX 头与零第三方依赖检查），并可运行 `showcase` 导出展示 PNG（含内容、数据展示、布局、抽屉与加载组件卡片）。已知限制：无事件循环与动画计时器，交互状态与过渡/定时进度（`check_progress`、`selection_progress`、`displayed_fraction`、`displayed_value`、`thumb_scale`、`knob_progress`、`open_progress`、`progress`、`timer_progress`、`cover_progress`、`enter_progress` / `edit_progress` / `remove_progress` / `error_progress`、`shimmer_progress`、`angle` 等）由宿主按 `ease` / `MOTION_*` / `reduced_motion` 驱动，辅助方法只做确定性状态切换；位图字体仅覆盖 ASCII（非 ASCII 为占位方框，普通控件未实现自动换行，无 CJK 断行与词法着色）；`AetherContentPanel` 为即时绘制（不内嵌子组件树或点击事件，标题/正文/操作按钮仅绘制形状与可访问辅助字符串，点击由宿主通过 `action_bounds(index)` 命中测试）；布局外壳与抽屉为轻量即时绘制（布局外壳只持有 `LayoutChild` 标签与宽高、不内嵌任意组件树，不提供 sticky/fixed、安全区或断点自动堆叠；抽屉正文为折行文本、超出高度只绘制完整可见行，内部滚动与子控件由宿主在 `body_bounds()` 内承担）；骨架与加载指示器为静态即时绘制（`shimmer_progress` / `angle` / `progress` 仅保存宿主写入状态，`ReducedMotion` 静态回退，2D 栅格近似 Web CSS 效果）；无真实背景模糊与背景采样（半透明仅在宿主开启 `with_backdrop_blur_available(True)` 时静态近似）；`Canvas` 不提供撤销、图层树、文本选择、滚动或命中测试；`AetherTabs.tab_index_at` 不含滚动，`AetherSelect` 菜单不处理滚轮，`AetherDetailHeader` 的 `CoverImage` 仅接收原始 RGBA 像素，`AetherPathListEditor.remove` 默认将进度结算为 1。详见 [platforms/python/README.md](../platforms/python/README.md)。
-- **Unity / C# UPM 包 0.1.0（`com.askaeth.aether-ui`）**：位于 [platforms/unity/](../platforms/unity/README.md)，Unity 2022.3 + UI Toolkit，零外部依赖，命名空间 `Aether.UI`，对应 `language/v0.1.0`。标签 `unity/v0.1.0`，UPM 安装使用 Git URL `https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.0` 或 GitHub Release 提供的 UPM tarball `com.askaeth.aether-ui-0.1.0.tgz`，发行包白名单为 `Runtime/`、`README.md`、`CHANGELOG.md`、`LICENSE.md` 与 `NOTICE.md`（含 [Unity 更新日志](../platforms/unity/CHANGELOG.md)，不含 `Tests/` 与 `tools/`），详见 [Unity 0.1.0 发布说明](release-unity-v0.1.0.md)。`Runtime/Core/` 覆盖 token、五套配对色卡（260 色值）、主题与局部覆盖、表面解析（表面四档 × 透明档 × 无障碍回退、`ContainerMode`）、圆角与动效；`Runtime/Components/` 提供 UI Toolkit 视觉基础（`AetherStyle`、`AetherElement`、`AetherFocusHighlight`、`AetherMeshBuilder`、`AetherSurfaceWashElement`、`AetherAnimation`）与完整组件集：首批控件 `AetherCard`、`AetherButton`（Primary / Secondary / Danger / Ghost / Soft / Icon）、`AetherBadge`、`AetherAlert`、`AetherSwitch`、`AetherCheckbox`（含半选）、`AetherRadio` / `AetherRadioGroup`、`AetherSlider`、`AetherProgress`、`AetherTextField`、`AetherTextArea`、`AetherSelect`、`AetherTabs` / `AetherTabItem`、`AetherList` / `AetherListItem`；浮层 `AetherDialog`、`AetherDrawer`、`AetherToast` / `AetherToastRegion`、`AetherMenu`；布局外壳 `AetherTopbar` / `AetherBottombar` / `AetherSidebar`；加载 `AetherSkeleton`、`AetherSpinner`；数据展示 `AetherTable`、`AetherCodeCard`、`AetherChart`；内容表面 `AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`；路径 `AetherPathListEditor`、媒体 `AetherVideoPlayer`（含直播 UI 模式、玻璃控制栏、RenderTexture 生命周期、`IAetherVideoBackend` 可注入与 `UnityEngine.Video` 反射后端）与动态动效辅助 `AetherMotion`（fade/rise/scale/collapse、Enter/Exit/Remove、可取消/等待、减少动效、纯 opt-in 不触碰子元素），含左下角 L 形焦点高光（非填充 primary / 非法输入 danger / 填充控件按填充亮度自适应）、`ContainerMode` 默认 `Off`（容器范围见上表；`AetherSkeleton` / `AetherSpinner` 为平面加载元素，`AetherDialog` / `AetherToast` / `AetherMenu` 浮层保持自身表面，`AetherMotion` 为纯辅助类不读取容器轴）与 `AccessibleName` / `AccessibleDescription` / `AccessibleRole` 基础无障碍字段。验证为 `platforms/unity/tools/verify-unity.sh` 同步至 `ml` 临时目录后以 Tuanjie 2022.3 批处理编译并运行 Editor 组合测试 `Aether.UI.Tests.AetherAllTestRunner.Run`，依次输出 Core `PASSED (4422 checks)` + Components `PASSED (958 checks)` + Overlays `PASSED (714 checks)` + Layout `PASSED (184 checks)` + Loading `PASSED (187 checks)` + Data `PASSED (569 checks)` + Content `PASSED (580 checks)` + Path `PASSED (352 checks)` + Media `PASSED (830 checks)` + Motion `PASSED (269 checks)`，共 9065 项通过。已知限制：UI Toolkit 无真实背景模糊/背景采样（半透明表面只绘制解析填充并显式标记 `BackdropBlurFallbackActive` / `FallbackReason`）、无 CSS `box-shadow` 柔影与内阴影（从不绘制实线边框与内阴影）、无 UXML/USS 资源与 SVG 渲染器、无内置等宽/CJK 字体与代码语法高亮、`AetherTextField` / `AetherTextArea` / 路径输入包装内置 `TextField`、`AetherSelect` 下拉为同树绝对定位菜单且无内置滚动、`AetherTabs` 仅标签栏与可选内容宿主、布局外壳无 `sticky/fixed` 定位（侧栏支持 720px 宿主驱动堆叠）、表格单元格单行且无排序/分页/列宽拖拽/行内编辑、代码卡片无语法高亮（复制走宿主回调）、图表无指针 tooltip/缩放平移、无障碍读屏节点与系统偏好由宿主接入；`AetherMotion` 为纯 opt-in 动态进出场辅助（无 Web Animations API / 合成器 CSS keyframes / CSS class 层叠，减少动效来自 `AetherTheme.ReducedMotion`，仅动画目标元素本身）；`AetherVideoPlayer` 的 Unity 反射后端依赖宿主启用内置 `com.unity.modules.video`（不捆绑播放库），直播判定仅基于 URL 协议/流式扩展名或后端标志且无 DVR 窗口/直播边缘/字幕轨道解析，全屏依赖 `Screen.fullScreen` 或宿主回调；Spatial 2D 与其余通用媒体组件（媒体列表等）尚未实现，嵌套表面自动分层混色与 CSS `letter-spacing` / `clamp()` 未实现，UI Toolkit 逻辑像素未实现系统字体缩放、安全区适配或通用响应式断点自动重排（仅侧栏 720px 与详情头 436px 宽窄叠排）。详见 [platforms/unity/README.md](../platforms/unity/README.md)。
+- **JVM / Java Swing 0.1.0**：Java 17 + Swing 零外部依赖；支持鼠标/键盘、左下角 L 形焦点高光（非填充控件保持 primary 主色、非法输入 danger；主/危险填充按钮与选中/开启的复选框、单选、开关等填充控件按填充明暗自适应——深色填充用浅色高光，浅色填充用深色半透明高光，约 55%；高对比回退系统实线轮廓）、禁用与过渡，`ContainerMode` 容器表面开关（`GlassCard`、`AetherTabs` 标签栏、顶栏/底栏/侧栏布局外壳、`AetherTable`、`AetherCodeCard`、`AetherChart`、`AetherPathListEditor`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`、`AetherDrawer`；`AetherSkeleton` / `AetherSpinner` 不读取容器轴）；支持共享排列方向 `Orientation`（`AetherTabs`、`AetherRadioGroup`、`AetherFieldGroup`，默认横向，竖向时标签栏纵列/内容右侧、方向键上下与窄宽裁剪）；暂无页面/路由切换编排与 keep-alive 原语。headless `BufferedImage` 验证 2358 项。已知差异：无真实背景模糊（仅静态近似）、字体映射 `SansSerif` 且未实现系统字号缩放、无障碍/系统偏好需宿主设置、布局外壳不内置 `sticky/fixed` 定位或 720px 断点自动堆叠、表格、代码卡片、图表、路径列表编辑器、内容表面组件、内容面板与抽屉按三档圆角桶归并为 24/10/0（Web 默认表格半径为 16px，摘要条目按 Web `radius-md` 使用 CONTROL 桶 12/6/0）、`AetherDialog` 不是原生 `JDialog`、`AetherSelect` 下拉在真实窗口使用 `JPopupMenu`、`AetherToast` 需宿主定位、未提供 Maven/Gradle 或 JAR 打包；菜单为扁平操作列表（未实现分组标题语义、子菜单与分隔线），表格未实现排序、分页、列固定与行内编辑，代码卡片未实现 Web 的 js/html/css 词法着色与手动复制文本域回退（复制由宿主回调写入剪贴板），图表为 Java2D 自绘（数据表展开纵向增长，未做独立最大高度滚动区，未实现 Web SVG 布局细节与触控缩放），路径列表编辑器使用 Swing 行组件与紧凑按钮（默认中文文案，未提供 `destroy()`，编辑/查看切换会重建行内控件，宿主需重新获取按钮与输入框），空状态/统计卡/摘要/详情页头/内容面板为 Java2D 自绘文本与装饰（未实现 Web 的 SVG 占位与 `letter-spacing`/`clamp()` 视口缩放，详情头封面图由宿主以 `BufferedImage` 提供，摘要条目单行省略而不自动换行，状态/趋势胶囊固定 12px 字号而非响应式缩放，内容面板 `Align` 无过渡动画），抽屉为内联 Swing 面板而非原生 `JDialog`（不接管系统窗口层级/焦点陷阱，默认完整 PANEL 圆角而非 Web 贴边单侧圆角，关闭与页脚按钮为真实 Swing 按钮），加载骨架与加载指示器为 Java2D 自绘近似（骨架扫光为线性渐变条带，指示器不读取 CSS perspective/3D 变换，折叠变体以水平缩放与透明度近似 rotateY，减少动效需宿主设置 `withReducedMotion(true)`）；Spatial 2D 尚未实现。详见 [platforms/jvm/README.md](../platforms/jvm/README.md)。
+- **Go 0.1.0**：Go 1.27 仅标准库的即时绘制库，不是完整交互运行时；`CheckProgress`、`SelectionProgress`、`DisplayedFraction`、`DisplayedValue`、`ThumbScale`、`OpenProgress`、`Progress`、`TimerProgress`、`CoverProgress`、`ShimmerProgress`、`Angle` 等过渡状态由宿主驱动，无事件循环与动画计时器；`ContainerMode` 默认 `ContainerOff`，只控制容器外壳绘制（覆盖 `GlassCard`、`AetherTabs` 标签栏、顶栏/底栏/侧栏布局外壳、`AetherTable`、`AetherCodeCard`、`AetherChart`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`、`AetherDrawer`（抽屉，容器表面组件）与 `AetherPathListEditor`；`AetherSkeleton` / `AetherSpinner` 不绘制容器外壳）；输入框/文本域为绘制层（不含原生输入、光标、选区、IME 与滚动），选择器展开列表需宿主调用 `DrawMenu` 定位，对话框为即时绘制浮层（无模态焦点陷阱），Toast 定时由宿主驱动；布局外壳子项为轻量 `LayoutChild`（不内嵌任意组件树或事件分发，不提供 sticky/fixed、安全区、滚动或 720px 断点自动堆叠）；菜单为即时绘制浮层（无真实滚动条、滚轮事件、子菜单或点击外部收起）；表格为即时绘制数据表（单元格单行文本，不支持换行、自定义单元格、排序、分页、列宽拖拽、表头固定或点击事件，滚动由宿主承载；圆角按 Web `--ae-radius-lg` 取 16/10/0）；代码卡片为即时绘制视图（纯文本绘制，无词法着色、文本选择、光标或独立滚动条交互，`ScrollX` 与 `Copied` 由宿主驱动，剪贴板由 `CopyAction` 回调完成）；图表为即时绘制数据图（不做指针/键盘查值、不渲染可展开数据表、不做淡入动画、不自动计算刻度间隔，未实现缩放/平移，序列最多 4 条，`AddSeries` / `SetSeriesValues` 要求值数量与标签一致）；内容组件为静态即时绘制（`AetherEmptyState` 图标为内置几何装饰，描述按 `\n` 换行、不自动折词，超宽文本按位图字体截断；`AetherStat` / `AetherSummary` 不内嵌子控件、图表或可展开内容，摘要条目为单行键/值与可选元信息，超宽截断由宿主选择合适宽度，操作按钮仅绘制形状由宿主响应；`AetherDetailHeader` 的封面占位为内置折面三角而非 SVG，封面 `image.Image` 由宿主提供并按 cover-fit 采样，`CoverProgress` 淡入由宿主推进、宽/窄叠排（内容宽 < 436px）自动计算，不内嵌子组件树或点击事件）；`AetherContentPanel` 为即时绘制（标题/正文/对齐操作形状按 `ContentAlign` 左/中/右排布与折行，不内嵌子组件树）；`AetherDrawer` 为即时绘制面板（不启动计时器或动画循环，`Open` / `OpenProgress` 由宿主写入，`StartOpen` / `StartClose` 仅标记开合并于减少动效时直达终态；`Body` 为位图字体折行文本而非子组件树，超出可用高度只绘制完整可见行，内部滚动/裁剪与自定义子控件由宿主在 `BodyBounds()` 内承担；关闭按钮与页脚操作仅绘制形状与命名的可访问辅助字符串，不含点击事件、焦点陷阱或键盘分发，宿主通过 `CloseBounds()` / `FooterActionBounds(index)` 命中测试后调用 `Hide()` 等状态方法，非 ASCII 字符仍为占位方框）；`AetherSkeleton` / `AetherSpinner` 为静态即时绘制（`ShimmerProgress` / `Angle` / `Progress` 仅保存宿主写入状态，`ReducedMotion` 回退静态轮廓，prism/fold/echo 用 2D 栅格近似 Web CSS 效果，不绘制外圈文字或无障碍角色）；路径列表编辑器为即时绘制状态机（不含原生输入框、光标、选区、IME、滚动或键盘事件分发，`Input` / `EditBuffer` 由宿主维护，`EnterProgress` / `EditProgress` / `RemoveProgress` / `ErrorProgress` 由宿主结合 `Ease` / `Motion*Ms` / `ReducedMotion` 自行推进，行数超过高度按图像边界裁切，默认 ASCII 文案，允许重复条目）；内置 5×7 位图字体仅覆盖 ASCII（非 ASCII 显示占位方框，普通控件未实现自动换行，代码卡片支持按宽度换行）；无真实背景模糊与背景采样；支持共享排列方向 `Orientation`（`AetherTabs`、`AetherRadioGroup`、`AetherFieldGroup`，默认横向，`OrientationFromKey` 未知值回退横向，竖向键盘上/下与命中/裁剪随方向更新）；暂无页面/路由切换编排与 keep-alive 原语；Spatial 2D 尚未实现。验证为 `go vet ./...` 与 `go test ./...`（`tokens_test.go` 校验 tokens/表面/容器开关与控件尺寸，`render_test.go` 断言渲染、控件状态、容器模式、布局外壳、菜单、表格、代码卡片、图表、内容组件、详情页头/内容面板/抽屉、加载骨架/指示器、路径编辑器与输入/浮层控件），详见 [platforms/go/README.md](../platforms/go/README.md)。
+- **Python 0.1.0（`aether_ui`）**：位于 [platforms/python/](../platforms/python/README.md)，Python 3 标准库零第三方依赖的即时绘制包，对应 `language/v0.1.0`。覆盖 token/色卡/主题、`resolve_surface` 表面解析、`ContainerMode` 容器表面开关（默认 `OFF`；`GlassCard`、`AetherTabs` 标签栏、布局外壳 `AetherTopbar` / `AetherBottombar` / `AetherSidebar`、`AetherDrawer`、`AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader`、`AetherContentPanel`、`AetherPathListEditor`、`AetherTable`、`AetherCodeCard` 与 `AetherChart` 的根/容器外壳遵循开关；`AetherSkeleton` / `AetherSpinner` 为平面加载元素、不绘制容器外壳；`AetherMenu`、`AetherSelect` 下拉、`AetherDialog` 与 `AetherToast` 浮层及按钮、输入、文本域、开关、标签、复选框、单选、滑块、进度条与提示条等控件保持自身表面）、纯标准库 RGBA Canvas 绘制核心与内置 5×7 位图字体，以及基础组件 `GlassCard`、`AetherButton`、`AetherBadge`、`AetherSwitch`、`AetherLabel`；交互控件 `AetherCheckbox`、`AetherRadio` / `AetherRadioGroup`、`AetherFieldGroup`、`AetherSlider`、`AetherProgress`、`AetherAlert`、`AetherTabs`；高级输入与浮层 `AetherTextField`、`AetherTextArea`、`AetherSelect`、`AetherDialog`、`AetherToast`；内容与路径 `AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`（含 `ContentAlign`）、`AetherPathListEditor`；数据展示 `AetherMenu`、`AetherTable`、`AetherCodeCard`、`AetherChart`；布局与加载 `AetherTopbar`、`AetherBottombar`、`AetherSidebar`、`AetherDrawer`、`AetherSkeleton`、`AetherSpinner`。支持共享排列方向 `Orientation`（`AetherTabs`、`AetherRadioGroup`、`AetherFieldGroup`，默认横向，`Orientation.from_key` 未知值回退横向，竖向键盘上/下与命中/裁剪随方向更新）；暂无页面/路由切换编排与 keep-alive 原语。验证为 `platforms/python` 下 `python3 -m unittest discover -s tests`（137 项，读取 `foundations/tokens.json` 逐项校验，覆盖渲染像素、各组件状态与局部覆盖、`ContainerMode` 与浮层表面、排列方向/竖向 Tabs/分组、SPDX 头与零第三方依赖检查），并可运行 `showcase` 导出展示 PNG（含内容、数据展示、布局、抽屉与加载组件卡片）。已知限制：无事件循环与动画计时器，交互状态与过渡/定时进度（`check_progress`、`selection_progress`、`displayed_fraction`、`displayed_value`、`thumb_scale`、`knob_progress`、`open_progress`、`progress`、`timer_progress`、`cover_progress`、`enter_progress` / `edit_progress` / `remove_progress` / `error_progress`、`shimmer_progress`、`angle` 等）由宿主按 `ease` / `MOTION_*` / `reduced_motion` 驱动，辅助方法只做确定性状态切换；位图字体仅覆盖 ASCII（非 ASCII 为占位方框，普通控件未实现自动换行，无 CJK 断行与词法着色）；`AetherContentPanel` 为即时绘制（不内嵌子组件树或点击事件，标题/正文/操作按钮仅绘制形状与可访问辅助字符串，点击由宿主通过 `action_bounds(index)` 命中测试）；布局外壳与抽屉为轻量即时绘制（布局外壳只持有 `LayoutChild` 标签与宽高、不内嵌任意组件树，不提供 sticky/fixed、安全区或断点自动堆叠；抽屉正文为折行文本、超出高度只绘制完整可见行，内部滚动与子控件由宿主在 `body_bounds()` 内承担）；骨架与加载指示器为静态即时绘制（`shimmer_progress` / `angle` / `progress` 仅保存宿主写入状态，`ReducedMotion` 静态回退，2D 栅格近似 Web CSS 效果）；无真实背景模糊与背景采样（半透明仅在宿主开启 `with_backdrop_blur_available(True)` 时静态近似）；`Canvas` 不提供撤销、图层树、文本选择、滚动或命中测试；`AetherTabs.tab_index_at` 不含滚动，`AetherSelect` 菜单不处理滚轮，`AetherDetailHeader` 的 `CoverImage` 仅接收原始 RGBA 像素，`AetherPathListEditor.remove` 默认将进度结算为 1。详见 [platforms/python/README.md](../platforms/python/README.md)。
+- **Unity / C# UPM 包 0.1.0（`com.askaeth.aether-ui`）**：位于 [platforms/unity/](../platforms/unity/README.md)，Unity 2022.3 + UI Toolkit，零外部依赖，命名空间 `Aether.UI`，对应 `language/v0.1.0`。标签 `unity/v0.1.0`，UPM 安装使用 Git URL `https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.0` 或 GitHub Release 提供的 UPM tarball `com.askaeth.aether-ui-0.1.0.tgz`，发行包白名单为 `Runtime/`、`README.md`、`CHANGELOG.md`、`LICENSE.md` 与 `NOTICE.md`（含 [Unity 更新日志](../platforms/unity/CHANGELOG.md)，不含 `Tests/` 与 `tools/`），详见 [Unity 0.1.0 发布说明](release-unity-v0.1.0.md)。`Runtime/Core/` 覆盖 token、五套配对色卡（260 色值）、主题与局部覆盖、表面解析（表面四档 × 透明档 × 无障碍回退、`ContainerMode`）、圆角与动效；`Runtime/Components/` 提供 UI Toolkit 视觉基础（`AetherStyle`、`AetherElement`、`AetherFocusHighlight`、`AetherMeshBuilder`、`AetherSurfaceWashElement`、`AetherAnimation`）与完整组件集：首批控件 `AetherCard`、`AetherButton`（Primary / Secondary / Danger / Ghost / Soft / Icon）、`AetherBadge`、`AetherAlert`、`AetherSwitch`、`AetherCheckbox`（含半选）、`AetherRadio` / `AetherRadioGroup`、`AetherFieldGroup`、`AetherOrientation`（共享排列方向）、`AetherSlider`、`AetherProgress`、`AetherTextField`、`AetherTextArea`、`AetherSelect`、`AetherTabs` / `AetherTabItem`、`AetherList` / `AetherListItem`；浮层 `AetherDialog`、`AetherDrawer`、`AetherToast` / `AetherToastRegion`、`AetherMenu`；布局外壳 `AetherTopbar` / `AetherBottombar` / `AetherSidebar`；加载 `AetherSkeleton`、`AetherSpinner`；数据展示 `AetherTable`、`AetherCodeCard`、`AetherChart`；内容表面 `AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`；路径 `AetherPathListEditor`、媒体 `AetherVideoPlayer`（含直播 UI 模式、玻璃控制栏、RenderTexture 生命周期、`IAetherVideoBackend` 可注入与 `UnityEngine.Video` 反射后端）与动态动效辅助 `AetherMotion`（fade/rise/scale/collapse、Enter/Exit/Remove、可取消/等待、减少动效、纯 opt-in 不触碰子元素），以及页面/视图切换编排与跨页保留 `AetherViewTransition`（`Mount`/`Go`、latest wins、焦点/滚动复位、减少动效、`AetherKeepAliveSlot` 占位与 `AetherElement.KeepAlive` / `KeepAliveKey` 缓存恢复，路由/数据仍由项目负责），含左下角 L 形焦点高光（非填充 primary / 非法输入 danger / 填充控件按填充亮度自适应）、`ContainerMode` 默认 `Off`（容器范围见上表；`AetherSkeleton` / `AetherSpinner` 为平面加载元素，`AetherDialog` / `AetherToast` / `AetherMenu` 浮层保持自身表面，`AetherMotion` 为纯辅助类不读取容器轴）与 `AccessibleName` / `AccessibleDescription` / `AccessibleRole` 基础无障碍字段。验证为 `platforms/unity/tools/verify-unity.sh` 同步至 `ml` 临时目录后以 Tuanjie 2022.3 批处理编译并运行 Editor 组合测试 `Aether.UI.Tests.AetherAllTestRunner.Run`，依次输出 Core `PASSED (4422 checks)` + Components `PASSED (1061 checks)` + Overlays `PASSED (714 checks)` + Layout `PASSED (184 checks)` + Loading `PASSED (187 checks)` + Data `PASSED (569 checks)` + Content `PASSED (580 checks)` + Path `PASSED (352 checks)` + Media `PASSED (830 checks)` + Motion `PASSED (269 checks)` + ViewTransition `PASSED (697 checks)`，共 9865 项通过。已知限制：UI Toolkit 无真实背景模糊/背景采样（半透明表面只绘制解析填充并显式标记 `BackdropBlurFallbackActive` / `FallbackReason`）、无 CSS `box-shadow` 柔影与内阴影（从不绘制实线边框与内阴影）、无 UXML/USS 资源与 SVG 渲染器、无内置等宽/CJK 字体与代码语法高亮、`AetherTextField` / `AetherTextArea` / 路径输入包装内置 `TextField`、`AetherSelect` 下拉为同树绝对定位菜单且无内置滚动、`AetherTabs` 仅标签栏与可选内容宿主、布局外壳无 `sticky/fixed` 定位（侧栏支持 720px 宿主驱动堆叠）、表格单元格单行且无排序/分页/列宽拖拽/行内编辑、代码卡片无语法高亮（复制走宿主回调）、图表无指针 tooltip/缩放平移、无障碍读屏节点与系统偏好由宿主接入；`AetherMotion` 为纯 opt-in 动态进出场辅助（无 Web Animations API / 合成器 CSS keyframes / CSS class 层叠，减少动效来自 `AetherTheme.ReducedMotion`，仅动画目标元素本身）；`AetherViewTransition` 为纯 opt-in 编排原语（不含路由表/URL/历史，不接管既有组件动画，仅管理容器直接视图子元素、无额外容器表面/阴影/包装层，无 Web View Transitions 快照层，帧由 UI Toolkit 调度器约 16ms 或 `Advance` 驱动，减少动效来自主题/选项）；keep-alive 保留同一 `VisualElement` 实例、内部状态、输入值、事件订阅与子树，恢复时还原过渡相关内联样式快照但不写入 `width`/`position`、不冻结布局尺寸；`AetherOrientation` 与 `AetherFieldGroup` 支持横向/竖向排列、方向键与窄宽裁剪；`AetherVideoPlayer` 的 Unity 反射后端依赖宿主启用内置 `com.unity.modules.video`（不捆绑播放库），直播判定仅基于 URL 协议/流式扩展名或后端标志且无 DVR 窗口/直播边缘/字幕轨道解析，全屏依赖 `Screen.fullScreen` 或宿主回调；Spatial 2D 与其余通用媒体组件（媒体列表等）尚未实现，嵌套表面自动分层混色与 CSS `letter-spacing` / `clamp()` 未实现，UI Toolkit 逻辑像素未实现系统字体缩放、安全区适配或通用响应式断点自动重排（仅侧栏 720px 与详情头 436px 宽窄叠排）。详见 [platforms/unity/README.md](../platforms/unity/README.md)。
 - 各端未实现范围与平台特有差异以对应平台 README 为准；共享语义和降级原则见[跨平台设计基础](cross-platform-design-foundation.md)。
 
 ## 依赖与初始化
@@ -640,6 +643,74 @@ Web 容器型组件自带的背景、渐变、背景模糊与阴影由 `data-ae-
 
 每组只有一个可用标签在 Tab 顺序内。左右方向键循环移动并立即选中，Home / End 跳到首尾，跳过禁用项。面板随选择同步 `hidden`，Tab 可进入当前面板。采用此模式时内容应已在本地准备好。
 
+## 排列方向 Orientation
+
+五端统一使用同一语义控制标签页、选择控件组与字段分组的排列方向：默认横向（省略时不改变既有布局），显式设为竖向时只改变布局、对齐与键盘方向；竖向排列不引入额外容器表面、实线边框或内阴影，沿用各端既有的 surface、透明度、圆角、色卡、容器表面开关、高对比、强制颜色、减少动效与左下角 L 形焦点高光。竖向布局不是另一套组件，只是同一组件在纵向轴上的排布与响应式裁剪。
+
+### 参数与 API 映射
+
+| 端 | 参数 / API | 支持组件与分组 | 竖向行为、键盘与无障碍 |
+| --- | --- | --- | --- |
+| Web v0.1.5 | `data-ae-orientation="horizontal\|vertical"`（默认 `horizontal`，可写在组件根或分组容器） | `.ae-tabs`、`.ae-field-group`、`.ae-fieldset`（含原生 `fieldset` / `.ae-field-row`）、`.ae-field-row`、`.ae-field-control`、`.ae-form-actions` / `.ae-form`、`.ae-confirm-actions` / `.ae-drawer-footer` / `.ae-dialog`、`.ae-detail-actions` / `.ae-detail-header`、`.ae-content-panel-actions` / `.ae-content-panel`、`.ae-empty-state-actions` / `.ae-empty-state`、直接含多个 `<label>` 的选择分组容器 | 竖向 Tabs：标签栏纵列在左、面板在右，剩余宽度不足 12rem 时面板自动折到下一行并占满宽度；`aether.js` 在初始化与属性变更时同步 `[role="tablist"]` 的 `aria-orientation`，竖向用 `ArrowUp` / `ArrowDown`，横向用 `ArrowLeft` / `ArrowRight`，`Home` / `End` 通用；选择控件组逐项左对齐堆叠，保留原生 `<input>` 语义与 Space / 方向键行为 |
+| JVM 0.1.0 | `Orientation.HORIZONTAL / VERTICAL`（默认 `HORIZONTAL`；`key()`、`fromKey(...)`、`setOrientation(...)`） | `AetherTabs`、`AetherRadioGroup`、`AetherFieldGroup` | 竖向标签栏纵列在左、内容面板在右；竖向仅绑定上/下与 `Home` / `End`，横向仅绑定左/右；窄宽度下标签列、文字与下划线裁剪不溢出；`AetherFieldGroup` / `AetherRadioGroup` 横向按宽度折行、竖向左对齐堆叠（默认间距 8px） |
+| Go 0.1.0 | `OrientationHorizontal / OrientationVertical`（默认 `OrientationHorizontal`；`Key()`、`OrientationFromKey(...)`、`SetOrientation` / `SetOrientationKey`） | `AetherTabs`、`AetherRadioGroup`、`AetherFieldGroup` | 竖向标签纵列、统一列宽，`TabIndexAt` 按方向命中；宿主把按键交给 `HandleKey` 时竖向上/下、横向左/右、`Home` / `End` 通用；`Layout` / `PreferredSize` 与窄宽裁剪随方向更新 |
+| Python 0.1.0 | `Orientation.HORIZONTAL / VERTICAL`（默认 `HORIZONTAL`；`key`、`from_key(...)`、`set_orientation(...)`） | `AetherTabs`、`AetherRadioGroup`、`AetherFieldGroup` | 竖向标签纵列、统一标签宽，`tab_index_at` 按方向命中；`handle_key` 竖向上/下、横向左/右、`Home` / `End` 通用；`layout(bounds)` / `preferred_size()` 与窄宽裁剪随方向更新 |
+| Unity 0.1.0 | `AetherOrientation.Horizontal / Vertical`（默认 `Horizontal`；`AetherOrientations.Key()` / `FromKey(...)`、`SetOrientation` / `SetOrientationKey`、`Orientation` 属性） | `AetherTabs` / `AetherTabItem`、`AetherRadioGroup`、`AetherFieldGroup` | 竖向标签纵列在左、内容面板在右，竖向仅处理上/下键与 `Home` / `End`（横向仅左/右）；`AetherRadioGroup.ApplyLayout(container)` 与 `AetherFieldGroup` 使用 flex 方向与 `Gap`（默认 8px）排布；`AccessibleDescription` 暴露 `horizontal` / `vertical`；窄宽度 `flexWrap`、`minWidth = 0` 与页签裁剪避免横向溢出 |
+
+### Web 用法、键盘与 ARIA
+
+```html
+<div class="ae-tabs" data-ae-orientation="vertical">
+  <div role="tablist" aria-label="统计周期">
+    <button class="ae-tab" id="day" role="tab" aria-selected="true" aria-controls="today">今日</button>
+    <button class="ae-tab" id="week" role="tab" aria-selected="false" aria-controls="weekly" tabindex="-1">本周</button>
+  </div>
+  <div id="today" role="tabpanel" aria-labelledby="day">今日内容</div>
+  <div id="weekly" role="tabpanel" aria-labelledby="week" hidden>本周内容</div>
+</div>
+
+<div class="ae-field-group" data-ae-orientation="vertical" role="group" aria-label="通知渠道">
+  <label><input class="ae-check" type="checkbox" checked> 邮件</label>
+  <label><input class="ae-check" type="checkbox"> 短信</label>
+  <label><input class="ae-check" type="checkbox"> 站内信</label>
+</div>
+```
+
+- 在 `.ae-tabs` 根设置 `data-ae-orientation="vertical"` 即可；也可在 `[role="tablist"]` 上直接写 `aria-orientation="vertical"`（或 `data-ae-orientation="vertical"`），仅靠 CSS 也能得到竖向布局。移除 `data-ae-orientation` 后回落为默认 `horizontal`，脚本写入的 ARIA 值不会被误当作作者设置。
+- 在竖向根组件（`.ae-form`、`.ae-fieldset`、`.ae-dialog`、`.ae-content-panel`、`.ae-empty-state`、`.ae-detail-header`）上设置同名属性时，其对应操作组与字段分组会跟随竖向；子分组显式设置 `data-ae-orientation="horizontal"` 可恢复横向（如 `.ae-field-group[data-ae-orientation="horizontal"]`）。未内置样式的自定义横向结构可自行设置 `flex-direction: column`。
+- 竖向 Tabs 采用可折行 flex 布局：标签栏 `flex: 0 0 auto` 纵向排列，面板 `flex: 1 1 12rem` 且 `min-width: 0`，剩余宽度不足 12rem 时面板折到下一行并占满宽度，面板文本使用 `overflow-wrap: anywhere`；标签栏仍保持纵向滚动与 `--ae-scrollbar-control-inset` 内缩。选择控件组与操作组在窄宽度下保持纵向排布，不依赖视口断点。
+- 保留原生控件语义：复选使用 `type="checkbox"` + `.ae-check`，单选使用 `type="radio"` + `.ae-radio` 并共用 `name`，开关使用 `type="checkbox" role="switch"` + `.ae-switch`；分组使用 `<fieldset>` + `<legend>`，或 `role="group"` 配合 `aria-label` / `aria-labelledby` 命名。竖向选中态下划线、左下角 L 形焦点高光、标签栏圆角与表面、`data-ae-container` 与 `prefers-reduced-motion` 降级沿用既有样式，键盘与读屏结果在触发时立即可用。
+
+### 各端最小调用
+
+```java
+// JVM：默认 HORIZONTAL；未知键回退横向
+AetherTabs tabs = new AetherTabs(theme, Orientation.VERTICAL);
+tabs.setOrientation("vertical");
+AetherFieldGroup fields = new AetherFieldGroup(theme, Orientation.VERTICAL);
+```
+
+```go
+// Go：默认 OrientationHorizontal；未知键回退横向
+tabs.SetOrientationKey("vertical")
+fields.SetOrientation(aetherui.OrientationVertical)
+```
+
+```python
+# Python：默认 Orientation.HORIZONTAL；未知键回退横向
+tabs = AetherTabs(theme, Orientation.VERTICAL)
+fields = AetherFieldGroup(theme, Orientation.VERTICAL)
+```
+
+```csharp
+// Unity：默认 AetherOrientation.Horizontal；FromKey 未知值回退横向
+var tabs = new AetherTabs(theme, AetherOrientation.Vertical);
+var fields = new AetherFieldGroup(AetherOrientation.Vertical);
+fields.Orientation = AetherOrientation.Vertical;
+```
+
+完整示例见 [orientation.html](../showcase/examples/orientation.html)；组件总览 `showcase/index.html` 的 Tabs、复选框、单选框、开关组与操作组卡片支持横向 / 竖向切换。各端 API 与窄宽细节见 [Web 说明](../platforms/web/README.md)、[JVM 说明](../platforms/jvm/README.md)、[Go 说明](../platforms/go/README.md)、[Python 说明](../platforms/python/README.md)、[Unity 说明](../platforms/unity/README.md)。
+
 ## 对话框 Dialog
 
 ```html
@@ -716,3 +787,159 @@ Tab 的选中面与底部渐变指示条由常驻伪元素绘制，再通过透�
 - **CSS 工具类**：进入使用 `.ae-enter-fade`（透明度）、`.ae-enter-rise`（透明度 + 位移）、`.ae-enter-scale`（透明度 + 缩放），以 `backwards` 填充播放，结束后不长期覆盖宿主 hover / active / scale；退出使用 `.ae-exit-fade` / `.ae-exit-rise` / `.ae-exit-scale`，以 `forwards` 填充保留终态，供 JS 移除类或节点后清理。只作用于被加类的元素自身，不使用后代选择器，也不会覆盖现有组件规则。
 - **JS API**：`Aether.motion.enter(el, variant = 'rise', options)`、`Aether.motion.exit(el, variant = 'fade', options)`、`Aether.motion.remove(el, variant = 'fade', options)`，返回 `Promise<void>`。`variant` 支持 `fade` / `rise` / `scale` / `collapse`；`options` 支持 `duration`（ms）、`easing`、`delay`（ms）、`distance`（px，覆盖 `rise` 位移）、`scale`（覆盖缩放）。实现使用 WAAPI（不支持时按超时兜底），只动画传入元素自身的 `opacity` / `translate` / `scale` 或 `collapse` 的 `height`，不触碰子元素；重复调用会取消旧动画并从当前状态接续或反转；已断开、`hidden` 或 `display: none` 的元素立即完成；`exit` 保留终态供宿主移除，`remove` 在退出后移除元素；`enter` 完成后清理临时内联状态，使宿主原有的 hover / focus / 过渡继续生效。
 - **降级与边界**：`prefers-reduced-motion: reduce` 下时长归零、立即完成且不产生动画，但仍保留最终可见性；高对比与强制颜色沿用既有轮廓与系统色。现有浮层的开关、Toast 的自动消失、Drawer 滑入滑出、Tabs 面板交接、PathListEditor 行增删、Chart 刷新与加载指示器继续使用各自内置动画，需要额外显隐动效时由宿主显式调用 `Aether.motion` 或添加工具类。
+
+## 页面/路由切换编排 PageTransition
+
+**定位**：Web `Aether.transition` 与 Unity `AetherViewTransition` 是路由无关、纯 opt-in 的**编排原语**：对项目传入的内容容器执行「旧视图退出过渡并等待完成 → 调用 `render(context)` 挂载新视图 → 新视图进入过渡」，并负责 latest-wins 取消、陈旧 render 丢弃、错误清理、焦点与滚动处理以及 keep-alive 协调。**路由、历史记录、URL 解析、页面状态、登录/权限与数据加载仍由项目负责**；库不读取或修改 `location` / `history`，不接管任何既有组件、Tabs、Dialog、Drawer、Toast 或 `AetherMotion` 的内置动画，不自动扫描或包裹页面内容，也不新增可见容器表面、内阴影或实线边框。状态、ARIA 与读屏结果在触发时更新，不等待动画结束。
+
+**何时使用 / 何时不用**
+
+- 适合：常驻顶栏/侧栏/底栏的应用外壳中切换正文视图；需要“旧视图先退出、新视图再进入”的页面级过渡；在 `render` 中异步加载数据并取消陈旧请求；快速连续导航只保留最后一次切换（latest wins）。
+- 不必使用：普通 `.ae-tabs` 面板切换（Tabs 已有内置行为）；单个元素的显隐/删除（使用 `Aether.motion` / `AetherMotion`）；必须跨路由完全不重绘且位于常驻位置的组件，优先放在过渡容器之外的常驻外壳；容器内需要跨路由保留状态时使用下节 keep-alive。
+
+**生命周期与取消/错误**
+
+- 顺序：取消/替换前一个活动过渡 → 收集旧视图中的 keep-alive 组件（先取出）→ 旧视图退出过渡（等待完成）→ 移除旧视图 → 调用 `render` 创建新视图（同步或异步；Web 用 `context.signal`，Unity 用 `ctx.CancellationToken`）→ 挂载新视图并恢复同 key 插槽 → 新视图进入过渡 → 焦点/滚动处理 → 完成。Web 生命周期回调固定为 `onBeforeLeave` → `onAfterLeave` → `onBeforeEnter` → `onAfterEnter`；Unity 事件顺序为 `TransitionStarted` → `ViewExited` → `ViewMounted` → `TransitionCompleted`。
+- latest wins：新的切换请求立即取消进行中的退出/进入动画并中止旧 render 的 `signal` / `CancellationToken`；陈旧 render 之后 resolve/reject 不挂载，也不产生未处理拒绝。Web 旧 `go()` Promise settle 为 `{ status: 'cancelled', cancelled: true, reason: 'superseded', view }`；Unity 旧 handle 标记 `IsCancelled`、`CancelReason = Replaced`。显式取消：Web `controller.cancel(reason)` / Unity `Cancel()` 在退出阶段恢复旧视图并保留为当前视图，在等待 render 阶段保持容器为空，在进入阶段停止动画并保留新视图自然终态；Unity `CompleteImmediately()` 跳过可跳过的退出/进入动画。
+- 错误清理：Web `render` 抛错/拒绝或生命周期回调抛错时调用 `onError(error, context)`，清理旧视图、半透明/位移/缩放残留与 `aria-busy` 后以同一错误 reject `go()`；Unity `render` 抛错、返回 `null` 或异步任务失败时清理容器（为空）、`Current = null`、handle 为 `IsFaulted` 并触发 `TransitionFailed`（携带原异常）。下一次切换可正常恢复。
+- 焦点与滚动：Web `focus` 默认 `true`，进入完成后依次聚焦新视图内 `[data-ae-autofocus]` → 标题（`h1`–`h6` 或 `[role="heading"]`）→ 视图容器（必要时补 `tabindex="-1"`，不改变 DOM 语义），支持 `false`、selector 或 `{ selector, enabled }`；`scroll` 默认 `'top'`（容器、可滚动祖先与窗口回到顶部），支持 `'keep'` 恢复切换前容器/窗口滚动位置、`'none'`/`false` 不处理。Unity `FocusMode` 默认 `FirstFocusable`（可设 `None` / `Container` / `Custom` + `FocusResolver`；找不到且 `FocusFallbackToContainer` 时临时把容器设为 `focusable`、`tabIndex = -1`，`Destroy` 恢复），`ResetScrollToTop` 默认把新视图子树中首个 `ScrollView`（含根）的 `scrollOffset` 归零，可关闭；控制器暴露 `AccessibleRole`（默认 `"region"`）、`AccessibleName`、`AccessibleDescription` 与 `IsBusy` 供宿主转发读屏。
+- 动效与减少动效：Web 默认进入 `rise`（220ms 先快后慢）、退出 `fade`（140ms 先慢后快），支持 `fade` / `rise` / `scale` / `collapse` 或自定义时长、缓动、延迟、位移与缩放，复用 `--ae-motion-*` tokens；Unity 默认 `EnterVariant = Rise`、`ExitVariant = Fade`，取自 `tokens.motion.dynamic`（经 `AetherMotion`）。`prefers-reduced-motion: reduce`（Web）或 `AetherTheme.ReducedMotion` / `options.WithReducedMotion()`（Unity）时跳过动画并立即完成，DOM 挂载/移除、焦点、滚动、`aria-busy`/busy 状态、事件与回调仍按序执行。Unity 帧由 UI Toolkit 调度器约每 16ms 驱动，宿主/测试可用 `Advance(deltaMs)`；两端均无 Web View Transitions 快照层。
+- 销毁：Web `controller.destroy()` 取消切换并 settle Promise、恢复容器 `aria-busy` 与内联动画样式、释放 keep-alive 缓存并派发释放事件；之后 `go()` 返回 rejected Promise，当前视图 DOM 保留归宿主所有。Unity `Destroy()` 取消活动过渡、移除当前视图、清空 keep-alive 缓存、恢复容器被临时修改的 `focusable` / `tabIndex` 并清空全部事件订阅；之后 `Go` 抛 `ObjectDisposedException`。
+
+**接入步骤（Web）**
+
+1. 按常规加载 `aether.css` 与 `aether.js`（`defer`），无需构建步骤。
+2. 写出常驻外壳，只在需要切换的内容区域放一个容器元素；容器内只放视图节点，不要放需要常驻的顶栏/侧栏/底栏/播放器（除非明确使用 keep-alive）。
+3. 由项目选择并维护路由（原生 History API、hash、框架路由均可），在路由变化时调用 `controller.go(render, options?)`；`render(context)` 返回 Node / Element / DocumentFragment、`null` 或 Promise。容器在 render 等待期间带 `aria-busy="true"`，加载指示放在常驻外壳或由 `controller.isTransitioning` / `whenIdle()` 驱动。
+4. 快速连续切换由 latest wins 自动取消旧过渡；显式取消用 `controller.cancel(reason)`；页面卸载或框架组件销毁时调用 `controller.destroy()`。
+
+```html
+<link rel="stylesheet" href="./aether.css">
+<script src="./aether.js" defer></script>
+<header class="ae-topbar" data-ae-container="on">…常驻顶栏…</header>
+<main id="view"></main>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const view = document.getElementById('view');
+    const controller = Aether.transition.mount(view, {
+      enter: 'rise', exit: 'fade', focus: true, scroll: 'top', keepAlive: true
+    });
+    async function route() {
+      const path = location.pathname;
+      try {
+        const outcome = await controller.go(async context => {
+          const response = await fetch(`/api${path}`, { signal: context.signal });
+          if (!response.ok) throw new Error(`加载失败：${response.status}`);
+          return buildView(await response.json()); // 返回 Element
+        }, {
+          onError: (error) => console.error(error)
+        });
+        if (outcome.status === 'cancelled') return; // 被更新的 go / cancel 取代
+      } catch (error) {
+        // 已由 onError 处理，容器与内联状态已清理
+      }
+    }
+    window.addEventListener('popstate', route);
+    route();
+  });
+</script>
+```
+
+**接入步骤（Unity）**
+
+1. 在页面根布局中创建视图宿主容器，把 `AetherTopbar` / `AetherBottombar` / `AetherSidebar` 等常驻外壳放在容器外；控制器只管理 `container` 的直接视图子元素。
+2. 用 `AetherViewTransition.Mount(container, options)` 创建控制器，按需设置 `EnterVariant` / `ExitVariant`、`Theme`（含 `ReducedMotion`）、`FocusMode` / `FocusResolver`、`ResetScroll`、`KeepAlive` 等。
+3. 项目自己的路由/菜单调用 `Go(key, render)`（`render` 可返回 `VisualElement`、使用 `Func<VisualElement>` 或 `async Task<VisualElement>`）；`render` 中检查 `ctx.CancellationToken` / `ctx.IsCancelled` 以避免陈旧工作。
+4. 场景或组件销毁时调用 `controller.Destroy()`；需要确定性测试或自定义时钟时用 `controller.Advance(deltaMs)` / `handle.Advance(deltaMs)`。
+
+```csharp
+using Aether.UI;
+using UnityEngine.UIElements;
+
+var viewHost = new VisualElement { name = "view-host" };
+var options = new AetherViewTransitionOptions()
+    .WithEnterVariant(AetherMotionVariant.Rise)
+    .WithExitVariant(AetherMotionVariant.Fade)
+    .WithTheme(theme)                                      // 包含 ReducedMotion
+    .WithFocus(AetherViewTransitionFocusMode.FirstFocusable)
+    .WithResetScroll(true)
+    .WithKeepAlive(true);                                  // 默认识别 KeepAlive 标记
+
+var transitions = AetherViewTransition.Mount(viewHost, options);
+
+AetherViewTransitionHandle handle = transitions.Go("settings", ctx => {
+    var page = new VisualElement();
+    page.Add(new AetherCard("设置", theme));
+    return page;
+});
+
+// 快速连续切换：旧 handle 被取消，陈旧 render 的 CancellationToken 已取消且结果不会挂载
+// await handle.Completion; // Task<bool>：true 完成，false 取消/被替换/失败/销毁
+```
+
+**各平台现状**
+
+| 平台 | 页面/路由切换编排 | 说明 |
+| --- | --- | --- |
+| Web v0.1.5 | 已提供 `Aether.transition` | 路由无关的 opt-in 编排；支持 `go` / `cancel` / `destroy` / `whenIdle`、生命周期回调、`AbortSignal`、`aria-busy`、焦点与滚动选项；示例见 [page-transition.html](../showcase/examples/page-transition.html)。 |
+| Unity 0.1.0 | 已提供 `AetherViewTransition` | 与 Web 语义对齐；支持同步/异步 `Go`、`Cancel` / `CompleteImmediately` / `Destroy` / `Advance`、handle 与事件、`AccessibleRole` / `Name` / `Description` / `IsBusy`；详见 [Unity 说明](../platforms/unity/README.md)。 |
+| JVM 0.1.0 / Go 0.1.0 / Python 0.1.0 | 暂无编排原语 | 为即时/自绘组件库，页面切换与路由由宿主负责；可自行组合显隐状态与现有过渡属性。 |
+
+## 组件跨页保留 Keep-Alive
+
+**定位**：页面/路由切换时把指定组件实例从旧视图原样保留到新视图，避免重建导致输入值、计时器、媒体/JS 状态与事件监听丢失。它是页面/路由切换编排的可选子能力：Web 用 `data-ae-keep-alive` + `Aether.transition` 的 `keepAlive` 选项（默认启用识别），Unity 用 `AetherElement.KeepAlive` / `KeepAliveKey` + `AetherViewTransition`（默认启用识别）。它不要求专用 class，不自动给既有组件加属性，也不跨页面刷新持久化；JVM / Go / Python 暂无对应编排与保留原语。
+
+### Web：`data-ae-keep-alive`
+
+- 任意组件根节点加 `data-ae-keep-alive="稳定 key"`（如 `<section data-ae-keep-alive="player">…</section>`）；空值回退元素 `id`（key 为 `#<id>`），再没有则按视图内匹配顺序使用 `auto:<index>` 兜底，推荐显式使用稳定且唯一的 key；同一视图内重复 key 只捕获第一个，其余按普通节点退出。自定义选择器/key 属性用 `keepAlive: { selector, keyAttribute, animate }`；`keepAlive: false` 或 `{ enabled: false }` 完全关闭捕获/恢复（`context.keepAlive` 为空）。
+- 插槽与上下文：旧视图退出前把命中节点按 key 原样取出（保留同一个 DOM 实例、事件监听、输入值、媒体/JS 状态与计时器），旧视图其余节点照常退出销毁；新视图出现同 key 插槽时用保留实例原位替换，若项目仍新建同 key 节点也会被保留实例替换并丢弃新节点；新视图没有同 key 时保留实例留在缓存（脱离文档）不销毁，后续任意视图再次出现同 key 时恢复。`render(context)` 与生命周期回调暴露 `context.keepAlive`（`Map<key, Element>` 缓存快照）与 `context.keepAliveKeys`，`go()` 成功 outcome 的 `restored` 为本次恢复节点数组。
+- 恢复与响应式布局：重新插入前清理过渡/退出残留的内联样式与状态（`opacity`、`translate`、`scale`、`rotate`、`transform`、`visibility`、`pointer-events`、`animation*`、`transition*`、`will-change`，以及 `.ae-enter-*` / `.ae-exit-*` 工具类）；host 原有的 hover/focus/过渡样式与组件内部状态不受影响。控制器不会给保留实例写入固定 `width`/`height`、`position: absolute` 或 `transform`；实例插回插槽后由当前容器的 CSS 布局决定尺寸与定位，媒体查询、Grid/Flex 与容器查询（插槽祖先需自行设置 `container-type`）照常生效，布局保持响应式而不冻结。切回缓存期间移出焦点，输入内容与内部状态保持不变，恢复后的焦点由新视图 `focus` 选项决定。
+- 动画策略：默认 `keepAlive.animate: false`，保留实例自身不重新播放进入/退出动效（不经过 `Aether.motion`），旧视图退出前已先取出，新视图挂载时在原位恢复；包含它的视图容器仍按 `enter`/`exit` 播放视图级过渡。若希望完全无位移的视觉连续，请把组件放到过渡容器外的常驻外壳，或对该切换设置 `enter: false, exit: false` / `motion: false`；设为 `animate: true` 时保留实例自身会在缓存前播放退出、恢复后播放进入。
+- 缓存、释放与清理：`controller.releaseKeepAlive(key?)` 释放指定/全部缓存实例并返回数量/布尔；`controller.getKeepAliveKeys()` 查看缓存 key；`controller.destroy()` 连同缓存一起释放。释放/销毁时在被释放节点上派发 `aether:keep-alive:release`（`bubbles: false`）事件，供组件清理内部计时器、监听器或播放器资源；销毁时当前视图中的 keep-alive 节点也会收到该事件并清理内联样式，但当前视图 DOM 仍保留（归宿主所有）。快速连续切换、取消、`render` 报错时缓存与节点保持一致：退出阶段取消会把已取出实例放回旧视图原占位，`render` 报错时已捕获实例保留缓存不泄漏。
+- 限制：仅同一文档、同一控制器创建的内容容器内生效，不跨页面重载持久化（跨刷新状态请写入 `localStorage`/服务端）；缓存在恢复、显式释放或销毁前持有节点引用；保留实例默认是脱离文档的 DOM 节点，JS 状态、计时器、输入值与事件监听保留，媒体元素保留实例与播放/JS 状态，但不同浏览器对脱离文档的视频画面渲染/继续解码行为可能不同，需要持续可见播放的媒体请放常驻外壳；仅匹配容器视图内（含视图根节点自身）符合选择器的元素，动态列表推荐显式稳定 key。`prefers-reduced-motion: reduce` 只跳过动画，不影响缓存/恢复与焦点、`aria-busy` 清理。
+
+```js
+const controller = Aether.transition.mount(document.getElementById('view'), {
+  keepAlive: { selector: '[data-ae-keep-alive]', keyAttribute: 'data-ae-keep-alive', animate: false }
+});
+
+controller.go(context => {
+  const view = document.createElement('article');
+  view.innerHTML = '<h1>工作台</h1><div data-ae-keep-alive="player"></div>';
+  if (!context.keepAlive.has('player')) {
+    view.querySelector('[data-ae-keep-alive="player"]').replaceWith(createPlayer());
+  }
+  return view; // 有缓存时保留同 key 插槽，编排器挂载后替换为保留实例
+});
+```
+
+完整示例见 [keep-alive.html](../showcase/examples/keep-alive.html)（跨路由保留计时器/输入状态、DOM 引用不变、容器宽度响应式与释放/销毁清理）。
+
+### Unity：`KeepAlive` / `KeepAliveKey`
+
+- `AetherElement` 提供 `KeepAlive`（默认 `false`）与 `KeepAliveKey`（为空时回退 `element.name`），以及 `WithKeepAlive(...)` / `SetKeepAlive(...)`；`AetherKeepAliveSlot(key)`（或 `AetherViewTransition.CreateKeepAliveSlot(key)`）是无表面/阴影、`pickingMode = Ignore` 的占位节点，仅作占位解析目标，不进入缓存，也不会替换之后新建的同 key 真实组件。
+- 收集与恢复：控制器默认启用识别（`WithKeepAlive(false)` 可关闭），只收集视图根节点**子元素**中的 `AetherElement` 标记组件（视图根自身与空 `AetherKeepAliveSlot` 不收集）；同一视图内重复 key 时先遇到的生效，新的活动实例会替换同 key 旧缓存。旧视图退出前按 key 存入缓存，保留同一个 `VisualElement` 实例、内部状态、输入值、事件订阅与子树，旧视图其余元素照常退出销毁；新视图出现同 key 的 `AetherElement` 标记或 `AetherKeepAliveSlot` 占位时用缓存实例原位替换，宿主也可直接把 `render` 上下文 `TryGetKeepAlive(key, out VisualElement)` 返回的实例加入新视图（控制器识别并消费缓存，不重复插入）。`render` 上下文暴露 `KeepAliveKeys`、`HasKeepAlive(key)`、`TryGetKeepAlive(key, out VisualElement)`。新视图不含该 key 时实例保持脱离层级的缓存状态，之后出现同 key 插槽再恢复。
+- 恢复与响应式布局：恢复前还原收集时的过渡相关内联样式快照（`opacity`、`translate`、`scale`、`rotate`、`height`、`overflow`、`display`、`visibility`、`visible`），清理退出/缓存期间残留；不写入或冻结 `width`、`position` 或固定尺寸，组件自身固有内联尺寸（如按钮高度）与 Yoga/flex 响应式布局照常生效。切出缓存时若焦点位于该实例内会记录焦点元素并在恢复时（`RestoreKeepAliveFocus` 默认 `true`）恢复，同时先把焦点临时移到容器避免丢失。
+- 动画与释放：默认 `ReplayKeepAliveAnimation = false`，保留实例不单独重播进入/退出动画（不调用 `AetherMotion` 作用于该实例；外层视图根节点自身的进入/退出动画仍按常规作用于整个视图树）；设为 `true` 时恢复后会对保留实例额外运行一次 `AetherMotion.Enter`（使用当前 Enter 选项），`Advance(deltaMs)` 与 `CompleteImmediately()` 同样驱动/完成重播动画。`Destroy()` 与 `ClearKeepAlive()` 释放全部缓存引用，`ReleaseKeepAlive(key)` 显式释放单个 key；无匹配实例会一直留在缓存直到同 key 复用或上述释放。取消/错误/快速切换时缓存与层级保持一致：退出阶段取消会把已收集实例按原位置放回旧视图；render 等待阶段取消/失败保留缓存；失败/恢复成功后缓存按 key 精确消费。
+- 限制：只保留实例与子树，不序列化数据；不跨场景/刷新持久化；未匹配缓存会一直保留引用，需显式释放。
+
+```csharp
+// 跨页面保留搜索输入实例：同一 VisualElement、输入值与事件订阅不重建
+var editor = new AetherTextField("搜索", theme)
+{
+    KeepAlive = true,
+    KeepAliveKey = "search-editor",
+};
+
+// 新视图 render 中：命中缓存时用占位节点，让控制器原位恢复同一实例
+AetherViewTransitionHandle handle = transitions.Go("search-results", ctx => {
+    var panel = new VisualElement();
+    if (ctx.HasKeepAlive("search-editor"))
+        panel.Add(new AetherKeepAliveSlot("search-editor"));
+    else
+        panel.Add(editor);
+    return panel;
+});
+
+// controller.ReleaseKeepAlive("search-editor") / controller.ClearKeepAlive() / controller.Destroy()
+```
