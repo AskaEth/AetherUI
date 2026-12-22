@@ -1012,6 +1012,13 @@
         }
       }
 
+      function restorePendingKeepAlive(run) {
+        const node = run.pendingKeepAlive;
+        if (!(node instanceof Element)) return;
+        restoreElement(node);
+        cleanupRetained(node);
+      }
+
       async function captureKeepAlive(run, old, keepAlive, motionEnabled) {
         const nodes = [];
         if (old.matches(keepAlive.selector)) nodes.push(old);
@@ -1031,8 +1038,14 @@
           const existing = cache.get(key);
           if (existing && existing.node !== node) releaseEntry(existing);
           if (exit) {
+            run.pendingKeepAlive = node;
             await motion.exit(node, exit.variant, exit.options);
-            if (run.cancelled) return;
+            if (run.pendingKeepAlive === node) run.pendingKeepAlive = null;
+            if (run.cancelled) {
+              restoreElement(node);
+              cleanupRetained(node);
+              return;
+            }
           }
           cleanupRetained(node);
           const placeholder = doc.createComment('ae-keep-alive:' + key);
@@ -1085,6 +1098,7 @@
       function cleanupRun(run) {
         if (run.phase === 'leaving') {
           if (run.leaving) restoreElement(run.leaving);
+          restorePendingKeepAlive(run);
           restoreCaptured(run);
         }
         if (run.phase === 'entering') {
@@ -1130,7 +1144,10 @@
 
       function failRun(run, error, context) {
         if (run.settled) return;
-        if (run.phase === 'leaving') restoreCaptured(run);
+        if (run.phase === 'leaving') {
+          restorePendingKeepAlive(run);
+          restoreCaptured(run);
+        }
         if (run.view) {
           restoreElement(run.view);
           if (run.restored) {
@@ -1298,6 +1315,7 @@
           node: null,
           captured: [],
           restored: [],
+          pendingKeepAlive: null,
           scroll: null,
           abortHandle: null,
           cancelWait: null,
