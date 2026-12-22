@@ -381,6 +381,96 @@ controller.go(context => {
 
 完整可运行示例见 `showcase/examples/page-transition.html`（常驻外壳 + 路由切换时序、快速连点、取消、错误、后退/前进、重载与 reduced-motion）与 `showcase/examples/keep-alive.html`（跨路由保留计时器/输入状态、DOM 引用不变、容器宽度响应式与释放/销毁清理）。
 
+## 排列方向 Orientation
+
+Web 组件统一使用 `data-ae-orientation` 控制排列方向，取值 `vertical` 或 `horizontal`（默认，省略时保持既有横向布局）。属性可写在组件根或分组容器上，纯样式/属性驱动，不需要改写项目 JS；`aether.js` 只为 Tabs 同步 ARIA 方向与键盘导航。竖向只改变布局与对齐，不引入实线边框、内阴影或额外容器表面，并沿用四档 `data-ae-surface`、透明度档位、三档 `data-ae-radius`、五套色卡、`data-ae-container`、高对比、强制颜色与 `prefers-reduced-motion` 降级。
+
+### 支持的组件与分组
+
+| 组件 / 分组 | 选择器（加 `[data-ae-orientation="vertical"]`） | 竖向行为 |
+| --- | --- | --- |
+| 标签页 Tabs | `.ae-tabs` | 标签栏纵向排列在左、面板在右；窄容器自动折行，把面板放到标签栏下方 |
+| 选择控件组 | `.ae-field-group` | 复选、单选、开关等 label 项逐项堆叠、左对齐、间距均匀，label 与控件对齐 |
+| 字段分组 | `.ae-fieldset`（含原生 `<fieldset>` / `.ae-field-row` 变体） | 字段集内标签与 `.ae-field-group` 纵向堆叠；`.ae-fieldset.ae-field-row` 改为上下排列 |
+| 设置行 | `.ae-field-row` | 标签在上、控件在下，保持左对齐 |
+| 字段内控件组 | `.ae-field-control` | 控件纵向堆叠并拉伸对齐 |
+| 表单操作 | `.ae-form-actions` 或 `.ae-form` 根 | 按钮纵向堆叠为整行 |
+| 确认 / 抽屉操作 | `.ae-confirm-actions`、`.ae-drawer-footer` 或 `.ae-dialog` 根 | 按钮纵向堆叠为整行 |
+| 详情操作 | `.ae-detail-actions` 或 `.ae-detail-header` 根 | 逐项左对齐堆叠 |
+| 内容面板操作 | `.ae-content-panel-actions` 或 `.ae-content-panel` 根 | 逐项堆叠，并沿用 `data-ae-align` 的左 / 中 / 右对齐 |
+| 空状态操作 | `.ae-empty-state-actions` 或 `.ae-empty-state` 根 | 逐项居中堆叠 |
+| 直接包含多个 `<label>` 的选择分组容器 | 任意 `div` / `fieldset` / `section` / `ul` 根 | 相邻 label 逐项堆叠、左对齐（推荐同时搭配 `.ae-field-group`） |
+
+在竖向根组件（`.ae-form`、`.ae-fieldset`、`.ae-dialog`、`.ae-content-panel`、`.ae-empty-state`、`.ae-detail-header`）上设置同名属性时，其对应操作组与字段分组会跟随竖向；子分组显式设置 `data-ae-orientation="horizontal"` 可恢复横向（如 `.ae-field-group[data-ae-orientation="horizontal"]`）。未内置样式的自定义横向结构可自行设置 `flex-direction: column`。
+
+### 标签页 Tabs 竖向结构与 ARIA / 键盘要求
+
+```html
+<div class="ae-tabs" data-ae-orientation="vertical">
+  <div role="tablist" aria-label="统计周期">
+    <button class="ae-tab" id="day" role="tab" aria-selected="true" aria-controls="today">今日</button>
+    <button class="ae-tab" id="week" role="tab" aria-selected="false" aria-controls="weekly" tabindex="-1">本周</button>
+    <button class="ae-tab" id="month" role="tab" aria-selected="false" aria-controls="monthly" tabindex="-1">本月</button>
+  </div>
+  <div id="today" role="tabpanel" aria-labelledby="day">今日内容</div>
+  <div id="weekly" role="tabpanel" aria-labelledby="week" hidden>本周内容</div>
+  <div id="monthly" role="tabpanel" aria-labelledby="month" hidden>本月内容</div>
+</div>
+```
+
+- 在 `.ae-tabs` 根设置 `data-ae-orientation="vertical"` 即可；也可在 `[role="tablist"]` 上直接写 `aria-orientation="vertical"`（或 `data-ae-orientation="vertical"`），仅靠 CSS 也能得到竖向布局。
+- `aether.js` 在初始化与 `data-ae-orientation` 变更时同步 `[role="tablist"]` 的 `aria-orientation`（`vertical` 或 `horizontal`）；无需改写项目脚本。
+- 键盘：竖向使用 `ArrowUp` / `ArrowDown` 切换标签，`Home` / `End` 跳到首尾；横向使用 `ArrowLeft` / `ArrowRight` 与 `Home` / `End`。点击或键盘选择后更新 `aria-selected`、`tabindex` 与面板 `hidden` / `aria-hidden`，并沿用面板淡入淡出与容器高度过渡；`prefers-reduced-motion: reduce` 下立即切换。
+- 选中态底线下划线、左下角 L 形焦点高光、标签栏圆角与表面、容器表面开关及滚动条内缩沿用既有样式；竖向标签栏仍为可滚动区，`thumb` 按 `--ae-scrollbar-control-inset` 内缩。
+
+### 选择控件组推荐 HTML
+
+```html
+<fieldset class="ae-fieldset" data-ae-orientation="vertical">
+  <legend>通知渠道</legend>
+  <div class="ae-field-group">
+    <label><input class="ae-check" type="checkbox" checked> 邮件</label>
+    <label><input class="ae-check" type="checkbox"> 短信</label>
+    <label><input class="ae-check" type="checkbox"> 站内信</label>
+  </div>
+</fieldset>
+
+<div class="ae-field-group" data-ae-orientation="vertical" role="group" aria-label="休息时长">
+  <label><input class="ae-radio" type="radio" name="rest" value="5" checked> 5 分钟</label>
+  <label><input class="ae-radio" type="radio" name="rest" value="10"> 10 分钟</label>
+  <label><input class="ae-radio" type="radio" name="rest" value="15"> 15 分钟</label>
+</div>
+```
+
+保留原生 `<input>` 语义：复选使用 `type="checkbox"` + `.ae-check`，单选使用 `type="radio"` + `.ae-radio` 并共用 `name`，开关使用 `type="checkbox" role="switch"` + `.ae-switch`；不要用 `div` 替换输入控件。分组使用 `<fieldset>` + `<legend>`，或 `role="group"` 配合 `aria-label` / `aria-labelledby` 命名。
+
+### 响应式与窄容器
+
+竖向 Tabs 采用可折行 flex 布局：标签栏 `flex: 0 0 auto` 纵向排列，面板 `flex: 1 1 12rem` 且 `min-width: 0`；剩余宽度不足 12rem 时面板自动折到下一行并占满宽度，面板文本使用 `overflow-wrap: anywhere`，避免横向溢出。标签栏自身保持 `overflow: auto` 与滚动条内缩。选择控件组与操作组在窄宽度下保持纵向排布，不依赖视口断点。
+
+### 最小可复制示例
+
+```html
+<link rel="stylesheet" href="./aether.css">
+<script src="./aether.js" defer></script>
+
+<div class="ae-tabs" data-ae-orientation="vertical">
+  <div role="tablist" aria-label="统计周期">
+    <button class="ae-tab" id="day" role="tab" aria-selected="true" aria-controls="today">今日</button>
+    <button class="ae-tab" id="week" role="tab" aria-selected="false" aria-controls="weekly" tabindex="-1">本周</button>
+  </div>
+  <div id="today" role="tabpanel" aria-labelledby="day">今日内容</div>
+  <div id="weekly" role="tabpanel" aria-labelledby="week" hidden>本周内容</div>
+</div>
+
+<div class="ae-field-group" data-ae-orientation="vertical">
+  <label><input class="ae-check" type="checkbox" checked> 阅读</label>
+  <label><input class="ae-check" type="checkbox"> 写作</label>
+</div>
+```
+
+完整示例见 `showcase/examples/orientation.html`；组件总览 `showcase/index.html` 的 Tabs、复选框、单选框、开关组与操作组卡片支持横向 / 竖向切换。
+
 ## 通用媒体组件要点
 
 - **MediaTrack schema**：必填非空且队列内唯一的字符串 `id` 与资源地址 `src`；可选 `title`、`artist`、`album`、`cover`（封面 URL）、`timedText`（LRC 同步文本）、`duration`（时长元数据），其余宿主自定义字段（如 `coverArt`、`lyrics`）原样保留。`setTracks(list)` 过滤缺少合法 `id` / `src` 或 `id` 重复的条目，对每条 track 做浅拷贝并冻结后存入 `player.tracks`；替换列表后选中首条、重置随机顺序并回收不再使用的本地 ObjectURL。
@@ -430,6 +520,7 @@ controller.go(context => {
 | 视频播放器：自包含控件、字幕、直播 UI、事件状态与主题/色卡/圆角/容器切换 | <https://askaeth.github.io/AetherUI/showcase/examples/video-player.html> | `showcase/examples/video-player.html` |
 | 页面切换编排：常驻外壳、旧退出→render→新进入、快速连点取消、错误清理、后退/前进与重载 | <https://askaeth.github.io/AetherUI/showcase/examples/page-transition.html> | `showcase/examples/page-transition.html` |
 | 跨页面保留组件：`data-ae-keep-alive` 保留 DOM 实例与计时/输入状态，恢复后跟随容器宽度响应式布局 | <https://askaeth.github.io/AetherUI/showcase/examples/keep-alive.html> | `showcase/examples/keep-alive.html` |
+| 排列方向：竖向 Tabs、选择控件组与操作组横向 / 竖向切换 | <https://askaeth.github.io/AetherUI/showcase/examples/orientation.html> | `showcase/examples/orientation.html` |
 | 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/showcase/examples/landing.html> | `showcase/examples/landing.html` |
 
 ## 版本与来源

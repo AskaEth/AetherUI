@@ -35,6 +35,16 @@
     }
   }
 
+  function normalizeOrientation(value) {
+    return value === 'vertical' || value === 'horizontal' ? value : null;
+  }
+
+  function readTabsOrientation(tabs, list) {
+    return normalizeOrientation(tabs.getAttribute('data-ae-orientation'))
+      || normalizeOrientation(list.getAttribute('data-ae-orientation'))
+      || (list.getAttribute('aria-orientation') === 'vertical' ? 'vertical' : 'horizontal');
+  }
+
   function setupTabs(list) {
     const tabs = list.closest('.ae-tabs');
     const panels = new Map();
@@ -44,6 +54,25 @@
     const canAnimateTabsHeight = !inlineTabsHeight || inlineTabsHeight.trim() === 'auto';
     let tabsHeightTimer = null;
     let tabsHeightRevision = 0;
+    const isVertical = () => readTabsOrientation(tabs, list) === 'vertical';
+    function syncOrientation() {
+      const orientation = readTabsOrientation(tabs, list);
+      if (list.getAttribute('aria-orientation') !== orientation) {
+        list.setAttribute('aria-orientation', orientation);
+      }
+    }
+    function clearPanelPosition(panel) {
+      panel.style.removeProperty('top');
+      panel.style.removeProperty('left');
+      panel.style.removeProperty('width');
+      panel.style.removeProperty('right');
+    }
+    syncOrientation();
+    if (typeof MutationObserver === 'function') {
+      const orientationObserver = new MutationObserver(syncOrientation);
+      orientationObserver.observe(tabs, { attributes: true, attributeFilter: ['data-ae-orientation'] });
+      orientationObserver.observe(list, { attributes: true, attributeFilter: ['data-ae-orientation', 'aria-orientation'] });
+    }
     list.querySelectorAll(':scope > button.ae-tab[role="tab"][aria-controls]').forEach(tab => {
       const panel = document.getElementById(tab.getAttribute('aria-controls'));
       if (!panel || !panel.matches('[role="tabpanel"]') || panel.closest('.ae-tabs') !== tabs) return;
@@ -100,7 +129,7 @@
         panel.hidden = false;
         panel.setAttribute('aria-hidden', 'false');
         panel.classList.remove('ae-tabpanel-leaving');
-        panel.style.removeProperty('top');
+        clearPanelPosition(panel);
         if (!wasHidden) {
           panel.classList.remove('ae-tabpanel-entering');
           return;
@@ -116,24 +145,46 @@
       panel.setAttribute('aria-hidden', 'true');
       if (panel.hidden) {
         panel.classList.remove('ae-tabpanel-entering', 'ae-tabpanel-leaving');
-        panel.style.removeProperty('top');
+        clearPanelPosition(panel);
         return;
       }
       if (duration <= 0) {
         panel.hidden = true;
         panel.classList.remove('ae-tabpanel-entering', 'ae-tabpanel-leaving');
-        panel.style.removeProperty('top');
+        clearPanelPosition(panel);
         return;
       }
-      const top = Number.isFinite(leavingTop) ? leavingTop : panel.offsetTop;
+      const vertical = isVertical();
+      let verticalTop = null;
+      let left = null;
+      let width = null;
+      if (vertical) {
+        const rect = panel.getBoundingClientRect();
+        const tabsRect = tabs.getBoundingClientRect();
+        verticalTop = rect.top - tabsRect.top;
+        left = rect.left - tabsRect.left;
+        width = rect.width;
+      }
+      const top = vertical && Number.isFinite(verticalTop)
+        ? verticalTop
+        : (Number.isFinite(leavingTop) ? leavingTop : panel.offsetTop);
       panel.style.top = top + 'px';
+      if (left === null || width === null) {
+        panel.style.removeProperty('left');
+        panel.style.removeProperty('width');
+        panel.style.removeProperty('right');
+      } else {
+        panel.style.left = left + 'px';
+        panel.style.width = width + 'px';
+        panel.style.right = 'auto';
+      }
       panel.classList.remove('ae-tabpanel-entering');
       panel.classList.add('ae-tabpanel-leaving');
       panelTimers.set(panel, window.setTimeout(() => {
         if (panel.classList.contains('ae-tabpanel-leaving')) {
           panel.hidden = true;
           panel.classList.remove('ae-tabpanel-leaving');
-          panel.style.removeProperty('top');
+          clearPanelPosition(panel);
         }
         panelTimers.delete(panel);
       }, duration));
@@ -179,7 +230,7 @@
         if (enabled(tab)) activate(tab);
       });
       tab.addEventListener('keydown', event => {
-        const vertical = list.getAttribute('aria-orientation') === 'vertical';
+        const vertical = isVertical();
         const target = navigationTarget(event, buttons.filter(enabled), vertical);
         if (target) {
           event.preventDefault();

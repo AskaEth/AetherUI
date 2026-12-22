@@ -26,6 +26,7 @@
       <a class="ae-radius-control" href="video-player.html">视频播放器</a>
       <a class="ae-radius-control" href="page-transition.html">页面切换</a>
       <a class="ae-radius-control" href="keep-alive.html">保留组件</a>
+      <a class="ae-radius-control" href="orientation.html">排列方向</a>
     </nav>
     <div class="actions">
       <button class="ae-btn ae-btn-icon ae-tint-mist" id="theme" type="button" aria-label="切换深色模式"></button>
@@ -36,10 +37,10 @@
     <div class="page-head">
       <p class="eyebrow">CANONICAL EXAMPLES</p>
       <h1>标准示例索引</h1>
-      <p>八个可直接复用的场景组合：数据表、指标网格、响应式应用外壳、设置表单、媒体播放器组合、异步歌词热更新、内嵌底栏 dock 与视频播放器。每个页面都只引用公共样式与脚本，可通过相对路径离线打开，也可直接作为宿主集成时的结构参考。</p>
+      <p>十一个可直接复用的场景组合：数据表、指标网格、响应式应用外壳、设置表单、媒体播放器组合、异步歌词热更新、内嵌底栏 dock、视频播放器、页面切换编排、跨页面保留与排列方向。每个页面都只引用公共样式与脚本，可通过相对路径离线打开，也可直接作为宿主集成时的结构参考。</p>
     </div>
     <section aria-labelledby="canonical-title">
-      <div class="pair" style="margin-bottom:14px"><h2 id="canonical-title" style="font-size:20px">核心组合</h2><span class="ae-badge">8 类</span></div>
+      <div class="pair" style="margin-bottom:14px"><h2 id="canonical-title" style="font-size:20px">核心组合</h2><span class="ae-badge">11 类</span></div>
       <div class="cards">
         <a class="ae-card ae-glass ae-tint-mist example-card" data-ae-container="on" href="table.html">
           <div class="canonical-preview table-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -110,6 +111,13 @@
           <h2>保留组件实例与状态<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></h2>
           <p><code>data-ae-keep-alive</code> 让计时器/输入状态跨路由保留同一 DOM 实例，并继续跟随容器宽度响应式布局。</p>
           <span class="meta">keep-alive.html ↗</span>
+        </a>
+        <a class="ae-card ae-glass ae-tint-mist example-card" data-ae-container="on" href="orientation.html">
+          <div class="canonical-preview shell-grid" aria-hidden="true"><span></span><span></span></div>
+          <p class="eyebrow">排列方向 · Orientation</p>
+          <h2>竖向 Tabs 与选择组<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></h2>
+          <p>统一 <code>data-ae-orientation</code> 参数控制 Tabs、复选框 / 单选框 / 开关组与各类操作组，支持横向 / 竖向切换与外观联动。</p>
+          <span class="meta">orientation.html ↗</span>
         </a>
       </div>
     </section>

@@ -1,0 +1,112 @@
+/* Canonical example: orientation parameter vertical/horizontal */
+.orientation-options { margin-bottom: 18px; }
+.orientation-options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.orientation-options-grid label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ae-muted);
+}
+.orientation-grid,
+.choice-grid,
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.orientation-grid > *,
+.choice-grid > *,
+.actions-grid > * { min-width: 0; }
+.orientation-panel {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+.orientation-panel h2 { font-size: 18px; margin: 0; }
+.orientation-panel > p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ae-muted); }
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.orientation-demo {
+  display: grid;
+  gap: 12px;
+  justify-items: stretch;
+  min-width: 0;
+}
+.orientation-switch { display: flex; flex-wrap: wrap; gap: 6px; }
+.orientation-demo .ae-tabs { width: 100%; max-width: 100%; }
+.orientation-demo .ae-fieldset,
+.orientation-demo .ae-field-group { max-width: 100%; }
+.choice-stack { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.narrow-frame {
+  display: grid;
+  gap: 10px;
+  width: min(280px, 100%);
+  margin-inline: auto;
+  padding: 12px;
+  border-radius: var(--ae-radius-md);
+  background: var(--ae-fill-soft);
+  min-width: 0;
+}
+.narrow-frame .ae-tabs { width: 100%; }
+.narrow-caption { margin: 0; font-size: 13px; color: var(--ae-muted); text-align: center; }
+.action-sheet {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: var(--ae-radius-md);
+  background: var(--ae-fill-soft);
+}
+.action-sheet > p { margin: 0; font-size: 13px; color: var(--ae-muted); }
+.action-sheet .ae-form-actions,
+.action-sheet .ae-confirm-actions,
+.action-sheet .ae-drawer-footer,
+.action-sheet .ae-detail-actions,
+.action-sheet .ae-content-panel-actions,
+.action-sheet .ae-empty-state-actions { margin-top: 0; }
+.action-sheet .ae-form-actions,
+.action-sheet .ae-confirm-actions,
+.action-sheet .ae-drawer-footer { width: 100%; }
+.action-sheet .ae-empty-state-actions { width: 100%; }
+.preview-content-panel {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--ae-radius-md);
+  background: var(--ae-fill-soft);
+  text-align: left;
+}
+.preview-content-panel .ae-content-panel-actions { margin-top: 0; }
+.orientation-code {
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: var(--ae-radius-md);
+  background: var(--ae-fill-soft);
+  font: .8125rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--ae-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.orientation-note { margin-top: 20px; text-align: center; }
+@media (max-width: 860px) {
+  .orientation-grid,
+  .choice-grid,
+  .actions-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #theme svg { animation: none; }
+}
