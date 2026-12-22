@@ -840,10 +840,6 @@ namespace Aether.UI
             {
                 throw new ObjectDisposedException("AetherViewTransitionController");
             }
-            if (_active != null && !_active.IsDone)
-            {
-                CancelRun(_active, AetherViewTransitionCancelReason.Replaced);
-            }
             CancelReplayMotions();
 
             VisualElement oldView = _current;
@@ -1354,7 +1350,7 @@ namespace Aether.UI
             for (int i = 0; i < candidates.Count; i++)
             {
                 VisualElement element = candidates[i];
-                if (element == null || element.parent == null)
+                if (element == null || element.parent == null || element is AetherKeepAliveSlot)
                 {
                     continue;
                 }
@@ -1430,6 +1426,11 @@ namespace Aether.UI
                 KeepAliveEntry entry;
                 if (!_keepAlive.TryGetValue(key, out entry) || entry.Element == null)
                 {
+                    continue;
+                }
+                if (entry.Element is AetherKeepAliveSlot)
+                {
+                    _keepAlive.Remove(key);
                     continue;
                 }
                 _keepAlive.Remove(key);

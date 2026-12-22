@@ -163,7 +163,7 @@ D:\TuanjieEditor\Tuanjie.exe -batchmode -nographics -projectPath D:\tmp\aether-u
 ### 运行
 
 ```bash
-# 默认：host=ml、D:\TuanjieEditor\Tuanjie.exe、远端根 D:\tmp、全部 11 个套件（共 9746 checks）
+# 默认：host=ml、D:\TuanjieEditor\Tuanjie.exe、远端根 D:\tmp、全部 11 个套件（共 9762 checks）
 platforms/unity/tools/verify-unity.sh
 
 # 只运行某个套件或中间组合入口
@@ -195,7 +195,7 @@ platforms/unity/tools/verify-unity.sh
 
 成功时日志逐个输出各套件的 `PASSED (N checks)`（共 11 行），失败时输出 `FAILED (...)` 与逐项 `FAIL:` 明细并以非零退出码结束。脚本要求 `ssh` / `scp` 可免密访问目标主机，且远端主机存在 Tuanjie/Unity 2022.3 与有效许可证。
 
-本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理导入并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 11 行 `PASSED (N checks)`：Core 4422、Components 958、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352、Media 830、Motion 269、ViewTransition 681，共 9746 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
+本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理导入并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 11 行 `PASSED (N checks)`：Core 4422、Components 958、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352、Media 830、Motion 269、ViewTransition 697，共 9762 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
 
 ## 测试覆盖
 

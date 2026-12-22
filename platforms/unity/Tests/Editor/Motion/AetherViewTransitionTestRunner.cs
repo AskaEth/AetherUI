@@ -62,6 +62,7 @@ namespace Aether.UI.Tests
                 TestMotionIsolationAndShell(s);
                 TestFocusAndScroll(s);
                 TestKeepAliveMarkersAndRestore(s);
+                TestKeepAliveSlotsNotCached(s);
                 TestKeepAliveCacheLifecycle(s);
                 TestKeepAliveRapidSwitchAndCancel(s);
                 TestKeepAliveFocusLayoutAndAnimation(s);
@@ -1358,6 +1359,68 @@ namespace Aether.UI.Tests
             s.EqualBool("vt.ka.disabled.slotNotOld", !ReferenceEquals(disabledSlot, disabledProbe));
             disabled.Advance(Step);
             disabled.Destroy();
+        }
+
+        private static void TestKeepAliveSlotsNotCached(AetherTestSuite s)
+        {
+            AetherTheme theme = AetherTheme.Light();
+            VisualElement container = new VisualElement();
+            AetherViewTransitionController controller = AetherViewTransition.Mount(container, Manual());
+            VisualElement view1 = new VisualElement();
+            view1.Add(new Label("plain"));
+            controller.Go("v1", () => view1);
+            controller.Advance(Step);
+
+            VisualElement view2 = new VisualElement();
+            AetherKeepAliveSlot emptySlot = new AetherKeepAliveSlot("editor");
+            view2.Add(emptySlot);
+            controller.Go("v2", () => view2);
+            controller.Advance(Step);
+            s.EqualBool("vt.kas.emptyMounted", view2.parent == container && controller.Current == view2);
+            s.EqualBool("vt.kas.emptySlotStays", emptySlot.parent == view2);
+            s.EqualBool("vt.kas.emptyNotCached", controller.KeepAliveCount == 0 && !controller.HasKeepAlive("editor"));
+            controller.Advance(Step);
+
+            KeepAliveProbe realProbe = CreateProbe("editor", theme);
+            realProbe.Tick();
+            VisualElement view3 = new VisualElement();
+            view3.Add(realProbe);
+            int renderCalls = 0;
+            string[] seenKeys = null;
+            controller.Go("v3", ctx =>
+            {
+                renderCalls++;
+                seenKeys = new string[ctx.KeepAliveKeys.Count];
+                for (int i = 0; i < seenKeys.Length; i++)
+                {
+                    seenKeys[i] = ctx.KeepAliveKeys[i];
+                }
+                return view3;
+            });
+            controller.Advance(Step / 2f);
+            s.EqualBool("vt.kas.exitSlotNotCollected", controller.KeepAliveCount == 0 && !controller.HasKeepAlive("editor"));
+            s.EqualBool("vt.kas.exitSlotStillInOldView", emptySlot.parent == view2 && emptySlot.parent != container);
+            s.EqualInt("vt.kas.renderNotBeforeExit", renderCalls, 0);
+            controller.Advance(Step / 2f);
+            s.EqualInt("vt.kas.renderCalled", renderCalls, 1);
+            s.Check("vt.kas.ctxNoSlotKey", seenKeys != null && seenKeys.Length == 0);
+            s.EqualBool("vt.kas.realProbeMounted", realProbe.parent == view3 && view3.childCount == 1 && view3[0] == realProbe);
+            s.EqualBool("vt.kas.realProbeNotReplaced", realProbe.Counter == 3 && realProbe.KeepAlive && realProbe.KeepAliveKey == "editor");
+            s.EqualBool("vt.kas.emptySlotDetachedWithOldView", view2.parent == null && !IsSelfOrDescendant(container, emptySlot));
+            s.EqualBool("vt.kas.noSlotCacheAfterMount", controller.KeepAliveCount == 0 && !controller.HasKeepAlive("editor"));
+            s.EqualBool("vt.kas.currentRealView", controller.Current == view3 && controller.CurrentKey == "v3");
+            controller.Advance(Step);
+            s.EqualBool("vt.kas.completed", !controller.IsTransitioning);
+
+            VisualElement view4 = new VisualElement();
+            AetherKeepAliveSlot realSlot = new AetherKeepAliveSlot("editor");
+            view4.Add(realSlot);
+            controller.Go("v4", () => view4);
+            controller.Advance(Step);
+            s.EqualBool("vt.kas.realStillRestorable", realSlot.parent == null && realProbe.parent == view4 && realProbe.Counter == 3);
+            s.EqualBool("vt.kas.realCacheConsumed", controller.KeepAliveCount == 0 && !controller.HasKeepAlive("editor"));
+            controller.Advance(Step);
+            controller.Destroy();
         }
 
         private static void TestKeepAliveCacheLifecycle(AetherTestSuite s)
