@@ -80,6 +80,7 @@ namespace Aether.UI.Tests
                 TestTextInputs();
                 TestSelect();
                 TestTabs();
+                TestOrientation();
                 TestLists();
                 TestFocusHighlight();
                 TestReducedMotionHighContrast();
@@ -1380,6 +1381,241 @@ namespace Aether.UI.Tests
                 Close("tabs.disabled.opacity", tabs.style.opacity.value, 0.55);
                 EqualBool("tabs.disabled.ringHidden", item1.FocusRing.FocusVisible, false);
                 tabs.SetEnabled(true);
+            }
+
+            // -----------------------------------------------------------------
+            // Orientation (Tabs, RadioGroup, FieldGroup)
+            // -----------------------------------------------------------------
+
+            private void TestOrientation()
+            {
+                AetherTheme light = AetherTheme.Light();
+                AetherTheme reduced = light.WithReducedMotion(true);
+
+                EqualString("orientation.horizontal.key", AetherOrientation.Horizontal.Key(), "horizontal");
+                EqualString("orientation.vertical.key", AetherOrientation.Vertical.Key(), "vertical");
+                EqualBool("orientation.fromKey.vertical", AetherOrientations.FromKey("vertical") == AetherOrientation.Vertical);
+                EqualBool("orientation.fromKey.horizontal", AetherOrientations.FromKey(" HORIZONTAL ") == AetherOrientation.Horizontal);
+                EqualBool("orientation.fromKey.fallback", AetherOrientations.FromKey("bogus") == AetherOrientation.Horizontal);
+
+                // Vertical tabs: column tab bar, content to the right, vertical keyboard.
+                AetherTabs horizontalTabs = new AetherTabs(light);
+                horizontalTabs.AddTab("今日");
+                horizontalTabs.AddTab("本周");
+                EqualBool("tabs.orientation.defaultHorizontal", horizontalTabs.Orientation == AetherOrientation.Horizontal);
+                EqualBool("tabs.orientation.defaultNotVertical", !horizontalTabs.IsVertical);
+                EqualBool("tabs.orientation.horizontalRootColumn",
+                    horizontalTabs.style.flexDirection.value == FlexDirection.Column);
+
+                AetherTabs vertical = new AetherTabs(light, AetherOrientation.Vertical);
+                Label vContent0 = new Label("内容 0");
+                Label vContent1 = new Label("内容 1");
+                vertical.AddTab("今日", vContent0);
+                vertical.AddTab("本周", vContent1);
+                EqualBool("tabs.orientation.vertical", vertical.Orientation == AetherOrientation.Vertical && vertical.IsVertical);
+                EqualString("tabs.orientation.accessibleDesc", vertical.AccessibleDescription, "vertical");
+                EqualBool("tabs.vertical.rootRow", vertical.style.flexDirection.value == FlexDirection.Row);
+                EqualBool("tabs.vertical.rootWrap", vertical.style.flexWrap.value == Wrap.Wrap);
+                EqualBool("tabs.vertical.rootAlign", vertical.style.alignItems.value == Align.FlexStart);
+                EqualBool("tabs.vertical.tabBarColumn",
+                    vertical.TabBarElement.style.flexDirection.value == FlexDirection.Column);
+                EqualBool("tabs.vertical.tabBarNoWrap",
+                    vertical.TabBarElement.style.flexWrap.value == Wrap.NoWrap);
+                EqualBool("tabs.vertical.tabBarShrinkZero",
+                    vertical.TabBarElement.style.flexShrink.value == 0f);
+                EqualBool("tabs.vertical.contentMarginLeft",
+                    Math.Abs(StyleLengthValue(vertical.ContentContainer.style.marginLeft) - AetherTabs.ContentGap) < 0.001f);
+                EqualBool("tabs.vertical.contentMarginTopZero",
+                    Math.Abs(StyleLengthValue(vertical.ContentContainer.style.marginTop)) < 0.001f);
+                EqualBool("tabs.vertical.contentShrink",
+                    vertical.ContentContainer.style.flexShrink.value == 1f);
+                EqualBool("tabs.vertical.contentMinWidthZero",
+                    Math.Abs(StyleLengthValue(vertical.ContentContainer.style.minWidth)) < 0.001f);
+
+                AetherTabItem vItem0 = vertical.Items[0];
+                AetherTabItem vItem1 = vertical.Items[1];
+                EqualBool("tabs.vertical.item0.marginBottom",
+                    Math.Abs(StyleLengthValue(vItem0.style.marginBottom) - AetherTabs.TabBarGap) < 0.001f);
+                EqualBool("tabs.vertical.item1.marginBottomZero",
+                    Math.Abs(StyleLengthValue(vItem1.style.marginBottom)) < 0.001f);
+                EqualBool("tabs.vertical.item0.marginRightZero",
+                    Math.Abs(StyleLengthValue(vItem0.style.marginRight)) < 0.001f);
+                EqualBool("tabs.vertical.itemOverflowHidden",
+                    vItem0.style.overflow.value == Overflow.Hidden);
+                EqualBool("tabs.vertical.itemStretch",
+                    vItem0.style.alignSelf.value == Align.Stretch);
+                EqualBool("tabs.vertical.content0Visible",
+                    vContent0.style.display.value == DisplayStyle.Flex);
+                EqualBool("tabs.vertical.content1Hidden",
+                    vContent1.style.display.value == DisplayStyle.None);
+                EqualRoleColorAlpha("tabs.vertical.selectedBg", vItem0.AppliedBackgroundColor, light, AetherColorRole.Surface, 1.0f);
+                EqualBool("tabs.vertical.underlineVisible",
+                    vItem0.UnderlineElement.style.display.value == DisplayStyle.Flex);
+                EqualBool("tabs.vertical.underlineHidden",
+                    vItem1.UnderlineElement.style.display.value == DisplayStyle.None);
+                EqualInt("tabs.vertical.tabHeight", vertical.TabHeightPx, 32);
+                EqualInt("tabs.vertical.tabRadius", vertical.TabRadiusPx, 8);
+                EqualInt("tabs.vertical.barRadius", vertical.TabBarRadiusPx, 12);
+
+                vertical.Select(1);
+                EqualBool("tabs.vertical.select1", vItem1.IsSelected && !vItem0.IsSelected);
+                EqualBool("tabs.vertical.select1.underline",
+                    vItem1.UnderlineElement.style.display.value == DisplayStyle.Flex
+                    && vItem0.UnderlineElement.style.display.value == DisplayStyle.None);
+                EqualBool("tabs.vertical.select1.content",
+                    vContent1.style.display.value == DisplayStyle.Flex
+                    && vContent0.style.display.value == DisplayStyle.None);
+                EqualString("tabs.vertical.item1.desc", vItem1.AccessibleDescription, "Selected");
+                EqualString("tabs.vertical.item0.desc", vItem0.AccessibleDescription, "");
+
+                // Vertical keyboard: Up/Down navigate, Left/Right ignored; Home/End always work.
+                vertical.Select(0);
+                EqualBool("tabs.vertical.key.downHandled", vertical.HandleTabKey(vItem0, KeyCode.DownArrow));
+                EqualInt("tabs.vertical.key.down", vertical.SelectedIndex, 1);
+                EqualBool("tabs.vertical.key.upHandled", vertical.HandleTabKey(vItem1, KeyCode.UpArrow));
+                EqualInt("tabs.vertical.key.up", vertical.SelectedIndex, 0);
+                EqualBool("tabs.vertical.key.upWrap", vertical.HandleTabKey(vItem0, KeyCode.UpArrow));
+                EqualInt("tabs.vertical.key.wrap", vertical.SelectedIndex, 1);
+                EqualBool("tabs.vertical.key.home", vertical.HandleTabKey(vItem1, KeyCode.Home));
+                EqualInt("tabs.vertical.key.homeIndex", vertical.SelectedIndex, 0);
+                EqualBool("tabs.vertical.key.end", vertical.HandleTabKey(vItem0, KeyCode.End));
+                EqualInt("tabs.vertical.key.endIndex", vertical.SelectedIndex, 1);
+                EqualBool("tabs.vertical.key.leftIgnored", !vertical.HandleTabKey(vItem1, KeyCode.LeftArrow));
+                EqualBool("tabs.vertical.key.rightIgnored", !vertical.HandleTabKey(vItem1, KeyCode.RightArrow));
+                EqualInt("tabs.vertical.key.unchanged", vertical.SelectedIndex, 1);
+                EqualBool("tabs.horizontal.key.upIgnored", !horizontalTabs.HandleTabKey(horizontalTabs.Items[0], KeyCode.DownArrow));
+                EqualBool("tabs.horizontal.key.rightHandled", horizontalTabs.HandleTabKey(horizontalTabs.Items[0], KeyCode.RightArrow));
+                EqualInt("tabs.horizontal.key.right", horizontalTabs.SelectedIndex, 1);
+
+                vertical.SetShowFocusRing(1, true);
+                EqualBool("tabs.vertical.ringVisible", vItem1.FocusRing.FocusVisible);
+                EqualRoleColor("tabs.vertical.ringAccent", vItem1.FocusRing.Accent, light, AetherColorRole.Primary);
+                EqualInt("tabs.vertical.ringRadius", vItem1.FocusRing.MeshedRadiusPx, vertical.TabRadiusPx - 2);
+                vertical.SetShowFocusRing(1, false);
+
+                // Orientation property/key switching refreshes layout in place.
+                horizontalTabs.Select(0);
+                horizontalTabs.SetOrientationKey("vertical");
+                EqualBool("tabs.setOrientation.key", horizontalTabs.Orientation == AetherOrientation.Vertical
+                    && horizontalTabs.style.flexDirection.value == FlexDirection.Row);
+                EqualBool("tabs.setOrientation.accessibleDesc",
+                    horizontalTabs.AccessibleDescription == "vertical");
+                EqualBool("tabs.setOrientation.itemMargin",
+                    Math.Abs(StyleLengthValue(horizontalTabs.Items[0].style.marginBottom) - AetherTabs.TabBarGap) < 0.001f);
+                horizontalTabs.Orientation = AetherOrientation.Horizontal;
+                EqualBool("tabs.setOrientation.back",
+                    horizontalTabs.style.flexDirection.value == FlexDirection.Column
+                    && horizontalTabs.TabBarElement.style.flexDirection.value == FlexDirection.Row);
+                EqualBool("tabs.setOrientation.backItemMargin",
+                    Math.Abs(StyleLengthValue(horizontalTabs.Items[0].style.marginBottom)) < 0.001f
+                    && Math.Abs(StyleLengthValue(horizontalTabs.Items[0].style.marginRight) - AetherTabs.TabBarGap) < 0.001f);
+
+                // Reduced motion keeps vertical layout and keyboard semantics.
+                AetherTabs reducedTabs = new AetherTabs(reduced, AetherOrientation.Vertical);
+                reducedTabs.AddTab("甲");
+                reducedTabs.AddTab("乙");
+                EqualBool("tabs.vertical.reducedLayout",
+                    reducedTabs.style.flexDirection.value == FlexDirection.Row
+                    && reducedTabs.TabBarElement.style.flexDirection.value == FlexDirection.Column);
+                EqualBool("tabs.vertical.reducedKey", reducedTabs.HandleTabKey(reducedTabs.Items[0], KeyCode.DownArrow));
+                EqualInt("tabs.vertical.reducedSelected", reducedTabs.SelectedIndex, 1);
+                EqualBool("tabs.vertical.reducedContainerOff", !reducedTabs.TabBarSurfaceVisible);
+
+                AetherTabs labelTabs = new AetherTabs(new[] { "A", "B" }, light, AetherOrientation.Vertical);
+                EqualInt("tabs.vertical.labelsCtorCount", labelTabs.TabCount, 2);
+                EqualBool("tabs.vertical.labelsCtorOrientation", labelTabs.IsVertical);
+                labelTabs.Select(-1);
+                labelTabs.Select(99);
+                EqualInt("tabs.vertical.outOfRangeSelect", labelTabs.SelectedIndex, 0);
+
+                // Radio group orientation is reflected in item margins + host layout.
+                AetherRadioGroup radioGroup = new AetherRadioGroup();
+                AetherRadio radio0 = new AetherRadio(light, "5 分钟", false);
+                AetherRadio radio1 = new AetherRadio(light, "10 分钟", false);
+                AetherRadio radio2 = new AetherRadio(light, "15 分钟", false);
+                radioGroup.Add(radio0);
+                radioGroup.Add(radio1);
+                radioGroup.Add(radio2);
+                EqualBool("radioGroup.orientation.default", radioGroup.Orientation == AetherOrientation.Horizontal);
+                EqualInt("radioGroup.gap.default", radioGroup.Gap, 8);
+                EqualBool("radioGroup.horizontal.marginRight",
+                    Math.Abs(StyleLengthValue(radio0.style.marginRight) - 8f) < 0.001f);
+                EqualBool("radioGroup.horizontal.lastMarginZero",
+                    Math.Abs(StyleLengthValue(radio2.style.marginRight)) < 0.001f);
+                VisualElement radioHost = new VisualElement();
+                radioGroup.ApplyLayout(radioHost);
+                EqualBool("radioGroup.horizontal.hostRow",
+                    radioHost.style.flexDirection.value == FlexDirection.Row
+                    && radioHost.style.flexWrap.value == Wrap.Wrap);
+                radioGroup.SetOrientationKey("vertical");
+                EqualBool("radioGroup.orientation.vertical", radioGroup.Orientation == AetherOrientation.Vertical);
+                radioGroup.ApplyLayout(radioHost);
+                EqualBool("radioGroup.vertical.hostColumn",
+                    radioHost.style.flexDirection.value == FlexDirection.Column
+                    && radioHost.style.flexWrap.value == Wrap.NoWrap
+                    && radioHost.style.alignItems.value == Align.FlexStart);
+                EqualBool("radioGroup.vertical.marginBottom",
+                    Math.Abs(StyleLengthValue(radio0.style.marginBottom) - 8f) < 0.001f
+                    && Math.Abs(StyleLengthValue(radio2.style.marginBottom)) < 0.001f);
+                EqualBool("radioGroup.vertical.marginRightZero",
+                    Math.Abs(StyleLengthValue(radio0.style.marginRight)) < 0.001f);
+                radioGroup.Gap = 4;
+                EqualBool("radioGroup.gap.set", radioGroup.Gap == 4
+                    && Math.Abs(StyleLengthValue(radio0.style.marginBottom) - 4f) < 0.001f);
+                radio1.Select();
+                EqualBool("radioGroup.vertical.selection",
+                    radio1.IsSelected && !radio0.IsSelected && radioGroup.SelectedRadio == radio1);
+                radioGroup.Remove(radio1);
+                EqualInt("radioGroup.vertical.remove", radioGroup.Radios.Count, 2);
+                EqualBool("radioGroup.vertical.removeMargins",
+                    Math.Abs(StyleLengthValue(radio1.style.marginBottom)) < 0.001f);
+
+                // Field group stacks checkbox/radio/switch fields vertically or wraps horizontally.
+                AetherFieldGroup fieldGroup = new AetherFieldGroup();
+                EqualBool("fieldGroup.default.horizontal",
+                    fieldGroup.Orientation == AetherOrientation.Horizontal
+                    && fieldGroup.style.flexDirection.value == FlexDirection.Row
+                    && fieldGroup.style.flexWrap.value == Wrap.Wrap);
+                EqualString("fieldGroup.default.accessible", fieldGroup.AccessibleDescription, "horizontal");
+                AetherCheckbox fCheck = new AetherCheckbox(light, "记住选择", true);
+                AetherRadio fRadio = new AetherRadio(light, "仅一次", false);
+                AetherSwitch fSwitch = new AetherSwitch(light, true);
+                EqualInt("fieldGroup.add.check", fieldGroup.AddField(fCheck), 0);
+                EqualInt("fieldGroup.add.radio", fieldGroup.AddField(fRadio), 1);
+                EqualInt("fieldGroup.add.switch", fieldGroup.AddField(fSwitch), 2);
+                EqualInt("fieldGroup.add.duplicate", fieldGroup.AddField(fRadio), 1);
+                EqualInt("fieldGroup.count", fieldGroup.Fields.Count, 3);
+                EqualInt("fieldGroup.childCount", fieldGroup.childCount, 3);
+                EqualBool("fieldGroup.horizontal.margins",
+                    Math.Abs(StyleLengthValue(fCheck.style.marginRight) - AetherFieldGroup.DefaultGap) < 0.001f
+                    && Math.Abs(StyleLengthValue(fSwitch.style.marginRight)) < 0.001f);
+                EqualBool("fieldGroup.noBorder", fCheck.style.borderLeftWidth.value == 0f);
+                fieldGroup.Orientation = AetherOrientation.Vertical;
+                EqualBool("fieldGroup.vertical.layout",
+                    fieldGroup.style.flexDirection.value == FlexDirection.Column
+                    && fieldGroup.style.flexWrap.value == Wrap.NoWrap
+                    && fieldGroup.style.alignItems.value == Align.FlexStart);
+                EqualString("fieldGroup.vertical.accessible", fieldGroup.AccessibleDescription, "vertical");
+                EqualBool("fieldGroup.vertical.margins",
+                    Math.Abs(StyleLengthValue(fCheck.style.marginRight)) < 0.001f
+                    && Math.Abs(StyleLengthValue(fCheck.style.marginBottom) - AetherFieldGroup.DefaultGap) < 0.001f
+                    && Math.Abs(StyleLengthValue(fRadio.style.marginBottom) - AetherFieldGroup.DefaultGap) < 0.001f
+                    && Math.Abs(StyleLengthValue(fSwitch.style.marginBottom)) < 0.001f);
+                EqualBool("fieldGroup.vertical.alignSelf", fCheck.style.alignSelf.value == Align.FlexStart);
+                fieldGroup.Gap = 4;
+                EqualBool("fieldGroup.gap.set",
+                    fieldGroup.Gap == 4 && Math.Abs(StyleLengthValue(fCheck.style.marginBottom) - 4f) < 0.001f);
+                fieldGroup.SetOrientation(AetherOrientation.Horizontal);
+                EqualBool("fieldGroup.setOrientation.horizontal",
+                    fieldGroup.Orientation == AetherOrientation.Horizontal
+                    && fieldGroup.style.flexDirection.value == FlexDirection.Row);
+                fieldGroup.RemoveField(fRadio);
+                EqualInt("fieldGroup.remove.count", fieldGroup.Fields.Count, 2);
+                EqualInt("fieldGroup.remove.childCount", fieldGroup.childCount, 2);
+                EqualBool("fieldGroup.remove.detached", fRadio.parent == null);
+                fieldGroup.RemoveField(null);
+                fieldGroup.AddField(null);
+                EqualInt("fieldGroup.nullSafe", fieldGroup.Fields.Count, 2);
             }
 
             // -----------------------------------------------------------------

@@ -43,6 +43,8 @@ platforms/go/
 ├── spinner.go             加载指示器：AetherSpinner / SpinnerVariant（orbit/prism/fold/echo、Angle/Progress 状态、减少动效静态轮廓）
 ├── controls.go            交互控件绘制与状态：AetherCheckbox / AetherCheck、AetherRadio
 │                          (+AetherRadioGroup)、AetherSlider、AetherProgress、AetherAlert、AetherTabs
+├── orientation.go         排列方向：Orientation（horizontal 默认 / vertical）、AetherTabs 方向
+│                          键盘辅助、AetherFieldGroup（复选/单选/开关横向换行或竖向堆叠）
 ├── inputs.go              输入控件绘制与状态：AetherTextField、AetherTextArea、AetherSelect
 │                          (+SelectOption，闭合框与 DrawMenu 浮层列表、键盘高亮辅助)
 ├── overlays.go            浮层控件绘制与状态：AetherDialog（遮罩/面板/操作区）、
@@ -329,6 +331,42 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 - `ContainerOn`：恢复完整玻璃容器外壳（阴影 + 玻璃面 + 洗色 + 高光）；布局外壳、表格、代码卡片、图表、内容组件（含 `AetherDetailHeader`、`AetherContentPanel` 与 `AetherDrawer`）与路径编辑器按表面/透明/圆角解析绘制（代码卡片、图表、内容组件、抽屉与路径编辑器使用 PANEL 圆角 24/10/0；抽屉与浮层使用 float 柔影），表格表头/斑马/悬停/选中填充按透明档位 `tableHead`/`tableRow`/`tableHover` 不透明度合成，实色回退时表头与斑马行为不透明，`ReducedTransparency` 或 `TransparencyReduced` 强制实色。路径编辑器内部行仅使用平面柔色填充与编辑行单向柔影，不叠加背景模糊；开关只决定外壳/填充是否绘制，不改变内部状态字段与尺寸。
 - `AetherAlert`、`AetherButton`、`AetherCheckbox`、`AetherRadio`、`AetherSlider`、`AetherProgress`、`AetherBadge`、`AetherSwitch` 等控件，以及 `AetherSelect` 浮层菜单、`AetherMenu` 浮层菜单、`AetherDialog`、`AetherToast` 浮层保持自身表面，不受容器开关影响；代码卡片的徽标与复制胶囊、图表的图例/网格/数据线、内容组件的图标/按钮/条目填充、详情头的折面/图像封面与操作按钮、内容面板的标题/正文/操作形状、抽屉的标题/正文/关闭按钮/页脚操作形状、骨架与加载指示器的平面图形以及路径编辑器的输入/按钮/行均属内容层，在容器关闭时继续绘制。
 
+## 排列方向（Orientation）
+
+统一语义与 Web `data-ae-orientation="horizontal" | "vertical"` 对齐，默认 `OrientationHorizontal` 保持现有横向行为；未知字符串回退横向。
+
+```go
+tabs := aetherui.NewTabs(theme)
+tabs.AddTab("OVERVIEW")
+tabs.AddTab("RECORDS")
+tabs.SetOrientationKey("vertical") // 或 SetOrientation(aetherui.OrientationVertical)
+w, h := tabs.PreferredSize()
+tabs.Rect = aetherui.Rect{0, 0, w, h}
+// 键盘：宿主把按键交给 HandleKey：竖向上/下切换，横向左/右切换，Home/End 首尾
+handled := tabs.HandleKey("ArrowDown")
+
+radios := aetherui.NewRadioGroup()
+radios.SetOrientationKey("vertical")
+radios.Add(aetherui.NewRadio(theme, "5 MIN", true))
+radios.Add(aetherui.NewRadio(theme, "10 MIN", false))
+w, h = radios.PreferredSize()
+radios.Layout(aetherui.Rect{0, 0, w, h}) // 左对齐竖向堆叠，窄宽度裁剪到容器
+
+fields := aetherui.NewFieldGroup(theme) // 默认横向换行，Gap 8 = tokens.spacing[1]
+fields.SetOrientation(aetherui.OrientationVertical)
+fields.Add(aetherui.NewCheckbox(theme, "REMEMBER", true))
+fields.Add(aetherui.NewSwitch(theme, true))
+w, h = fields.PreferredSize()
+fields.Rect = aetherui.Rect{0, 0, w, h}
+fields.Layout()
+```
+
+- 支持组件：`AetherTabs`（竖向标签纵列、统一列宽、命中测试 `TabIndexAt`、`HandleKey` 上下键、`MovePrevious`/`MoveNext`、下划线/选中态/聚焦/禁用与窄宽度文字裁剪）、`AetherRadioGroup`（互斥组方向、`Layout(bounds)`、`PreferredSize`、竖向左对齐堆叠）、`AetherFieldGroup`（`FieldControl` 接口：`AetherCheckbox` / `AetherRadio` / `AetherSwitch`，横向折行或竖向堆叠、统一间距、窄宽度裁剪；控件通过 `SetRect(Rect)` 参与布局，`Draw(dst)` 合成绘制）。Go 端原本没有 checkbox/switch 分组 API，因此新增最小清晰的 `AetherFieldGroup` 承载分组排列，单选互斥仍由 `AetherRadioGroup` 完成。
+- 键盘：Go 绘图端无事件分发，宿主调用 `tabs.HandleKey("ArrowUp"/"ArrowDown"/"ArrowLeft"/"ArrowRight"/"Home"/"End")`（也接受 `Up`/`Down`/`Left`/`Right`）；竖向只接受上下、横向只接受左右，返回是否处理；`Disabled` 时忽略。
+- 窄宽度与裁剪：竖向标签列宽、标签宽、文字与下划线均裁剪到可用宽度，`TabIndexAt` 不命中组件/列表区域外；`Draw` 使用组件尺寸的本地图层天然裁剪，不横向溢出；单选组/字段组竖向堆叠时每项宽度裁剪到 `bounds.W`，横向按宽度换行。
+- 不引入边框、内阴影或额外表面；沿用 `ContainerMode`（OFF 时标签栏透明但保留选中标签自身表面/下划线）、surface/transparency/radius/color、`ShowFocusRing` L 形高光与 `ReducedMotion` 静态回退。
+- 无障碍：Go 绘图端不持有系统可访问性树，`AetherTabs.SelectedLabel()`/`SelectedIndex`、控件 `Label` 与 `ShowFocusRing` 焦点高光作为宿主可访问投影；宿主应在竖向切换时同步平台侧标签角色与方向（Web 对应 `aria-orientation="vertical"`），单选/复选/开关保留标签文本与 Space 切换语义。
+
 ## 控件与状态
 
 - `GlassCard`：玻璃卡片/面板，支持 `Tint`/`Pair` 染色、`Elevated` 浮起阴影、`NestingDepth` 嵌套分层（0..3）；容器外壳遵循 `ContainerMode`，OFF 时不绘制背景/渐变/阴影但保留布局与状态。
@@ -337,11 +375,11 @@ go run ./cmd/showcase --dark --palette ice --fallback build/showcase-dark.png
 - `AetherSwitch`：`Checked`、`KnobProgress`（0..1）、`Hovered`、`Disabled`、`ShowFocusRing`，轨道与滑块颜色随进度混合；`Checked` 开启态的焦点 L 高光按轨道填充对比度自适应，未开启保持 primary 主色高光。
 - `AetherLabel`：按 `TypographyRole` 与语义色角色绘制文本，`Bold` 可加粗。
 - `AetherCheckbox` / `AetherCheck`：20px 复选框 + 可选标签；`Checked` / `Indeterminate` / `CheckProgress` 控制 `trackInk` 到主色（半透明档 `controlGlass.actionInk`）填充与 `onPrimary` 勾线/半选横线；支持 `Hovered`、`Pressed`、`Disabled`、`ShowFocusRing`（`Checked` 或 `Indeterminate` 的 primary 填充态焦点 L 高光按填充对比度自适应，未选中保持 primary 主色高光），`Toggle()`/`Check()`/`Uncheck()`/`Press()`/`Release()`；圆角走 MICRO 桶（8/3/0），`Disabled` 整体 55% 并忽略 `Toggle`/`Press`。
-- `AetherRadio` / `AetherRadioGroup`：20px 单选控件 + 可选标签；默认/Subtle 为圆形、`none` 直角；`Selected` / `SelectionProgress` 驱动 `onPrimary` 8px 内点缩放；支持 `Hovered`、`Pressed`、`Disabled`、`ShowFocusRing`（`Selected` 选中态的 primary 填充焦点 L 高光按填充对比度自适应，未选中保持 primary 主色高光）；`AetherRadioGroup.Add` / `Select` / `Selected` 保证互斥选中。
+- `AetherRadio` / `AetherRadioGroup`：20px 单选控件 + 可选标签；默认/Subtle 为圆形、`none` 直角；`Selected` / `SelectionProgress` 驱动 `onPrimary` 8px 内点缩放；支持 `Hovered`、`Pressed`、`Disabled`、`ShowFocusRing`（`Selected` 选中态的 primary 填充焦点 L 高光按填充对比度自适应，未选中保持 primary 主色高光）；`AetherRadioGroup.Add` / `Select` / `Selected` 保证互斥选中。组支持 `Orientation`（默认 `OrientationHorizontal`，`SetOrientation`/`SetOrientationKey("vertical")`）、`Gap`（默认 8px = `tokens.spacing[1]`）、`PreferredSize()` 与 `Layout(bounds)` 横向折行或左对齐竖向堆叠（窄容器宽度裁剪到可用宽度）。
 - `AetherSlider`：透明容器（不放填充/阴影）+ 6px 轨道 + 14×18 拇指；`Min`/`Max`/`Step`/`Value` 支持裁剪与步进取整，`DisplayedFraction` 驱动渲染进度；轨道未播放段用 `trackInk`，已播放段与拇指用主色及 `trackOpacity`/`actionOpacity`；`Press()` 将拇指放大 1.1（减少动效保持 1），`Release()` 复位；提供 `SetValue`/`SetRange`/`SetStep`/`Adjust`/`Increment`/`Decrement`/`PageUp`/`PageDown`/`Home`/`End`，支持 `Hovered`、`Disabled`、`ShowFocusRing`。
 - `AetherProgress`：8px 进度条，轨道 `trackInk`、已播放主色；`Value`/`DisplayedValue` 裁剪到 0..1，圆角取 MICRO 桶并封顶半高，支持 `Disabled` 与局部覆盖。
 - `AetherAlert`：`AlertInfo` / `AlertSuccess` / `AlertWarning` / `AlertDanger` 四档提示条，使用 `surface` 或 `successSoft`/`warningSoft`/`dangerSoft` 柔色底、对应语义文字色与前置状态圆点；支持可选 `Title`、`Text` 内 `\n` 多行、最小 48px 高、12/16px 内边距、控制圆角与单向柔影；无边框、无内阴影。
-- `AetherTabs`：柔彩磨砂标签栏（`density.controlHeight` 高、CONTROL 圆角、4px 内边距与间距、12px 标签内边距、最小 48px 宽）；标签栏外壳遵循 `ContainerMode`（OFF 时只去掉 tab list 背景/渐变/模糊/阴影），选中标签自身抬高柔影面并绘制主色 18×3 短下划线，`SelectionProgress` 驱动缩放 0.94→1 与下划线 0.35→1；支持 `HoverIndex`、`PressedIndex`、`Disabled`、`ShowFocusRing`、`MoveSelection`（循环）、`SelectFirst`/`SelectLast`、`TabIndexAt`；标签内容面板由宿主根据 `SelectedIndex` 自行绘制。
+- `AetherTabs`：柔彩磨砂标签栏（`density.controlHeight` 高、CONTROL 圆角、4px 内边距与间距、12px 标签内边距、最小 48px 宽）；标签栏外壳遵循 `ContainerMode`（OFF 时只去掉 tab list 背景/渐变/模糊/阴影），选中标签自身抬高柔影面并绘制主色 18×3 短下划线，`SelectionProgress` 驱动缩放 0.94→1 与下划线 0.35→1；支持 `HoverIndex`、`PressedIndex`、`Disabled`、`ShowFocusRing`、`MoveSelection`（循环）、`SelectFirst`/`SelectLast`、`TabIndexAt`；`Orientation` 默认 `OrientationHorizontal`，`SetOrientation(OrientationVertical)`/`SetOrientationKey("vertical")` 切换竖向纵列并重新计算尺寸/命中/裁剪；`HandleKey` 按方向处理键盘（竖向上/下，横向左/右，Home/End 通用）；标签内容面板由宿主根据 `SelectedIndex` 自行绘制。
 - `AetherTextField`：单行输入视觉控件（默认宽 240 = `spacing[6] × 5`、高 `density.controlHeight`、CONTROL 圆角、12px 内边距、左右留 8px chrome）；`Placeholder` / `Text` / `Hovered` / `Pressed` / `ShowFocusRing` / `Invalid` / `Disabled`；空值绘制 muted 占位，焦点绘制左下角主色（primary）半边长 L 形高光，`Invalid` 使用 `dangerSoft` 底与 `danger` 焦点高光，禁用整体 55% 透明；支持局部 surface/transparency/radius 覆盖；无边框、无内阴影。
 - `AetherTextArea`：多行文本域视觉控件（默认宽 240，最小内容高 `controlHeight × 2.5` 与 `Rows × lines` + 12px 上下内边距取最大，`Rows` 默认 3）；`Placeholder` / `Text`（`\n` 分行绘制、超宽裁切）/ `Rows` / `Hovered` / `Pressed` / `ShowFocusRing` / `Invalid` / `Disabled`；与 `AetherTextField` 共享输入表面、非法色、左下角 L 形焦点高光与禁用规则；支持局部覆盖。
 - `AetherSelect`：选项选择器；`Options []SelectOption`（含 `Disabled`）/ `AddOption` / `AddDisabledOption` / `OptionCount` / `OptionLabel`；`SelectedIndex`、`HighlightedIndex`、`Open`、`OpenProgress`、`Hovered`、`Pressed`、`Disabled`、`ShowFocusRing`；`Draw` 绘制闭合框、选中值/占位、随 `OpenProgress` 旋转的箭头与左下角 L 形焦点高光；`DrawMenu` 在 `MenuRect`（默认闭合框下方、`MenuPreferredSize`）绘制独立浮层列表：float 阴影 + 玻璃面、36px 行高、6px 菜单内边距、最小宽 192（`spacing[6] × 4`）、最大高 320、选中行主色 10% 底色 + 3×24 主色竖条 + 主色文字、键盘高亮行 mist 悬停叠层、禁用项 60% muted 文本；提供 `SelectIndex`/`ClearSelection`/`SetOpen`/`ToggleOpen`/`OpenList`/`CloseList`/`SetOpenProgress`/`MoveHighlight`（跳过禁用并循环）/`HighlightFirst`/`HighlightLast`/`SetHighlightedIndex`/`CommitHighlighted`；支持局部 surface/transparency/radius 覆盖。

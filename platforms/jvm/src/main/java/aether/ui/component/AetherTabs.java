@@ -99,6 +99,7 @@ public class AetherTabs extends AetherComponent {
     }
 
     private final List<Tab> tabs = new ArrayList<>();
+    private Orientation orientation = Orientation.HORIZONTAL;
     private int selectedIndex = -1;
     private int hoverIndex = -1;
     private int pressedIndex = -1;
@@ -115,11 +116,39 @@ public class AetherTabs extends AetherComponent {
     private final List<ChangeListener> changeListeners = new CopyOnWriteArrayList<>();
 
     public AetherTabs(AetherTheme theme) {
+        this(theme, Orientation.HORIZONTAL);
+    }
+
+    public AetherTabs(AetherTheme theme, Orientation orientation) {
         super(theme);
+        this.orientation = Objects.requireNonNull(orientation, "orientation");
         setLayout(null);
         setFocusable(true);
         getAccessibleContext().setAccessibleName("Tabs");
         installListeners();
+    }
+
+    public Orientation orientation() {
+        return orientation;
+    }
+
+    public void setOrientation(Orientation orientation) {
+        Orientation next = Objects.requireNonNull(orientation, "orientation");
+        if (this.orientation == next) {
+            return;
+        }
+        this.orientation = next;
+        installKeyBindings();
+        revalidate();
+        repaint();
+    }
+
+    public void setOrientation(String orientationKey) {
+        setOrientation(Orientation.fromKey(orientationKey));
+    }
+
+    public boolean isVertical() {
+        return orientation == Orientation.VERTICAL;
     }
 
     private void installListeners() {
@@ -188,16 +217,28 @@ public class AetherTabs extends AetherComponent {
             }
         });
 
+        installKeyBindings();
+    }
+
+    private void installKeyBindings() {
         InputMap inputMap = getInputMap(JComponent.WHEN_FOCUSED);
         ActionMap actionMap = getActionMap();
-        bindKey(inputMap, actionMap, KeyEvent.VK_LEFT, "aether-prev", () -> moveSelection(-1));
-        bindKey(inputMap, actionMap, KeyEvent.VK_RIGHT, "aether-next", () -> moveSelection(1));
+        if (inputMap != null && inputMap.allKeys() != null) {
+            for (KeyStroke stroke : inputMap.allKeys()) {
+                inputMap.remove(stroke);
+            }
+        }
+        int prevKey = isVertical() ? KeyEvent.VK_UP : KeyEvent.VK_LEFT;
+        int nextKey = isVertical() ? KeyEvent.VK_DOWN : KeyEvent.VK_RIGHT;
+        bindKey(inputMap, actionMap, prevKey, "aether-prev", () -> moveSelection(-1));
+        bindKey(inputMap, actionMap, nextKey, "aether-next", () -> moveSelection(1));
         bindKey(inputMap, actionMap, KeyEvent.VK_HOME, "aether-first", () -> selectIfAvailable(0));
         bindKey(inputMap, actionMap, KeyEvent.VK_END, "aether-last",
                 () -> selectIfAvailable(tabs.size() - 1));
     }
 
-    private void bindKey(InputMap inputMap, ActionMap actionMap, int keyCode, String name, Runnable action) {
+    private void bindKey(InputMap inputMap, ActionMap actionMap, int keyCode, String name,
+            Runnable action) {
         inputMap.put(KeyStroke.getKeyStroke(keyCode, 0, false), name);
         actionMap.put(name, new AbstractAction() {
             @Override
@@ -415,6 +456,9 @@ public class AetherTabs extends AetherComponent {
         if (tabs.isEmpty()) {
             return TAB_PADDING * 2;
         }
+        if (isVertical()) {
+            return TAB_PADDING * 2 + uniformTabWidth();
+        }
         int width = TAB_PADDING * 2 + TAB_GAP * (tabs.size() - 1);
         for (int i = 0; i < tabs.size(); i++) {
             width += tabWidth(i);
@@ -422,7 +466,56 @@ public class AetherTabs extends AetherComponent {
         return width;
     }
 
+    private int uniformTabWidth() {
+        int width = 0;
+        for (int i = 0; i < tabs.size(); i++) {
+            width = Math.max(width, tabWidth(i));
+        }
+        return width;
+    }
+
+    private int verticalTabListHeight() {
+        if (tabs.isEmpty()) {
+            return TAB_PADDING * 2;
+        }
+        return TAB_PADDING * 2 + tabs.size() * tabHeight() + (tabs.size() - 1) * TAB_GAP;
+    }
+
+    private boolean hasContent() {
+        for (int i = 0; i < tabs.size(); i++) {
+            if (tabs.get(i).content != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int listWidthFor(int width) {
+        int maxList = Math.max(0, width - AetherPainter.CONTROL_CHROME * 2);
+        if (!isVertical()) {
+            return Math.min(tabListWidth(), maxList);
+        }
+        if (hasContent()) {
+            maxList = Math.max(0, maxList - CONTENT_GAP);
+        }
+        return Math.min(tabListWidth(), maxList);
+    }
+
+    private int verticalTabWidthFor(int listWidth) {
+        return Math.max(0, Math.min(uniformTabWidth(), listWidth - TAB_PADDING * 2));
+    }
+
     private RoundRectangle2D.Double tabRect(int index, double radius) {
+        if (isVertical()) {
+            int listWidth = listWidthFor(getWidth());
+            int width = verticalTabWidthFor(listWidth);
+            double y = AetherPainter.CONTROL_CHROME + TAB_PADDING;
+            for (int i = 0; i < index; i++) {
+                y += tabHeight() + TAB_GAP;
+            }
+            return AetherPainter.rounded(AetherPainter.CONTROL_CHROME + TAB_PADDING, y,
+                    width, tabHeight(), radius);
+        }
         double x = AetherPainter.CONTROL_CHROME + TAB_PADDING;
         for (int i = 0; i < index; i++) {
             x += tabWidth(i) + TAB_GAP;
@@ -435,12 +528,14 @@ public class AetherTabs extends AetherComponent {
         if (point == null || tabs.isEmpty()) {
             return -1;
         }
+        int listWidth = listWidthFor(getWidth());
+        int listHeight = isVertical() ? verticalTabListHeight() : tabListHeight();
         if (point.x < AetherPainter.CONTROL_CHROME
-                || point.x > AetherPainter.CONTROL_CHROME + tabListWidth()) {
+                || point.x > AetherPainter.CONTROL_CHROME + listWidth) {
             return -1;
         }
         if (point.y < AetherPainter.CONTROL_CHROME
-                || point.y > AetherPainter.CONTROL_CHROME + tabListHeight()) {
+                || point.y > AetherPainter.CONTROL_CHROME + listHeight) {
             return -1;
         }
         for (int i = 0; i < tabs.size(); i++) {
@@ -453,10 +548,22 @@ public class AetherTabs extends AetherComponent {
 
     @Override
     public void doLayout() {
-        int contentY = AetherPainter.CONTROL_CHROME + tabListHeight() + CONTENT_GAP;
-        int contentX = AetherPainter.CONTROL_CHROME;
-        int contentWidth = Math.max(0, getWidth() - contentX * 2);
-        int contentHeight = Math.max(0, getHeight() - contentY - AetherPainter.CONTROL_CHROME);
+        int contentX;
+        int contentY;
+        int contentWidth;
+        int contentHeight;
+        if (isVertical()) {
+            int listWidth = listWidthFor(getWidth());
+            contentX = AetherPainter.CONTROL_CHROME + listWidth + CONTENT_GAP;
+            contentY = AetherPainter.CONTROL_CHROME;
+            contentWidth = Math.max(0, getWidth() - contentX - AetherPainter.CONTROL_CHROME);
+            contentHeight = Math.max(0, getHeight() - AetherPainter.CONTROL_CHROME * 2);
+        } else {
+            contentY = AetherPainter.CONTROL_CHROME + tabListHeight() + CONTENT_GAP;
+            contentX = AetherPainter.CONTROL_CHROME;
+            contentWidth = Math.max(0, getWidth() - contentX * 2);
+            contentHeight = Math.max(0, getHeight() - contentY - AetherPainter.CONTROL_CHROME);
+        }
         for (int i = 0; i < tabs.size(); i++) {
             Component content = tabs.get(i).content;
             if (content == null) {
@@ -477,13 +584,23 @@ public class AetherTabs extends AetherComponent {
     public Dimension getPreferredSize() {
         int contentWidth = 0;
         int contentHeight = 0;
+        boolean anyContent = false;
         for (int i = 0; i < tabs.size(); i++) {
             Component content = tabs.get(i).content;
             if (content != null) {
+                anyContent = true;
                 Dimension preferred = content.getPreferredSize();
                 contentWidth = Math.max(contentWidth, preferred.width);
                 contentHeight = Math.max(contentHeight, preferred.height);
             }
+        }
+        if (isVertical()) {
+            int listWidth = tabListWidth();
+            int listHeight = verticalTabListHeight();
+            int width = AetherPainter.CONTROL_CHROME * 2 + listWidth
+                    + (anyContent ? CONTENT_GAP + contentWidth : 0);
+            int height = AetherPainter.CONTROL_CHROME * 2 + Math.max(listHeight, contentHeight);
+            return new Dimension(width, height);
         }
         int width = AetherPainter.CONTROL_CHROME * 2 + Math.max(tabListWidth(), contentWidth);
         int height = AetherPainter.CONTROL_CHROME * 2 + tabListHeight()
@@ -556,8 +673,8 @@ public class AetherTabs extends AetherComponent {
         Palette palette = palette();
         ThemeMode mode = theme().themeMode();
         double radius = effectiveRadius(RadiusShape.CONTROL);
-        int listHeight = tabListHeight();
-        int listWidth = Math.min(tabListWidth(), Math.max(0, width - AetherPainter.CONTROL_CHROME * 2));
+        int listHeight = isVertical() ? verticalTabListHeight() : tabListHeight();
+        int listWidth = listWidthFor(width);
         if (listWidth <= 0) {
             return;
         }
@@ -587,7 +704,11 @@ public class AetherTabs extends AetherComponent {
 
         for (int i = 0; i < tabs.size(); i++) {
             RoundRectangle2D.Double tabRect = tabRect(i, tabRadius);
-            if (tabRect.getX() > AetherPainter.CONTROL_CHROME + listWidth) {
+            if (isVertical()) {
+                if (tabRect.getY() > AetherPainter.CONTROL_CHROME + listHeight) {
+                    break;
+                }
+            } else if (tabRect.getX() > AetherPainter.CONTROL_CHROME + listWidth) {
                 break;
             }
             Tab tab = tabs.get(i);
@@ -620,6 +741,7 @@ public class AetherTabs extends AetherComponent {
 
                 double lineWidth = UNDERLINE_WIDTH
                         * (UNDERLINE_SCALE_START + (1.0 - UNDERLINE_SCALE_START) * progress);
+                lineWidth = Math.min(lineWidth, Math.max(2.0, tabRect.getWidth() - 4.0));
                 RoundRectangle2D.Double underline = AetherPainter.rounded(
                         tabRect.getCenterX() - lineWidth / 2.0,
                         tabRect.getMaxY() - UNDERLINE_HEIGHT - UNDERLINE_BOTTOM,
@@ -633,15 +755,23 @@ public class AetherTabs extends AetherComponent {
                 underlineGraphics.dispose();
 
                 Color selectedText = AetherColors.mix(mutedColor, textColor, progress);
-                AetherPainter.drawCenteredText(g2, tab.label, font, selectedText, tabRect);
+                drawTabLabel(g2, tab.label, font, selectedText, tabRect);
             } else {
-                AetherPainter.drawCenteredText(g2, tab.label, font,
-                        hovered ? textColor : mutedColor, tabRect);
+                drawTabLabel(g2, tab.label, font, hovered ? textColor : mutedColor, tabRect);
             }
         }
 
         if (focusVisible && focusIndex >= 0) {
             AetherPainter.paintFocusRing(g2, tabRect(focusIndex, tabRadius), tabRadius, accent, theme());
         }
+    }
+
+    private void drawTabLabel(Graphics2D g2, String text, Font font, Color color,
+            java.awt.Shape bounds) {
+        Graphics2D clipped = (Graphics2D) g2.create();
+        AetherPainter.enableQuality(clipped);
+        clipped.clip(bounds);
+        AetherPainter.drawCenteredText(clipped, text, font, color, bounds);
+        clipped.dispose();
     }
 }

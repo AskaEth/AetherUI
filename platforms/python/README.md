@@ -30,8 +30,8 @@ platforms/python/
 │   ├── font.py            内置 5×7 位图字体（ASCII；非 ASCII 回退占位方框）与文本测量/绘制
 │   ├── components.py      Component 基类 + GlassCard / AetherButton / AetherBadge /
 │   │                      AetherSwitch / AetherLabel
-│   ├── controls.py        AetherCheckbox / AetherRadio + AetherRadioGroup / AetherSlider /
-│   │                      AetherProgress / AetherAlert / AetherTabs（含 AlertTone 与 token 派生尺寸）
+│   ├── controls.py        AetherCheckbox / AetherRadio + AetherRadioGroup / AetherFieldGroup /
+│   │                      AetherSlider / AetherProgress / AetherAlert / AetherTabs（含 AlertTone 与 token 派生尺寸）
 │   ├── inputs.py          AetherTextField / AetherTextArea / AetherSelect + SelectOption
 │   │                      （占位、值、非法、焦点高光、折行、下拉浮层与键盘高亮辅助）
 │   ├── overlays.py        AetherDialog（DialogBackdrop 遮罩档）/ AetherToast（ToastTone、
@@ -90,8 +90,8 @@ platforms/python/
 from aether_ui import (
     AetherAlert, AetherBadge, AetherButton, AetherCheckbox, AetherLabel,
     AetherProgress, AetherRadio, AetherRadioGroup, AetherSlider, AetherSwitch,
-    AetherTabs, AlertTone, BadgeTone, ButtonVariant, Canvas, ColorRole,
-    ContainerMode, GlassCard, Rect, SurfaceMode, TypographyRole, default_theme,
+    AetherFieldGroup, AetherTabs, AlertTone, BadgeTone, ButtonVariant, Canvas, ColorRole,
+    ContainerMode, Orientation, GlassCard, Rect, SurfaceMode, TypographyRole, default_theme,
     paint_ambient_background,
 )
 
@@ -152,7 +152,7 @@ cd platforms/python
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 ```
 
-测试要求工作树内存在 `../../foundations/tokens.json`（即仓库根目录的 `foundations/tokens.json`），并包含零第三方依赖 / SPDX 头检查。当前共 133 项测试（`tests/` 下 10 个文件，含 `test_contentpanel.py` 12 项与 `test_render.py` 焦点高光几何/主题/色卡/ReducedMotion 与填充对比自适应校验 6 项）。
+测试要求工作树内存在 `../../foundations/tokens.json`（即仓库根目录的 `foundations/tokens.json`），并包含零第三方依赖 / SPDX 头检查。当前共 137 项测试（`tests/` 下 10 个文件，含 `test_contentpanel.py` 12 项、`test_render.py` 焦点高光几何/主题/色卡/ReducedMotion 与填充对比自适应校验 6 项，以及 `test_controls.py` 的 4 项排列方向/竖向 Tabs/分组测试）。
 
 ### 导出展示 PNG
 
@@ -221,12 +221,51 @@ python3 -m aether_ui.showcase --dark --palette ice --fallback build/showcase-dar
 以下控件对齐 Go 参考实现（`platforms/go/controls.go`），全部内嵌 `Component`，状态字段由宿主驱动，辅助方法只做确定性状态切换，不包含事件循环或动画计时器。
 
 - `AetherCheckbox`：可选标签、20px 方框、8px 标签间距；字段 `label` / `checked` / `indeterminate` / `check_progress`（0..1）/ `hovered` / `pressed` / `disabled` / `show_focus_ring`；方法 `set_checked` / `check` / `uncheck` / `set_indeterminate` / `toggle` / `set_check_progress` / `press` / `release`；`AetherCheck` / `NewCheckbox` / `NewCheck` 别名。勾选勾线与不确定横杠用抗锯齿胶囊线绘制，轨道→主色混合并随进度过渡；选中/不确定（`checked` / `indeterminate` 或进度 ≥ 0.5）时焦点 L 高光随 `primary` 填充亮度自适应，未选中保持原 `primary`。
-- `AetherRadio` + `AetherRadioGroup`：20px 圆形控件（default/subtle 为圆，`RadiusMode.NONE` 退化为方角）与 8px 内点；字段 `label` / `selected` / `selection_progress` / `hovered` / `pressed` / `disabled` / `show_focus_ring`；方法 `set_selected` / `select` / `set_selection_progress` / `press` / `release`。`AetherRadioGroup` 通过 `add` / `select` / `selected` 强制互斥，选中一个时同组其余控件 `selected=False` 且 `selection_progress=0`。选中（`selected` 或进度 ≥ 0.5）时焦点 L 高光随 `primary` 填充亮度自适应，未选中保持原 `primary`。
+- `AetherRadio` + `AetherRadioGroup`：20px 圆形控件（default/subtle 为圆，`RadiusMode.NONE` 退化为方角）与 8px 内点；字段 `label` / `selected` / `selection_progress` / `hovered` / `pressed` / `disabled` / `show_focus_ring`；方法 `set_selected` / `select` / `set_selection_progress` / `press` / `release`。`AetherRadioGroup` 通过 `add` / `select` / `selected` 强制互斥，选中一个时同组其余控件 `selected=False` 且 `selection_progress=0`；支持 `orientation`（默认 `Orientation.HORIZONTAL`，`set_orientation`）、`gap`、`preferred_size()` 与 `layout(bounds)` 横向折行或左对齐竖向堆叠（窄容器裁剪到可用宽度）。选中（`selected` 或进度 ≥ 0.5）时焦点 L 高光随 `primary` 填充亮度自适应，未选中保持原 `primary`。
 - `AetherSlider`：6px 轨道 + 14×18 滑块（按下 1.1 倍缩放，`reduced_motion` 下保持 1）；字段 `min` / `max` / `step` / `value` / `displayed_fraction` / `thumb_scale` / `hovered` / `pressed` / `disabled` / `show_focus_ring`；方法 `set_range` / `set_step` / `set_value` / `set_value_immediate` / `set_displayed_fraction` / `fraction` / `fraction_of` / `clamp_snap` / `adjust` / `increment` / `decrement` / `page_step` / `page_up` / `page_down` / `home` / `end` / `press` / `release`。默认宽度 240（`SPACING[6] * 5`），高度为 `density.control_height + 2 * CONTROL_CHROME`。`show_focus_ring` 的高光落在滑块（拇指）左下角，而不是环绕整条轨道；拇指常为 `primary` 填充，其 L 高光随填充亮度自适应（深色填充配浅色高光，浅色填充配约 55% 深色半透明高光）。
 - `AetherProgress`：8px 轨道与主色进度填充；字段 `value` / `displayed_value`（均钳制 0..1）/ `disabled`；方法 `set_value` / `set_value_immediate` / `set_displayed_value` / `fraction`；默认尺寸 240 × 24。
 - `AetherAlert`：`AlertTone.INFO` / `SUCCESS` / `WARNING` / `DANGER`，可选粗体 `title`、`text` 支持 `\n` 多行、状态圆点（8px）、最小高度 48；仅显示首行标题（`trim_text`），消息逐行绘制；无边框/内阴影。
-- `AetherTabs`：字段 `labels` / `selected_index` / `selection_progress` / `hover_index`（`hover` 属性别名）/ `pressed_index`（`pressed` 属性别名）/ `disabled` / `show_focus_ring`；方法 `add_tab`（返回索引，首个标签自动选中）/ `tab_count` / `tab_label` / `selected_label` / `set_selected_index` / `set_selected_index_immediate` / `set_selection_progress` / `move_selection`（循环切换）/ `select_first` / `select_last` / `tab_width` / `tab_widths` / `tab_rect` / `tab_index_at(x, y)`（局部坐标命中测试）。选中页签以 0.94→1 缩放、18×3 主色下划线（scaleX 0.35→1）和 muted→text 文本色过渡。**标签栏外壳（阴影/填充/洗色/高光）遵循 `ContainerMode`，默认 OFF 不绘制；页签自身表面始终绘制**；局部 `set_container_mode_override` 优先于主题。
+- `AetherTabs`：字段 `labels` / `selected_index` / `selection_progress` / `hover_index`（`hover` 属性别名）/ `pressed_index`（`pressed` 属性别名）/ `disabled` / `show_focus_ring` / `orientation`（默认 `Orientation.HORIZONTAL`）；方法 `add_tab`（返回索引，首个标签自动选中）/ `tab_count` / `tab_label` / `selected_label` / `set_selected_index` / `set_selected_index_immediate` / `set_selection_progress` / `set_orientation` / `move_selection` / `move_previous` / `move_next` / `handle_key`（按方向处理上下/左右/Home/End）/ `select_first` / `select_last` / `tab_width` / `tab_widths` / `tab_rect` / `tab_index_at(x, y)`（局部坐标命中测试）/ `tab_list_height` / `layout_geometry`。选中页签以 0.94→1 缩放、18×3 主色下划线（scaleX 0.35→1）和 muted→text 文本色过渡。竖向时标签纵列统一列宽，尺寸/命中/绘制/下划线与文字均按可用宽度裁剪避免溢出，`handle_key` 只响应上下与 Home/End。**标签栏外壳（阴影/填充/洗色/高光）遵循 `ContainerMode`，默认 OFF 不绘制；页签自身表面始终绘制**；局部 `set_container_mode_override` 优先于主题。
+- `AetherFieldGroup`：字段分组容器（`NewFieldGroup` 别名），内嵌 `Component` 但不绘制自身表面/边框/阴影；字段 `orientation`（默认 `Orientation.HORIZONTAL`）/ `gap`（默认 `SPACING[1]` 8px）/ `fields` / `rect`；方法 `add_field` / `remove_field` / `set_orientation` / `set_gap` / `preferred_size` / `layout` / `draw`，用于 checkbox/radio/switch 的横向折行或左对齐竖向堆叠（窄宽度裁剪到可用宽度）。单选互斥仍由 `AetherRadioGroup` 负责。
 - 共享尺寸均从 token 派生并在常量处注明来源：`CHECKBOX_*`、`RADIO_*`、`SLIDER_*`、`PROGRESS_*`、`ALERT_*`、`TABS_*`（间距取 `SPACING[0/1/2/3/6]`，控高取 `density.control_height`）。
+
+### 排列方向（Orientation）
+
+与 Web `data-ae-orientation="horizontal" | "vertical"` 语义一致，`Orientation` 定义于 `tokens.py` 并由 `aether_ui` 导出（`Horizontal.key == "horizontal"`、`Vertical.key == "vertical"`、`Orientation.from_key(...)`，未知值回退横向）。
+
+```python
+from aether_ui import AetherTabs, AetherRadioGroup, AetherFieldGroup, AetherCheckbox, AetherSwitch, AetherRadio, Orientation
+
+tabs = AetherTabs(theme, Orientation.VERTICAL)   # 或 tabs.set_orientation("vertical")
+tabs.add_tab("Overview")
+tabs.add_tab("Records")
+tabs.add_tab("Settings")
+tabs.rect = Rect(0, 0, *tabs.preferred_size())
+tabs.set_selected_index(0)
+# 键盘：宿主把按键名交给 handle_key（竖向上/下，横向左/右，Home/End 通用）
+tabs.handle_key("ArrowDown")
+hit = tabs.tab_index_at(x, y)                    # 竖向命中按纵列计算
+
+radios = AetherRadioGroup("vertical")
+radios.add(AetherRadio(theme, "Five", True))
+radios.add(AetherRadio(theme, "Ten", False))
+rx, ry = radios.preferred_size()
+radios.layout(Rect(0, 0, rx, ry))                # 左对齐竖向堆叠，窄宽度裁剪
+
+fields = AetherFieldGroup(theme, Orientation.VERTICAL)  # 默认横向换行，间距 8px
+fields.add_field(AetherCheckbox(theme, "Remember", True))
+fields.add_field(AetherSwitch(theme, True))
+fw, fh = fields.preferred_size()
+fields.rect = Rect(0, 0, fw, fh)
+fields.layout()
+fields.draw(canvas)
+```
+
+- 支持组件：`AetherTabs`（竖向标签栏纵列、统一标签宽、尺寸/命中/绘制/下划线/选中态/焦点/禁用与窄宽裁剪）、`AetherRadioGroup`（方向、`preferred_size()`、`layout(bounds)`、竖向左对齐堆叠）、`AetherFieldGroup`（checkbox/radio/switch 字段分组，横向折行或竖向堆叠；原包无 checkbox/switch 分组，故新增该最小分组容器，单选互斥仍由 `AetherRadioGroup` 承担）。
+- 键盘：纯绘制端无事件分发，宿主调用 `handle_key("ArrowUp"/"ArrowDown"/"ArrowLeft"/"ArrowRight"/"Home"/"End")`（也接受 `Up` 等别名）；竖向只响应上下、横向只响应左右并返回是否处理，`disabled` 时忽略。
+- 窄宽度：竖向标签列宽、标签宽、文字与下划线裁剪到可用宽度，命中测试不超出组件/列表范围；`AetherRadioGroup.layout` 与 `AetherFieldGroup.layout` 在竖向将每项宽度裁剪到 `bounds.w`，横向按可用宽度折行。
+- 不引入边框、内阴影或额外表面；沿用 `ContainerMode`、surface/transparency/radius/color、`show_focus_ring` L 形高光与减少动效静态回退。
+- 无障碍：纯绘制端不持有系统可访问性树；宿主可用 `selected_label()`/`selected_index`、`orientation.key` 与控件 `label` 同步平台侧角色与方向（Web 对应 `aria-orientation="vertical"`），并保留控件 `show_focus_ring` 焦点高光与 Space/方向键语义。
 
 ### 高级输入与浮层（`inputs.py` / `overlays.py`）
 
@@ -297,7 +336,7 @@ python3 -m aether_ui.showcase --dark --palette ice --fallback build/showcase-dar
 
 - **无事件循环与动画计时器**：Python 包是即时绘制库，不包含鼠标/键盘事件分发、焦点遍历或计时器。`AetherButton.press_scale`、`AetherSwitch.knob_progress`、`AetherSelect.open_progress`、`AetherDialog.progress`、`AetherToast.progress` / `timer_progress` / `duration_ms`、`AetherDrawer.open_progress`、`AetherSkeleton.shimmer_progress`、`AetherSpinner.angle` / `progress` 等均为可写状态；宿主可结合 `ease` / `release_ease` / `MOTION_*` 与 `reduced_motion` 自行驱动过渡和自动关闭计时。`press()` / `release()` / `set_checked()` / `toggle()` / `set_knob_progress()` / `move_highlight()` / `commit_highlighted()` / `show()` / `hide()` / `begin_dismiss()` / `dismiss()` / `set_open()` / `start_open()` / `start_close()` / `set_shimmer_progress()` / `set_size()` 只做确定性的状态切换。`AetherPathListEditor` 的 `adding` / `editing` / `removing` 与 `enter_progress` / `edit_progress` / `remove_progress` / `error_progress`，以及 `AetherDetailHeader.cover_progress`，同样由宿主驱动时间曲线；Enter/Escape 等键盘事件由宿主映射为 `submit_add()` / `commit_edit()` / `cancel_edit()` / `start_edit()` / `remove()` 调用，组件不内嵌事件循环或焦点遍历。`AetherMenu` 的 `open_progress`、`AetherChart` 的 `hidden` / `selected_index` 与 `AetherCodeCard` 的 `copied` / `scroll_x` 均为宿主可写状态，辅助方法仅做确定性切换（如 `move_focus()` / `toggle_series()` / `perform_copy()` / `set_scroll_x()`）。`AetherPathListEditor.remove` 默认把进度设为 1（立即结算），宿主需在调用后先把 `remove_progress` 调低再按 `ease` 驱动到 1 才能看到离场行。`AetherDetailHeader` 的 `CoverImage` 只接收原始 RGBA 像素数据（`width` / `height` / `pixels`），标准库不含图片文件解码器，宿主需自行解码后传入。
 - **位图字体**：内置 5×7 字体仅覆盖 ASCII（小写映射为大写），非 ASCII 渲染为占位方框；文本宽度以 `measure_text` 为准。`AetherTextArea` 对超宽行按位图字宽硬折行，`AetherDetailHeader` / `AetherContentPanel` / `wrap_text_width` 优先在空格折行并对长 token 逐字符折行（无 CJK 断行规则），其余控件超宽文本按 `fit_text_width` 截断；位图字体没有真正的等宽下伸部/词法着色。`AetherDetailHeader`、`AetherSummary`、`AetherAlert` 等按位图字宽截断或折行（`fit_text_width` / `wrap_text_width`），不包含 CJK 断行规则。`AetherContentPanel` 为即时绘制（不内嵌子组件树或点击事件，标题/正文/操作按钮仅绘制形状与可访问辅助字符串，点击由宿主通过 `action_bounds(index)` 命中测试后自行处理）。
-- **组件子集**：本包实现 tokens/主题/色卡/表面解析/ContainerMode/缓动/绘制核心、五个基础组件（`GlassCard` / `AetherButton` / `AetherBadge` / `AetherSwitch` / `AetherLabel`）、六个交互控件（`AetherCheckbox` / `AetherRadio` + `AetherRadioGroup` / `AetherSlider` / `AetherProgress` / `AetherAlert` / `AetherTabs`）、五个高级输入/浮层控件（`AetherTextField` / `AetherTextArea` / `AetherSelect` / `AetherDialog` / `AetherToast`）、六个内容/路径组件（`AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader` / `AetherContentPanel` / `AetherPathListEditor`）、四个数据展示组件（`AetherMenu` / `AetherTable` / `AetherCodeCard` / `AetherChart`）与布局/加载组件（`AetherTopbar` / `AetherBottombar` / `AetherSidebar` / `AetherDrawer` / `AetherSkeleton` / `AetherSpinner`）。
+- **组件子集**：本包实现 tokens/主题/色卡/表面解析/ContainerMode/缓动/绘制核心、五个基础组件（`GlassCard` / `AetherButton` / `AetherBadge` / `AetherSwitch` / `AetherLabel`）、六个交互控件（`AetherCheckbox` / `AetherRadio` + `AetherRadioGroup` / `AetherFieldGroup` / `AetherSlider` / `AetherProgress` / `AetherAlert` / `AetherTabs`）、五个高级输入/浮层控件（`AetherTextField` / `AetherTextArea` / `AetherSelect` / `AetherDialog` / `AetherToast`）、六个内容/路径组件（`AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader` / `AetherContentPanel` / `AetherPathListEditor`）、四个数据展示组件（`AetherMenu` / `AetherTable` / `AetherCodeCard` / `AetherChart`）与布局/加载组件（`AetherTopbar` / `AetherBottombar` / `AetherSidebar` / `AetherDrawer` / `AetherSkeleton` / `AetherSpinner`）。
 - **交互状态由宿主驱动**：控件提供确定性状态辅助（`toggle` / `move_selection` / `increment` / `set_value` / `move_highlight` / `commit_highlighted` 等），但不含鼠标/键盘事件分发、焦点遍历、拖拽或计时器；`check_progress` / `selection_progress` / `displayed_fraction` / `displayed_value` / `thumb_scale` / `open_progress` / `progress` / `timer_progress` / `shimmer_progress` / `angle` 需宿主按 `ease` / `MOTION_*` / `reduced_motion` 驱动。`AetherTabs.tab_index_at` 使用控件局部坐标，命中测试不包含滚动；`AetherSelect` 的菜单默认绘制在 `menu_bounds()`，超过 8 行时仅通过高亮/选中索引自动滚动，不处理滚轮事件。
 - **布局外壳与抽屉为轻量即时绘制**：`AetherTopbar` / `AetherBottombar` / `AetherSidebar` 只持有 `LayoutChild` 标签与可设宽高，不内嵌任意组件树；宿主可通过 `child_bounds()` / `child_bounds_at()` 取布局矩形后自行绘制子控件。不提供 sticky/fixed 定位、安全区或断点自动堆叠；顶/底栏宽度不足时换行，单个子项超宽时不收缩。`AetherDrawer` 的 `body` 是位图字体折行文本而非子组件树，超出可用高度时只绘制完整可见行，内部滚动/裁剪与自定义子控件由宿主在 `body_bounds()` 内承担；关闭按钮与页脚操作只绘制形状与可访问辅助字符串，点击由宿主通过 `close_bounds()` / `footer_action_bounds(index)` 命中后调用 `hide()` 等状态方法；`disabled` 仅使整体 55% 透明并抑制关闭按钮悬停/按压反馈，不阻止宿主调用状态方法。
 - **骨架与加载指示器为静态即时绘制**：`AetherSkeleton` 与 `AetherSpinner` 不启动动画或计时器，`shimmer_progress` / `angle` / `progress` 仅保存宿主写入的状态并在每次 `draw` 按当前值渲染快照；`ReducedMotion` 忽略进度/角度并保留静态轮廓（骨架为平面 soft 填充，指示器为可辨几何形状）。Spinner 的 prism 色带、fold 折板投影与 echo 同心环用 2D 栅格近似 Web CSS conic-gradient / 3D rotateY / perspective 效果，不保证与 Web 或 JVM 逐像素一致。

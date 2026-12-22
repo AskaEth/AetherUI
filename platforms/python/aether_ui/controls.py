@@ -15,7 +15,7 @@ from typing import Optional
 
 from .color import clamp01, mix, round_go, with_alpha
 from .components import DISABLED_ALPHA, Component, _scale_rect_around_center
-from .font import draw_text_centered, draw_text_left, measure_text, trim_text
+from .font import draw_text_centered, draw_text_left, fit_text_width, measure_text, trim_text
 from .render import (
     CONTROL_CHROME,
     Canvas,
@@ -36,6 +36,7 @@ from .tokens import (
     AlertTone,
     ColorRole,
     ContainerMode,
+    Orientation,
     RadiusMode,
     RadiusShape,
     ShadowSpec,
@@ -424,11 +425,32 @@ class AetherRadio(Component):
             paint_focus_ring(layer, box, radius, focus_color)
 
 
-class AetherRadioGroup:
-    """Enforces mutual exclusion between AetherRadio controls."""
+def _coerce_orientation(value) -> Orientation:
+    if isinstance(value, Orientation):
+        return value
+    if isinstance(value, str):
+        return Orientation.from_key(value)
+    return Orientation.HORIZONTAL
 
-    def __init__(self):
+
+class AetherRadioGroup:
+    """Enforces mutual exclusion between AetherRadio controls.
+
+    ``orientation`` defaults to horizontal and can be switched to vertical for a
+    left-aligned column; ``layout(bounds)`` positions the radios and ``preferred_size()``
+    returns the stacked size.
+    """
+
+    def __init__(self, orientation=Orientation.HORIZONTAL):
         self.radios = []
+        self.orientation = _coerce_orientation(orientation)
+        self.gap = SPACING[1]
+
+    def set_orientation(self, orientation) -> None:
+        self.orientation = _coerce_orientation(orientation)
+
+    def set_gap(self, gap: int) -> None:
+        self.gap = max(0, int(gap))
 
     def add(self, radio: Optional[AetherRadio]) -> None:
         if radio is None or radio in self.radios:
@@ -454,6 +476,144 @@ class AetherRadioGroup:
             if radio is not None and radio.selected:
                 return radio
         return None
+
+    def preferred_size(self):
+        radios = [radio for radio in self.radios if radio is not None]
+        if not radios:
+            return 0, 0
+        if self.orientation == Orientation.VERTICAL:
+            width = 0
+            height = 0
+            for index, radio in enumerate(radios):
+                pw, ph = radio.preferred_size()
+                width = max(width, pw)
+                if index > 0:
+                    height += self.gap
+                height += ph
+            return width, height
+        width = 0
+        height = 0
+        for index, radio in enumerate(radios):
+            pw, ph = radio.preferred_size()
+            if index > 0:
+                width += self.gap
+            width += pw
+            height = max(height, ph)
+        return width, height
+
+    def layout(self, bounds: Rect) -> None:
+        radios = [radio for radio in self.radios if radio is not None]
+        if not radios:
+            return
+        width, _ = self.preferred_size()
+        avail_w = bounds.w if bounds.w > 0 else width
+        if self.orientation == Orientation.VERTICAL:
+            y = bounds.y
+            for radio in radios:
+                pw, ph = radio.preferred_size()
+                w = min(pw, avail_w)
+                radio.rect = Rect(bounds.x, y, max(0, w), ph)
+                y += ph + self.gap
+            return
+        x, y, row_h = bounds.x, bounds.y, 0
+        for radio in radios:
+            pw, ph = radio.preferred_size()
+            if x > bounds.x and avail_w > 0 and x - bounds.x + pw > avail_w:
+                x = bounds.x
+                y += row_h + self.gap
+                row_h = 0
+            w = min(pw, avail_w)
+            radio.rect = Rect(x, y, max(0, w), ph)
+            x += pw + self.gap
+            row_h = max(row_h, ph)
+
+
+class AetherFieldGroup(Component):
+    """Horizontal/vertical layout group for checkbox, radio and switch controls.
+
+    Mirrors Web ``.ae-field-group`` with ``data-ae-orientation``. Paints no surface,
+    border or shadow; horizontal is the default and vertical stacks fields in a
+    left-aligned column with a uniform gap.
+    """
+
+    def __init__(self, theme: Optional[Theme] = None, orientation=Orientation.HORIZONTAL):
+        super().__init__(theme)
+        self.orientation = _coerce_orientation(orientation)
+        self.gap = SPACING[1]
+        self.fields = []
+        self.rect = Rect(0, 0, 0, 0)
+
+    def set_orientation(self, orientation) -> None:
+        self.orientation = _coerce_orientation(orientation)
+
+    def set_gap(self, gap: int) -> None:
+        self.gap = max(0, int(gap))
+
+    def add_field(self, field) -> int:
+        if field is None:
+            return -1
+        if field not in self.fields:
+            self.fields.append(field)
+        return self.fields.index(field)
+
+    def remove_field(self, field) -> None:
+        if field in self.fields:
+            self.fields.remove(field)
+
+    def preferred_size(self):
+        if not self.fields:
+            return 0, 0
+        if self.orientation == Orientation.VERTICAL:
+            width = 0
+            height = 0
+            for index, field in enumerate(self.fields):
+                pw, ph = field.preferred_size()
+                width = max(width, pw)
+                if index > 0:
+                    height += self.gap
+                height += ph
+            return width, height
+        width = 0
+        height = 0
+        for index, field in enumerate(self.fields):
+            pw, ph = field.preferred_size()
+            if index > 0:
+                width += self.gap
+            width += pw
+            height = max(height, ph)
+        return width, height
+
+    def layout(self) -> None:
+        if not self.fields:
+            return
+        width, _ = self.preferred_size()
+        avail_w = self.rect.w if self.rect.w > 0 else width
+        if self.orientation == Orientation.VERTICAL:
+            y = self.rect.y
+            for field in self.fields:
+                pw, ph = field.preferred_size()
+                w = min(pw, avail_w)
+                field.rect = Rect(self.rect.x, y, max(0, w), ph)
+                y += ph + self.gap
+            return
+        x, y, row_h = self.rect.x, self.rect.y, 0
+        for field in self.fields:
+            pw, ph = field.preferred_size()
+            if x > self.rect.x and avail_w > 0 and x - self.rect.x + pw > avail_w:
+                x = self.rect.x
+                y += row_h + self.gap
+                row_h = 0
+            w = min(pw, avail_w)
+            field.rect = Rect(x, y, max(0, w), ph)
+            x += pw + self.gap
+            row_h = max(row_h, ph)
+
+    def draw(self, dst: Optional[Canvas]) -> None:
+        if dst is None:
+            return
+        for field in self.fields:
+            if field is not None:
+                field.draw(dst)
 
 
 class AetherSlider(Component):
@@ -889,8 +1049,9 @@ class AetherTabs(Component):
     to ON (default OFF); the tabs themselves keep their own surfaces either way.
     """
 
-    def __init__(self, theme: Optional[Theme] = None):
+    def __init__(self, theme: Optional[Theme] = None, orientation=Orientation.HORIZONTAL):
         super().__init__(theme)
+        self.orientation = _coerce_orientation(orientation)
         self.labels = []
         self.selected_index = -1
         self.selection_progress = 1.0
@@ -950,6 +1111,50 @@ class AetherTabs(Component):
     def set_selection_progress(self, progress: float) -> None:
         self.selection_progress = clamp01(progress)
 
+    def set_orientation(self, orientation) -> None:
+        self.orientation = _coerce_orientation(orientation)
+
+    def move_previous(self) -> None:
+        self.move_selection(-1)
+
+    def move_next(self) -> None:
+        self.move_selection(1)
+
+    def handle_key(self, key: str) -> bool:
+        """Orientation-aware keyboard helper: Up/Down for vertical, Left/Right for
+        horizontal tabs, plus Home/End. Returns whether the key was handled."""
+        if self.disabled or not self.labels:
+            return False
+        normalized = str(key).strip().lower()
+        vertical = self.orientation == Orientation.VERTICAL
+        if normalized == "home":
+            self.select_first()
+            return True
+        if normalized == "end":
+            self.select_last()
+            return True
+        if normalized in ("arrowup", "up"):
+            if vertical:
+                self.move_selection(-1)
+                return True
+            return False
+        if normalized in ("arrowdown", "down"):
+            if vertical:
+                self.move_selection(1)
+                return True
+            return False
+        if normalized in ("arrowleft", "left"):
+            if not vertical:
+                self.move_selection(-1)
+                return True
+            return False
+        if normalized in ("arrowright", "right"):
+            if not vertical:
+                self.move_selection(1)
+                return True
+            return False
+        return False
+
     def move_selection(self, delta: int) -> None:
         if self.disabled or not self.labels:
             return
@@ -978,7 +1183,25 @@ class AetherTabs(Component):
             w += 1
         return max(TABS_MIN_WIDTH, w + TABS_HORIZONTAL_PADDING * 2)
 
+    def tab_list_height(self) -> int:
+        if self.orientation == Orientation.VERTICAL:
+            if not self.labels:
+                return TABS_PADDING * 2
+            tab_height = self.theme.density.control_height - TABS_PADDING * 2
+            return (
+                TABS_PADDING * 2
+                + len(self.labels) * tab_height
+                + (len(self.labels) - 1) * TABS_GAP
+            )
+        return self.theme.density.control_height
+
     def tab_widths(self):
+        if self.orientation == Orientation.VERTICAL:
+            uniform = 0
+            for i in range(len(self.labels)):
+                uniform = max(uniform, self.tab_width(i))
+            widths = [uniform] * len(self.labels)
+            return widths, TABS_PADDING * 2 + uniform
         widths = [0] * len(self.labels)
         total = TABS_PADDING * 2
         if len(self.labels) > 1:
@@ -988,28 +1211,42 @@ class AetherTabs(Component):
             total += widths[i]
         return widths, total
 
+    def layout_geometry(self, avail_width: int):
+        widths, list_width_full = self.tab_widths()
+        avail = max(0, avail_width - CONTROL_CHROME * 2)
+        if self.orientation == Orientation.VERTICAL:
+            list_width = min(list_width_full, avail)
+            inner = max(0, list_width - TABS_PADDING * 2)
+            widths = [min(w, inner) for w in widths]
+            return widths, list_width, self.tab_list_height()
+        list_width = min(list_width_full, avail)
+        return widths, list_width, self.tab_list_height()
+
     def tab_rect(self, index: int, widths) -> Rect:
+        tab_height = self.theme.density.control_height - TABS_PADDING * 2
+        if self.orientation == Orientation.VERTICAL:
+            y = CONTROL_CHROME + TABS_PADDING
+            if index > 0:
+                y += index * (tab_height + TABS_GAP)
+            return Rect(CONTROL_CHROME + TABS_PADDING, y, widths[index], tab_height)
         x = CONTROL_CHROME + TABS_PADDING
         for i in range(index):
             if i >= len(widths):
                 break
             x += widths[i] + TABS_GAP
-        tab_height = self.theme.density.control_height - TABS_PADDING * 2
         return Rect(x, CONTROL_CHROME + TABS_PADDING, widths[index], tab_height)
 
     def tab_index_at(self, x: int, y: int) -> int:
         if not self.labels or self.rect.w <= 0 or self.rect.h <= 0:
             return -1
-        widths, list_width = self.tab_widths()
-        list_height = self.theme.density.control_height
-        available = self.rect.w - CONTROL_CHROME * 2
-        if list_width > available:
-            list_width = available
+        widths, list_width, list_height = self.layout_geometry(self.rect.w)
         if (
             x < CONTROL_CHROME
             or x > CONTROL_CHROME + list_width
             or y < CONTROL_CHROME
             or y > CONTROL_CHROME + list_height
+            or x > self.rect.w
+            or y > self.rect.h
         ):
             return -1
         for i in range(len(self.labels)):
@@ -1020,7 +1257,7 @@ class AetherTabs(Component):
 
     def preferred_size(self):
         _, list_width = self.tab_widths()
-        list_height = self.theme.density.control_height
+        list_height = self.tab_list_height()
         return list_width + CONTROL_CHROME * 2, list_height + CONTROL_CHROME * 2
 
     def draw(self, dst: Optional[Canvas]) -> None:
@@ -1044,10 +1281,9 @@ class AetherTabs(Component):
         theme = self.theme
         mode = theme.theme_mode
         radius = float(self.effective_radius(RadiusShape.CONTROL))
-        list_height = theme.density.control_height
-        tab_height = list_height - TABS_PADDING * 2
-        widths, list_width_full = self.tab_widths()
-        list_width = min(list_width_full, max(0, self.rect.w - CONTROL_CHROME * 2))
+        list_height = self.tab_list_height()
+        tab_height = theme.density.control_height - TABS_PADDING * 2
+        widths, list_width, _ = self.layout_geometry(self.rect.w)
         if list_width <= 0:
             return
         list_shape = Rect(CONTROL_CHROME, CONTROL_CHROME, list_width, list_height)
@@ -1079,8 +1315,18 @@ class AetherTabs(Component):
         for i, label in enumerate(self.labels):
             rect = self.tab_rect(i, widths)
             rect.h = tab_height
-            if rect.x > CONTROL_CHROME + list_width:
+            if self.orientation == Orientation.VERTICAL:
+                if rect.y > CONTROL_CHROME + list_height:
+                    break
+            elif rect.x > CONTROL_CHROME + list_width:
                 break
+            display_label = label
+            if self.orientation == Orientation.VERTICAL:
+                display_label = fit_text_width(
+                    label,
+                    TypographyRole.CONTROL.size,
+                    max(0, rect.w - TABS_HORIZONTAL_PADDING * 2),
+                )
             selected = i == self.selected_index
             hovered = not self.disabled and i == self.hover_index and not selected
             pressed = not self.disabled and i == self.pressed_index
@@ -1110,6 +1356,7 @@ class AetherTabs(Component):
                     TABS_UNDERLINE_WIDTH
                     * (TABS_UNDERLINE_SCALE_START + (1.0 - TABS_UNDERLINE_SCALE_START) * progress)
                 )
+                line_w = min(line_w, max(2, rect.w - 4))
                 if line_w < 1:
                     line_w = 1
                 line_x = rect.x + (rect.w - line_w) // 2
@@ -1124,7 +1371,7 @@ class AetherTabs(Component):
                 selected_text = mix(muted, text_color, progress)
                 draw_text_centered(
                     layer,
-                    label,
+                    display_label,
                     TypographyRole.CONTROL.size,
                     selected_text,
                     rect,
@@ -1134,7 +1381,7 @@ class AetherTabs(Component):
                 color = text_color if hovered else muted
                 draw_text_centered(
                     layer,
-                    label,
+                    display_label,
                     TypographyRole.CONTROL.size,
                     color,
                     rect,
@@ -1156,3 +1403,4 @@ NewSlider = AetherSlider
 NewProgress = AetherProgress
 NewAlert = AetherAlert
 NewTabs = AetherTabs
+NewFieldGroup = AetherFieldGroup

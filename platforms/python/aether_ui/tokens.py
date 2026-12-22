@@ -537,6 +537,25 @@ def container_mode_from_key(key: str) -> ContainerMode:
     return ContainerMode.from_key(key)
 
 
+class Orientation(IntEnum):
+    """Layout direction for tabs and grouped controls (Web data-ae-orientation)."""
+
+    HORIZONTAL = 0
+    VERTICAL = 1
+
+    @property
+    def key(self) -> str:
+        return "vertical" if self == Orientation.VERTICAL else "horizontal"
+
+    @classmethod
+    def from_key(cls, key: str) -> "Orientation":
+        return cls.VERTICAL if str(key).strip().lower() == "vertical" else cls.HORIZONTAL
+
+
+def orientation_from_key(key: str) -> Orientation:
+    return Orientation.from_key(key)
+
+
 class RadiusMode(IntEnum):
     """Global/local radius grade (tokens.radiusModes)."""
 

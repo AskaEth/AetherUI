@@ -1319,6 +1319,196 @@ func TestTabsRendering(t *testing.T) {
 	}
 }
 
+func TestOrientationControls(t *testing.T) {
+	theme := DefaultTheme().WithContainerMode(ContainerOn)
+	if OrientationHorizontal.Key() != "horizontal" || OrientationVertical.Key() != "vertical" {
+		t.Fatalf("orientation keys wrong")
+	}
+	if OrientationFromKey("vertical") != OrientationVertical || OrientationFromKey(" HORIZONTAL ") != OrientationHorizontal || OrientationFromKey("bogus") != OrientationHorizontal {
+		t.Fatalf("OrientationFromKey fallback wrong")
+	}
+
+	// Vertical tabs: column geometry, hit testing, keyboard and narrow clamping.
+	horizontal := NewTabs(theme)
+	horizontal.AddTab("OVERVIEW")
+	horizontal.AddTab("RECORDS")
+	horizontal.AddTab("SETTINGS")
+	_, horizontalH := horizontal.PreferredSize()
+
+	vertical := NewTabs(theme)
+	if vertical.Orientation != OrientationHorizontal {
+		t.Fatalf("tabs default orientation must be horizontal")
+	}
+	vertical.AddTab("OVERVIEW")
+	vertical.AddTab("RECORDS")
+	vertical.AddTab("SETTINGS")
+	vertical.SetOrientation(OrientationVertical)
+	if vertical.Orientation != OrientationVertical || vertical.Orientation.Key() != "vertical" {
+		t.Fatalf("SetOrientation vertical failed")
+	}
+	w, h := vertical.PreferredSize()
+	if h <= horizontalH {
+		t.Fatalf("vertical tabs height %d must exceed horizontal %d", h, horizontalH)
+	}
+	vertical.Rect = Rect{0, 0, w, h}
+	img := newImage(w, h)
+	vertical.Draw(img)
+	if countNearOpaque(img, theme.Color(ColorPrimary), 60) <= 3 {
+		t.Fatalf("vertical selected tab must draw primary underline")
+	}
+
+	widths, listWidth, listHeight := vertical.layoutGeometry(w)
+	if listWidth <= 0 || listHeight != h-ControlChrome*2 {
+		t.Fatalf("vertical list geometry wrong: listWidth=%d listHeight=%d", listWidth, listHeight)
+	}
+	for i := range widths {
+		rect := vertical.tabRect(i, widths)
+		if rect.X != ControlChrome+tabsPadding {
+			t.Fatalf("vertical tab %d x = %d, want column x", i, rect.X)
+		}
+		if i > 0 && rect.Y <= vertical.tabRect(i-1, widths).Y {
+			t.Fatalf("vertical tab %d must stack below previous", i)
+		}
+		if idx := vertical.TabIndexAt(rect.X+rect.W/2, rect.Y+rect.H/2); idx != i {
+			t.Fatalf("vertical TabIndexAt(%d) = %d, want %d", i, idx, i)
+		}
+	}
+	if idx := vertical.TabIndexAt(-1, 5); idx != -1 {
+		t.Fatalf("vertical TabIndexAt outside = %d", idx)
+	}
+	if idx := vertical.TabIndexAt(ControlChrome+1, ControlChrome+1); idx != -1 {
+		t.Fatalf("vertical TabIndexAt padding = %d", idx)
+	}
+
+	if !vertical.HandleKey("ArrowDown") || vertical.SelectedIndex != 1 {
+		t.Fatalf("vertical ArrowDown selection = %d", vertical.SelectedIndex)
+	}
+	if !vertical.HandleKey("ArrowUp") || vertical.SelectedIndex != 0 {
+		t.Fatalf("vertical ArrowUp selection = %d", vertical.SelectedIndex)
+	}
+	if !vertical.HandleKey("ArrowUp") || vertical.SelectedIndex != 2 {
+		t.Fatalf("vertical ArrowUp wrap = %d", vertical.SelectedIndex)
+	}
+	if !vertical.HandleKey("Home") || vertical.SelectedIndex != 0 {
+		t.Fatalf("vertical Home = %d", vertical.SelectedIndex)
+	}
+	if !vertical.HandleKey("End") || vertical.SelectedIndex != 2 {
+		t.Fatalf("vertical End = %d", vertical.SelectedIndex)
+	}
+	if vertical.HandleKey("ArrowRight") || vertical.HandleKey("ArrowLeft") {
+		t.Fatalf("vertical tabs must ignore horizontal arrows")
+	}
+	if !horizontal.HandleKey("ArrowRight") || horizontal.SelectedIndex != 1 {
+		t.Fatalf("horizontal ArrowRight = %d", horizontal.SelectedIndex)
+	}
+	if horizontal.HandleKey("ArrowDown") {
+		t.Fatalf("horizontal tabs must ignore vertical arrows")
+	}
+
+	vertical.Disabled = true
+	vertical.SetSelectedIndex(0)
+	if vertical.HandleKey("ArrowDown") || vertical.SelectedIndex != 0 {
+		t.Fatalf("disabled vertical tabs must ignore keys")
+	}
+	vertical.Disabled = false
+
+	// Narrow width clamps the tab column and keeps hit tests/drawing in bounds.
+	narrow := NewTabs(theme)
+	narrow.SetOrientationKey("vertical")
+	narrow.AddTab("A VERY LONG TAB LABEL")
+	narrow.AddTab("ANOTHER LONG LABEL")
+	narrow.Rect = Rect{0, 0, 64, 140}
+	narrowW, _ := narrow.PreferredSize()
+	_ = narrowW
+	nw, nlistW, _ := narrow.layoutGeometry(64)
+	if nlistW > 64-ControlChrome*2 || nlistW <= 0 {
+		t.Fatalf("narrow vertical list width = %d", nlistW)
+	}
+	first := narrow.tabRect(0, nw)
+	if first.W > nlistW-tabsPadding*2 {
+		t.Fatalf("narrow vertical tab width = %d exceeds inner %d", first.W, nlistW-tabsPadding*2)
+	}
+	narrowImg := newImage(64, 140)
+	narrow.Draw(narrowImg)
+	if maxAlpha(narrowImg) == 0 {
+		t.Fatalf("narrow vertical tabs must render")
+	}
+	if idx := narrow.TabIndexAt(63, 139); idx >= 0 && idx > 1 {
+		t.Fatalf("narrow hit test returned invalid index %d", idx)
+	}
+
+	// Radio group vertical stack.
+	group := NewRadioGroup()
+	r0 := NewRadio(theme, "5 MIN", true)
+	r1 := NewRadio(theme, "10 MIN", false)
+	r2 := NewRadio(theme, "15 MIN", false)
+	group.Add(r0)
+	group.Add(r1)
+	group.Add(r2)
+	if group.Orientation != OrientationHorizontal || group.Gap != 8 {
+		t.Fatalf("radio group defaults wrong")
+	}
+	group.SetOrientationKey("vertical")
+	gw, gh := group.PreferredSize()
+	group.Layout(Rect{0, 0, gw, gh})
+	if r0.Rect.X != 0 || r1.Rect.X != 0 || r2.Rect.X != 0 {
+		t.Fatalf("vertical radio group must align left")
+	}
+	if r1.Rect.Y != r0.Rect.Y+r0.Rect.H+group.Gap || r2.Rect.Y != r1.Rect.Y+r1.Rect.H+group.Gap {
+		t.Fatalf("vertical radio group gap wrong: %+v %+v %+v", r0.Rect, r1.Rect, r2.Rect)
+	}
+	group.Layout(Rect{0, 0, 50, gh})
+	if r0.Rect.W > 50 || r1.Rect.W > 50 || r2.Rect.W > 50 {
+		t.Fatalf("narrow radio group must clamp radio widths")
+	}
+	group.Layout(Rect{0, 0, gw, gh})
+	groupImg := newImage(gw, gh)
+	for _, radio := range group.Radios {
+		radio.Draw(groupImg)
+	}
+	if maxAlpha(groupImg) == 0 {
+		t.Fatalf("vertical radio group must render radios")
+	}
+
+	// Field group vertical stack for checkbox/radio/switch.
+	fields := NewFieldGroup(theme)
+	check := NewCheckbox(theme, "REMEMBER", true)
+	radio := NewRadio(theme, "ONCE", false)
+	sw := NewSwitch(theme, true)
+	if fields.Add(check) != 0 || fields.Add(radio) != 1 || fields.Add(sw) != 2 {
+		t.Fatalf("field group Add indices wrong")
+	}
+	if fields.Orientation != OrientationHorizontal || fields.Gap != 8 {
+		t.Fatalf("field group defaults wrong")
+	}
+	fhW, fhH := fields.PreferredSize()
+	fields.SetOrientation(OrientationVertical)
+	fvW, fvH := fields.PreferredSize()
+	if fvH <= fhH || fvW > fhW {
+		t.Fatalf("vertical field group size wrong: %dx%d vs %dx%d", fvW, fvH, fhW, fhH)
+	}
+	fields.Rect = Rect{0, 0, fvW, fvH}
+	fields.Layout()
+	if check.Rect.X != 0 || radio.Rect.X != 0 || sw.Rect.X != 0 {
+		t.Fatalf("vertical field group must align left")
+	}
+	if radio.Rect.Y != check.Rect.Y+check.Rect.H+fields.Gap || sw.Rect.Y != radio.Rect.Y+radio.Rect.H+fields.Gap {
+		t.Fatalf("vertical field group gap wrong: %+v %+v %+v", check.Rect, radio.Rect, sw.Rect)
+	}
+	fields.Rect = Rect{0, 0, 48, fvH}
+	fields.Layout()
+	if check.Rect.W > 48 || radio.Rect.W > 48 || sw.Rect.W > 48 {
+		t.Fatalf("narrow field group must clamp widths")
+	}
+	fields.Rect = Rect{0, 0, fvW, fvH}
+	fields.Layout()
+	fieldImg := newImage(fvW, fvH)
+	fields.Draw(fieldImg)
+	if maxAlpha(fieldImg) == 0 {
+		t.Fatalf("vertical field group must render fields")
+	}
+}
+
 func TestInteractiveControlOverrides(t *testing.T) {
 	theme := DefaultTheme().WithBackdropBlurAvailable(true)
 	solid := SurfaceSolid

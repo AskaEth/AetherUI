@@ -45,10 +45,12 @@ platforms/unity/
 │   ├── AetherSurfaceWashElement.cs           115° 洗色 + 左上高光网格图层
 │   ├── AetherAnimation.cs                    UI Toolkit 调度器过渡辅助
 │   ├── AetherCard.cs / AetherButton.cs / AetherBadge.cs / AetherAlert.cs
+│   ├── AetherOrientation.cs                 共享排列方向枚举（Horizontal / Vertical）与键值辅助
 │   ├── AetherSwitch.cs / AetherCheckbox.cs / AetherRadio.cs（含 AetherRadioGroup）
+│   ├── AetherFieldGroup.cs                  复选/单选/开关字段分组（横向换行/竖向堆叠）
 │   ├── AetherSlider.cs / AetherProgress.cs
 │   ├── AetherTextField.cs（含 AetherTextInputBase）/ AetherTextArea.cs / AetherSelect.cs
-│   ├── AetherTabs.cs（含 AetherTabItem）/ AetherList.cs / AetherListItem.cs
+│   ├── AetherTabs.cs（含 AetherTabItem，横向/竖向排列）/ AetherList.cs / AetherListItem.cs
 │   ├── Overlays/
 │   │   ├── AetherDialog.cs                   模态对话框（AetherDialogAction / AetherDialogBackdrop）
 │   │   ├── AetherDrawer.cs                   侧边抽屉（AetherDrawerAction / AetherDrawerSide）
@@ -84,7 +86,7 @@ platforms/unity/
 │   ├── AetherUI.Tests.Editor.asmdef          仅 Editor，引用 AetherUI.Core 与 AetherUI.Components
 │   ├── MiniJson.cs                           测试用最小 JSON 读取器
 │   ├── AetherCoreTestRunner.cs               Core 测试入口（tokens/theme/surface/…）
-│   ├── AetherComponentsTestRunner.cs         首批控件与焦点高光测试入口
+│   ├── AetherComponentsTestRunner.cs         首批控件、焦点高光与排列方向测试入口
 │   ├── Overlays/AetherOverlaysTestRunner.cs  浮层组件测试（Dialog/Drawer/Toast/ToastRegion/Menu）
 │   ├── Overlays/AetherOverlaysAllTestRunner.cs 浮层/布局/加载组合入口
 │   ├── Overlays/AetherTestHarness.cs         浮层/布局/加载共享断言与样式读取工具
@@ -146,13 +148,14 @@ platforms/unity/
 | `AetherAlert` | `Info/Success/Warning/Danger`；可选标题、多行正文、前置状态点 | control 圆角，最小高 48，内边距 12/16，状态柔色填充 | 忽略 | 非交互；名称由标题+正文组成 |
 | `AetherSwitch` | 开启/关闭、hover、focus、disabled，`KnobProgress` 0..1 | 44×24 轨道、18×18 滑块，micro 圆角；开启轨道 primary 填充 | 忽略 | 内置 L 高光（开启填充自适应）；Space 切换；On/Off 描述 |
 | `AetherCheckbox` | 未选/已选/半选，`CheckProgress`，可选标签 | 20×20 方块，micro 圆角，勾选主色填充 | 忽略 | 内置 L 高光（选中填充自适应）；Space 切换；Checked/Unchecked/Indeterminate |
-| `AetherRadio` / `AetherRadioGroup` | 选中/未选，互斥组 | 20×20 圆形（none 档为方形），选中主色填充与 8px 圆点 | 忽略 | 内置 L 高光（选中自适应）；Space/点击选择；Selected/Not selected |
+| `AetherRadio` / `AetherRadioGroup` | 选中/未选，互斥组，支持 `AetherOrientation`（默认 Horizontal，竖向堆叠/`ApplyLayout`） | 20×20 圆形（none 档为方形），选中主色填充与 8px 圆点 | 忽略 | 内置 L 高光（选中自适应）；Space/点击选择；Selected/Not selected |
+| `AetherFieldGroup` | 复选/单选/开关字段分组；`Orientation`（默认 Horizontal）、`Gap`、`AddField`/`RemoveField` | 无自身表面/边框/阴影，仅 flex 布局 | 忽略 | AccessibleName/Description 暴露方向；字段自身可访问性保留 |
 | `AetherSlider` | `Min/Max/Step/Value/DisplayedValue`，拖动、方向键/Home/End、按压缩放 1.1 | 6px 轨道、14×18 primary 拇指，micro 圆角；表面透明 | 忽略 | 拇指内置 L 高光（primary 填充自适应）；值描述 |
 | `AetherProgress` | 0..1 值，`SetValue(..., animate)`，slow 过渡，`ValueChanged` | 8px 轨道，micro 圆角，轨道 `trackInk` + primary 进度填充 | 忽略 | 非交互；描述为百分比 |
 | `AetherTextField` | 占位/值/非法/只读/禁用，事件 `ValueChanged`/`Submitted` | 单行胶囊：default 高度/2（40 → 20），subtle 6，none 0；非法使用 `dangerSoft` 填充 | 忽略 | 内部 L 高光（非法 danger）；包装内置 `TextField`，保留原生输入/选区/IME；焦点在内部字段 |
 | `AetherTextArea` | 多行，`Rows`（默认 3），其余同输入框 | 圆角矩形 control 桶（12/6/0），高度按行数计算 | 忽略 | 内部 L 高光；多行原生 `TextField` |
 | `AetherSelect` | 选项增删/禁用、占位、选中值、开合、`SelectionChanged`/`OpenedChanged` | 闭合胶囊字段同单行输入框；下拉菜单为自身表面（control 圆角） | 忽略（菜单自身表面） | 内部 L 高光；键盘/指针选择；`MenuElement` 暴露同树浮层 |
-| `AetherTabs` / `AetherTabItem` | 标签增删、选中、`SelectionChanged`，可选内容宿主，方向键/Home/End | 标签栏 control 圆角（12/6/0），容器 OFF 时透明；选中页签始终有自身表面与主色下划线 | ✅ 仅标签栏默认 OFF，局部覆盖 | 页签 `focusable/tabIndex`，内置 L 高光；Selected 描述 |
+| `AetherTabs` / `AetherTabItem` | 标签增删、选中、`SelectionChanged`，可选内容宿主，`AetherOrientation`（默认 Horizontal，竖向为标签纵列+内容右侧），方向键/Home/End | 标签栏 control 圆角（12/6/0），容器 OFF 时透明；选中页签始终有自身表面与主色下划线 | ✅ 仅标签栏默认 OFF，局部覆盖 | 页签 `focusable/tabIndex`，内置 L 高光；Selected 描述；根 `AccessibleDescription` 暴露 horizontal/vertical |
 | `AetherList` / `AetherListItem` | 项增删、单项选中、`SelectionChanged`、禁用项、主/副文本 | 列表 panel 圆角（24/10/0），内边距 8；列表项 control 圆角，选中主色 14% 叠层 | ✅ 仅列表外壳默认 OFF，局部覆盖 | 列表项 `focusable/tabIndex`，内置 L 高光；选中/禁用状态说明 |
 
 ### 浮层组件（`Runtime/Components/Overlays/`）
@@ -505,6 +508,39 @@ handle.CompleteImmediately(); // 跳过剩余动画（异步 render 等待完成
 - **焦点与无障碍**：控制器提供 `AccessibleRole`/`AccessibleName`/`AccessibleDescription`/`IsBusy` 字段，Unity 2022.3 UI Toolkit 不提供完整运行时读屏节点，宿主仍需按现有约定转发。焦点选择基于可聚焦元素/自定义/容器，不接管完整焦点陷阱；容器作为回退焦点目标时会临时设置 `focusable = true`、`tabIndex = -1`，`Destroy()` 恢复原值；控制器不会改动其他元素的 `tabIndex` 或焦点顺序。未挂接 Panel 时 `Focus()` 无法实际生效，可读取 `LastFocusTarget`/`FocusMoved` 验证目标选择。
 - **keep-alive 边界**：只收集视图根节点**子元素**中的标记组件（视图根自身不收集）；同一视图内重复 key 时先遇到的生效，新的活动实例会替换同 key 旧缓存。缓存保留实例与其子树，但不序列化数据；恢复时还原收集时的过渡相关内联样式快照且不写入 `width`/`position`，组件自身固有尺寸与布局/响应式规则由 Yoga/style 解析驱动。默认不单独重播保留实例动画（父视图根节点的过渡动画仍会影响其显示）；开启 `ReplayKeepAliveAnimation` 才会对保留实例运行 `AetherMotion.Enter`。无匹配插槽的实例会一直留在缓存直到同 key 复用、`ReleaseKeepAlive`、`ClearKeepAlive` 或 `Destroy`；`Destroy()` 会移除当前视图并清空缓存，宿主需自行保存需要保留的引用。
 
+## 排列方向（Orientation）
+
+统一语义与 Web `data-ae-orientation="horizontal" | "vertical"` 一致：`AetherOrientation.Horizontal` 为默认，保持既有横向行为；`AetherOrientation.Vertical` 启用竖向排列。扩展方法 `orientation.Key()` 返回 `"horizontal"`/`"vertical"`，`AetherOrientations.FromKey("vertical")` 解析字符串（未知值回退横向）。除显式参数外，`AetherTabs` 与 `AetherRadioGroup` 均提供 `SetOrientation(...)` / `SetOrientationKey(...)` 在运行时切换。
+
+```csharp
+// 竖向 Tabs：标签栏纵列在左，内容面板在右；方向键上下、Home/End；窄宽折行/裁剪不溢出
+var tabs = new AetherTabs(theme, AetherOrientation.Vertical);
+tabs.AddTab("今日", new Label("今日内容"));
+tabs.AddTab("本周", new Label("本周内容"));
+tabs.Orientation = AetherOrientation.Vertical; // 或 tabs.SetOrientationKey("vertical")
+
+// 竖向单选组：ApplyLayout 设置宿主容器 flex 方向与组间距（默认 8px = tokens.spacing[1]）
+var group = new AetherRadioGroup();
+var host = new VisualElement();
+group.Add(new AetherRadio(theme, "5 分钟", true));
+group.Add(new AetherRadio(theme, "10 分钟"));
+group.Orientation = AetherOrientation.Vertical;
+group.ApplyLayout(host);
+
+// 字段分组：checkbox / radio / switch 横向换行或竖向左对齐堆叠
+var fields = new AetherFieldGroup();
+fields.AddField(new AetherCheckbox(theme, "记住选择", true));
+fields.AddField(new AetherRadio(theme, "仅一次"));
+fields.AddField(new AetherSwitch(theme));
+fields.Orientation = AetherOrientation.Vertical; // 或 fields.SetOrientation(...)
+fields.Gap = 8;                                    // 默认 tokens.spacing[1]
+```
+
+- 支持范围：`AetherTabs` / `AetherTabItem`（竖向标签纵列、内容右侧布局、选中态/主色下划线/焦点 L 高光/过渡、方向键上下与 Home/End、窄容器 `flexWrap = Wrap` + 内容 `minWidth = 0`/`flexShrink = 1` + 页签裁剪）、`AetherRadioGroup`（`Orientation`/`Gap`/`ApplyLayout(container)`，竖向 `Column`/`NoWrap`/`FlexStart` 与项目底部间距，横向 `Row`/`Wrap`）、`AetherFieldGroup`（checkbox/radio/switch 字段分组，竖向 `Column`/`NoWrap`/`FlexStart`，横向 `Row`/`Wrap`，项目间距与 `Align.FlexStart`，`AccessibleName`/`AccessibleDescription` 暴露方向）。Unity 端原本没有 checkbox/switch 分组控件，因此新增 `AetherFieldGroup` 承载字段堆叠；单选互斥仍由 `AetherRadioGroup` 负责。
+- 键盘与可访问性：竖向 `AetherTabs` 仅处理上/下方向键（横向仅左/右），Home/End 通用，`Space`/`Return`/`KeypadEnter` 保持选择；`AetherTabs.AccessibleDescription` 为 `horizontal`/`vertical`，页签仍标记 `Selected`/空；`AetherFieldGroup` 提供同名可访问字段。
+- 窄宽度：竖向 Tabs 根容器 `flexWrap = Wrap`，页签 `overflow = Hidden`、标签 `maxWidth = 100%` 且可收缩；内容容器 `flexGrow = 1`、`flexShrink = 1`、`minWidth = 0`，避免横向溢出；字段组/单选组由父容器按可用宽度约束。
+- 无边框、无内阴影、不引入额外容器表面：沿用 `ContainerMode`（标签栏默认 OFF、选中页签自身表面保留）、surface/transparency/radius/color、焦点 L 高光与 `ReducedMotion`（减少动效时过渡时长 0、布局/键盘/可访问语义不变）。
+
 ## 用法示例
 
 ```csharp
@@ -557,6 +593,26 @@ public sealed class SettingsPanel : VisualElement
         tabs.AddTab("今日", new Label("今日内容"));
         tabs.AddTab("本周");
         card.Add(tabs);
+
+        // 竖向标签栏：标签列在左、内容在右；键盘上下切换，Home/End 首尾。
+        var verticalTabs = new AetherTabs(theme, AetherOrientation.Vertical);
+        verticalTabs.AddTab("概览", new Label("概览内容"));
+        verticalTabs.AddTab("记录", new Label("记录内容"));
+        verticalTabs.SelectionChanged += index => Debug.Log("Vertical tab " + index);
+        card.Add(verticalTabs);
+
+        // 选择控件竖向排列：单选组与字段分组（checkbox/radio/switch）。
+        var radioGroup = new AetherRadioGroup { Orientation = AetherOrientation.Vertical };
+        var radioHost = new VisualElement();
+        radioGroup.ApplyLayout(radioHost);
+        radioGroup.Add(new AetherRadio(theme, "五分钟", true));
+        radioGroup.Add(new AetherRadio(theme, "十分钟"));
+        card.Add(radioHost);
+
+        var fieldGroup = new AetherFieldGroup(AetherOrientation.Vertical);
+        fieldGroup.AddField(new AetherCheckbox(theme, "记住选择", true));
+        fieldGroup.AddField(new AetherSwitch(theme));
+        card.Add(fieldGroup);
 
         var list = new AetherList(theme);
         list.AddItem("第一项", "补充说明");
@@ -621,7 +677,7 @@ public sealed class SettingsPanel : VisualElement
 | 顺序 | 套件入口 | 覆盖内容 | 实测 |
 | --- | --- | --- | --- |
 | 1 | `Aether.UI.Tests.AetherCoreTestRunner.Run` | tokens / 主题 / 色卡 / 表面 / 圆角 / 动效 | `PASSED (4422 checks)` |
-| 2 | `Aether.UI.Tests.AetherComponentsTestRunner.Run` | UI Toolkit 基础、首批 14 个组件、焦点网格、降级与覆盖 | `PASSED (958 checks)` |
+| 2 | `Aether.UI.Tests.AetherComponentsTestRunner.Run` | UI Toolkit 基础、首批 14 个组件、焦点网格、降级与覆盖、排列方向（竖向 Tabs / 单选组 / 字段组） | `PASSED (1061 checks)` |
 | 3 | `Aether.UI.Tests.AetherOverlaysTestRunner.Run` | Dialog / Drawer / Toast / ToastRegion / Menu | `PASSED (714 checks)` |
 | 4 | `Aether.UI.Tests.AetherLayoutTestRunner.Run` | Topbar / Bottombar / Sidebar / 布局子项与响应式 | `PASSED (184 checks)` |
 | 5 | `Aether.UI.Tests.AetherLoadingTestRunner.Run` | Skeleton / Spinner | `PASSED (187 checks)` |
@@ -632,10 +688,10 @@ public sealed class SettingsPanel : VisualElement
 | 10 | `Aether.UI.Tests.AetherMotionTestRunner.Run` | Motion 辅助（Enter/Exit/Remove、取消/反转、减少动效、子元素隔离） | `PASSED (269 checks)` |
 | 11 | `Aether.UI.Tests.AetherViewTransitionTestRunner.Run` | ViewTransition 编排（退出→render→进入、latest wins、取消/错误/减少动效、焦点/滚动、仅动画视图自身、keep-alive 保留与清理） | `PASSED (697 checks)` |
 
-合计 `9065 + 697 = 9762 checks` 全部通过。也可用 `AETHER_UNITY_METHOD` 单独指定入口，例如：
+合计 `9865 checks` 全部通过。也可用 `AETHER_UNITY_METHOD` 单独指定入口，例如：
 
 ```bash
-# 默认：全部 11 个套件（共 9762 checks）
+# 默认：全部 11 个套件（共 9865 checks）
 platforms/unity/tools/verify-unity.sh
 
 # 只跑某一套件或组合入口
@@ -656,11 +712,11 @@ AETHER_UNITY_METHOD=Aether.UI.Tests.AetherCoreTestRunner.Run platforms/unity/too
 AETHER_UNITY_KEEP_LOG=.tmp/unity-verify.log platforms/unity/tools/verify-unity.sh
 ```
 
-本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理编译并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 11 行 `PASSED (N checks)`：Core 4422、Components 958、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352、Media 830、Motion 269、ViewTransition 697，共 9762 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
+本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理编译并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 11 行 `PASSED (N checks)`：Core 4422、Components 1061、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352、Media 830、Motion 269、ViewTransition 697，共 9865 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
 
 ### 测试覆盖要点
 
-- `AetherCoreTestRunner` 与 `AetherComponentsTestRunner`：沿用核心与首批组件覆盖（token 逐项对照、表面矩阵与无障碍回退、焦点 L 形网格几何与填充对比自适应、`ContainerMode` 与局部覆盖优先级、首批 14 个组件交互与无障碍）。
+- `AetherCoreTestRunner` 与 `AetherComponentsTestRunner`：沿用核心与首批组件覆盖（token 逐项对照、表面矩阵与无障碍回退、焦点 L 形网格几何与填充对比自适应、`ContainerMode` 与局部覆盖优先级、首批 14 个组件交互与无障碍）；新增排列方向覆盖（`AetherOrientation` 键值/解析、竖向 Tabs 布局样式/内容右侧/上下方向键与 Home-End/横向键忽略/焦点高光/减少动效/无容器表面、`AetherRadioGroup` 方向与 `ApplyLayout` 及项目间距、`AetherFieldGroup` 复选/单选/开关堆叠/移除/无边框/可访问描述）。
 - `AetherOverlaysTestRunner`：Dialog（遮罩档位/不透明度覆盖、面板/圆角/密度、标题/正文/内容/操作/事件、开合过渡与减少动效、焦点初始/关闭按钮 L 高光、Escape/遮罩关闭与禁用、高对比/减少透明度/无背景模糊回退、`ContainerMode` 独立）、Drawer（默认宽 380、左右侧切换与位移、header/body/footer/操作/事件、`ContainerMode` 默认 OFF/局部覆盖/主题传播、高对比/减少透明度/模糊回退、禁用与 Escape）、Toast 与 ToastRegion（四档色调、计时进度、手动关闭、3 条可见与排队、`AutoSchedule` 真实时间调度与边界、主题传播、容器独立、无障碍角色与禁用）、Menu（条目/禁用项、选中/高亮/悬停、键盘导航与循环、窗口化滚动、开合过渡、外部点击/Escape、`ContainerIndependent`、局部覆盖与主题传播、无障碍）。
 - `AetherLayoutTestRunner`：Topbar/Bottombar/Sidebar 尺寸/间距/换行/可访问角色、子项与自定义内容、侧栏 264px 与 720px 断点堆叠、`ContainerMode` 默认 OFF/开关/局部覆盖/主题传播/色调对、模糊回退/高对比/减少透明度/减少动效、圆角档位、禁用与主题传播。
 - `AetherLoadingTestRunner`：Skeleton（三种形态默认尺寸与圆角、覆盖尺寸、shimmer 进度/网格、减少动效/高对比/减少透明度/模糊回退、容器轴独立、无障碍/忽略拾取、主题与局部覆盖）、Spinner（四种变体、尺寸与描边匹配、角度/进度/网格、减少动效静态轮廓、局部覆盖、容器轴独立、无障碍角色、主题传播）。
