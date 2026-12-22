@@ -1,9 +1,9 @@
-# Aether UI · Unity 0.1.0（Core + 完整 UI Toolkit 组件、媒体组件与动态动效）
+# Aether UI · Unity 0.1.0（Core + 完整 UI Toolkit 组件、媒体组件、动态动效与页面切换编排）
 
 Aether UI 的 Unity 包：UPM 包 `com.askaeth.aether-ui`（版本 `0.1.0`，Unity `2022.3`，对应设计语言 `language/v0.1.0`），零外部依赖，命名空间 `Aether.UI`。包含两个运行时程序集：
 
 - `AetherUI.Core`（`Runtime/Core/`）：token、五套配对色卡、主题与局部覆盖、表面解析、圆角与动效。
-- `AetherUI.Components`（`Runtime/Components/`）：UI Toolkit 视觉基础与完整组件集（基础控件、浮层、布局外壳、加载、数据展示、内容表面、路径列表编辑器、媒体 `AetherVideoPlayer` 与动态动效辅助 `AetherMotion`），仅依赖 `AetherUI.Core` 与 Unity 内置 `UnityEngine.UIElements`（播放通过 `UnityEngine.Video` 反射后端按需绑定，不捆绑播放库），不依赖 UXML/USS 资源或额外包。
+- `AetherUI.Components`（`Runtime/Components/`）：UI Toolkit 视觉基础与完整组件集（基础控件、浮层、布局外壳、加载、数据展示、内容表面、路径列表编辑器、媒体 `AetherVideoPlayer`、动态动效辅助 `AetherMotion` 与页面/视图切换编排 `AetherViewTransition`），仅依赖 `AetherUI.Core` 与 Unity 内置 `UnityEngine.UIElements`（播放通过 `UnityEngine.Video` 反射后端按需绑定，不捆绑播放库），不依赖 UXML/USS 资源或额外包。
 
 所有源文件保留 SPDX 版权头（`Aether UI · Unity 0.1.0` / `Copyright 2026 AskaEth` / `SPDX-License-Identifier: Apache-2.0`）。共享语义来自 `foundations/tokens.json` 与 `docs/cross-platform-design-foundation.md`；本包独立实现，不导入 Web / JVM / Go / Python 运行时，核心层既有 API 语义保持不变。
 
@@ -78,6 +78,7 @@ platforms/unity/
 │   │   └── AetherVideoPlayer.cs              视频播放器（玻璃控制栏、直播 UI、RenderTexture 生命周期）
 │   └── Motion/
 │       ├── AetherMotion.cs                   纯 opt-in 动态进出场辅助（fade/rise/scale/collapse、Enter/Exit/Remove）
+│       ├── AetherViewTransition.cs           页面/视图切换编排（Mount/Go、latest wins、焦点/滚动、keep-alive）
 │       └── AetherMotionAssemblyInfo.cs       InternalsVisibleTo("AetherUI.Tests.Editor")
 ├── Tests/Editor/
 │   ├── AetherUI.Tests.Editor.asmdef          仅 Editor，引用 AetherUI.Core 与 AetherUI.Components
@@ -97,8 +98,9 @@ platforms/unity/
 │   ├── Media/AetherMediaTestRunner.cs        媒体组件测试（视频播放器、后端接缝、直播 UI 与限制说明）
 │   ├── Media/AetherMediaAllTestRunner.cs     Core / Components / Media 组合入口
 │   ├── Motion/AetherMotionTestRunner.cs      动态动效辅助测试（进出场、取消/反转、减少动效、子元素隔离）
-│   ├── Motion/AetherMotionAllTestRunner.cs   Core / Components / Motion 组合入口
-│   └── AetherAllTestRunner.cs                完整组合入口：依次运行全部 10 个套件
+│   ├── Motion/AetherViewTransitionTestRunner.cs 视图切换编排与 keep-alive 测试（生命周期、latest wins、错误、焦点/布局）
+│   ├── Motion/AetherMotionAllTestRunner.cs   Core / Components / Motion / ViewTransition 组合入口
+│   └── AetherAllTestRunner.cs                完整组合入口：依次运行全部 11 个套件
 └── tools/
     ├── verify-unity.sh                       本地 bash：同步、远端批处理、回收日志、清理临时目录
     ├── run-verify.ps1                        远端 PowerShell：Tuanjie -batchmode -nographics
@@ -113,7 +115,7 @@ platforms/unity/
 - **UI Toolkit 无背景模糊回退**：`AetherStyle.BackdropBlurSupported = false`。解析仍通过 `AetherSurfaceResolver` 计算表面；当主题声明 `WithBackdropBlurAvailable(true)` 且表面处于半透明档时，组件使用解析得到的半透明 `FillColor`（模糊半径实际为 0），并显式标记 `BackdropBlurFallbackActive = true`、`FallbackReason = "ui-toolkit-no-backdrop-blur"`；当宿主未声明背景模糊、减少透明度或高对比时，由解析器回退为不透明填充，标记为 `host-backdrop-unavailable` / `reduced-transparency` / `high-contrast`。组件从不假装已绘制背景模糊。
 - `AetherElement`（继承 `VisualElement`）：持有不可变 `AetherTheme` 与 `AetherOverrides`，提供 `SetTheme`、`SetOverrides`、`SetSurfaceModeOverride`、`SetTransparencyOverride`、`SetRadiusModeOverride`、`SetContainerModeOverride`、`SetColorOverride`、`ClearLocalOverrides`；`ResolvedSurface`、`SurfaceApplication`、`ResolveRadius`、`ControlHeight`、`CardPadding`、`TransitionDurationMs`、`PressScale` 读取 token；`SetEnabled(bool)` 应用 0.55 禁用透明度并清理交互状态；`AccessibleName` / `AccessibleDescription` 提供基础无障碍名称与说明。
 - 覆盖优先级：显式参数（如 `SetSurfaceModeOverride`）> `AetherOverrides` > 主题全局值；颜色局部覆盖 > 主题 `WithColorOverride` > 色卡。清除/传 `null` 恢复跟随。
-- **容器表面开关**：`ContainerMode` 默认 `Off`。容器范围为 `AetherCard`、`AetherTabs` 标签栏、`AetherList`、`AetherDrawer`、`AetherTopbar` / `AetherBottombar` / `AetherSidebar`、`AetherTable`、`AetherCodeCard`、`AetherChart`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`、`AetherPathListEditor` 与 `AetherVideoPlayer`（根表面遵循开关，舞台/控制栏内容保留）；OFF 时不绘制背景、洗色与外壳，保留布局、内边距、圆角、色卡与内部状态。`AetherDetailHeader` 的封面始终保留自身柔色填充与洗色，不受根容器开关隐藏。`AetherDialog`、`AetherToast` / `AetherToastRegion` 与 `AetherMenu` 浮层保持自身表面，`AetherSkeleton` 与 `AetherSpinner` 为平面加载元素、不读取容器轴（仍响应局部 surface / transparency / radius 覆盖）；`AetherMotion` 为纯 opt-in 辅助类、不读取容器轴。开关不向普通子元素继承，也不改变表面/透明/圆角解析；控件与下拉菜单保持自身表面。
+- **容器表面开关**：`ContainerMode` 默认 `Off`。容器范围为 `AetherCard`、`AetherTabs` 标签栏、`AetherList`、`AetherDrawer`、`AetherTopbar` / `AetherBottombar` / `AetherSidebar`、`AetherTable`、`AetherCodeCard`、`AetherChart`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`、`AetherPathListEditor` 与 `AetherVideoPlayer`（根表面遵循开关，舞台/控制栏内容保留）；OFF 时不绘制背景、洗色与外壳，保留布局、内边距、圆角、色卡与内部状态。`AetherDetailHeader` 的封面始终保留自身柔色填充与洗色，不受根容器开关隐藏。`AetherDialog`、`AetherToast` / `AetherToastRegion` 与 `AetherMenu` 浮层保持自身表面，`AetherSkeleton` 与 `AetherSpinner` 为平面加载元素、不读取容器轴（仍响应局部 surface / transparency / radius 覆盖）；`AetherMotion` 与 `AetherViewTransition` 为纯 opt-in 辅助类、不读取容器轴，也不绘制包装表面。开关不向普通子元素继承，也不改变表面/透明/圆角解析；控件与下拉菜单保持自身表面。
 - **无实线边框与无内阴影**：组件不写入边框宽度或内阴影；层级通过填充、半透明、圆角与 `AetherSurfaceWashElement` 的 115° 雾蓝/浅粉洗色和左上高光表达。UI Toolkit 不提供 CSS `box-shadow`（见「已知限制」）。
 
 ### Aether 焦点 L 形高光
@@ -217,6 +219,291 @@ platforms/unity/
 - 选项 `AetherMotionOptions`：`DurationMs`、`Easing`、`DelayMs`、`StaggerIndex`、`StaggerStepMs`、`Rise`、`Scale`、`Theme`、`ReducedMotion` 及 `WithDuration/WithEasing/WithDelay/WithStagger/WithRise/WithScale/WithTheme/WithReducedMotion`；`EffectiveDelayMs = DelayMs + StaggerIndex * StaggerStepMs`。默认曲线与时长取自 `tokens.motion.dynamic`（Enter 220ms + `EnterEase`、Exit/Remove 140ms + `ExitEase`、rise 8px、scale 0.96、默认错峰步长 24ms）。
 - 行为：`Enter` 完成后恢复宿主既有内联样式以保证后续交互/过渡；`Exit` 保留终态等待宿主移除或再次 `Enter`；`Remove` 恢复样式并将元素从层级移除。重复调用会取消前一个运行中的句柄（标记 cancelled）并从当前插值继续/反转。元素未挂接 Panel、`visible = false`、`display: none` 或减少动效（`AetherTheme.ReducedMotion` / `options.ReducedMotion` / 时长为 0）时立即完成且不创建动画。`Collapse` 从内联像素高度或已挂接的解析高度取值，未知时立即 no-op（Enter）；元素在运行中隐藏或分离会立即收束到对应终态。默认由 UI Toolkit 调度器约每 16ms 驱动，宿主/测试可用 `handle.Advance(deltaMs)` 驱动。
 - 与 Web 的差异：UI Toolkit 无 Web Animations API 或合成器 CSS keyframes，无 CSS class 应用与层叠；减少动效由 `AetherTheme.ReducedMotion`（而非 `prefers-reduced-motion`）提供；对已分离元素执行 Exit 仍应用终态内联样式以便宿主确定性清理；状态通知、焦点移动与既有组件动画不等待也不使用 `AetherMotion`。
+
+### 页面/视图切换编排与跨页保留（`Runtime/Components/Motion/AetherViewTransition.cs`）
+
+- **定位**：`AetherViewTransition` 是纯 opt-in 的**编排原语**，与 Web 端页面/视图切换编排语义对齐（`Mount` → controller、`Go`、`Cancel`、`Destroy`、`Current`、`IsTransitioning`、可等待 handle/`Completion`）。**路由表、URL/历史、页面状态、登录/权限与数据加载仍由项目负责**；库只负责“退出旧视图（等待完成）→ 调用 `render` 创建新视图 → 进入新视图”、latest-wins 取消、错误/节点清理、焦点/滚动与 keep-alive 实例保留。它不接管任何既有组件动画，不添加额外容器表面/阴影，也不绘制包装层。
+- **容器约定**：`Mount(container, options)` 只管理 `container` 的直接视图子元素（每次只挂载 `render` 返回的视图根节点）。常驻布局外壳（`AetherTopbar` / `AetherBottombar` / `AetherSidebar`）放在 `container` 之外，位置、尺寸、样式与内部状态完全不受过渡影响；`container` 应作为专门的视图宿主，宿主自有常驻子元素不要放进 `container`。每次 `Go` 只对视图根节点自身调用 `AetherMotion.Exit` / `Enter`，从不遍历或改写视图子元素与外壳。
+- **生命周期与 latest wins**：`Go(key, render)` 按顺序执行：取消前一个活动过渡（旧 handle 标记 `IsCancelled`、`CancelReason = Replaced`，陈旧 render 的 `CancellationToken` 取消且结果永不挂载）→ 收集旧视图里带 keep-alive 标记的子元素 → 退出旧视图并等待完成 → 移除旧节点并调用 `render(ctx)` → 挂载新视图 → 进入新视图 → 完成。`render` 支持同步 `VisualElement` 返回、`Func<VisualElement>` 或 `async` 返回 `Task<VisualElement>`，抛错/返回 `null`/任务取消时安全清理：容器为空、`Current = null`、handle 为 `IsFaulted`（或 `IsCancelled`）、`TransitionFailed` 事件携带原异常，不留下半透明或错误状态节点。同步 render 中再次 `Go` 或 `Cancel` 也会丢弃本次 render 的陈旧结果。
+- **取消语义**：`Cancel()` 在退出阶段恢复旧视图并保留为当前视图；在 render 等待阶段取消 token 并保持容器为空；在进入阶段停止进入动画并把新视图恢复到自然终态后保留为当前视图。`CompleteImmediately()` 跳过可跳过的退出/进入动画（同步 render 时一次即可完成整个过渡；异步 render 等待完成后再跳过进入）。`Destroy()` 取消活动过渡、移除当前视图、清空 keep-alive 缓存、恢复容器被临时修改的 `focusable`/`tabIndex` 并清空全部事件订阅，之后 `Go` 抛 `ObjectDisposedException`，其余方法安全 no-op。
+- **动效与降级**：默认 Exit `Fade` 140ms + `ExitEase`、Enter `Rise` 220ms + `EnterEase`，均取自 `tokens.motion.dynamic`（经 `AetherMotion`）；选项可覆盖变体（`Fade`/`Rise`/`Scale`/`Collapse`）、时长、缓动、延迟、Rise 与 Scale。`AetherTheme.ReducedMotion` 或 `options.WithReducedMotion()` 时所有动画立即完成（`WasReducedMotion = true`），视图 DOM 状态、焦点与滚动复位仍然正确同步执行。默认由 UI Toolkit 调度器约每 16ms 驱动；`controller.Advance(deltaMs)` / `handle.Advance(deltaMs)` 可驱动当前退出/进入动画（以及可选的 keep-alive 重播动画）以便宿主时钟或确定性测试；未挂接 Panel 且未启用测试模拟时按 `AetherMotion` 规则立即完成。
+- **可访问性与体验**：controller 暴露与既有组件一致的 `AccessibleRole`（默认 `"region"`）、`AccessibleName`、`AccessibleDescription`（过渡中为 `Transitioning to <key>`，完成后为 `View <key>`，失败/取消/空闲按当前视图更新）与 `IsBusy`（等价 `IsTransitioning`），宿主按既有读屏接入方式转发（Unity 2022.3 UI Toolkit 无完整运行时读屏节点 API）。可选焦点转移默认 `FocusMode = FirstFocusable`：按 UI Toolkit 树顺序寻找新视图中第一个可聚焦（`focusable`、`enabledSelf`、可见、`display != None`、`tabIndex >= 0`）元素并调用 `Focus()`；找不到且 `FocusFallbackToContainer = true` 时临时把 `container.focusable = true`、`tabIndex = -1` 作为程序化焦点目标（`Destroy` 恢复原值）；可用 `WithFocus(FocusMode.None)` 关闭，或用 `WithFocusResolver(view => element)` 自定义；不改变其他元素的焦点顺序。默认 `ResetScrollToTop = true` 会把新视图子树中第一个 `ScrollView`（含根节点）的 `scrollOffset` 归零，可用 `WithResetScroll(false)` 关闭。`LastFocusTarget` / `LastScrollViewReset` 记录最近一次选择的目标，`FocusMoved` 事件通知宿主。
+- **keep-alive（跨页面/路由保留组件）**：`AetherElement` 提供 `KeepAlive`（默认 `false`）与 `KeepAliveKey`（为空时回退 `element.name`），以及 `WithKeepAlive(...)` / `SetKeepAlive(...)`。`AetherViewTransition` 默认启用识别（`WithKeepAlive(false)` 可关闭）：旧视图退出前按 key 收集带标记的子元素并存入缓存，保留同一 `VisualElement` 实例、内部状态、输入值、事件订阅与子树；旧视图其余元素照常退出销毁。`render` 的上下文暴露 `KeepAliveKeys`、`HasKeepAlive(key)`、`TryGetKeepAlive(key, out VisualElement)`，宿主可跳过创建；新视图出现同 key 的 `AetherElement` 标记或 `AetherKeepAliveSlot(key)` 占位时，用缓存实例在原位置替换插槽；宿主也可直接把 `TryGetKeepAlive` 返回的实例加入新视图（控制器识别并消费缓存，不重复插入）。新视图不含该 key 时实例保持脱离层级的缓存状态，之后出现同 key 插槽再恢复。恢复前会还原收集时的过渡相关内联样式快照（`opacity`、`translate`、`scale`、`rotate`、`height`、`overflow`、`display`、`visibility`、`visible`），清理退出/缓存期间残留，不写入或冻结 `width`、`position` 或固定尺寸，组件自身固有内联尺寸（如按钮高度）与 Yoga/flex 响应式布局照常生效；切出缓存时若焦点位于该实例内会记录焦点元素并在恢复时（`RestoreKeepAliveFocus` 默认 `true`）恢复，同时先把焦点临时移到容器避免丢失。
+- **keep-alive 动画策略**：默认 `ReplayKeepAliveAnimation = false`——保留实例不单独重播进入/退出动画（保持状态与视觉连续，不调用 `AetherMotion` 作用于该实例；外层视图根节点自身的进入/退出动画仍按常规作用于整个视图树）；设为 `true` 时恢复后会对保留实例额外运行一次 `AetherMotion.Enter`（使用当前 Enter 选项），`Advance(deltaMs)` 与 `CompleteImmediately()` 同样驱动/完成这些重播动画。可取消/错误/快速切换时缓存与层级保持一致：退出阶段取消会把已收集实例按原位置放回旧视图；render 等待阶段取消/失败保留缓存；失败/恢复成功后缓存按 key 精确消费；`Destroy()` 与 `ClearKeepAlive()` 释放全部缓存引用，`ReleaseKeepAlive(key)` 显式释放单个 key。未匹配的缓存实例仅在 `ReleaseKeepAlive` / `ClearKeepAlive` / `Destroy` / 后续同 key 恢复时移除。
+
+#### 接入步骤（直接复制）
+
+1. 在页面根布局中创建视图宿主容器，并把常驻外壳放在容器外：
+
+```csharp
+using Aether.UI;
+using UnityEngine.UIElements;
+
+public sealed class Shell : VisualElement
+{
+    public readonly VisualElement ViewHost = new VisualElement();
+    public readonly AetherViewTransitionController Transitions;
+    private readonly AetherTheme _theme;
+
+    public Shell(AetherTheme theme)
+    {
+        _theme = theme;
+        style.flexDirection = FlexDirection.Column;
+
+        var topbar = new AetherTopbar(theme);
+        topbar.AddItem("Aether");
+        var bottombar = new AetherBottombar(theme);
+        bottombar.AddItem("常驻底栏");
+        var sidebar = new AetherSidebar(theme);
+        sidebar.AddItem("导航"); // 仅示意：常驻外壳在视图容器外，不受过渡影响
+
+        ViewHost.name = "view-host";
+        ViewHost.style.flexGrow = 1f;
+
+        Add(topbar);
+        Add(ViewHost);
+        Add(sidebar);
+        Add(bottombar);
+
+        var options = new AetherViewTransitionOptions()
+            .WithEnterVariant(AetherMotionVariant.Rise)
+            .WithExitVariant(AetherMotionVariant.Fade)
+            .WithTheme(theme)                           // 包含 ReducedMotion；也可 WithReducedMotion(true)
+            .WithFocus(AetherViewTransitionFocusMode.FirstFocusable, fallbackToContainer: true)
+            .WithResetScroll(true)
+            .WithKeepAlive(true);                       // 默认识别 KeepAlive 标记
+
+        Transitions = AetherViewTransition.Mount(ViewHost, options);
+    }
+
+    public AetherViewTransitionHandle Show(string route, AetherViewRender render)
+    {
+        return Transitions.Go(route, render);
+    }
+
+    public void Dispose()
+    {
+        Transitions.Destroy();
+    }
+}
+```
+
+2. 项目自己的路由/菜单调用 `Go`（路由与状态仍由项目维护，库不内置路由表）：
+
+```csharp
+// menu 或 router：route 名称由项目决定，render 返回该路由对应的视图根节点
+private void Navigate(string route)
+{
+    if (route == _currentRoute) return;
+    _currentRoute = route;
+    _shell.Show(route, ctx =>
+    {
+        VisualElement panel = new VisualElement();
+        panel.style.flexGrow = 1f;
+
+        // 点击“搜索”等视图：命中 keep-alive 时用插槽占位，控制器恢复同一实例
+        if (ctx.HasKeepAlive("search-editor"))
+        {
+            panel.Add(new AetherKeepAliveSlot("search-editor"));
+        }
+        else
+        {
+            var editor = new AetherTextField("搜索", _theme)
+            {
+                KeepAlive = true,
+                KeepAliveKey = "search-editor",
+            };
+            panel.Add(editor);
+        }
+
+        switch (route)
+        {
+            case "home":
+                panel.Add(new AetherCard("首页", _theme));
+                break;
+            case "settings":
+                var button = new AetherButton("保存", AetherButtonVariant.Primary, _theme);
+                button.Clicked += _ => SaveSettings();
+                panel.Add(button);
+                break;
+            default:
+                panel.Add(new AetherEmptyState(_theme, "页面不存在", "请从导航重新选择页面"));
+                break;
+        }
+        return panel;
+    });
+}
+```
+
+3. 异步 render / loading（返回 `Task<VisualElement>`；陈旧结果不会挂载）：
+
+```csharp
+private async Task<VisualElement> RenderProfileAsync(AetherViewRenderContext ctx)
+{
+    var page = new VisualElement();
+    var loading = new AetherSpinner(_theme);
+    page.Add(loading);
+
+    ProfileData data = await profileService.LoadAsync(ctx.CancellationToken);
+    ctx.CancellationToken.ThrowIfCancellationRequested(); // 被新 Go/Cancel 取代时提前退出
+
+    page.Remove(loading);
+    page.Add(new AetherDetailHeader(_theme)
+    {
+        Title = data.Name,
+    });
+    return page;
+}
+
+// 调用（可随时发起新的 Go，latest wins 会自动取消旧 render）
+AetherViewTransitionHandle handle = _shell.Transitions.Go("profile", RenderProfileAsync);
+```
+
+4. 快速连续切换、取消与等待：
+
+```csharp
+AetherViewTransitionHandle first = _shell.Show("search", BuildSearchView);
+AetherViewTransitionHandle second = _shell.Show("search-results", BuildResultsView);
+// 第一次 Go 的 handle 已被取消，其异步 render（如有）token 已取消且结果不会挂载
+if (first.IsCancelled) { /* 清理本路由自己的非组件资源 */ }
+
+// 可取消 / 立即完成 / 等待
+AetherViewTransitionHandle handle = _shell.Show("details", BuildDetailsView);
+// handle.Cancel();                 // 见上方取消语义
+// handle.CompleteImmediately();    // 跳过动画（同步 render 直接完成）
+// await handle.Completion;         // Task<bool>：true 完成，false 取消/被替换/失败/销毁
+```
+
+5. 错误处理（render 抛错或返回 `null` 后容器为空且 handle `IsFaulted`）：
+
+```csharp
+_shell.Transitions.TransitionFailed += e =>
+{
+    Debug.LogException(e.Error);
+    // 过渡已清理完毕，可安全渲染错误页（注意避免在 handler 内递归触发同样的错误）
+    _shell.Transitions.Go("error", _ => new AetherEmptyState(_theme, "加载失败", "请稍后重试"));
+};
+
+_shell.Show("details", ctx =>
+{
+    if (!TryResolveDetailsRoute(out var id)) throw new System.InvalidOperationException("not-found");
+    return BuildDetails(id);
+});
+```
+
+6. 焦点/滚动、减少动效与销毁清理：
+
+```csharp
+var options = new AetherViewTransitionOptions()
+    .WithTheme(AetherTheme.Light().WithReducedMotion(systemReducedMotion))
+    .WithFocus(AetherViewTransitionFocusMode.Custom)       // 或 WithFocus(FocusMode.None) 关闭
+    .WithResetScroll(false);                               // 关闭自动回到顶部
+options.FocusResolver = view => view.Q<VisualElement>("page-title");
+
+var controller = AetherViewTransition.Mount(viewHost, options);
+// 控制器暴露给宿主的无障碍/状态字段：AccessibleRole、AccessibleName、AccessibleDescription、IsBusy
+// FocusMoved += element => ...; LastFocusTarget / LastScrollViewReset 可用于诊断或宿主焦点环
+
+// 页面/场景销毁时：
+controller.Destroy(); // 取消活动过渡、移除当前视图、清理 keep-alive 缓存并清空事件订阅
+```
+
+7. keep-alive 释放与重播动画策略：
+
+```csharp
+// 默认不单独重播保留实例的进入动画；需要时显式开启
+var options = new AetherViewTransitionOptions()
+    .WithKeepAlive(true)
+    .WithReplayKeepAliveAnimation(true)   // 恢复后对每个保留实例运行 AetherMotion.Enter
+    .WithRestoreKeepAliveFocus(true);     // 默认 true
+
+// 状态保留（同 key 实例引用、输入值、计数与事件订阅均不重建）
+// 无匹配插槽时实例留在缓存中，后续同 key 视图出现时恢复：
+bool has = controller.HasKeepAlive("search-editor");
+if (controller.TryGetKeepAlive("search-editor", out VisualElement cached)) { /* 宿主可直接复用 */ }
+controller.ReleaseKeepAlive("search-editor"); // 显式释放单个 key
+controller.ClearKeepAlive();                  // 释放全部缓存（不清除当前视图）
+```
+
+8. 确定性测试与 `Advance`：
+
+```csharp
+// 宿主可用 Advance 驱动当前退出/进入阶段；每阶段完成后才进入下一阶段。
+var handle = controller.Go("home", () => view1);
+controller.Advance(50f);   // 退出/进入当前阶段的进度
+handle.Advance(50f);       // 等价地通过 handle 驱动本过渡
+bool done = controller.Advance(1000f);
+handle.CompleteImmediately(); // 跳过剩余动画（异步 render 等待完成后可再次调用跳过进入）
+
+// 本包 Editor 测试（AetherUI.Tests.Editor 经 InternalsVisibleTo）在未挂接 Panel 的容器上
+// 通过 options 内部 ManualClock = true、SimulateAttached = true 获得完全由 Advance 驱动的确定性时序。
+```
+
+#### API 与选项表
+
+**入口与 controller（`AetherViewTransition` / `AetherViewTransitionController`）**
+
+| 成员 | 说明 |
+| --- | --- |
+| `AetherViewTransition.Mount(VisualElement container, AetherViewTransitionOptions options = null)` | 创建 controller；`container` 为 null 抛 `ArgumentNullException`；只管理其直接视图子元素 |
+| `AetherViewTransition.CreateKeepAliveSlot(string key)` | 创建 `AetherKeepAliveSlot` 占位节点（无表面/阴影，`pickingMode = Ignore`） |
+| `AetherViewTransition.KeepAliveKeyOf(VisualElement element)` | 解析元素的 keep-alive key（`AetherKeepAliveSlot.KeepAliveKey`；`AetherElement.KeepAliveKey`，为空回退 `name`） |
+| `controller.Go(string key, AetherViewRender render)` / `Go(string key, AetherAsyncViewRender render)` / `Go(string key, Func<VisualElement> render)` | 发起切换；返回 `AetherViewTransitionHandle`；新 Go 立即取消旧过渡/旧 render（latest wins） |
+| `controller.Cancel()` | 取消活动过渡；无活动返回 `false`；按阶段恢复旧视图/保持空/保留新视图终态 |
+| `controller.CompleteImmediately()` | 跳过退出/进入动画；同步 render 一次完成；异步 render 待完成后可再调用；返回是否已结束 |
+| `controller.Advance(float deltaMs)` | 推进当前退出/进入及 keep-alive 重播动画；返回活动过渡是否已结束（无活动返回 `true`） |
+| `controller.Destroy()` | 取消活动过渡、移除当前视图、清空缓存、恢复容器焦点属性、清空事件；之后 `Go` 抛 `ObjectDisposedException` |
+| `controller.Current` / `CurrentKey` | 当前稳定视图节点/键；退出中仍是旧视图，render 等待中为 null，挂载后为新视图 |
+| `controller.IsTransitioning` / `IsBusy` / `Phase` / `ActiveHandle` / `LastHandle` / `Completion` | 状态与最近任务句柄；`Completion` 为 `Task<bool>` |
+| `controller.AccessibleRole`（默认 `"region"`）/ `AccessibleName` / `AccessibleDescription` / `IsBusy` | 既有无障碍字段约定；过渡描述随阶段更新，由宿主转发读屏节点 |
+| `controller.LastFocusTarget` / `LastScrollViewReset` | 最近一次焦点目标与滚动复位目标（无则为 null） |
+| `controller.KeepAliveCount` / `KeepAliveKeys` / `HasKeepAlive` / `TryGetKeepAlive` / `ReleaseKeepAlive` / `ClearKeepAlive` | keep-alive 缓存查询与显式释放 |
+
+**事件（`AetherViewTransitionEventArgs`：`Controller`、`Handle`、`Key`、`PreviousKey`、`View`、`PreviousView`、`Phase`、`Error`、`CancelReason`）**
+
+| 事件 | 触发时机 |
+| --- | --- |
+| `TransitionStarted` | 新 `Go` 已被接受、旧过渡/缓存收集完成，开始退出或 render 前 |
+| `ViewExited` | 旧视图退出完成并已从容器移除；`PreviousView` 为旧视图，接下来调用 `render` |
+| `ViewMounted` | `render` 结果已挂载为当前视图、keep-alive 插槽已恢复、焦点/滚动已应用，进入开始前 |
+| `TransitionCompleted` | 新视图进入完成，handle `IsCompleted` |
+| `TransitionCancelled` | 取消、被新 Go 替换或 Destroy；`CancelReason` 为 `Cancelled` / `Replaced` / `Destroyed` |
+| `TransitionFailed` | render 抛错、返回 null 或异步任务失败；`Error` 为原始异常，容器已清理 |
+| `CurrentChanged(VisualElement)` | `Current` 变化：挂载新视图、旧视图移除变为 null、Destroy 清空 |
+| `FocusMoved(VisualElement)` | 控制器选择并尝试聚焦新目标（新视图可聚焦元素/自定义/容器/keep-alive 恢复）时 |
+
+**选项（`AetherViewTransitionOptions`，均可链式 `With...`）**
+
+| 选项 | 默认 | 覆盖方法 / 说明 |
+| --- | --- | --- |
+| `EnterVariant` / `ExitVariant` | `Rise` / `Fade` | `WithEnterVariant/WithExitVariant`（枚举或 `"fade"/"rise"/"scale"/"collapse"`，非法键回退当前值） |
+| `EnterDurationMs` / `ExitDurationMs` | null（取 `tokens.motion.dynamic` 220/140ms） | `WithEnterDuration/WithExitDuration`（`EffectiveEnterDurationMs/EffectiveExitDurationMs` 为解析值，减少动效为 0） |
+| `EnterEasing` / `ExitEasing` | null（取 `EnterEase`/`ExitEase`） | `WithEnterEasing/WithExitEasing` |
+| `EnterDelayMs` / `ExitDelayMs` | 0 | `WithEnterDelay/WithExitDelay` |
+| `Rise` / `Scale` | null（取 `motion.dynamic` 8px / 0.96） | `WithRise/WithScale` |
+| `Theme` / `ReducedMotion` | null / false | `WithTheme/WithReducedMotion`；任一声明减少动效即同步完成；`IsReducedMotion` 可查 |
+| `FocusMode` / `FocusFallbackToContainer` / `FocusResolver` | `FirstFocusable` / true / null | `WithFocus(...)` / `WithFocusResolver(...)`；`None` 关闭自动焦点，`Container` 聚焦容器，`Custom` 用 resolver |
+| `ResetScrollToTop` | true | `WithResetScroll(bool)`：新视图首个 `ScrollView`（含根）`scrollOffset = zero` |
+| `KeepAliveEnabled` | true | `WithKeepAlive(bool)`：关闭后不收集/不替换标记组件 |
+| `ReplayKeepAliveAnimation` | false | `WithReplayKeepAliveAnimation(bool)`：恢复后对保留实例单独重播 `AetherMotion.Enter` |
+| `RestoreKeepAliveFocus` | true | `WithRestoreKeepAliveFocus(bool)`：恢复保留实例内先前聚焦元素 |
+| `AccessibleRole` | `"region"` | `WithAccessibleRole(string)`（空值回退 `"region"`） |
+
+**Handle（`AetherViewTransitionHandle`）**
+
+`Key`、`PreviousKey`、`View`、`Phase`（`Idle/Exiting/Rendering/Entering/Completed/Cancelled/Failed/Destroyed`）、`CancelReason`、`Error`、`WasReducedMotion`、`IsRunning`、`IsCompleted`、`IsCancelled`、`IsFaulted`、`IsDone`、`Completion`（`Task<bool>`）、`Cancel()`、`CompleteImmediately()`、`Advance(float deltaMs)`、`Then(Action<AetherViewTransitionHandle>)`、`Finished` 事件。
+
+**Render 上下文（`AetherViewRenderContext`）**
+
+`Key`、`PreviousKey`、`Container`、`Controller`、`CancellationToken`、`IsCancelled`、`KeepAliveKeys`、`HasKeepAlive(key)`、`TryGetKeepAlive(key, out VisualElement)`、`ThrowIfCancelled()`。`CancellationToken` 在过渡被新 Go 替换、`Cancel()` 或 `Destroy()` 时取消；陈旧 render 结果永不挂载。
+
+#### 限制说明
+
+- **不包含路由与状态**：库不解析 URL/历史、不保存路由状态、不自动选择页面；项目负责把路由/菜单映射为 `Go` 调用与 `render` 实现。库也不自动接管 `AetherTabs`、`AetherDialog`、`AetherDrawer`、`AetherToast`、`AetherVideoPlayer` 等任何既有组件动画。
+- **仅管理视图容器**：只对 `container` 直接视图子元素做退出/移除与挂载；常驻外壳必须放在 `container` 外，`container` 内不要混入宿主常驻节点，否则控制器不会管理/清理它们。只动画视图根节点自身，不遍历子元素，不绘制包装层、额外背景、边框或阴影。
+- **UI Toolkit 与 Web 的差异**：无 Web View Transitions API / 快照层 / 合成器驱动；帧由 UI Toolkit 调度器约每 16ms 或 `Advance(deltaMs)` 驱动。未挂接 Panel 的元素按 `AetherMotion` 规则立即完成，因此脱离 Panel 时请用 `Advance` 或测试用的 `ManualClock`/`SimulateAttached`（本包 Editor 测试经 `InternalsVisibleTo` 设置内部选项）。异步 render 的 continuation 会在捕获的 `SynchronizationContext` 上恢复（Unity 主线程）；若宿主在非主线程完成任务请确保返回主线程后操作 UI。减少动效来自 `AetherTheme.ReducedMotion` / `options.ReducedMotion`，不读取系统 `prefers-reduced-motion`。
+- **焦点与无障碍**：控制器提供 `AccessibleRole`/`AccessibleName`/`AccessibleDescription`/`IsBusy` 字段，Unity 2022.3 UI Toolkit 不提供完整运行时读屏节点，宿主仍需按现有约定转发。焦点选择基于可聚焦元素/自定义/容器，不接管完整焦点陷阱；容器作为回退焦点目标时会临时设置 `focusable = true`、`tabIndex = -1`，`Destroy()` 恢复原值；控制器不会改动其他元素的 `tabIndex` 或焦点顺序。未挂接 Panel 时 `Focus()` 无法实际生效，可读取 `LastFocusTarget`/`FocusMoved` 验证目标选择。
+- **keep-alive 边界**：只收集视图根节点**子元素**中的标记组件（视图根自身不收集）；同一视图内重复 key 时先遇到的生效，新的活动实例会替换同 key 旧缓存。缓存保留实例与其子树，但不序列化数据；恢复时还原收集时的过渡相关内联样式快照且不写入 `width`/`position`，组件自身固有尺寸与布局/响应式规则由 Yoga/style 解析驱动。默认不单独重播保留实例动画（父视图根节点的过渡动画仍会影响其显示）；开启 `ReplayKeepAliveAnimation` 才会对保留实例运行 `AetherMotion.Enter`。无匹配插槽的实例会一直留在缓存直到同 key 复用、`ReleaseKeepAlive`、`ClearKeepAlive` 或 `Destroy`；`Destroy()` 会移除当前视图并清空缓存，宿主需自行保存需要保留的引用。
 
 ## 用法示例
 
@@ -329,7 +616,7 @@ public sealed class SettingsPanel : VisualElement
 
 `tools/verify-unity.sh` 将包、测试与 `foundations/tokens.json` 暂存到本地临时目录并同步到 `ml` 的 `D:\tmp\aether-unity-<id>`（不写入 `C:\Users` 家目录），用 Tuanjie 2022.3 批处理编译并执行 Editor 测试，结束后始终清理远端临时目录。脚本默认 `AETHER_UNITY_METHOD` 为 `Aether.UI.Tests.AetherAllTestRunner.Run`，无需修改脚本即可一次跑完全部套件。
 
-默认入口 `Aether.UI.Tests.AetherAllTestRunner.Run` 依次运行 10 个套件，每个套件输出一行 `PASSED (N checks)`：
+默认入口 `Aether.UI.Tests.AetherAllTestRunner.Run` 依次运行 11 个套件，每个套件输出一行 `PASSED (N checks)`：
 
 | 顺序 | 套件入口 | 覆盖内容 | 实测 |
 | --- | --- | --- | --- |
@@ -343,11 +630,12 @@ public sealed class SettingsPanel : VisualElement
 | 8 | `Aether.UI.Tests.AetherPathTestRunner.Run` | PathListEditor | `PASSED (352 checks)` |
 | 9 | `Aether.UI.Tests.AetherMediaTestRunner.Run` | VideoPlayer / 控制栏 / 直播 UI / 后端接缝与限制说明 | `PASSED (830 checks)` |
 | 10 | `Aether.UI.Tests.AetherMotionTestRunner.Run` | Motion 辅助（Enter/Exit/Remove、取消/反转、减少动效、子元素隔离） | `PASSED (269 checks)` |
+| 11 | `Aether.UI.Tests.AetherViewTransitionTestRunner.Run` | ViewTransition 编排（退出→render→进入、latest wins、取消/错误/减少动效、焦点/滚动、仅动画视图自身、keep-alive 保留与清理） | `PASSED (681 checks)` |
 
-合计 `9065 checks` 全部通过。也可用 `AETHER_UNITY_METHOD` 单独指定入口，例如：
+合计 `9065 + 681 = 9746 checks` 全部通过。也可用 `AETHER_UNITY_METHOD` 单独指定入口，例如：
 
 ```bash
-# 默认：全部 10 个套件（共 9065 checks）
+# 默认：全部 11 个套件（共 9746 checks）
 platforms/unity/tools/verify-unity.sh
 
 # 只跑某一套件或组合入口
@@ -357,6 +645,7 @@ AETHER_UNITY_METHOD=Aether.UI.Tests.AetherDataAllTestRunner.Run platforms/unity/
 AETHER_UNITY_METHOD=Aether.UI.Tests.AetherMediaTestRunner.Run platforms/unity/tools/verify-unity.sh
 AETHER_UNITY_METHOD=Aether.UI.Tests.AetherMediaAllTestRunner.Run platforms/unity/tools/verify-unity.sh
 AETHER_UNITY_METHOD=Aether.UI.Tests.AetherMotionTestRunner.Run platforms/unity/tools/verify-unity.sh
+AETHER_UNITY_METHOD=Aether.UI.Tests.AetherViewTransitionTestRunner.Run platforms/unity/tools/verify-unity.sh
 AETHER_UNITY_METHOD=Aether.UI.Tests.AetherMotionAllTestRunner.Run platforms/unity/tools/verify-unity.sh
 
 # 只跑首批组件或核心
@@ -367,7 +656,7 @@ AETHER_UNITY_METHOD=Aether.UI.Tests.AetherCoreTestRunner.Run platforms/unity/too
 AETHER_UNITY_KEEP_LOG=.tmp/unity-verify.log platforms/unity/tools/verify-unity.sh
 ```
 
-本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理编译并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 10 行 `PASSED (N checks)`：Core 4422、Components 958、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352、Media 830、Motion 269，共 9065 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
+本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理编译并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 11 行 `PASSED (N checks)`：Core 4422、Components 958、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352、Media 830、Motion 269、ViewTransition 681，共 9746 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
 
 ### 测试覆盖要点
 
@@ -380,6 +669,7 @@ AETHER_UNITY_KEEP_LOG=.tmp/unity-verify.log platforms/unity/tools/verify-unity.s
 - `AetherPathTestRunner`：默认文案与初始状态、添加/校验/错误提示、行内编辑与保存/取消、移除与离场行、内置/宿主驱动过渡进度、空状态、禁用、`ContainerMode`/局部覆盖/主题传播/模糊与无障碍回退、可访问名称与说明、主题/减少动效/禁用。
 - `AetherMediaTestRunner`：类型与格式（`AetherVideoLiveModes` 键与回退、时间/倍速/音量格式化、倍速列表归一化、直播 URL 协议/扩展名检测）、`AetherVideoLimitations` 常量、播放器默认态与默认文案、标题/海报/占位几何与可见性、主题/色卡/圆角/密度/容器开关/焦点高光/模糊/减少透明度/高对比/减少动效、播放流程（Prepare/Play/Pause/Stop/Toggle、等待与错误层、播放状态与事件）、进度条点击/拖动/预览/提交与键盘 seek、音量/静音/倍速/循环、倍速菜单与全屏（`Screen.fullScreen` / `FullscreenHandler`）、来源与 `VideoClip` 切换、RenderTexture 尺寸与生命周期、错误与重试、重入与 `Dispose`（事件解绑、释放 RenderTexture、销毁隐藏宿主）、直播 UI（auto/true/false、`SetLive`、LIVE 徽标/标签/状态、禁用 seek/倍速/倍速菜单、无 DVR、VOD 恢复）、`IAetherVideoBackend`/模拟/Unity 反射后端可用性与无 Video 模块降级。
 - `AetherMotionTestRunner`：默认时长/曲线/位移/缩放/错峰常量与覆盖、未挂接/隐藏元素立即完成、Fade/Rise/Scale/Collapse 的 Enter/Exit/Remove 数值推进与终态、延迟/错峰/自定义时长/缓动、重复调用取消与从当前值反转、取消/立即完成/回调/`Finished`/`Completion`、减少动效（主题或选项）立即完成、仅动画目标元素且不触碰子元素、与既有组件共存（组件内置动画不被改变）。
+- `AetherViewTransitionTestRunner`：默认选项/token 时长与覆盖、Mount/Go 生命周期与事件顺序（退出→render→进入）、快速连续切换 latest wins（退出/异步 render/进入阶段与三段链式切换）及陈旧 render 丢弃、取消/`CompleteImmediately`/`Destroy` 各阶段语义、同步/异步/null render 错误清理、减少动效（选项/主题/脱离 Panel）、仅动画视图根节点且常驻外壳与子元素不受影响/不绘制容器表面、焦点（FirstFocusable/None/Container/Custom/回退与恢复）、ScrollView 回顶与禁用、与既有组件/动画共存、keep-alive（`KeepAlive`/`KeepAliveKey`/名称回退/`AetherKeepAliveSlot`/上下文查询/实例引用与输入状态保留/不同 key 隔离/无匹配缓存恢复/直接复用/取消与快速切换/错误/释放与 Destroy 清理/残留样式清理与不冻结宽高位置/焦点/重播动画策略/减少动效/禁用开关）。
 
 ## 已知限制（UI Toolkit）
 
@@ -400,6 +690,7 @@ AETHER_UNITY_KEEP_LOG=.tmp/unity-verify.log platforms/unity/tools/verify-unity.s
 - **焦点与高对比**：焦点 L 高光由网格绘制，覆盖层不参与命中与布局；高对比切换为 3px `text` 色实线轮廓（仍不绘制整圈普通状态焦点环）。滑块焦点高光绘制在拇指内。
 - **无障碍**：Unity 2022.3 UI Toolkit 未提供完整的运行时读屏节点 API，本包提供 `focusable`/`tabIndex`/文本、`AccessibleName`/`AccessibleDescription`/`AccessibleRole` 字段与键盘处理，宿主需按平台接入读屏/可访问性节点；高对比、减少动效、减少透明度由宿主读取系统偏好后通过 `AetherTheme.With...` 传入（批处理测试中显式设置）。
 - **动效**：过渡使用 `IStyle.transitionDuration/transitionProperty` 与 UI Toolkit 调度器；减少动效时过渡时长为 0、按压缩放为 1、进入位移为 0；元素未挂接到 Panel 时动画直接到达终态（测试确定性）。`AetherTabs` 无选中进度/下划线缩放动画，`AetherAlert` 无动画；通用动态进出场由纯 opt-in 的 `AetherMotion` 提供（各浮层/加载/内容/路径组件仍使用各自内置过渡与宿主驱动进度，不依赖 `AetherMotion`）。`AetherMotion` 与 Web 的差异：UI Toolkit 无 Web Animations API 或合成器 CSS keyframes，也无 CSS class 应用与样式层叠，帧由 UI Toolkit 调度器约每 16ms 驱动（或 `handle.Advance(deltaMs)` 由宿主驱动）；减少动效来自 `AetherTheme.ReducedMotion` / `options.ReducedMotion`（不读取 `prefers-reduced-motion`）；`Collapse` 需要内联像素高度或已挂接的解析高度，未知时立即 no-op；对已分离元素执行 Exit 仍应用终态内联样式以便宿主清理；仅动画传入元素自身，不遍历或改写子元素。
+- **页面/视图切换与 keep-alive**：`AetherViewTransition` 只提供编排原语，不含路由表/URL/历史/页面状态；只管理 `container` 直接视图子元素，常驻外壳须放在容器外；不绘制包装层/额外表面/阴影。只动画视图根节点自身（外层视图动画仍会影响其子树显示），不自动接管既有组件动画。无 Web View Transitions API/快照层；帧由 UI Toolkit 调度器约每 16ms 或 `Advance(deltaMs)` 驱动；异步 render continuation 在捕获的 `SynchronizationContext` 上恢复，脱离 Panel 时需通过测试用内部 `ManualClock`/`SimulateAttached` 才能确定性驱动动画；减少动效来自主题/选项而非系统 `prefers-reduced-motion`。焦点转移基于可聚焦元素/自定义/容器回退，不接管焦点陷阱，容器回退会临时改 `focusable`/`tabIndex = -1` 并在 `Destroy` 恢复；Unity 2022.3 无完整运行时读屏节点，`AccessibleRole`/`AccessibleName`/`AccessibleDescription`/`IsBusy` 由宿主转发。`KeepAlive` 仅收集视图根节点的子元素（不收集视图根自身）；同 key 重复时后者替换旧缓存；缓存实例保留引用/状态/事件与子树，恢复时还原收集时的过渡相关内联样式快照但不写入 `width`/`position`、不冻结布局尺寸；默认不单独重播保留实例动画（父视图根过渡仍生效），`ReplayKeepAliveAnimation` 才单独运行 `AetherMotion.Enter`；未匹配实例留在缓存直到同 key 复用或 `ReleaseKeepAlive`/`ClearKeepAlive`/`Destroy`。
 - **媒体播放**：`AetherVideoPlayer` 的默认 `AetherUnityVideoBackend` 通过反射绑定内置 `UnityEngine.Video.VideoPlayer`（宿主需启用 `com.unity.modules.video`）；未启用模块时组件可构造但无法播放，`Prepare`/`Play` 返回 `false` 并给出明确错误，不模拟播放。不捆绑 HLS/DASH/DRM 或任何播放库，直播判定仅基于 URL 协议/流式扩展名或后端标志；`UnityEngine.Video` 不暴露 DVR 可寻址窗口、直播边缘或落后量测量，因此直播 UI 为无 DVR 呈现（禁用进度与倍速，保留播放/暂停/音量/静音/全屏/循环）；不支持字幕/多音轨/多来源回退；全屏依赖 `Screen.fullScreen` 或宿主 `FullscreenHandler` 回调（UI Toolkit 无法自行进入原生全屏）；`SetVideoClip(object)` 以 `object` 接收以保持无模块时可编译；`Dispose` 后公开修改 no-op，来自回调的重入调用被忽略并清理事件与 RenderTexture。UI Toolkit 无背景模糊，舞台/控制栏/LIVE 徽标的半透明填充显式标记模糊回退，减少透明度/高对比/宿主无采样时回退实色。
 - **Spatial 2D 与其余通用媒体**：Spatial 2D 与 Web 的其余通用媒体组件（媒体列表/播放队列/时间同步文本等）尚未实现；Unreal / Apple 等规划平台不在本包范围；嵌套表面自动分层混色与 CSS `letter-spacing`/`clamp()` 未实现；色卡、密度、圆角、表面与透明档已通过核心层支持。
 - **界面尺寸单位**：长度使用 UI Toolkit 逻辑像素；未实现系统字体缩放、安全区适配或通用响应式断点自动重排；仅 `AetherSidebar` 提供 720px 宿主驱动窄屏切换、`AetherDetailHeader` 提供 436px 宽窄叠排；表格/代码卡片/图表/选择器/标签页/列表的溢出滚动由内置 `ScrollView` 或宿主容器承担。

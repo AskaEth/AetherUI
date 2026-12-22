@@ -5,9 +5,9 @@
 namespace Aether.UI.Tests
 {
     /// <summary>
-    /// Combined Editor batchmode entry: runs all 10 suites in order — Core token/theme/surface,
-    /// the first component set, overlays, layout, loading, data, content, path, media and motion.
-    /// Each suite prints its own PASSED (N checks) line.
+    /// Combined Editor batchmode entry: runs all 11 suites in order — Core token/theme/surface,
+    /// the first component set, overlays, layout, loading, data, content, path, media, motion
+    /// and the view transition orchestrator. Each suite prints its own PASSED (N checks) line.
     /// Invoke with:
     /// -executeMethod Aether.UI.Tests.AetherAllTestRunner.Run
     /// </summary>
@@ -25,6 +25,7 @@ namespace Aether.UI.Tests
             AetherPathTestRunner.Run();
             AetherMediaTestRunner.Run();
             AetherMotionTestRunner.Run();
+            AetherViewTransitionTestRunner.Run();
         }
     }
 }
