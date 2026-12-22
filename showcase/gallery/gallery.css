@@ -211,6 +211,19 @@ small { margin-left: 10px; font: 500 14px/1 var(--ae-font); color: var(--ae-mute
 .preview input { vertical-align: middle; }
 .preview label { cursor: pointer; }
 .preview .ae-menu { text-align: left; }
+.preview > .orientation-demo { max-width: 100%; flex: 1 1 100%; }
+.orientation-demo {
+  display: grid; justify-items: center; align-content: center; gap: 12px;
+  width: 100%; min-width: 0;
+}
+.orientation-switch { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.orientation-demo .ae-tabs { width: 100%; }
+.orientation-demo .ae-tabs[data-ae-orientation="vertical"] { text-align: left; }
+.orientation-demo .ae-fieldset { width: 100%; max-width: 100%; text-align: left; }
+.orientation-demo .ae-fieldset > legend { text-align: left; }
+.orientation-demo .ae-field-group { max-width: 100%; }
+.orientation-demo .ae-form-actions,
+.orientation-demo .ae-empty-state-actions { max-width: 100%; }
 #spatial-guide { margin: 0; font-size: 14px; }
 .tile[data-category="空间"] { grid-column: 1 / -1; }
 .tile[data-category="空间"] .preview {

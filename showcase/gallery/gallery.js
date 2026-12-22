@@ -59,6 +59,33 @@
     pulseLink();
   });
 
+  function orientationToggle(label) {
+    return `<div class="orientation-switch" role="group" aria-label="${label}">
+      <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" data-orientation-value="horizontal" aria-pressed="true">横向</button>
+      <button class="ae-btn ae-btn-sm" type="button" data-orientation-value="vertical" aria-pressed="false">竖向</button>
+    </div>`;
+  }
+
+  function orientationDemo(label, content) {
+    return `<div class="orientation-demo" data-orientation-demo>${orientationToggle(label)}${content}</div>`;
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target instanceof Element ? event.target.closest('[data-orientation-value]') : null;
+    if (!button) return;
+    const demo = button.closest('[data-orientation-demo]');
+    if (!demo) return;
+    const orientation = button.dataset.orientationValue;
+    demo.querySelectorAll('[data-orientation-target]').forEach(target => {
+      target.dataset.aeOrientation = orientation;
+    });
+    demo.querySelectorAll('[data-orientation-value]').forEach(control => {
+      const active = control === button;
+      control.setAttribute('aria-pressed', String(active));
+      control.classList.toggle('ae-btn-primary', active);
+    });
+  });
+
   function sample(name, english, category, html, aliases = '', preview = html) {
     const card = document.createElement('article');
     card.className = 'ae-card ae-glass tile';
@@ -126,7 +153,8 @@
 <span class="ae-badge ae-success">已完成</span>
 <span class="ae-badge ae-warning">待处理</span>
 <span class="ae-badge ae-danger">失败</span>`, '状态 徽章 状态徽章 StatusBadge tag 标签');
-  sample('选项卡', 'Tabs', '导航', `<div class="ae-tabs">
+  sample('选项卡', 'Tabs', '导航', `<!-- 排列方向：data-ae-orientation="horizontal"（默认）或 "vertical"；竖向时 aether.js 同步 aria-orientation 与上下键 -->
+<div class="ae-tabs" data-ae-orientation="horizontal">
   <div role="tablist" aria-label="统计周期">
     <button class="ae-tab" id="day" role="tab" aria-selected="true" aria-controls="today">今日</button>
     <button class="ae-tab" id="week" role="tab" aria-selected="false" aria-controls="weekly">本周</button>
@@ -135,18 +163,60 @@
   <div id="today" role="tabpanel" aria-labelledby="day">已专注 2 小时 20 分钟</div>
   <div id="weekly" role="tabpanel" aria-labelledby="week" hidden>已专注 12 小时 40 分钟</div>
   <div id="monthly" role="tabpanel" aria-labelledby="month" hidden>已专注 48 小时 20 分钟</div>
-</div>`, '标签页');
+</div>`, '标签页 竖向 vertical 横向 horizontal orientation 排列方向', orientationDemo('选项卡排列方向', `<div class="ae-tabs" data-orientation-target data-ae-orientation="horizontal">
+  <div role="tablist" aria-label="统计周期">
+    <button class="ae-tab" id="day" role="tab" aria-selected="true" aria-controls="today">今日</button>
+    <button class="ae-tab" id="week" role="tab" aria-selected="false" aria-controls="weekly">本周</button>
+    <button class="ae-tab" id="month" role="tab" aria-selected="false" aria-controls="monthly">本月</button>
+  </div>
+  <div id="today" role="tabpanel" aria-labelledby="day">已专注 2 小时 20 分钟</div>
+  <div id="weekly" role="tabpanel" aria-labelledby="week" hidden>已专注 12 小时 40 分钟</div>
+  <div id="monthly" role="tabpanel" aria-labelledby="month" hidden>已专注 48 小时 20 分钟</div>
+</div>`));
   sample('滑块', 'Range', '表单', `<label style="width:100%">
   音量 <output style="float:right;color:var(--ae-primary)">64%</output>
   <input class="ae-range" type="range" min="0" max="100" value="64" aria-label="音量"
     style="display:block;margin-top:10px" oninput="this.previousElementSibling.value = this.value + '%'">
 </label>`, 'slider 滑动条 进度 拖动');
-  sample('复选框', 'Checkbox', '表单', `<label><input class="ae-check" type="checkbox" checked> 阅读</label>
-<label><input class="ae-check" type="checkbox"> 写作</label>
-<label><input class="ae-check" type="checkbox"> 运动</label>`, '多选');
-  sample('单选框', 'Radio', '表单', `<label><input class="ae-radio" name="size" type="radio"> 小</label>
-<label><input class="ae-radio" name="size" type="radio" checked> 中</label>
-<label><input class="ae-radio" name="size" type="radio"> 大</label>`);
+  const checkboxGroup = `<div class="ae-field-group" data-orientation-target data-ae-orientation="horizontal">
+    <label><input class="ae-check" type="checkbox" checked> 阅读</label>
+    <label><input class="ae-check" type="checkbox"> 写作</label>
+    <label><input class="ae-check" type="checkbox"> 运动</label>
+  </div>`;
+  sample('复选框', 'Checkbox', '表单', `<!-- 默认横向；竖向改为 data-ae-orientation="vertical"（逐项堆叠、左对齐） -->
+<div class="ae-field-group" data-ae-orientation="horizontal">
+  <label><input class="ae-check" type="checkbox" checked> 阅读</label>
+  <label><input class="ae-check" type="checkbox"> 写作</label>
+  <label><input class="ae-check" type="checkbox"> 运动</label>
+</div>`, '多选 复选框组 CheckboxGroup 竖向 vertical 横向 horizontal orientation 排列方向', orientationDemo('复选框组排列方向', checkboxGroup));
+  const radioGroup = `<fieldset class="ae-fieldset" data-orientation-target data-ae-orientation="horizontal">
+    <legend>尺寸</legend>
+    <div class="ae-field-group">
+      <label><input class="ae-radio" name="size" type="radio"> 小</label>
+      <label><input class="ae-radio" name="size" type="radio" checked> 中</label>
+      <label><input class="ae-radio" name="size" type="radio"> 大</label>
+    </div>
+  </fieldset>`;
+  sample('单选框', 'Radio', '表单', `<!-- 竖向：在 fieldset 或 .ae-field-group 上设置 data-ae-orientation="vertical" -->
+<fieldset class="ae-fieldset" data-ae-orientation="horizontal">
+  <legend>尺寸</legend>
+  <div class="ae-field-group">
+    <label><input class="ae-radio" name="size" type="radio"> 小</label>
+    <label><input class="ae-radio" name="size" type="radio" checked> 中</label>
+    <label><input class="ae-radio" name="size" type="radio"> 大</label>
+  </div>
+</fieldset>`, '单选框组 RadioGroup 竖向 vertical 横向 horizontal orientation 排列方向', orientationDemo('单选框组排列方向', radioGroup));
+  const switchGroup = `<div class="ae-field-group" data-orientation-target data-ae-orientation="horizontal">
+    <label><input class="ae-switch" type="checkbox" role="switch" checked> 消息通知</label>
+    <label><input class="ae-switch" type="checkbox" role="switch"> 自动保存</label>
+    <label><input class="ae-switch" type="checkbox" role="switch"> 勿扰模式</label>
+  </div>`;
+  sample('开关组', 'SwitchGroup', '表单', `<!-- 选择控件组同样支持 data-ae-orientation="vertical" -->
+<div class="ae-field-group" data-ae-orientation="horizontal">
+  <label><input class="ae-switch" type="checkbox" role="switch" checked> 消息通知</label>
+  <label><input class="ae-switch" type="checkbox" role="switch"> 自动保存</label>
+  <label><input class="ae-switch" type="checkbox" role="switch"> 勿扰模式</label>
+</div>`, '开关组 SwitchGroup 开关 竖向 vertical 横向 horizontal orientation 排列方向', orientationDemo('开关组排列方向', switchGroup));
   sample('选择器', 'Select', '表单', `<select class="ae-select" aria-label="专注时长">
   <option>25 分钟 · 番茄钟</option>
   <option>50 分钟 · 深度专注</option>
@@ -458,6 +528,28 @@ document.addEventListener('DOMContentLoaded', () => {
     <button class="ae-btn ae-btn-primary" type="submit">保存设置</button>
   </div>
 </form>`, 'Form Field FormField SettingsForm 表单 字段 设置行 输入 表单');
+  const actionGroupPreview = `<div class="orientation-demo" data-orientation-demo>
+    ${orientationToggle('操作组排列方向')}
+    <div style="display:grid;gap:12px;width:100%;min-width:0">
+      <div class="ae-form-actions" data-orientation-target data-ae-orientation="horizontal" style="margin-top:0">
+        <button class="ae-btn" type="button">取消</button>
+        <button class="ae-btn ae-btn-primary" type="button" onclick="Aether.toast('已保存')">保存</button>
+      </div>
+      <div class="ae-empty-state-actions" data-orientation-target data-ae-orientation="horizontal" style="margin-top:0">
+        <button class="ae-btn ae-btn-soft" type="button">稍后处理</button>
+        <button class="ae-btn ae-btn-primary" type="button">立即开始</button>
+      </div>
+    </div>
+  </div>`;
+  sample('操作组', 'ActionGroup', '表单', `<!-- 表单、确认、抽屉、详情、内容面板与空状态操作组均支持 data-ae-orientation="vertical" -->
+<div class="ae-form-actions" data-ae-orientation="horizontal">
+  <button class="ae-btn" type="button">取消</button>
+  <button class="ae-btn ae-btn-primary" type="button">保存</button>
+</div>
+<div class="ae-empty-state-actions" data-ae-orientation="horizontal">
+  <button class="ae-btn ae-btn-soft" type="button">稍后处理</button>
+  <button class="ae-btn ae-btn-primary" type="button">立即开始</button>
+</div>`, '操作组 ActionGroup 表单操作 确认操作 详情操作 内容面板操作 空状态操作 竖向 vertical 横向 horizontal orientation 排列方向', actionGroupPreview);
   const pathEditorPreview = `<div data-path-editor-demo style="display:grid;gap:10px;width:100%;max-width:100%">
   <div class="ae-tint-mist" data-demo-path-editor style="width:100%;--ae-card-padding:16px"></div>
   <label style="display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:13px;margin:0">

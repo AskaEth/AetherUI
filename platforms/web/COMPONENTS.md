@@ -78,6 +78,96 @@
 - 无障碍：键盘焦点在交互控件上统一使用左下角 L 形半边长高光（左边缘下半 50% + 底边缘左半 50%，约 2px，在左下圆角衔接并向两条边的中点渐隐；无虚线、无整圈焦点环、无四边阴影）。非填充控件保持 `primary` 主色高光，非法输入改用 `danger` 色；填充 `primary`/`danger` 的主色按钮与选中/开启的开关、复选框、单选等填充控件通过 `--ae-focus-on-primary` / `--ae-focus-on-danger` 按填充明暗自适应——深色填充用浅色高光，浅色填充用深色半透明高光（约 55%），深浅主题与五套色卡一致。非交互容器不绘制焦点框，链接卡片保留该 L 形高光；范围滑块（`.ae-range`，含 Transport 进度与音量滑块）仅在键盘 `:focus-visible` 时于拇指上绘制同样的 L 形高光（拇指为 `primary` 填充，按填充明暗自适应），高对比与强制颜色模式改用可见的系统实线轮廓与系统色；`prefers-reduced-motion: reduce` 下骨架、旋转指示与抽屉动画停止；装饰性图标加 `aria-hidden="true"`，仅图标按钮提供 `aria-label`。
 - 滚动条与滚动容器：页面根滚动条、`.ae-sidebar`、`.ae-dialog`、`.ae-drawer-body`、`.ae-menu`、`.ae-tabs [role="tablist"]`、`.ae-data-scroll`（含图表与代码卡片）、`.ae-media-list-list`、`.ae-timed-text-view` 与 `.ae-textarea` 统一使用透明轨道 + 圆角胶囊半透明柔色 thumb，无可见描边与内阴影；thumb 悬停/激活加深并略微加宽，随 `data-ae-theme`、`data-ae-palette` 与 `data-ae-radius` 自动更新。滚动条默认隐藏并保留滚动槽位，`aether.js` 捕获 `scroll` 后切换根或滚动元素的 `data-ae-scrollbar` 状态：滚动时 0.3s 渐显，停止 1s 后 0.3s 渐隐（`--ae-scrollbar-fade` / `--ae-scrollbar-hold`）；Chromium 通过宿主元素过渡已注册的 `--ae-scrollbar-visibility` 变量驱动伪元素重绘，拖拽 thumb 或键盘滚动同样触发。大圆角容器内通过 `::-webkit-scrollbar-track` 的 `margin: var(--ae-scrollbar-track-inset)` 内缩轨道两端，避免 thumb 被容器圆角裁切：面板容器跟随 `--ae-scrollbar-panel-inset`（大圆角 14px、`subtle` 4px、`none` 0），`.ae-menu` / `.ae-tabs [role="tablist"]` / `.ae-textarea` 使用 `--ae-scrollbar-control-inset`（4px），局部 `data-ae-radius` 同步生效。可覆盖的变量：`--ae-scrollbar-size`、`--ae-scrollbar-radius`、`--ae-scrollbar-track`、`--ae-scrollbar-thumb`、`--ae-scrollbar-thumb-hover`、`--ae-scrollbar-thumb-active`、`--ae-scrollbar-thumb-inset`、`--ae-scrollbar-track-inset`、`--ae-scrollbar-panel-inset`、`--ae-scrollbar-control-inset`、`--ae-scrollbar-fade`、`--ae-scrollbar-hold`；`--ae-scrollbar-thumb-opacity` / `--ae-scrollbar-thumb-hover-opacity` / `--ae-scrollbar-thumb-active-opacity` 为根级主题/降级变量（用于 `:root` 的混色计算，后代局部覆盖无效），局部覆盖颜色请直接设置 `--ae-scrollbar-thumb` / `--ae-scrollbar-thumb-hover` / `--ae-scrollbar-thumb-active`。WebKit/Chromium 使用 `::-webkit-scrollbar` 伪元素；Firefox 通过 `@supports not selector(::-webkit-scrollbar)` 使用 `scrollbar-width: thin` 与 `scrollbar-color`，默认透明、滚动时切换为 thumb/轨道色，1s 后隐藏（标准滚动条无渐显渐隐动画、无悬停色与圆角胶囊）。`data-ae-transparency="reduced"` 与 `prefers-reduced-transparency: reduce` 提高 thumb 不透明度，`prefers-contrast: more` 提高对比；`forced-colors` 改用系统 `ButtonText` / `Highlight` / `Canvas` 颜色并始终显示系统滚动条；`prefers-reduced-motion: reduce` 将渐显/渐隐时长置为 0ms（即时显隐，仍保留 1s 停留）。可选工具类 `.ae-scroll` 提供 `overflow: auto`、`overscroll-behavior: contain` 与 `scrollbar-gutter: stable`，用于需要稳定滚动槽位的自定义滚动区；滚动区仍应提供可聚焦名称（如 `tabindex="0"`、`role="region"` 与 `aria-label`）。
 
+## 排列方向 Orientation
+
+Web 组件统一使用 `data-ae-orientation` 控制排列方向，取值 `vertical` 或 `horizontal`（默认，省略时保持既有横向布局）。属性可写在组件根或分组容器上，纯样式/属性驱动，不需要改写项目 JS；`aether.js` 只为 Tabs 同步 ARIA 方向与键盘导航。竖向只改变布局与对齐，不引入实线边框、内阴影或额外容器表面，并沿用四档 `data-ae-surface`、透明度档位、三档 `data-ae-radius`、五套色卡、`data-ae-container`、高对比、强制颜色与 `prefers-reduced-motion` 降级。
+
+### 支持的组件与分组
+
+| 组件 / 分组 | 选择器（加 `[data-ae-orientation="vertical"]`） | 竖向行为 |
+| --- | --- | --- |
+| 标签页 Tabs | `.ae-tabs` | 标签栏纵向排列在左、面板在右；窄容器自动折行，把面板放到标签栏下方 |
+| 选择控件组 | `.ae-field-group` | 复选、单选、开关等 label 项逐项堆叠、左对齐、间距均匀，label 与控件对齐 |
+| 字段分组 | `.ae-fieldset`（含原生 `<fieldset>` / `.ae-field-row` 变体） | 字段集内标签与 `.ae-field-group` 纵向堆叠；`.ae-fieldset.ae-field-row` 改为上下排列 |
+| 设置行 | `.ae-field-row` | 标签在上、控件在下，保持左对齐 |
+| 字段内控件组 | `.ae-field-control` | 控件纵向堆叠并拉伸对齐 |
+| 表单操作 | `.ae-form-actions` 或 `.ae-form` 根 | 按钮纵向堆叠为整行 |
+| 确认 / 抽屉操作 | `.ae-confirm-actions`、`.ae-drawer-footer` 或 `.ae-dialog` 根 | 按钮纵向堆叠为整行 |
+| 详情操作 | `.ae-detail-actions` 或 `.ae-detail-header` 根 | 逐项左对齐堆叠 |
+| 内容面板操作 | `.ae-content-panel-actions` 或 `.ae-content-panel` 根 | 逐项堆叠，并沿用 `data-ae-align` 的左 / 中 / 右对齐 |
+| 空状态操作 | `.ae-empty-state-actions` 或 `.ae-empty-state` 根 | 逐项居中堆叠 |
+| 直接包含多个 `<label>` 的选择分组容器 | 任意 `div` / `fieldset` / `section` / `ul` 根 | 相邻 label 逐项堆叠、左对齐（推荐同时搭配 `.ae-field-group`） |
+
+在竖向根组件（`.ae-form`、`.ae-fieldset`、`.ae-dialog`、`.ae-content-panel`、`.ae-empty-state`、`.ae-detail-header`）上设置同名属性时，其对应操作组与字段分组会跟随竖向；子分组显式设置 `data-ae-orientation="horizontal"` 可恢复横向（如 `.ae-field-group[data-ae-orientation="horizontal"]`）。未内置样式的自定义横向结构可自行设置 `flex-direction: column`。
+
+### 标签页 Tabs 竖向结构与 ARIA / 键盘要求
+
+```html
+<div class="ae-tabs" data-ae-orientation="vertical">
+  <div role="tablist" aria-label="统计周期">
+    <button class="ae-tab" id="day" role="tab" aria-selected="true" aria-controls="today">今日</button>
+    <button class="ae-tab" id="week" role="tab" aria-selected="false" aria-controls="weekly" tabindex="-1">本周</button>
+    <button class="ae-tab" id="month" role="tab" aria-selected="false" aria-controls="monthly" tabindex="-1">本月</button>
+  </div>
+  <div id="today" role="tabpanel" aria-labelledby="day">今日内容</div>
+  <div id="weekly" role="tabpanel" aria-labelledby="week" hidden>本周内容</div>
+  <div id="monthly" role="tabpanel" aria-labelledby="month" hidden>本月内容</div>
+</div>
+```
+
+- 在 `.ae-tabs` 根设置 `data-ae-orientation="vertical"` 即可；也可在 `[role="tablist"]` 上直接写 `aria-orientation="vertical"`（或 `data-ae-orientation="vertical"`），仅靠 CSS 也能得到竖向布局。
+- `aether.js` 在初始化与 `data-ae-orientation` 变更时同步 `[role="tablist"]` 的 `aria-orientation`（`vertical` 或 `horizontal`）；无需改写项目脚本。移除 `data-ae-orientation` 后回落为默认 `horizontal`（脚本写入的 ARIA 值不会被误当作作者设置，作者显式写出的 `aria-orientation="vertical"` 仍可直接作为竖向来源）。
+- 键盘：竖向使用 `ArrowUp` / `ArrowDown` 切换标签，`Home` / `End` 跳到首尾；横向使用 `ArrowLeft` / `ArrowRight` 与 `Home` / `End`。点击或键盘选择后更新 `aria-selected`、`tabindex` 与面板 `hidden` / `aria-hidden`，并沿用面板淡入淡出与容器高度过渡；`prefers-reduced-motion: reduce` 下立即切换。
+- 选中态底线下划线、左下角 L 形焦点高光、标签栏圆角与表面、容器表面开关及滚动条内缩沿用既有样式；竖向标签栏仍为可滚动区，`thumb` 按 `--ae-scrollbar-control-inset` 内缩。
+
+### 选择控件组推荐 HTML
+
+```html
+<fieldset class="ae-fieldset" data-ae-orientation="vertical">
+  <legend>通知渠道</legend>
+  <div class="ae-field-group">
+    <label><input class="ae-check" type="checkbox" checked> 邮件</label>
+    <label><input class="ae-check" type="checkbox"> 短信</label>
+    <label><input class="ae-check" type="checkbox"> 站内信</label>
+  </div>
+</fieldset>
+
+<div class="ae-field-group" data-ae-orientation="vertical" role="group" aria-label="休息时长">
+  <label><input class="ae-radio" type="radio" name="rest" value="5" checked> 5 分钟</label>
+  <label><input class="ae-radio" type="radio" name="rest" value="10"> 10 分钟</label>
+  <label><input class="ae-radio" type="radio" name="rest" value="15"> 15 分钟</label>
+</div>
+```
+
+保留原生 `<input>` 语义：复选使用 `type="checkbox"` + `.ae-check`，单选使用 `type="radio"` + `.ae-radio` 并共用 `name`，开关使用 `type="checkbox" role="switch"` + `.ae-switch`；不要用 `div` 替换输入控件。分组使用 `<fieldset>` + `<legend>`，或 `role="group"` 配合 `aria-label` / `aria-labelledby` 命名。
+
+### 响应式与窄容器
+
+竖向 Tabs 采用可折行 flex 布局：标签栏 `flex: 0 0 auto` 纵向排列，面板 `flex: 1 1 12rem` 且 `min-width: 0`；剩余宽度不足 12rem 时面板自动折到下一行并占满宽度，面板文本使用 `overflow-wrap: anywhere`，避免横向溢出。标签栏自身保持 `overflow: auto` 与滚动条内缩。选择控件组与操作组在窄宽度下保持纵向排布，不依赖视口断点。
+
+### 最小可复制示例
+
+```html
+<link rel="stylesheet" href="./aether.css">
+<script src="./aether.js" defer></script>
+
+<div class="ae-tabs" data-ae-orientation="vertical">
+  <div role="tablist" aria-label="统计周期">
+    <button class="ae-tab" id="day" role="tab" aria-selected="true" aria-controls="today">今日</button>
+    <button class="ae-tab" id="week" role="tab" aria-selected="false" aria-controls="weekly" tabindex="-1">本周</button>
+  </div>
+  <div id="today" role="tabpanel" aria-labelledby="day">今日内容</div>
+  <div id="weekly" role="tabpanel" aria-labelledby="week" hidden>本周内容</div>
+</div>
+
+<div class="ae-field-group" data-ae-orientation="vertical">
+  <label><input class="ae-check" type="checkbox" checked> 阅读</label>
+  <label><input class="ae-check" type="checkbox"> 写作</label>
+</div>
+```
+
+完整示例见 `showcase/examples/orientation.html`；组件总览 `showcase/index.html` 的 Tabs、复选框、单选框、开关组与操作组卡片支持横向 / 竖向切换。
+
 ## 动态创建 / 删除动效 Motion
 
 动态显隐为纯 opt-in 能力，只为宿主显式新增或移除的元素服务；状态更新、焦点移动、读屏通知与既有组件的内置动画不等待、也不使用这些动效。进入约 220ms 先快后慢，退出约 140ms 先慢后快；位移约 8px，缩放约 0.96。时序变量为 `--ae-motion-enter-duration`、`--ae-motion-exit-duration`、`--ae-motion-enter-ease`、`--ae-motion-exit-ease`、`--ae-motion-rise`、`--ae-motion-scale`，`prefers-reduced-motion: reduce` 下进入/退出时长归零。
@@ -188,7 +278,7 @@ controller.go(context => {
 | 输入框 Input | `.ae-input`、`.ae-textarea`、`.ae-select` | `<label>名称<input class="ae-input" required></label>`。错误时设 `aria-invalid="true"` 并关联说明。 |
 | 搜索框 SearchField | `.ae-input[type="search"]` + 图标组合（无独立 `.ae-search` 类） | 用 `.ae-field-control` 包裹图标与输入框：`<div class="ae-field-control"><svg aria-hidden="true">…</svg><input class="ae-input" type="search" aria-label="搜索"></div>`。页面监听 `input` 事件筛选列表。 |
 | 开关 / 复选 / 单选 / 滑块 | `.ae-switch`、`.ae-check`、`.ae-radio`、`.ae-range` | `<label><input class="ae-switch" type="checkbox" role="switch"> 启用</label>`；`aether.js` 为缺少 `role` 的 `.ae-switch` 补充 `role="switch"`，并为 `.ae-range` 在初始与 `input` / `change` 时同步 `--played` 进度变量，用主色绘制已走过部分。滑块容器自身透明、无背景模糊与阴影；键盘聚焦时在拇指上显示左下角 L 形半边长高光（左边缘下半 50% + 底边缘左半 50%，向中点渐隐；拇指为 `primary` 填充，按填充明暗自适应——深色填充用浅色高光，浅色填充用深色半透明高光，约 55%），不绘制整圈虚线矩形框或四边阴影。 |
-| 表单 Form / SettingsForm | `.ae-form`、`.ae-field`、`.ae-field-label`、`.ae-field-control`、`.ae-field-hint`、`.ae-field-error`、`.ae-field-row`、`.ae-field-group`、`.ae-fieldset`、`.ae-form-actions` | `<form class="ae-form">…</form>`；设置页使用 `.ae-field-row`（标签在左、控件在右，窄屏折行）组合开关、选择框与滑块。无内置提交逻辑。 |
+| 表单 Form / SettingsForm | `.ae-form`、`.ae-field`、`.ae-field-label`、`.ae-field-control`、`.ae-field-hint`、`.ae-field-error`、`.ae-field-row`、`.ae-field-group`、`.ae-fieldset`、`.ae-form-actions` | `<form class="ae-form">…</form>`；设置页使用 `.ae-field-row`（标签在左、控件在右，窄屏折行）组合开关、选择框与滑块。`.ae-field-group`、`.ae-field-row`、`.ae-fieldset`、`.ae-form-actions` 等支持 `data-ae-orientation="vertical"` 竖向排列，见「排列方向 Orientation」。无内置提交逻辑。 |
 | 徽标 Badge | `.ae-badge` | `<span class="ae-badge">草稿</span>`。 |
 | 状态徽标 StatusBadge | `.ae-badge` + `.ae-success` / `.ae-warning` / `.ae-danger` | `<span class="ae-badge ae-success">已连接</span>`；角色标签、需要重启标签等都用此组合，不加新类。 |
 | 提示条 Alert | `.ae-alert` + `.ae-success` / `.ae-warning` / `.ae-danger` | `<div class="ae-alert ae-warning" role="status">…</div>`。 |
@@ -207,7 +297,7 @@ controller.go(context => {
 | 对话框 Dialog | `.ae-dialog`、`data-ae-open`、`data-ae-close`、`data-ae-backdrop="subtle\|default\|strong\|none"` | 同抽屉，去掉 `.ae-drawer` 即为居中对话框。 |
 | 确认框 ConfirmDialog | `Aether.confirm(options)` 或 `<dialog class="ae-dialog">`；`.ae-confirm-actions` | `if (await Aether.confirm({ title: '删除扫描路径？', message: '仅移除本地记录。', confirmText: '删除', danger: true })) { … }`；返回 `Promise<boolean>`，`danger: true` 时确认按钮为 `.ae-btn-danger`，默认聚焦取消。也可用普通 `.ae-dialog` 自定义表单。 |
 | 下拉操作 Dropdown | `details.ae-dropdown`、`.ae-menu` | `<details class="ae-dropdown"><summary class="ae-btn">更多</summary><div class="ae-menu"><button type="button">复制</button></div></details>`；`aether.js` 增强键盘与关闭行为。 |
-| 标签页 Tabs | `.ae-tabs`、`[role="tablist"]`、`.ae-tab`、`[role="tabpanel"]` | 按 WAI-ARIA 写出 `tab` / `tabpanel` 与 `aria-selected`、`aria-controls`、`hidden`；`aether.js` 在首次就绪时绑定方向键与面板切换；标签栏容器 `.ae-tabs [role="tablist"]` 受 `data-ae-container` 控制，默认不绘制表面。 |
+| 标签页 Tabs | `.ae-tabs`、`[role="tablist"]`、`.ae-tab`、`[role="tabpanel"]` | 按 WAI-ARIA 写出 `tab` / `tabpanel` 与 `aria-selected`、`aria-controls`、`hidden`；`aether.js` 在首次就绪时绑定方向键与面板切换，并在 `.ae-tabs[data-ae-orientation="vertical"]` 时同步 `aria-orientation="vertical"` 与上下键导航；标签栏容器 `.ae-tabs [role="tablist"]` 受 `data-ae-container` 控制，默认不绘制表面。详见「排列方向 Orientation」。 |
 | 列表 List / DataList（播放列表列表视图） | `.ae-list`、`.ae-list-item`、`.ae-list-item-leading`、`.ae-list-item-body`、`.ae-list-item-title`、`.ae-list-item-meta`、`.ae-list-item-trailing` | `<ul class="ae-list" data-ae-container="on"><li><button type="button" class="ae-list-item" aria-current="true"><span class="ae-list-item-body"><span class="ae-list-item-title">曲目</span><span class="ae-list-item-meta">艺人</span></span></button></li></ul>`；当前项用 `aria-current` 或 `aria-selected="true"`。通用媒体列表另有 `mountList`，见下节。 |
 | 表格 DataTable | `.ae-table`、`.ae-data-scroll` | 宽表或长表套可聚焦滚动容器：`<div class="ae-data-scroll" tabindex="0" role="region" aria-label="用户表格"> <table class="ae-table" data-ae-container="on">…</table></div>`；`caption` 说明数据，表头用 `scope`。 |
 | 详情头图 DetailHeader / Hero | `.ae-detail-header`、`.ae-detail-cover`、`.ae-detail-content`、`.ae-detail-eyebrow`、`.ae-detail-title`、`.ae-detail-description`、`.ae-detail-meta`、`.ae-detail-actions` | 专辑详情头图：`<header class="ae-detail-header" data-ae-container="on"><div class="ae-detail-cover"><img …></div><div class="ae-detail-content"><p class="ae-detail-eyebrow">专辑</p><h1 class="ae-detail-title">…</h1><ul class="ae-detail-meta">…</ul><div class="ae-detail-actions">…</div></div></header>`。`.ae-detail-cover` 可放封面图或 `aria-hidden="true"` 的装饰几何 SVG。 |
@@ -408,6 +498,7 @@ controller.go(context => {
 | 异步歌词：空状态、纯文本与 `updateTrack` 热更新 | <https://askaeth.github.io/AetherUI/showcase/examples/timed-text.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/timed-text.html> |
 | 内嵌底栏 dock：`surface: 'none'` 与 `.ae-bottombar` 单层表面 | <https://askaeth.github.io/AetherUI/showcase/examples/dock-bar.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/dock-bar.html> |
 | 视频播放器：自包含控件、字幕、直播 UI、事件状态与主题/色卡/圆角/容器切换 | <https://askaeth.github.io/AetherUI/showcase/examples/video-player.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/video-player.html> |
+| 排列方向：竖向 Tabs、选择控件组与操作组横向 / 竖向切换 | <https://askaeth.github.io/AetherUI/showcase/examples/orientation.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/orientation.html> |
 | 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/showcase/examples/landing.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/landing.html> |
 | 页面切换编排：常驻外壳、旧退出→render→新进入、快速连点取消、错误清理、后退/前进与重载 | <https://askaeth.github.io/AetherUI/showcase/examples/page-transition.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/page-transition.html> |
 | 跨页面保留组件：`data-ae-keep-alive` 保留 DOM 实例与计时/输入状态，恢复后跟随容器宽度响应式布局 | <https://askaeth.github.io/AetherUI/showcase/examples/keep-alive.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/keep-alive.html> |

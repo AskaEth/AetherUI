@@ -3495,3 +3495,174 @@ html[data-ae-scrollbar="visible"],
     animation-delay: 0ms;
   }
 }
+
+/* 排列方向 Orientation：统一 data-ae-orientation="vertical" | "horizontal"；默认横向保持既有布局与表面。 */
+:is(
+  .ae-field-group,
+  .ae-fieldset,
+  .ae-field-row,
+  .ae-field-control,
+  .ae-form-actions,
+  .ae-confirm-actions,
+  .ae-drawer-footer,
+  .ae-detail-actions,
+  .ae-content-panel-actions,
+  .ae-empty-state-actions,
+  .ae-tabs
+)[hidden] { display: none !important; }
+
+/* Tabs 竖向：标签栏在左纵向排列，面板在右；窄容器自动折行堆叠，不产生横向溢出。 */
+.ae-tabs[data-ae-orientation="vertical"],
+.ae-tabs:not([data-ae-orientation="horizontal"]):has(> [role="tablist"]:is([data-ae-orientation="vertical"], [aria-orientation="vertical"])) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 16px;
+  min-width: 0;
+}
+.ae-tabs[data-ae-orientation="vertical"] > [role="tablist"],
+.ae-tabs:not([data-ae-orientation="horizontal"]):has(> [role="tablist"]:is([data-ae-orientation="vertical"], [aria-orientation="vertical"])) > [role="tablist"] {
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 100%;
+  overscroll-behavior: contain;
+}
+.ae-tabs[data-ae-orientation="vertical"] > [role="tabpanel"],
+.ae-tabs:not([data-ae-orientation="horizontal"]):has(> [role="tablist"]:is([data-ae-orientation="vertical"], [aria-orientation="vertical"])) > [role="tabpanel"] {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 100%;
+  padding-top: 0;
+  overflow-wrap: anywhere;
+}
+.ae-tabs[data-ae-orientation="vertical"] > [role="tablist"] .ae-tab,
+.ae-tabs:not([data-ae-orientation="horizontal"]):has(> [role="tablist"]:is([data-ae-orientation="vertical"], [aria-orientation="vertical"])) > [role="tablist"] .ae-tab {
+  text-align: start;
+}
+
+/* 选择控件组与字段分组：逐项堆叠、左对齐、间距均匀，label 与原生控件基线对齐。 */
+.ae-field-group[data-ae-orientation="vertical"],
+.ae-fieldset[data-ae-orientation="vertical"] .ae-field-group:not([data-ae-orientation="horizontal"]),
+.ae-form[data-ae-orientation="vertical"] .ae-field-group:not([data-ae-orientation="horizontal"]),
+:where(div, fieldset, section, ul)[data-ae-orientation="vertical"]:has(> label + label) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.ae-field-group[data-ae-orientation="vertical"] > label,
+.ae-fieldset[data-ae-orientation="vertical"] .ae-field-group:not([data-ae-orientation="horizontal"]) > label,
+.ae-form[data-ae-orientation="vertical"] .ae-field-group:not([data-ae-orientation="horizontal"]) > label,
+.ae-fieldset[data-ae-orientation="vertical"] > label:has(:is(.ae-check, .ae-radio, .ae-switch)),
+.ae-form[data-ae-orientation="vertical"] .ae-fieldset > label:has(:is(.ae-check, .ae-radio, .ae-switch)),
+:where(div, fieldset, section, ul)[data-ae-orientation="vertical"]:has(> label + label) > label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.ae-fieldset[data-ae-orientation="vertical"] > .ae-field-group:not([data-ae-orientation="horizontal"]),
+.ae-form[data-ae-orientation="vertical"] .ae-fieldset > .ae-field-group:not([data-ae-orientation="horizontal"]) {
+  gap: 10px;
+}
+
+/* 设置行与字段内控件组竖向：标签在上、控件在下，保持左对齐。 */
+.ae-field-row[data-ae-orientation="vertical"],
+.ae-fieldset.ae-field-row[data-ae-orientation="vertical"],
+.ae-form fieldset.ae-field-row[data-ae-orientation="vertical"],
+.ae-form[data-ae-orientation="vertical"] .ae-field-row:not([data-ae-orientation="horizontal"]),
+.ae-form[data-ae-orientation="vertical"] :is(fieldset.ae-field-row, .ae-fieldset.ae-field-row):not([data-ae-orientation="horizontal"]) {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+}
+:is(
+  .ae-field-row[data-ae-orientation="vertical"],
+  .ae-fieldset.ae-field-row[data-ae-orientation="vertical"],
+  .ae-form fieldset.ae-field-row[data-ae-orientation="vertical"],
+  .ae-form[data-ae-orientation="vertical"] .ae-field-row:not([data-ae-orientation="horizontal"]),
+  .ae-form[data-ae-orientation="vertical"] :is(fieldset.ae-field-row, .ae-fieldset.ae-field-row):not([data-ae-orientation="horizontal"])
+) > :is(span:not([class]), .ae-field-text, .ae-field-label, label) {
+  flex: 0 0 auto;
+  width: 100%;
+}
+:is(
+  .ae-field-row[data-ae-orientation="vertical"],
+  .ae-fieldset.ae-field-row[data-ae-orientation="vertical"],
+  .ae-form fieldset.ae-field-row[data-ae-orientation="vertical"],
+  .ae-form[data-ae-orientation="vertical"] .ae-field-row:not([data-ae-orientation="horizontal"]),
+  .ae-form[data-ae-orientation="vertical"] :is(fieldset.ae-field-row, .ae-fieldset.ae-field-row):not([data-ae-orientation="horizontal"])
+) > :is(.ae-field-control, .ae-field-group) {
+  flex: 0 1 auto;
+  justify-content: flex-start;
+  width: 100%;
+}
+.ae-field-control[data-ae-orientation="vertical"],
+.ae-field-row[data-ae-orientation="vertical"] > .ae-field-control:not([data-ae-orientation="horizontal"]) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.ae-field-control[data-ae-orientation="vertical"] > *,
+.ae-field-row[data-ae-orientation="vertical"] > .ae-field-control:not([data-ae-orientation="horizontal"]) > * {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+/* 表单、确认、抽屉、详情、内容面板与空状态操作组竖向：逐项堆叠。 */
+:is(
+  .ae-form-actions[data-ae-orientation="vertical"],
+  .ae-form[data-ae-orientation="vertical"] .ae-form-actions:not([data-ae-orientation="horizontal"]),
+  .ae-confirm-actions[data-ae-orientation="vertical"],
+  .ae-dialog[data-ae-orientation="vertical"] .ae-confirm-actions:not([data-ae-orientation="horizontal"]),
+  .ae-drawer-footer[data-ae-orientation="vertical"],
+  .ae-dialog[data-ae-orientation="vertical"] .ae-drawer-footer:not([data-ae-orientation="horizontal"])
+) {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 8px;
+}
+:is(
+  .ae-form-actions[data-ae-orientation="vertical"],
+  .ae-form[data-ae-orientation="vertical"] .ae-form-actions:not([data-ae-orientation="horizontal"]),
+  .ae-confirm-actions[data-ae-orientation="vertical"],
+  .ae-dialog[data-ae-orientation="vertical"] .ae-confirm-actions:not([data-ae-orientation="horizontal"]),
+  .ae-drawer-footer[data-ae-orientation="vertical"],
+  .ae-dialog[data-ae-orientation="vertical"] .ae-drawer-footer:not([data-ae-orientation="horizontal"])
+) > .ae-btn {
+  flex: 0 0 auto;
+  width: 100%;
+}
+:is(
+  .ae-detail-actions[data-ae-orientation="vertical"],
+  .ae-detail-header[data-ae-orientation="vertical"] .ae-detail-actions:not([data-ae-orientation="horizontal"]),
+  .ae-content-panel-actions[data-ae-orientation="vertical"],
+  .ae-content-panel[data-ae-orientation="vertical"] .ae-content-panel-actions:not([data-ae-orientation="horizontal"]),
+  .ae-empty-state-actions[data-ae-orientation="vertical"],
+  .ae-empty-state[data-ae-orientation="vertical"] .ae-empty-state-actions:not([data-ae-orientation="horizontal"])
+) {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+}
+:is(
+  .ae-empty-state-actions[data-ae-orientation="vertical"],
+  .ae-empty-state[data-ae-orientation="vertical"] .ae-empty-state-actions:not([data-ae-orientation="horizontal"])
+) {
+  align-items: center;
+  justify-content: center;
+}
+.ae-content-panel[data-ae-align="center"] .ae-content-panel-actions[data-ae-orientation="vertical"],
+.ae-content-panel[data-ae-align="center"][data-ae-orientation="vertical"] .ae-content-panel-actions:not([data-ae-orientation="horizontal"]) {
+  align-items: center;
+}
+.ae-content-panel[data-ae-align="right"] .ae-content-panel-actions[data-ae-orientation="vertical"],
+.ae-content-panel[data-ae-align="right"][data-ae-orientation="vertical"] .ae-content-panel-actions:not([data-ae-orientation="horizontal"]) {
+  align-items: flex-end;
+}

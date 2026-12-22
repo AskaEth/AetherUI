@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default" data-ae-surface="frosted" data-ae-container="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>排列方向 Orientation · Aether Examples</title>
+  <link rel="icon" href="../gallery/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether-palettes.css">
+  <link rel="stylesheet" href="../gallery/atmosphere.css">
+  <link rel="stylesheet" href="flow.css">
+  <link rel="stylesheet" href="canonical.css">
+  <link rel="stylesheet" href="orientation.css">
+  <script src="../../platforms/web/dist/aether.js" defer></script>
+  <script src="orientation.js" defer></script>
+</head>
+<body>
+  <header class="ae-card ae-glass ae-tint-mist bar" data-ae-container="on">
+    <a class="brand ae-radius-control" href="index.html"><img src="../gallery/mark.svg" alt="" width="36" height="36">Aether Examples</a>
+    <nav aria-label="示例导航">
+      <a class="ae-radius-control" href="index.html">示例索引</a>
+      <a class="ae-radius-control" href="table.html">数据表</a>
+      <a class="ae-radius-control" href="app-shell.html">应用外壳</a>
+      <a class="ae-radius-control" href="monitoring.html">监控</a>
+      <a class="ae-radius-control" href="music-streaming/index.html">播放器</a>
+      <a class="ae-radius-control" href="timed-text.html">异步歌词</a>
+      <a class="ae-radius-control" href="dock-bar.html">内嵌底栏</a>
+      <a class="ae-radius-control" href="video-player.html">视频播放器</a>
+      <a class="ae-radius-control" href="orientation.html" aria-current="page">排列方向</a>
+    </nav>
+    <div class="actions">
+      <button class="ae-btn ae-btn-icon ae-tint-mist" id="theme" type="button" aria-label="切换深色模式"></button>
+      <a class="ae-btn ae-btn-sm" href="../index.html#examples">展示中心 ↗</a>
+    </div>
+  </header>
+  <main>
+    <div class="page-head">
+      <p class="eyebrow">CANONICAL EXAMPLE · 排列方向</p>
+      <h1>排列方向 Orientation</h1>
+      <p>统一使用 <code>data-ae-orientation="vertical"</code> / <code>"horizontal"</code>（默认横向）控制分组排列方向。竖向只改变布局与对齐，不新增实线边框、内阴影或额外容器表面；支持四档表面、透明度档位、三档圆角、五套色卡、容器表面开关、高对比、强制颜色与减少动效。</p>
+    </div>
+
+    <section class="ae-card ae-glass ae-tint-mist orientation-options" data-ae-container="on" aria-label="外观与容器控制">
+      <div class="orientation-options-grid">
+        <label>主题
+          <select class="ae-select" id="theme-select" aria-label="主题">
+            <option value="light">浅色</option>
+            <option value="dark">深色</option>
+          </select>
+        </label>
+        <label>色卡
+          <select class="ae-select" id="palette-select" aria-label="色卡">
+            <option value="default">蓝白粉 · 默认</option>
+            <option value="ice">冰雾蓝</option>
+            <option value="blush">粉紫雾</option>
+            <option value="twilight">红蓝暮光</option>
+            <option value="midnight">深夜蓝粉</option>
+          </select>
+        </label>
+        <label>圆角
+          <select class="ae-select" id="radius-select" aria-label="圆角">
+            <option value="default">大圆角</option>
+            <option value="subtle">小圆角</option>
+            <option value="none">无圆角</option>
+          </select>
+        </label>
+        <label>表面
+          <select class="ae-select" id="surface-select" aria-label="表面">
+            <option value="solid">纯色 · Solid</option>
+            <option value="mica">云母 · Mica</option>
+            <option value="frosted">磨砂玻璃 · Frosted</option>
+            <option value="ultra">高透玻璃 · Ultra</option>
+          </select>
+        </label>
+        <label>容器表面
+          <select class="ae-select" id="container-select" aria-label="容器表面">
+            <option value="on">开启</option>
+            <option value="off">关闭</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section aria-labelledby="tabs-section-title">
+      <div class="panel-head" style="margin-bottom:14px">
+        <h2 id="tabs-section-title" style="font-size:20px">标签页 Tabs</h2>
+        <span class="ae-badge">竖向 / 横向切换</span>
+      </div>
+      <div class="orientation-grid">
+        <article class="ae-card ae-glass ae-tint-mist orientation-panel" data-ae-container="on">
+          <h2>竖向标签栏：左侧标签、右侧面板</h2>
+          <p>在 <code>.ae-tabs</code> 根设置 <code>data-ae-orientation="vertical"</code>；<code>aether.js</code> 自动同步 <code>aria-orientation</code>，支持上下方向键与 Home / End，点击与键盘切换沿用面板淡入淡出和高度过渡。</p>
+          <div class="orientation-demo" data-orientation-demo>
+            <div class="orientation-switch" role="group" aria-label="选项卡排列方向">
+              <button class="ae-btn ae-btn-sm" type="button" data-orientation-value="horizontal" aria-pressed="false">横向</button>
+              <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" data-orientation-value="vertical" aria-pressed="true">竖向</button>
+            </div>
+            <div class="ae-tabs" data-orientation-target data-ae-orientation="vertical">
+              <div role="tablist" aria-label="统计周期">
+                <button class="ae-tab" id="o-tab-day" role="tab" aria-selected="true" aria-controls="o-panel-today">今日</button>
+                <button class="ae-tab" id="o-tab-week" role="tab" aria-selected="false" aria-controls="o-panel-weekly" tabindex="-1">本周</button>
+                <button class="ae-tab" id="o-tab-month" role="tab" aria-selected="false" aria-controls="o-panel-monthly" tabindex="-1">本月</button>
+              </div>
+              <div id="o-panel-today" role="tabpanel" aria-labelledby="o-tab-day">已专注 2 小时 20 分钟，完成 4 项任务。</div>
+              <div id="o-panel-weekly" role="tabpanel" aria-labelledby="o-tab-week" hidden>已专注 12 小时 40 分钟，完成 18 项任务。</div>
+              <div id="o-panel-monthly" role="tabpanel" aria-labelledby="o-tab-month" hidden>已专注 48 小时 20 分钟，完成 67 项任务。</div>
+            </div>
+          </div>
+        </article>
+        <article class="ae-card ae-glass ae-tint-mist orientation-panel" data-ae-container="on">
+          <h2>窄容器自动折行</h2>
+          <p>标签栏与面板水平空间不足时，竖向 Tabs 自动折行把面板放到标签栏下方；标签栏自身可滚动，滚动条 thumb 沿用 <code>--ae-scrollbar-control-inset</code> 内缩，不产生横向溢出。</p>
+          <div class="narrow-frame">
+            <div class="ae-tabs" data-ae-orientation="vertical">
+              <div role="tablist" aria-label="窄容器示例">
+                <button class="ae-tab" id="o-narrow-1" role="tab" aria-selected="true" aria-controls="o-narrow-panel-1">概览</button>
+                <button class="ae-tab" id="o-narrow-2" role="tab" aria-selected="false" aria-controls="o-narrow-panel-2" tabindex="-1">记录</button>
+                <button class="ae-tab" id="o-narrow-3" role="tab" aria-selected="false" aria-controls="o-narrow-panel-3" tabindex="-1">设置</button>
+                <button class="ae-tab" id="o-narrow-4" role="tab" aria-selected="false" aria-controls="o-narrow-panel-4" tabindex="-1">说明</button>
+              </div>
+              <div id="o-narrow-panel-1" role="tabpanel" aria-labelledby="o-narrow-1">窄容器中的面板内容会自动换行。</div>
+              <div id="o-narrow-panel-2" role="tabpanel" aria-labelledby="o-narrow-2" hidden>记录面板。</div>
+              <div id="o-narrow-panel-3" role="tabpanel" aria-labelledby="o-narrow-3" hidden>设置面板。</div>
+              <div id="o-narrow-panel-4" role="tabpanel" aria-labelledby="o-narrow-4" hidden>说明面板。</div>
+            </div>
+          </div>
+          <p class="narrow-caption">容器宽度上限 280px 的竖向 Tabs 示例</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="choice-section-title" style="margin-top:32px">
+      <div class="panel-head" style="margin-bottom:14px">
+        <h2 id="choice-section-title" style="font-size:20px">选择控件组与字段分组</h2>
+        <span class="ae-badge">原生 input 语义</span>
+      </div>
+      <div class="choice-grid">
+        <article class="ae-card ae-glass ae-tint-mist orientation-panel" data-ae-container="on">
+          <h2>复选框组 CheckboxGroup</h2>
+          <p><code>.ae-field-group</code> 在竖向时逐项堆叠、左对齐、间距均匀，label 与复选框保持对齐。</p>
+          <div class="orientation-demo" data-orientation-demo>
+            <div class="orientation-switch" role="group" aria-label="复选框组排列方向">
+              <button class="ae-btn ae-btn-sm" type="button" data-orientation-value="horizontal" aria-pressed="false">横向</button>
+              <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" data-orientation-value="vertical" aria-pressed="true">竖向</button>
+            </div>
+            <div class="ae-field-group" role="group" aria-label="提醒内容" data-orientation-target data-ae-orientation="vertical">
+              <label><input class="ae-check" type="checkbox" checked> 阅读</label>
+              <label><input class="ae-check" type="checkbox"> 写作</label>
+              <label><input class="ae-check" type="checkbox"> 运动</label>
+            </div>
+          </div>
+        </article>
+        <article class="ae-card ae-glass ae-tint-mist orientation-panel" data-ae-container="on">
+          <h2>单选框组 RadioGroup</h2>
+          <p>用 <code>fieldset</code> / <code>.ae-fieldset</code> 与 <code>legend</code> 命名分组；在字段集设置 <code>data-ae-orientation="vertical"</code> 时内部 <code>.ae-field-group</code> 跟随竖向。</p>
+          <div class="orientation-demo" data-orientation-demo>
+            <div class="orientation-switch" role="group" aria-label="单选框组排列方向">
+              <button class="ae-btn ae-btn-sm" type="button" data-orientation-value="horizontal" aria-pressed="false">横向</button>
+              <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" data-orientation-value="vertical" aria-pressed="true">竖向</button>
+            </div>
+            <fieldset class="ae-fieldset" data-orientation-target data-ae-orientation="vertical">
+              <legend>休息时长</legend>
+              <div class="ae-field-group">
+                <label><input class="ae-radio" name="orientation-rest" type="radio" value="5"> 5 分钟</label>
+                <label><input class="ae-radio" name="orientation-rest" type="radio" value="10" checked> 10 分钟</label>
+                <label><input class="ae-radio" name="orientation-rest" type="radio" value="15"> 15 分钟</label>
+              </div>
+            </fieldset>
+          </div>
+        </article>
+        <article class="ae-card ae-glass ae-tint-mist orientation-panel" data-ae-container="on">
+          <h2>开关组 SwitchGroup</h2>
+          <p>含原生 <code>.ae-switch</code> 的 label 分组同样支持；保持 <code>role="switch"</code> 与可见标签。</p>
+          <div class="orientation-demo" data-orientation-demo>
+            <div class="orientation-switch" role="group" aria-label="开关组排列方向">
+              <button class="ae-btn ae-btn-sm" type="button" data-orientation-value="horizontal" aria-pressed="false">横向</button>
+              <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" data-orientation-value="vertical" aria-pressed="true">竖向</button>
+            </div>
+            <div class="ae-field-group" role="group" aria-label="通知开关" data-orientation-target data-ae-orientation="vertical">
+              <label><input class="ae-switch" type="checkbox" role="switch" checked> 消息通知</label>
+              <label><input class="ae-switch" type="checkbox" role="switch"> 自动保存</label>
+              <label><input class="ae-switch" type="checkbox" role="switch"> 勿扰模式</label>
+            </div>
+          </div>
+        </article>
+        <article class="ae-card ae-glass ae-tint-mist orientation-panel" data-ae-container="on">
+          <h2>设置行 FieldRow</h2>
+          <p><code>.ae-field-row</code> 竖向时标签在上、控件在下，保持左对齐；窄屏下本就会折行。</p>
+          <div class="orientation-demo" data-orientation-demo>
+            <div class="orientation-switch" role="group" aria-label="设置行排列方向">
+              <button class="ae-btn ae-btn-sm" type="button" data-orientation-value="horizontal" aria-pressed="false">横向</button>
+              <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" data-orientation-value="vertical" aria-pressed="true">竖向</button>
+            </div>
+            <div class="ae-field-row" data-orientation-target data-ae-orientation="vertical">
+              <span class="ae-field-text">结束提醒<small class="ae-field-hint">在工作台显示休息提示</small></span>
+              <input class="ae-switch" type="checkbox" role="switch" aria-label="结束提醒" checked>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="actions-section-title" style="margin-top:32px">
+      <div class="panel-head" style="margin-bottom:14px">
+        <h2 id="actions-section-title" style="font-size:20px">操作组</h2>
+        <span class="ae-badge">表单 / 确认 / 详情 / 内容面板 / 空状态 / 抽屉</span>
+      </div>
+      <div class="actions-grid">
+        <article class="ae-card ae-glass ae-tint-mist orientation-panel" data-ae-container="on">
+          <h2>表单操作 FormActions</h2>
+          <p>在 <code>.ae-form-actions</code> 或 <code>.ae-form</code> 根设置竖向；按钮纵向堆叠为整行。</p>
+          <div class="orientation-demo" data-orientation-demo>
+            <div class="orientation-switch" role="group" aria-label="表单操作排列方向">
+              <button class="ae-btn ae-btn-sm" type="button" data-orientation-value="horizontal" aria-pressed="false">横向</button>
+              <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" data-orientation-value="vertical" aria-pressed="true">竖向</button>
+            </div>
+            <form class="ae-form" data-orientation-target data-ae-orientation="vertical" onsubmit="event.preventDefault()">
+              <label class="ae-field"><span class="ae-field-label">媒体库名称</span><input class="ae-input" value="本地媒体库"></label>
+              <div class="ae-form-actions">
+                <button class="ae-btn" type="button">取消</button>
+                <button class="ae-btn ae-btn-primary" type="submit">保存设置</button>
+              </div>
+            </form>
+          </div>
+        </article>
+        <article class="ae-card ae-glass ae-tint-mist orientation-panel" data-ae-container="on">
+          <h2>确认操作 ConfirmActions</h2>
+          <p><code>.ae-confirm-actions</code> 与 <code>.ae-drawer-footer</code> 同样支持竖向堆叠；也可在 <code>.ae-dialog</code> 根设置。</p>
+          <div class="orientation-demo" data-orientation-demo>
+            <div class="orientation-switch" role="group" aria-label="确认操作排列方向">
+              <button class="ae-btn ae-btn-sm" type="button" data-orientation-value="horizontal" aria-pressed="false">横向</button>
+              <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" data-orientation-value="vertical" aria-pressed="true">竖向</button>
+            </div>
+            <div class="action-sheet">
+              <p>删除这项任务？删除后无法恢复。</p>
+              <div class="ae-confirm-actions" data-orientation-target data-ae-orientation="vertical">
+                <button class="ae-btn" type="button">取消</button>
+                <button class="ae-btn ae-btn-danger" type="button">删除</button>
+              </div>
+              <div class="ae-drawer-footer" data-orientation-target data-ae-orientation="vertical">
+                <button class="ae-btn" type="button">关闭</button>
+                <button class="ae-btn ae-btn-primary" type="button">应用筛选</button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="ae-card ae-glass ae-tint-mist orientation-panel" data-ae-container="on">
+          <h2>详情操作 DetailActions</h2>
+          <p><code>.ae-detail-actions</code> 竖向时左对齐逐项堆叠，也可在 <code>.ae-detail-header</code> 根设置。</p>
+          <div class="orientation-demo" data-orientation-demo>
+            <div class="orientation-switch" role="group" aria-label="详情操作排列方向">
+              <button class="ae-btn ae-btn-sm" type="button" data-orientation-value="horizontal" aria-pressed="false">横向</button>
+              <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" data-orientation-value="vertical" aria-pressed="true">竖向</button>
+            </div>
+            <div class="action-sheet">
+              <p>专注工作台 · 4 项任务 · 更新于今日</p>
+              <div class="ae-detail-actions" data-orientation-target data-ae-orientation="vertical">
+                <button class="ae-btn ae-btn-primary" type="button">查看详情</button>
+                <button class="ae-btn" type="button">分享专辑</button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="ae-card ae-glass ae-tint-mist orientation-panel" data-ae-container="on">
+          <h2>内容面板操作 ContentPanelActions</h2>
+          <p>竖向时沿用 <code>data-ae-align</code> 的左 / 中 / 右对齐；这里面板根设置为居中。</p>
+          <div class="orientation-demo" data-orientation-demo>
+            <div class="orientation-switch" role="group" aria-label="内容面板操作排列方向">
+              <button class="ae-btn ae-btn-sm" type="button" data-orientation-value="horizontal" aria-pressed="false">横向</button>
+              <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" data-orientation-value="vertical" aria-pressed="true">竖向</button>
+            </div>
+            <section class="ae-content-panel preview-content-panel" data-ae-align="center" data-orientation-target data-ae-orientation="vertical" aria-label="歌词面板">
+              <p class="ae-content-panel-title">山路变得柔软</p>
+              <p class="ae-content-panel-body">雨落在松针上，沿溪寻一盏灯。</p>
+              <div class="ae-content-panel-actions">
+                <button class="ae-btn ae-btn-sm ae-btn-primary" type="button">收藏</button>
+                <button class="ae-btn ae-btn-sm" type="button">分享</button>
+              </div>
+            </section>
+          </div>
+        </article>
+        <article class="ae-card ae-glass ae-tint-mist orientation-panel" data-ae-container="on">
+          <h2>空状态操作 EmptyStateActions</h2>
+          <p><code>.ae-empty-state-actions</code> 竖向时保持居中逐项堆叠，也可在 <code>.ae-empty-state</code> 根设置。</p>
+          <div class="orientation-demo" data-orientation-demo>
+            <div class="orientation-switch" role="group" aria-label="空状态操作排列方向">
+              <button class="ae-btn ae-btn-sm" type="button" data-orientation-value="horizontal" aria-pressed="false">横向</button>
+              <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" data-orientation-value="vertical" aria-pressed="true">竖向</button>
+            </div>
+            <div class="action-sheet" style="text-align:center">
+              <p>还没有任务，新建一件想做的事吧。</p>
+              <div class="ae-empty-state-actions" data-orientation-target data-ae-orientation="vertical">
+                <button class="ae-btn ae-btn-primary" type="button">新建任务</button>
+                <button class="ae-btn ae-btn-soft" type="button">导入示例</button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="ae-card ae-glass ae-tint-mist orientation-panel" data-ae-container="on">
+          <h2>最小可复制示例</h2>
+          <p>横向是默认行为；只需在组件根或分组容器添加 <code>data-ae-orientation="vertical"</code>。</p>
+          <pre class="orientation-code"><code>&lt;div class="ae-tabs" data-ae-orientation="vertical"&gt;
+  &lt;div role="tablist" aria-label="统计周期"&gt;
+    &lt;button class="ae-tab" role="tab" aria-selected="true"&gt;今日&lt;/button&gt;
+    &lt;button class="ae-tab" role="tab" aria-selected="false"&gt;本周&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div role="tabpanel"&gt;今日内容&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class="ae-field-group" data-ae-orientation="vertical"&gt;
+  &lt;label&gt;&lt;input class="ae-check" type="checkbox"&gt; 阅读&lt;/label&gt;
+  &lt;label&gt;&lt;input class="ae-check" type="checkbox"&gt; 写作&lt;/label&gt;
+&lt;/div&gt;</code></pre>
+        </article>
+      </div>
+    </section>
+    <p class="note">示例只保留在源码仓库 <code>showcase/examples/</code> 中。返回<a class="link ae-radius-control" href="index.html"> 示例索引</a>或查看<a class="link ae-radius-control" href="../index.html#components"> 组件总览</a>。</p>
+  </main>
+</body>
+</html>
