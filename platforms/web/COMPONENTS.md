@@ -86,6 +86,100 @@
 - **JS API**：`await Aether.motion.enter(el, 'rise')`、`await Aether.motion.exit(el, 'fade')`、`await Aether.motion.remove(el, 'collapse')`。`variant` 支持 `fade`（透明度）、`rise`（透明度 + 位移）、`scale`（透明度 + 缩放）、`collapse`（高度折叠）；`options` 支持 `duration`（ms）、`easing`、`delay`（ms）、`distance`（px，覆盖 `rise` 位移）、`scale`（覆盖缩放）。基于 WAAPI，只动画传入元素自身的 `opacity` / `translate` / `scale` 或 `collapse` 的 `height`，不触碰子元素；返回 `Promise<void>`。重复调用会取消旧动画并从当前状态接续；已断开、`hidden` 或 `display: none` 的元素立即完成；`animation.finished` 不可用时以超时兜底。`exit` 保留终态供宿主移除，`remove` 在退出后移除元素；`enter` 完成后清理临时内联状态，宿主原有 hover / focus / 过渡继续生效。`prefers-reduced-motion: reduce` 或时长为 0 时立即完成且不产生动画。
 - **边界与降级**：现有 Dialog、Toast、Drawer、Tabs、PathListEditor 行、Chart 刷新、Skeleton / Spinner 的入场退场动画与子元素状态完全保持原样，不会自动套用动效；需要在显式增删节点时由宿主自行调用或加类。减少动效时保留最终可见性与可读状态；高对比与强制颜色继续使用既有轮廓与系统色。
 
+## 页面/视图切换编排 Transition 与 Keep-Alive
+
+`Aether.transition` 是路由无关的页面/视图切换编排 API，纯 opt-in，不接管路由与历史记录，也不自动套用到现有组件或 Tabs/Dialog 动画。它只管理传入内容容器内的视图：`go(render)` 先播放旧视图退出过渡并等待完成，再调用 `render(context)` 挂载新视图（返回 Node/Element/DocumentFragment、`null` 或 Promise），最后播放新视图进入过渡；顶栏、侧栏、底栏等常驻外壳放在容器外不受影响。路由（History API / hash / 框架路由）、数据加载与 URL 状态仍由项目负责。完整教程、路由接入示例与 keep-alive 说明见 [README.md](README.md)；可运行示例为 `showcase/examples/page-transition.html` 与 `showcase/examples/keep-alive.html`。
+
+### 最小接入与生命周期
+
+```html
+<link rel="stylesheet" href="./aether.css">
+<script src="./aether.js" defer></script>
+<header class="ae-topbar" data-ae-container="on">…常驻外壳…</header>
+<main id="view"></main>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const view = document.getElementById('view');
+    const controller = Aether.transition.mount(view, {
+      enter: 'rise', exit: 'fade', focus: true, scroll: 'top', keepAlive: true
+    });
+    async function show(route, signal) {
+      const response = await fetch('/api/' + route, { signal });
+      return buildView(await response.json()); // 返回 Element
+    }
+    function route() {
+      controller.go(async context => show(location.hash.slice(1) || 'home', context.signal), {
+        onBeforeLeave: ({ previous }) => { … },
+        onAfterLeave: () => { … },
+        onBeforeEnter: ({ view }) => { … },
+        onAfterEnter: ({ view }) => { … },
+        onError: (error, context) => { … }
+      }).then(outcome => {
+        if (outcome.status === 'cancelled') return; // 被更新的 go 或 cancel 取代
+      }).catch(() => { /* 错误已交给 onError，且 go() 拒绝 */ });
+    }
+    window.addEventListener('hashchange', route);
+    route();
+  });
+</script>
+```
+
+- 生命周期顺序：`onBeforeLeave` → 旧视图退出过渡（等待完成）→ 移除旧视图 → `onAfterLeave` → 调用 `render(context)` 并等待 → 挂载新视图 → `onBeforeEnter` → 新视图进入过渡 → 滚动/焦点处理 → `onAfterEnter`。容器内既有内容会在 `left` 阶段清理；容器内只应放视图节点。
+- 快速切换（latest wins）：新的 `go()` 会取消进行中的过渡与旧 `render`（`context.signal` 为 AbortSignal，快速切换/`cancel()`/`destroy()` 时 abort）；陈旧 `render` 之后 resolve/reject 不会挂载，也不会产生未处理拒绝；旧 `go()` 的 Promise settle 为 `{ status: 'cancelled', cancelled: true, reason: 'superseded', view }`，不会悬挂。`cancel(reason)` 显式取消：退出阶段会恢复旧视图样式并保留旧视图，`render` 阶段取消会清空容器且不挂载陈旧结果。`destroy()` 取消切换、恢复 `aria-busy` 与内联动画样式、释放 keep-alive 缓存；之后 `go()` 拒绝。当前视图 DOM 在 `destroy()` 后保留（归宿主所有）。
+- 错误：`render` 抛错/拒绝或生命周期回调抛错会调用 `onError(error, context)`，清理旧视图/半透明残留与 `aria-busy` 后以同一错误 reject `go()`；容器保持干净（render 抛错时为空），下次 `go()` 可正常恢复。
+- 动效与降级：`enter` / `exit` 复用 `Aether.motion` 的变体（`fade` / `rise` / `scale` / `collapse`）与 `{ variant, duration, easing, delay, distance, scale }`、motion tokens（`--ae-motion-*`）和非线性缓动；默认进入 `rise`、退出 `fade`；`enter: false` / `exit: false` 关闭阶段动画。`prefers-reduced-motion: reduce` 或 `motion: false`（可单次 `go` 覆盖）时跳过动画并立即完成，DOM、焦点、`aria-busy` 与回调仍正确。不引入内阴影、实线边框或额外可见容器表面。
+- 可访问性与体验：过渡期间容器设置 `aria-busy="true"`，结束恢复原值/移除；`focus` 默认 `true`，进入完成后聚焦新视图内 `[data-ae-autofocus]` → 标题（`h1`–`h6` / `[role="heading"]`）→ 视图容器（不可聚焦时补 `tabindex="-1"`），支持 `false`、selector 字符串、`{ selector, enabled }`；`scroll` 默认 `'top'`（容器、可滚动祖先与窗口回到顶部），支持 `'keep'`（恢复切换前容器/窗口滚动位置）、`'none'`/`false`（不处理）。
+
+### API 与选项
+
+| 成员 / 调用 | 说明 |
+| --- | --- |
+| `Aether.transition.mount(container, options?)` | 创建控制器；`container` 为内容容器 Element；`options` 见下表。 |
+| `controller.go(render, options?)` | 执行切换，返回 Promise；`render(context)` 返回 Node/Element/DocumentFragment、`null` 或 Promise 其值；`context` 含 `{ container, controller, signal, previous, keepAlive, keepAliveKeys }`；`options` 覆盖 mount 的 `enter`/`exit`/`motion`/`focus`/`scroll`/`ariaBusy`/`keepAlive` 与回调。成功 outcome：`{ status: 'completed', cancelled: false, view, node, restored }`；取消：`{ status: 'cancelled', cancelled: true, reason, view }`；错误：Promise reject 同一错误。 |
+| `controller.cancel(reason?)` | 取消当前切换，返回布尔；进行中的 `go` 以 cancelled settle。 |
+| `controller.destroy()` | 销毁控制器并清理缓存/容器状态，当前视图 DOM 保留。 |
+| `controller.whenIdle()` | 空闲时立即 resolve，否则空闲后 resolve。 |
+| `controller.isTransitioning` / `controller.current` / `controller.container` | 是否存在进行中的切换 / 当前视图元素 / 容器元素。 |
+| `controller.releaseKeepAlive(key?)` | 释放指定 key 或全部 keep-alive 缓存（返回布尔/释放数量）。 |
+| `controller.getKeepAliveKeys()` | 返回当前缓存中的 keep-alive key 数组。 |
+
+| 选项 | 取值 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `enter` | 变体字符串、对象或 `false` | `'rise'` | 进入动画，对象透传 `Aether.motion.enter` 选项。 |
+| `exit` | 变体字符串、对象或 `false` | `'fade'` | 退出动画，透传 `Aether.motion.exit` 选项。 |
+| `motion` | 布尔 | `true` | `false` 或系统减少动效时跳过动画。 |
+| `focus` | 布尔、selector 字符串或 `{ selector, enabled }` | `true` | 新视图焦点管理。 |
+| `scroll` | `'top'` / `'keep'` / `'none'` / `false` | `'top'` | 挂载后的滚动处理。 |
+| `ariaBusy` | 布尔 | `true` | 过渡期间设置容器 `aria-busy="true"`，结束恢复。 |
+| `keepAlive` | 布尔或 `{ enabled, selector, keyAttribute, animate }` | `true` | keep-alive 配置，见下文。 |
+| `onBeforeLeave` / `onAfterLeave` / `onBeforeEnter` / `onAfterEnter` | `(context) => void` | `null` | 生命周期回调；`context` 含 `{ container, controller, signal, previous, view, node, keepAlive, keepAliveKeys, restored }`。 |
+| `onError` | `(error, context) => void` | `null` | 错误回调；错误继续从 `go()` reject。 |
+
+### Keep-Alive（`data-ae-keep-alive`）
+
+为组件根节点加 `data-ae-keep-alive="稳定 key"`（无值回退 `id` 为 `#<id>`，再无则按匹配顺序 `auto:<index>`；推荐显式唯一 key）。`Aether.transition` 在旧视图退出前把命中节点按 key 原样取出（保留同一 DOM 实例、事件监听、输入值、播放/JS 状态与计时器），旧视图其余节点照常退出销毁；新视图出现同 key 插槽时用保留实例原位替换插槽，若项目仍新建同 key 节点也会被保留实例替换并丢弃新节点；新视图不含该 key 时保留实例留在缓存（脱离文档）不销毁，后续同 key 出现时恢复。自定义选择器/key 属性：`keepAlive: { selector, keyAttribute, animate }`；`keepAlive: false` 或 `{ enabled: false }` 关闭。
+
+```js
+const controller = Aether.transition.mount(document.getElementById('view'), {
+  keepAlive: { selector: '[data-ae-keep-alive]', keyAttribute: 'data-ae-keep-alive', animate: false }
+});
+
+controller.go(context => {
+  const view = document.createElement('article');
+  view.innerHTML = '<h1>工作台</h1><div class="player-slot" data-ae-keep-alive="player"></div>';
+  if (!context.keepAlive.has('player')) {
+    view.querySelector('[data-ae-keep-alive="player"]').replaceWith(createPlayer());
+  }
+  return view; // 有缓存时保留同 key 插槽，编排器挂载后替换为保留实例
+});
+```
+
+- 上下文：`context.keepAlive` 为 `Map<key, Element>`（缓存实例快照），`context.keepAliveKeys` 为 key 数组，用于避免重复创建；`go()` 成功 outcome 的 `restored` 为本次恢复的保留节点数组。
+- 清理与布局：恢复前清理 `opacity`、`translate`、`scale`、`rotate`、`transform`、`visibility`、`pointer-events`、`animation*`、`transition*`、`will-change` 等过渡残留内联样式与 `.ae-enter-*` / `.ae-exit-*` 工具类；不写入固定宽高、绝对定位或 transform，恢复后由当前容器 CSS/媒体查询/Grid/容器查询正常决定尺寸与布局；缓存期间移出焦点，输入值与内部状态不变，恢复后的焦点由新视图 `focus` 选项决定。
+- 动画策略：默认 `animate: false`，保留实例自身不重新播放进入/退出动效（不经过 `Aether.motion`），旧视图退出前即取出、新视图挂载时原位恢复；视图容器仍按 `enter`/`exit` 播放视图级过渡。需要视图级也无位移时，把组件放到过渡容器外的常驻外壳，或设置 `enter: false, exit: false` / `motion: false`；`animate: true` 时保留实例自身在缓存前播放退出、恢复后播放进入。
+- 释放与销毁：`releaseKeepAlive(key?)` 释放指定/全部缓存并返回布尔/数量；`destroy()` 释放全部缓存。释放缓存或销毁时会在被释放节点上派发 `aether:keep-alive:release`（`bubbles: false`）事件，供组件清理内部计时器/监听器/播放器资源；销毁时当前视图中的 keep-alive 节点也会收到该事件并清理内联样式（DOM 保留）。快速切换/取消在退出阶段会将已取出实例放回旧视图原占位；`render` 报错时已捕获实例保留缓存不泄漏。
+- 限制：仅同一文档/控制器内容容器内生效，不跨刷新持久化；缓存持有节点引用，不再需要时请 `releaseKeepAlive`/`destroy`；脱离文档的媒体保留 JS/实例状态，但不同浏览器对视频画面渲染/解码行为可能不同，需要持续可见播放的媒体请放常驻外壳；同视图重复 key 只捕获第一个，动态列表推荐显式稳定 key。
+
 ## 基础控件
 
 | 通用名称 / 需求别名 | CSS 类 / JS API | 最小用法与组合 |
@@ -294,6 +388,8 @@
 | 确认删除框 | `Aether.confirm({ danger: true, … })` 或 `<dialog class="ae-dialog">` |
 | 保存成功提示 | `Aether.toast('已保存')` |
 | 动态创建 / 删除动效 | `.ae-enter-*` / `.ae-exit-*` 工具类或 `Aether.motion.enter / exit / remove` |
+| 页面切换编排 / 页面过渡 / PageTransition | `Aether.transition.mount(container, options)`（`aether.js`，路由无关的 opt-in 编排：`go` / `cancel` / `destroy` / `whenIdle`） |
+| 跨页面/路由保留组件 / KeepAlive | 组件根节点 `data-ae-keep-alive="key"` + `Aether.transition` 的 `keepAlive` 选项（`ctx.keepAlive` / `releaseKeepAlive`） |
 | 需要重启标签 | `.ae-badge.ae-warning` / `.ae-badge.ae-danger`（StatusBadge 状态组合） |
 
 ## Canonical examples 索引
@@ -313,3 +409,5 @@
 | 内嵌底栏 dock：`surface: 'none'` 与 `.ae-bottombar` 单层表面 | <https://askaeth.github.io/AetherUI/showcase/examples/dock-bar.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/dock-bar.html> |
 | 视频播放器：自包含控件、字幕、直播 UI、事件状态与主题/色卡/圆角/容器切换 | <https://askaeth.github.io/AetherUI/showcase/examples/video-player.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/video-player.html> |
 | 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/showcase/examples/landing.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/landing.html> |
+| 页面切换编排：常驻外壳、旧退出→render→新进入、快速连点取消、错误清理、后退/前进与重载 | <https://askaeth.github.io/AetherUI/showcase/examples/page-transition.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/page-transition.html> |
+| 跨页面保留组件：`data-ae-keep-alive` 保留 DOM 实例与计时/输入状态，恢复后跟随容器宽度响应式布局 | <https://askaeth.github.io/AetherUI/showcase/examples/keep-alive.html> | <https://github.com/AskaEth/AetherUI/blob/master/showcase/examples/keep-alive.html> |

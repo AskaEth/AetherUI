@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>页面切换编排 · Aether Examples</title>
+  <link rel="icon" href="../gallery/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../gallery/atmosphere.css">
+  <link rel="stylesheet" href="flow.css">
+  <link rel="stylesheet" href="canonical.css">
+  <link rel="stylesheet" href="page-transition.css">
+  <script src="../../platforms/web/dist/aether.js" defer></script>
+  <script src="canonical.js" defer></script>
+  <script src="page-transition.js" defer></script>
+</head>
+<body>
+  <header class="ae-card ae-glass ae-tint-mist bar" data-ae-container="on">
+    <a class="brand ae-radius-control" href="index.html"><img src="../gallery/mark.svg" alt="" width="36" height="36">Aether Examples</a>
+    <nav aria-label="示例导航">
+      <a class="ae-radius-control" href="index.html">示例索引</a>
+      <a class="ae-radius-control" href="app-shell.html">应用外壳</a>
+      <a class="ae-radius-control" href="page-transition.html" aria-current="page">页面切换</a>
+      <a class="ae-radius-control" href="keep-alive.html">保留组件</a>
+      <a class="ae-radius-control" href="table.html">数据表</a>
+      <a class="ae-radius-control" href="video-player.html">视频播放器</a>
+    </nav>
+    <div class="actions">
+      <button class="ae-btn ae-btn-icon ae-tint-mist" id="theme" type="button" aria-label="切换深色模式"></button>
+      <a class="ae-btn ae-btn-sm" href="../index.html#examples">展示中心 ↗</a>
+    </div>
+  </header>
+  <main>
+    <div class="page-head">
+      <p class="eyebrow">PAGE TRANSITION · 页面切换编排</p>
+      <h1>路由无关的页面切换编排</h1>
+      <p><code>Aether.transition.mount(container, options)</code> 只接管传入的内容容器：旧视图先播放退出过渡并等待完成，随后调用 <code>render(context)</code> 挂载新视图，再播放进入过渡。路由与历史记录仍由本页的 hash 路由器负责，顶栏与侧栏位于容器之外保持常驻。</p>
+    </div>
+    <div class="pt-layout">
+      <aside class="ae-sidebar ae-glass ae-tint-mist" aria-label="路由与切换控制" data-ae-container="on">
+        <span class="shell-nav-title">演示路由</span>
+        <nav aria-label="演示路由">
+          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#overview" data-route="overview" aria-current="page">概览</a>
+          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#deployments" data-route="deployments">发布记录</a>
+          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#activity" data-route="activity">最近活动</a>
+          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#reports" data-route="reports">年度报告</a>
+          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#broken" data-route="broken">错误演示</a>
+        </nav>
+        <div class="pt-side-group">
+          <span class="pt-side-label">切换控制</span>
+          <div class="pt-controls">
+            <button class="ae-btn ae-btn-sm" id="rapid" type="button">快速连点 3 个路由</button>
+            <button class="ae-btn ae-btn-sm" id="cancel" type="button">取消当前切换</button>
+            <label class="pt-control"><input class="ae-check" type="checkbox" id="skip-motion"> 跳过动画（motion: false）</label>
+          </div>
+          <a class="link ae-radius-control" href="keep-alive.html">跨页面保留组件示例 ↗</a>
+        </div>
+        <p class="shell-note">每次切换 <code>render</code> 都模拟约 280ms 的异步加载；快速连点时新调用会取消进行中的过渡与旧 <code>render</code>，只有最新结果会挂载。</p>
+      </aside>
+      <section class="pt-stage" aria-label="视图容器与状态">
+        <div class="pt-toolbar">
+          <span class="pt-meta">
+            <span class="ae-badge" id="route-badge">overview</span>
+            <span id="busy-state" role="status" aria-live="polite">空闲</span>
+          </span>
+          <span class="pt-meta">容器属性 <code>aria-busy</code>：<code id="busy-attr">无</code></span>
+          <span class="pt-meta">路由由页面自行维护：<code>location.hash</code> + <code>hashchange</code>（可回退/前进/重载）</span>
+        </div>
+        <div class="ae-alert ae-danger" id="error-panel" role="alert" hidden>
+          <p id="error-text"></p>
+          <button class="ae-btn ae-btn-sm" id="retry" type="button">返回概览</button>
+        </div>
+        <div id="view" class="pt-view"></div>
+      </section>
+    </div>
+    <section class="ae-card ae-glass ae-tint-mist pt-log-card" data-ae-container="on" aria-labelledby="log-title">
+      <div class="panel-head">
+        <h2 id="log-title">生命周期日志</h2>
+        <button class="ae-btn ae-btn-sm" id="clear-log" type="button">清空日志</button>
+      </div>
+      <ol class="pt-log" id="log" aria-label="生命周期事件"></ol>
+    </section>
+    <p class="note">页面示例只保留在源码仓库 <code>showcase/examples/</code>，不随发行包分发。返回<a class="link ae-radius-control" href="index.html"> 示例索引</a>查看其他组合。</p>
+  </main>
+</body>
+</html>

@@ -137,7 +137,249 @@ import '@askaeth/aether-ui/aether.js';
 - **动态创建 / 删除动效（opt-in）**：`.ae-enter-fade` / `.ae-enter-rise` / `.ae-enter-scale` 与 `.ae-exit-fade` / `.ae-exit-rise` / `.ae-exit-scale` 工具类，以及 `Aether.motion.enter(el, variant?, options?)` / `exit(el, variant?, options?)` / `remove(el, variant?, options?)`，用于宿主显式增删节点（如动态列表项）。进入约 220ms 先快后慢，退出约 140ms 先慢后快；`variant` 支持 `fade` / `rise` / `scale` / `collapse`，`options` 支持 `duration`、`easing`、`delay`、`distance`、`scale`。仅动画被加类或被传入元素自身，不使用后代选择器、不自动接入任何现有组件，也不改写 Dialog、Toast、Drawer、Tabs、PathListEditor、Chart、Skeleton、Spinner 的内置动画与子元素表现。CSS 进入使用 `backwards` 不长期覆盖宿主 hover / active，退出使用 `forwards` 保留终态；`exit` 保留终态供宿主移除，`remove` 退出后移除节点，重复调用会取消并接续当前状态，已断开/隐藏元素立即完成，`prefers-reduced-motion: reduce` 下立即完成且不产生动画。时序变量见 `--ae-motion-enter-duration`、`--ae-motion-exit-duration`、`--ae-motion-enter-ease`、`--ae-motion-exit-ease`、`--ae-motion-rise`、`--ae-motion-scale`。
 - **滚动条与滚动容器**：页面根滚动条、`.ae-sidebar`、`.ae-dialog`、`.ae-drawer-body`、`.ae-menu`、`.ae-tabs [role="tablist"]`、`.ae-data-scroll`（含图表与代码卡片的横向滚动区）、`.ae-media-list-list`、`.ae-timed-text-view` 与 `.ae-textarea` 统一使用 Aether 滚动条：透明轨道配圆角胶囊半透明柔色 thumb（基于 `--ae-primary` 与当前明暗主题/色卡混色），无实线描边与内阴影；thumb 悬停与激活时加深并略微加宽。滚动条默认隐藏且始终保留滚动槽位（不产生布局跳动）：`aether.js` 在捕获阶段监听页面根与任意滚动容器的 `scroll`，切换 `data-ae-scrollbar`（`visible` / `idle`）；触发滚动时用 0.3s 过渡渐显 thumb，滚动停止后暂留 1s 再用 0.3s 渐隐（时长由 `--ae-scrollbar-fade`、`--ae-scrollbar-hold` 控制）。WebKit/Chromium 伪元素自身的 `transition` / `@keyframes` 不会驱动滚动条重绘，因此由宿主元素过渡已注册的 `@property --ae-scrollbar-visibility` 变量，并在 thumb 的 `color-mix` 中按该变量调制透明度。颜色由 `--ae-scrollbar-thumb` / `--ae-scrollbar-thumb-hover` / `--ae-scrollbar-thumb-active` 与对应 `--ae-scrollbar-thumb-*` 透明度变量控制，尺寸、圆角、轨道与 thumb 内缩由 `--ae-scrollbar-size`、`--ae-scrollbar-radius`、`--ae-scrollbar-track`、`--ae-scrollbar-thumb-inset` 控制。大圆角容器会把贴在边缘的滚动条 thumb 顶部/底部裁切，因此 `::-webkit-scrollbar-track` 使用 `margin: var(--ae-scrollbar-track-inset)` 让轨道两端安全内缩：`.ae-card` / `.ae-content-panel` / `.ae-dialog` / `.ae-sidebar` 等面板容器使用 `--ae-scrollbar-panel-inset`（大圆角 14px、`subtle` 4px、`none` 0），`.ae-menu` / `.ae-tabs [role="tablist"]` / `.ae-textarea` 使用 `--ae-scrollbar-control-inset`（4px），局部 `data-ae-radius` 同样生效，确保 thumb 在顶部/底部极端位置完整显示。`data-ae-radius` 切换时 thumb 圆角跟随（`subtle` 收至 3px，`none` 为 0），色卡与明暗主题切换后自动更新。WebKit/Chromium 使用 `::-webkit-scrollbar`、`::-webkit-scrollbar-track`、`::-webkit-scrollbar-thumb` 与 `::-webkit-scrollbar-corner` 伪元素；Firefox 在 `@supports not selector(::-webkit-scrollbar)` 中改用 `scrollbar-width: thin` 与 `scrollbar-color`，默认 `transparent transparent`，滚动时切换为 `var(--ae-scrollbar-thumb)` / `var(--ae-scrollbar-track)`，1s 后恢复隐藏；标准滚动条不支持渐显渐隐动画，Firefox 中显隐为即时切换（无悬停色与圆角胶囊）。`data-ae-transparency="reduced"` 与 `prefers-reduced-transparency: reduce` 提高 thumb 不透明度，`prefers-contrast: more` 进一步提升对比；`forced-colors` 使用系统 `ButtonText` / `Highlight` / `Canvas` 颜色与系统滚动条并始终可见，不参与自动隐藏；`prefers-reduced-motion: reduce` 将 `--ae-scrollbar-fade` 置为 0ms，显隐即时完成。自定义滚动容器可加 `.ae-scroll`（可选工具类）获得 `overflow: auto`、`overscroll-behavior: contain` 与 `scrollbar-gutter: stable`，在内容增减时预留滚动条槽位、避免布局跳动，并可在自定义圆角容器上覆盖 `--ae-scrollbar-track-inset`；滚动区仍应按需提供 `tabindex="0"`、`role="region"` 与可读 `aria-label`，保持键盘可达。
 
-`aether.js` 使用 `defer` 经典脚本即可在离线 `file://` 页面工作；标签页、对话框与抽屉、下拉增强、图表 `Aether.chart`、代码卡片 `Aether.codeCard`、确认框 `Aether.confirm` 与轻提示 `Aether.toast` 均在页面加载时初始化；动态显隐 `Aether.motion` 在脚本加载后即可显式调用，不会自动接入现有组件。`Aether.media` 由媒体组件经典脚本按加载顺序注册：`media/player.js` 提供 `createPlayer`，`transport.js`、`list.js`、`timed-text.js` 分别追加 `mountTransport`、`mountList`、`mountTimedText`，`video.js` 追加自包含的 `mountVideoPlayer`（不依赖 `player.js`）。色彩、表面、圆角、抽屉与媒体组件都兼容减少动效、高对比与强制颜色回退。
+`aether.js` 使用 `defer` 经典脚本即可在离线 `file://` 页面工作；标签页、对话框与抽屉、下拉增强、图表 `Aether.chart`、代码卡片 `Aether.codeCard`、确认框 `Aether.confirm` 与轻提示 `Aether.toast` 均在页面加载时初始化；动态显隐 `Aether.motion` 与页面/视图切换编排 `Aether.transition` 在脚本加载后即可显式调用，不会自动接入现有组件。`Aether.media` 由媒体组件经典脚本按加载顺序注册：`media/player.js` 提供 `createPlayer`，`transport.js`、`list.js`、`timed-text.js` 分别追加 `mountTransport`、`mountList`、`mountTimedText`，`video.js` 追加自包含的 `mountVideoPlayer`（不依赖 `player.js`）。色彩、表面、圆角、抽屉与媒体组件都兼容减少动效、高对比与强制颜色回退。
+
+## 页面/视图切换编排 `Aether.transition`（opt-in）
+
+**定位**：`Aether.transition` 是路由无关的页面/视图切换编排原语：它对传入的内容容器执行「旧视图播放退出过渡并等待完成 → 调用 `render(context)` 挂载新视图 → 对新视图播放进入过渡」，并负责快速切换的 latest-wins 取消、`AbortSignal`、错误清理、焦点与滚动处理。**路由、历史记录、URL 解析与数据加载仍由项目自己负责**；库不读取也不修改 `location`、`history`，不接管任何现有组件、Tabs、Dialog、Drawer、Toast 的内置动画，也不会自动扫描或包裹页面内容。选择使用它时，需要在项目中显式 `mount` 并调用 `go`。
+
+**何时使用 / 何时不用**
+
+- 适合：常驻顶栏/侧栏/底栏的应用外壳中切换正文视图；需要“旧视图先退出、新视图再进入”的页面级过渡；需要在 render 中异步加载数据并取消陈旧请求；需要最新切换生效（快速点击侧栏/Tab 只保留最后一次）。
+- 不必使用：普通的 `.ae-tabs` 面板切换（已有内置行为）；单个元素的显隐/删除（直接用 `Aether.motion`）；必须跨路由完全不重绘、且位于常驻位置的组件，优先放在过渡容器之外的常驻外壳中（容器内的跨路由保留见下文 keep-alive）。
+
+**接入步骤（项目怎么用）**
+
+1. 按常规方式加载 `aether.css` 与 `aether.js`（`defer`），无需构建步骤。
+2. 写出常驻外壳，并只在需要切换的内容区域放置一个容器元素；容器内只放视图节点，不要放需要常驻的顶栏/侧栏/底栏/播放器（除非明确使用 keep-alive）：
+
+```html
+<header class="ae-topbar" data-ae-container="on">…常驻顶栏…</header>
+<div class="layout">
+  <aside class="ae-sidebar" data-ae-container="on">…常驻侧栏…</aside>
+  <main id="view" class="content"></main>
+</div>
+```
+
+3. 由项目选择并维护路由（原生 History API、hash、框架路由均可；容器外常驻外壳不受切换影响）。
+4. 挂载控制器（全局默认项可被每次 `go` 的第二个参数覆盖）：
+
+```js
+const controller = Aether.transition.mount(document.getElementById('view'), {
+  enter: 'rise',      // 进入变体或 Aether.motion 选项对象；false 关闭进入动画
+  exit: 'fade',       // 退出变体或 Aether.motion 选项对象；false 关闭退出动画
+  motion: true,       // false 时跳过动画（prefers-reduced-motion 也会自动跳过）
+  focus: true,        // 默认聚焦新视图 [data-ae-autofocus] → 标题 → 视图容器
+  scroll: 'top',      // 'top' 回到顶部 / 'keep' 保持 / 'none' 或 false 不处理
+  keepAlive: true     // 识别 data-ae-keep-alive，见下文
+});
+```
+
+5. 在路由变化或视图切换时调用 `controller.go(render, options?)`。`render(context)` 返回 Node/Element/DocumentFragment（或 `null` 表示清空），也可以返回 Promise；`context` 提供 `{ container, controller, signal, previous, keepAlive, keepAliveKeys }`：
+
+```js
+function renderRoute(route, context) {
+  return fetch(`/api/${route}`, { signal: context.signal })
+    .then(response => response.json())
+    .then(data => buildView(data)); // 返回 Element
+}
+
+controller.go(context => renderRoute(route, context), {
+  onBeforeLeave: ({ previous }) => { … },
+  onAfterLeave: () => { … },
+  onBeforeEnter: ({ view }) => { … },
+  onAfterEnter: ({ view }) => { … },
+  onError: (error, context) => { … }
+}).then(outcome => {
+  if (outcome.status === 'cancelled') return; // 被新的 go / cancel 取代
+  // outcome.view 为本次挂载的视图元素
+}).catch(error => {
+  // render 抛错/拒绝时已清理 DOM、aria-busy 与内联样式
+});
+```
+
+**路由示例一：原生 History API**
+
+```js
+const view = document.getElementById('view');
+const controller = Aether.transition.mount(view, { enter: 'rise', exit: 'fade', focus: true, scroll: 'top' });
+
+async function renderPath(path, context) {
+  const response = await fetch(`/api${path}`, { signal: context.signal });
+  if (!response.ok) throw new Error(`加载失败：${response.status}`);
+  const data = await response.json();
+  const article = document.createElement('article');
+  article.innerHTML = `<h1 tabindex="-1">${data.title}</h1>…`; // 实际项目请安全构建 DOM
+  return article;
+}
+
+function route() {
+  const path = location.pathname;
+  controller.go(context => renderPath(path, context), {
+    scroll: 'top',
+    onAfterEnter: () => { document.getElementById('route-status').textContent = ''; },
+    onError: error => { document.getElementById('route-status').textContent = error.message; }
+  }).then(outcome => {
+    if (outcome.cancelled) return; // 快速点击时旧 go 返回 cancelled，不会挂载陈旧结果
+  }).catch(() => { /* 已由 onError 处理 */ });
+}
+
+window.addEventListener('popstate', route);
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[data-route]');
+  if (!link || link.origin !== location.origin || link.target || event.metaKey || event.ctrlKey || event.shiftKey) return;
+  event.preventDefault();
+  history.pushState(null, '', link.href);
+  route();
+});
+route();
+```
+
+**路由示例二：hash 路由（示例页使用）**
+
+```js
+function parseHash() {
+  const route = location.hash.replace(/^#\/?/, '');
+  return ['overview', 'deployments', 'activity'].includes(route) ? route : 'overview';
+}
+
+function show(route) {
+  controller.go(async context => {
+    const html = await loadRouteData(route, context.signal); // 加载失败时 throw
+    return buildRouteView(route, html);
+  }).catch(() => { /* onError 已提示 */ });
+}
+
+window.addEventListener('hashchange', () => show(parseHash()));
+show(parseHash());
+```
+
+**示例三：自定义侧栏/Tab 按钮切换视图**（不依赖路由/历史记录）
+
+```html
+<button type="button" data-view="overview" aria-current="true">概览</button>
+<button type="button" data-view="deployments">部署</button>
+<main id="view"></main>
+```
+
+```js
+let active = 'overview';
+document.querySelectorAll('[data-view]').forEach(button => {
+  button.addEventListener('click', () => {
+    const next = button.dataset.view;
+    if (next === active) return;
+    active = next;
+    document.querySelectorAll('[data-view]').forEach(item =>
+      item.toggleAttribute('aria-current', item === button));
+    controller.go(context => buildView(next, context));
+  });
+});
+controller.go(context => buildView(active, context));
+```
+
+**render 中加载数据与 loading**：旧视图退出后、新视图挂载前，容器处于清空/加载阶段并带 `aria-busy="true"`；请把加载指示放在常驻外壳（容器外）或由 `controller.isTransitioning` / `whenIdle()` 驱动，不要往容器内塞宿主节点（容器内节点由编排器管理）。`render` 收到 `context.signal`（AbortSignal），快速切换、`cancel()`、`destroy()` 时会 abort；陈旧 Promise 即使之后 resolve/reject，其结果也不会挂载，也不会产生未处理拒绝：
+
+```js
+const loading = document.getElementById('loading'); // 常驻外壳中的状态节点
+controller.go(async context => {
+  loading.hidden = false;
+  try {
+    const response = await fetch('/api/page', { signal: context.signal });
+    return buildView(await response.json());
+  } finally {
+    if (!context.signal.aborted) loading.hidden = true;
+  }
+});
+```
+
+**快速连续切换（latest wins）**：连续调用 `go` 时，新的调用会取消进行中的退出/进入动画与旧 `render`，旧 `render` 的结果不再挂载，旧节点及其内联样式、`aria-busy` 全部清理；一次切换最多只有一个进行中的 Promise。旧的 `go` 会以 `{ status: 'cancelled', cancelled: true, reason: 'superseded' }` settle，不会悬挂。显式 `controller.cancel(reason)` 可在用户返回/离开时取消，`controller.whenIdle()` 在空闲时立即 resolve，`controller.isTransitioning` 可驱动加载指示；`controller.current` 为当前视图元素。`cancel()` 在退出阶段会恢复旧视图的内联样式并保留旧视图；在 `render` 阶段取消时旧视图已退出、新视图尚未挂载，容器保持为空且不会挂载陈旧结果。
+
+**错误处理**：`render` 抛错或返回 rejected Promise 时，`onError(error, context)` 被调用且 `go()` 返回的 Promise 以同一错误 reject；`onBeforeLeave` / `onAfterEnter` 等回调抛错同样交给 `onError` 并完成清理。清理会移除旧视图、清除半透明/位移/缩放等残留内联样式与 `aria-busy`，不留下半透明或残留节点；下一次 `go` 可正常恢复。建议同时提供 `onError` 与 `.catch`。
+
+**焦点与滚动**：`focus` 默认 `true`，进入完成后依次尝试聚焦新视图内 `[data-ae-autofocus]`、标题（`h1`–`h6` 或 `[role="heading"]`）或视图容器自身（不可聚焦时补 `tabindex="-1"`，不改变 DOM 语义）；`focus: false` 关闭；`focus: '[data-my-heading]'` 或 `{ selector: '[data-my-heading]' }` 自定义 selector；`{ enabled: false }` 关闭。`scroll` 默认 `'top'`（容器、可滚动祖先与页面窗口回到顶部，配合 `preventScroll` 聚焦），`'keep'` 在挂载后恢复切换前的容器/窗口滚动位置，`'none'` 或 `false` 不处理。
+
+**destroy 清理**：页面卸载或框架组件销毁时调用 `controller.destroy()`：取消进行中的切换并 settle 其 Promise、恢复容器 `aria-busy` 与内联动画样式、释放 keep-alive 缓存并派发释放事件；销毁后 `go()` 返回 rejected Promise。`destroy()` 不会删除当前已挂载视图的 DOM（当前内容归宿主所有），宿主可自行移除；仅需中止当前切换而不销毁控制器时使用 `controller.cancel()`。
+
+**减少动效与选项**：`prefers-reduced-motion: reduce` 或 `motion: false`（也可在单次 `go` 中覆盖）会跳过 `Aether.motion` 动画并立即完成，不等待动画时长，但 DOM 挂载/移除、`aria-busy`、焦点、滚动与全部生命周期回调仍按顺序执行。`enter` / `exit` 支持 `fade` / `rise` / `scale` / `collapse` 或对象 `{ variant, duration, easing, delay, distance, scale }`，完全复用 `Aether.motion` 与 motion tokens（`--ae-motion-enter-duration`、`--ae-motion-exit-duration`、`--ae-motion-enter-ease`、`--ae-motion-exit-ease`、`--ae-motion-rise`、`--ae-motion-scale`），进入与退出均使用非线性缓动；`enter: false` / `exit: false` 可只关闭对应阶段动画。编排器不新增可见容器表面、内阴影或实线边框，过渡只作用于视图元素自身。
+
+**可选 API 与返回值**
+
+| 方法/属性 | 说明 |
+| --- | --- |
+| `Aether.transition.mount(container, options?)` | 在内容容器上创建控制器；`container` 必须是 Element，`options` 见下表；容器内既有内容会在首次切换的 `left` 阶段清理。 |
+| `controller.go(render, options?)` | 执行一次切换，返回 `Promise<outcome>`；`options` 可覆盖 mount 的 `enter`/`exit`/`motion`/`focus`/`scroll`/`ariaBusy`/`keepAlive` 及生命周期回调。`outcome` 成功为 `{ status: 'completed', cancelled: false, view, node, restored }`，取消为 `{ status: 'cancelled', cancelled: true, reason, view }`；错误时 Promise reject。 |
+| `controller.cancel(reason?)` | 取消进行中的切换，返回是否取消；进行中的 `go` 以 `status: 'cancelled'` settle。 |
+| `controller.destroy()` | 销毁控制器：取消切换、恢复容器状态、释放 keep-alive 缓存；当前视图 DOM 保留。 |
+| `controller.whenIdle()` | 无进行中切换时立即 resolve，否则在空闲后 resolve。 |
+| `controller.isTransitioning` / `controller.current` / `controller.container` | 是否有进行中的切换 / 当前视图元素 / 容器元素。 |
+| `controller.releaseKeepAlive(key?)` / `controller.getKeepAliveKeys()` | 释放指定或全部缓存实例（返回释放数量/布尔）；查询当前缓存 key 列表。 |
+
+| mount / go 选项 | 取值 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `enter` | 变体字符串、对象或 `false` | `'rise'` | 新视图进入动画，对象透传 `Aether.motion.enter` 的 `duration`/`easing`/`delay`/`distance`/`scale`。 |
+| `exit` | 变体字符串、对象或 `false` | `'fade'` | 旧视图退出动画，透传 `Aether.motion.exit`。 |
+| `motion` | 布尔 | `true` | `false` 或系统减少动效时跳过动画并立即完成。 |
+| `focus` | 布尔、selector 字符串或 `{ selector, enabled }` | `true` | 进入完成后的焦点管理，见上文。 |
+| `scroll` | `'top'`、`'keep'`、`'none'`、`false` | `'top'` | 挂载后的滚动处理。 |
+| `ariaBusy` | 布尔 | `true` | 过渡期间在容器设置 `aria-busy="true"`，结束后恢复原值/移除。 |
+| `keepAlive` | 布尔或 `{ enabled, selector, keyAttribute, animate }` | `true` | 是否识别并缓存 `data-ae-keep-alive` 组件，见下文。 |
+| `onBeforeLeave` / `onAfterLeave` / `onBeforeEnter` / `onAfterEnter` | `(context) => void` | `null` | 生命周期回调；顺序固定为 beforeLeave → afterLeave → beforeEnter → afterEnter；`context` 含 `{ container, controller, signal, previous, view, node, keepAlive, keepAliveKeys, restored }`。 |
+| `onError` | `(error, context) => void` | `null` | render 或生命周期回调抛错时调用，错误随后继续从 `go()` reject。 |
+
+## 跨页面/路由保留组件 `data-ae-keep-alive`（opt-in）
+
+`Aether.transition` 默认识别带有 `data-ae-keep-alive` 属性的组件根节点：旧视图退出前把命中节点按 key **原样取出**（保留同一个 DOM 实例、事件监听、输入值、媒体/JS 状态与计时器），新视图出现同 key 插槽时再插回；新视图没有该 key 时节点留在缓存中不销毁，下次视图出现同 key 时恢复。它是 `Aether.transition` 的可选项（`keepAlive: false` 可关闭），不要求任何组件专用 class，也不自动给既有组件加属性。
+
+**属性与 key 规则**
+
+- 任何组件根节点都可加 `data-ae-keep-alive="稳定 key"`（如 `<section data-ae-keep-alive="player">…</section>`）；推荐显式使用页面内稳定且唯一的 key。
+- 若属性值为空，回退使用元素的 `id`（key 为 `#<id>`）；再没有则按视图内匹配顺序使用 `auto:<index>` 兜底。key 只需要在当前控制器/页面内稳定，同一视图内重复 key 只捕获第一个，其余按普通节点随旧视图退出。
+- 自定义选择器与 key 属性：`keepAlive: { selector: '[data-my-keep]', keyAttribute: 'data-my-key', animate: false }`；`keepAlive: false` 或 `{ enabled: false }` 完全关闭捕获/恢复（`ctx.keepAlive` 为空）。
+
+**插槽与 render 上下文**
+
+`render(context)` 与生命周期回调会收到 `context.keepAlive`（`Map<key, Element>`，当前缓存中的保留实例快照）与 `context.keepAliveKeys`（缓存 key 数组）。推荐用同 key 的占位元素作为插槽，先检查 `ctx.keepAlive.has(key)` 避免重复创建：
+
+```js
+const controller = Aether.transition.mount(document.getElementById('view'), {
+  keepAlive: { selector: '[data-ae-keep-alive]', keyAttribute: 'data-ae-keep-alive', animate: false }
+});
+
+controller.go(context => {
+  const view = document.createElement('article');
+  view.innerHTML = '<h1>工作台</h1><div class="player-slot" data-ae-keep-alive="player"></div>';
+  if (!context.keepAlive.has('player')) {
+    // 缓存中没有实例时才新建组件，并保留同样 key（下次离开会进入缓存）
+    view.querySelector('[data-ae-keep-alive="player"]').replaceWith(createPlayer());
+  }
+  // 已有缓存时保留占位插槽，编排器会在挂载视图后把保留实例替换进来
+  return view;
+});
+```
+
+- 新视图里同 key 的占位节点会被保留实例原位替换（位置、顺序由插槽决定）；若项目仍新建了同 key 节点，同样用保留实例替换并丢弃新节点。
+- 新视图没有同 key 插槽时，保留实例留在缓存（脱离文档、不渲染布局）并继续运行 JS 计时/事件监听；之后任意视图再次出现同 key 时恢复。
+- `keepAlive` 上下文在 `render` 执行时构建；缓存实例由控制器独占管理，`render` 不应克隆或替换成新节点。
+
+**恢复后的样式、布局与响应式**
+
+- 重新插入前会清理过渡/退出残留的内联样式与状态：`opacity`、`translate`、`scale`、`rotate`、`transform`、`visibility`、`pointer-events`、`animation*`、`transition*`、`will-change`，以及 `.ae-enter-*` / `.ae-exit-*` 工具类；host 原有的 hover/focus/过渡样式与组件内部状态不受影响。
+- 控制器不会给保留实例写入固定 `width`/`height`、`position: absolute` 或 `transform`；实例插回插槽后由当前页面容器的 CSS 布局决定尺寸与定位，媒体查询、Grid/Flex 与容器查询（插槽祖先需自行设置 `container-type`）照常生效。切回缓存期间移出焦点，恢复后的焦点由新视图的 `focus` 选项决定，输入内容与组件内部状态保持不变。
+- 保留实例在页面切换中的动画策略：默认 `keepAlive.animate: false`，保留实例自身**不重新播放**进入/退出动效（不经过 `Aether.motion`），旧视图退出时已先取出，新视图挂载时在原位恢复；包含它的视图容器仍按 `enter`/`exit` 播放视图级过渡。若希望视图容器也不播放过渡以实现完全无位移的视觉连续，请把该组件放到过渡容器之外的常驻外壳，或为对应切换设置 `enter: false, exit: false` / `motion: false`；设为 `keepAlive: { animate: true }` 时保留实例自身会在缓存前播放退出、恢复后播放进入动画。
+
+**清理与释放**
+
+- `controller.releaseKeepAlive(key?)` 释放指定或全部缓存实例并返回数量/布尔；`controller.getKeepAliveKeys()` 查看缓存 key；`controller.destroy()` 会连同缓存一起释放。释放/销毁时会在被释放节点上派发 `aether:keep-alive:release`（`bubbles: false`）事件，宿主组件可监听它以清理内部计时器、监听器或播放器资源；随后节点从缓存移除并清理内联状态。销毁时当前视图中的 keep-alive 节点也会收到该事件并清理内联样式，但当前视图 DOM 仍保留（归宿主所有，可自行 `remove()`）。
+- 快速连续切换、取消、`render` 报错时缓存与节点保持一致：退出阶段取消会把已取出的保留实例放回旧视图原占位位置；`render` 报错时已捕获的实例保留在缓存中不丢失、不泄漏；`destroy()` 清理所有缓存引用。
+
+**限制与注意事项**
+
+- keep-alive 仅在当前文档、同一控制器创建的内容容器内生效，不跨页面重载持久化（跨刷新状态请自行写入 `localStorage`/服务端）；缓存会持有节点引用直到恢复、`releaseKeepAlive` 或 `destroy`，请在不再需要时显式释放。
+- 保留实例默认是脱离文档的 DOM 节点：JS 状态、计时器、输入值与事件监听保留；媒体元素继续保留实例与播放/JS 状态，但不同浏览器对脱离文档的视频画面渲染/继续解码行为可能不同，需要持续可见播放的媒体请放在常驻外壳。
+- 仅匹配容器视图内（含视图根节点自身）符合选择器的元素；key 必须稳定，使用回退 key 时请保持匹配顺序一致；队列/列表等动态结构推荐显式 key。
+- 取消与减少动效场景同样适用：`prefers-reduced-motion: reduce` 只跳过动画，不影响缓存/恢复与焦点、`aria-busy` 清理。
+
+完整可运行示例见 `showcase/examples/page-transition.html`（常驻外壳 + 路由切换时序、快速连点、取消、错误、后退/前进、重载与 reduced-motion）与 `showcase/examples/keep-alive.html`（跨路由保留计时器/输入状态、DOM 引用不变、容器宽度响应式与释放/销毁清理）。
 
 ## 通用媒体组件要点
 
@@ -186,6 +428,8 @@ import '@askaeth/aether-ui/aether.js';
 | 异步歌词：空状态、纯文本与 `updateTrack` 热更新 | <https://askaeth.github.io/AetherUI/showcase/examples/timed-text.html> | `showcase/examples/timed-text.html` |
 | 内嵌底栏 dock：`surface: 'none'` 与 `.ae-bottombar` 单层表面 | <https://askaeth.github.io/AetherUI/showcase/examples/dock-bar.html> | `showcase/examples/dock-bar.html` |
 | 视频播放器：自包含控件、字幕、直播 UI、事件状态与主题/色卡/圆角/容器切换 | <https://askaeth.github.io/AetherUI/showcase/examples/video-player.html> | `showcase/examples/video-player.html` |
+| 页面切换编排：常驻外壳、旧退出→render→新进入、快速连点取消、错误清理、后退/前进与重载 | <https://askaeth.github.io/AetherUI/showcase/examples/page-transition.html> | `showcase/examples/page-transition.html` |
+| 跨页面保留组件：`data-ae-keep-alive` 保留 DOM 实例与计时/输入状态，恢复后跟随容器宽度响应式布局 | <https://askaeth.github.io/AetherUI/showcase/examples/keep-alive.html> | `showcase/examples/keep-alive.html` |
 | 落地页：导航、内容面板与操作 | <https://askaeth.github.io/AetherUI/showcase/examples/landing.html> | `showcase/examples/landing.html` |
 
 ## 版本与来源

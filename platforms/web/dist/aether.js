@@ -731,6 +731,655 @@
   })();
   window.Aether.motion = motion;
 
+  const transition = (() => {
+    const CANCELLED = {};
+    const reducedMotion = () => typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const baseDefaults = {
+      enter: 'rise',
+      exit: 'fade',
+      motion: true,
+      focus: true,
+      scroll: 'top',
+      ariaBusy: true,
+      keepAlive: true,
+      onBeforeLeave: null,
+      onAfterLeave: null,
+      onBeforeEnter: null,
+      onAfterEnter: null,
+      onError: null
+    };
+    const optionKeys = Object.keys(baseDefaults);
+
+    function motionConfig(value, fallback) {
+      if (value === false) return null;
+      if (typeof value === 'string') return { variant: value, options: {} };
+      if (value && typeof value === 'object') {
+        const { variant, ...options } = value;
+        return { variant: typeof variant === 'string' ? variant : fallback, options };
+      }
+      return { variant: fallback, options: {} };
+    }
+
+    function restoreElement(el) {
+      if (!(el instanceof Element)) return;
+      motion.enter(el, 'fade', { duration: 0 });
+    }
+
+    function normalizeKeepAlive(value) {
+      if (value === false) return null;
+      const config = value && typeof value === 'object' ? value : {};
+      if (config.enabled === false) return null;
+      return {
+        selector: typeof config.selector === 'string' && config.selector.trim()
+          ? config.selector.trim()
+          : '[data-ae-keep-alive]',
+        keyAttribute: typeof config.keyAttribute === 'string' && config.keyAttribute.trim()
+          ? config.keyAttribute.trim()
+          : 'data-ae-keep-alive',
+        animate: config.animate === true
+      };
+    }
+
+    function keepAliveKey(node, index, attribute) {
+      const raw = node.getAttribute(attribute);
+      if (raw && raw.trim()) return raw.trim();
+      if (node.id) return '#' + node.id;
+      return 'auto:' + index;
+    }
+
+    const transientProperties = [
+      'opacity', 'translate', 'scale', 'rotate', 'transform',
+      'visibility', 'pointer-events',
+      'animation', 'animation-name', 'animation-duration', 'animation-delay',
+      'animation-fill-mode', 'animation-iteration-count', 'animation-timing-function',
+      'animation-direction', 'animation-play-state',
+      'transition', 'transition-property', 'transition-duration', 'transition-delay',
+      'transition-timing-function', 'transition-behavior', 'will-change'
+    ];
+    const transientClasses = [
+      'ae-enter-fade', 'ae-enter-rise', 'ae-enter-scale',
+      'ae-exit-fade', 'ae-exit-rise', 'ae-exit-scale'
+    ];
+
+    function cleanupRetained(node) {
+      if (!(node instanceof Element)) return;
+      for (const property of transientProperties) node.style.removeProperty(property);
+      node.classList.remove(...transientClasses);
+    }
+
+    function normalizeNode(rendered) {
+      if (rendered == null) return { node: null, view: null };
+      if (rendered instanceof Element) return { node: rendered, view: rendered };
+      if (rendered instanceof Node) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'ae-transition-view';
+        wrapper.append(rendered);
+        return { node: wrapper, view: wrapper };
+      }
+      throw new TypeError('Aether.transition render must return a Node, DocumentFragment or null');
+    }
+
+    function resolveConfig(base, overrides) {
+      const next = { ...base };
+      if (overrides && typeof overrides === 'object') {
+        for (const key of optionKeys) {
+          if (key in overrides) next[key] = overrides[key];
+        }
+      }
+      return next;
+    }
+
+    function makeAbort(run) {
+      if (typeof AbortController === 'function') {
+        const abort = new AbortController();
+        run.abortHandle = reason => abort.abort(reason);
+        return abort.signal;
+      }
+      const listeners = new Set();
+      const signal = {
+        aborted: false,
+        reason: undefined,
+        onabort: null,
+        addEventListener(type, listener) { if (type === 'abort') listeners.add(listener); },
+        removeEventListener(type, listener) { if (type === 'abort') listeners.delete(listener); }
+      };
+      run.abortHandle = reason => {
+        if (signal.aborted) return;
+        signal.aborted = true;
+        signal.reason = reason;
+        for (const listener of Array.from(listeners)) {
+          try { listener({ type: 'abort', target: signal }); } catch (error) { /* ignore */ }
+        }
+      };
+      return signal;
+    }
+
+    function mount(container, options) {
+      if (!(container instanceof Element)) {
+        throw new TypeError('Aether.transition.mount expects a container Element');
+      }
+      const config = resolveConfig(baseDefaults, options);
+      const doc = container.ownerDocument || document;
+      const win = doc.defaultView || window;
+      const hadBusy = container.hasAttribute('aria-busy');
+      const originalBusy = hadBusy ? container.getAttribute('aria-busy') : null;
+      let current = null;
+      let active = null;
+      let destroyed = false;
+      let waiters = [];
+      const cache = new Map();
+
+      function restoreBusy() {
+        if (hadBusy) container.setAttribute('aria-busy', originalBusy);
+        else container.removeAttribute('aria-busy');
+      }
+
+      function syncBusy() {
+        if (active && active.config.ariaBusy !== false) {
+          if (container.getAttribute('aria-busy') !== 'true') container.setAttribute('aria-busy', 'true');
+          return;
+        }
+        restoreBusy();
+      }
+
+      function settleWaiters() {
+        if (active || !waiters.length) return;
+        const pending = waiters;
+        waiters = [];
+        for (const resolve of pending) resolve();
+      }
+
+      function whenIdle() {
+        if (!active) return Promise.resolve();
+        return new Promise(resolve => waiters.push(resolve));
+      }
+
+      function captureScroll() {
+        return {
+          containerTop: container.scrollTop,
+          containerLeft: container.scrollLeft,
+          x: typeof win.scrollX === 'number' ? win.scrollX : 0,
+          y: typeof win.scrollY === 'number' ? win.scrollY : 0
+        };
+      }
+
+      function scrollToTop() {
+        container.scrollTop = 0;
+        container.scrollLeft = 0;
+        let parent = container.parentElement;
+        while (parent) {
+          const style = win.getComputedStyle(parent);
+          if (/(auto|scroll)/.test(style.overflowY)) parent.scrollTop = 0;
+          parent = parent.parentElement;
+        }
+        if (typeof win.scrollTo === 'function') win.scrollTo(0, 0);
+        else {
+          doc.documentElement.scrollTop = 0;
+          if (doc.body) doc.body.scrollTop = 0;
+        }
+      }
+
+      function restoreScroll(saved) {
+        container.scrollTop = saved.containerTop;
+        container.scrollLeft = saved.containerLeft;
+        if (typeof win.scrollTo === 'function') win.scrollTo(saved.x, saved.y);
+      }
+
+      function focusView(view, option) {
+        if (option === false || !view || !view.isConnected) return;
+        if (option && typeof option === 'object' && option.enabled === false) return;
+        const custom = typeof option === 'string' && option.trim()
+          ? option.trim()
+          : option && typeof option === 'object' && typeof option.selector === 'string' && option.selector.trim()
+            ? option.selector.trim()
+            : '';
+        let target;
+        if (custom) target = view.matches(custom) ? view : view.querySelector(custom);
+        else target = view.querySelector('[data-ae-autofocus]')
+          || view.querySelector('h1, h2, h3, h4, h5, h6, [role="heading"]');
+        if (!target) target = view;
+        if (typeof target.focus !== 'function') return;
+        const focusable = target.matches('a[href], button, input, select, textarea, summary, [tabindex], [contenteditable=""], [contenteditable="true"]');
+        if (!focusable && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        try { target.focus({ preventScroll: true }); }
+        catch (error) { try { target.focus(); } catch (ignored) { /* ignore */ } }
+      }
+
+      function callCallback(run, name, context) {
+        const callback = run.config[name];
+        if (typeof callback !== 'function') return;
+        callback(context);
+      }
+
+      function reportError(run, error, context) {
+        const handler = run.config.onError;
+        if (typeof handler !== 'function') return;
+        try { handler(error, context); } catch (ignored) { /* ignore */ }
+      }
+
+      function notifyRelease(node) {
+        if (!(node instanceof Element)) return;
+        const ownerWindow = node.ownerDocument && node.ownerDocument.defaultView;
+        const EventCtor = (ownerWindow && ownerWindow.CustomEvent)
+          || (typeof CustomEvent === 'function' ? CustomEvent : null);
+        if (!EventCtor) return;
+        try {
+          node.dispatchEvent(new EventCtor('aether:keep-alive:release', { bubbles: false }));
+        } catch (error) { /* ignore */ }
+      }
+
+      function releaseEntry(entry) {
+        const node = entry.node;
+        cache.delete(entry.key);
+        if (!(node instanceof Element)) return;
+        notifyRelease(node);
+        cleanupRetained(node);
+        if (node.parentNode) node.parentNode.removeChild(node);
+      }
+
+      function releaseKeepAlive(key) {
+        if (key == null) {
+          const entries = Array.from(cache.values());
+          for (const entry of entries) releaseEntry(entry);
+          return entries.length;
+        }
+        const entry = cache.get(String(key));
+        if (!entry) return false;
+        releaseEntry(entry);
+        return true;
+      }
+
+      function getKeepAliveKeys() {
+        return Array.from(cache.keys());
+      }
+
+      function restoreCaptured(run) {
+        const records = run.captured || [];
+        run.captured = [];
+        for (let index = records.length - 1; index >= 0; index -= 1) {
+          const record = records[index];
+          const entry = cache.get(record.key);
+          if (!entry || entry.node !== record.node) {
+            if (record.placeholder && record.placeholder.isConnected) record.placeholder.remove();
+            continue;
+          }
+          cache.delete(record.key);
+          cleanupRetained(record.node);
+          if (record.placeholder && record.placeholder.isConnected) {
+            record.placeholder.replaceWith(record.node);
+          }
+        }
+      }
+
+      function restorePendingKeepAlive(run) {
+        const node = run.pendingKeepAlive;
+        if (!(node instanceof Element)) return;
+        restoreElement(node);
+        cleanupRetained(node);
+      }
+
+      async function captureKeepAlive(run, old, keepAlive, motionEnabled) {
+        const nodes = [];
+        if (old.matches(keepAlive.selector)) nodes.push(old);
+        for (const node of old.querySelectorAll(keepAlive.selector)) nodes.push(node);
+        if (!nodes.length) return;
+        const seen = new Set();
+        const exit = motionEnabled && keepAlive.animate
+          ? motionConfig(run.config.exit, baseDefaults.exit)
+          : null;
+        for (let index = 0; index < nodes.length; index += 1) {
+          const node = nodes[index];
+          if (run.cancelled) return;
+          if (!(node instanceof Element) || !node.isConnected) continue;
+          const key = keepAliveKey(node, index, keepAlive.keyAttribute);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const existing = cache.get(key);
+          if (existing && existing.node !== node) releaseEntry(existing);
+          if (exit) {
+            run.pendingKeepAlive = node;
+            await motion.exit(node, exit.variant, exit.options);
+            if (run.pendingKeepAlive === node) run.pendingKeepAlive = null;
+            if (run.cancelled) {
+              restoreElement(node);
+              cleanupRetained(node);
+              return;
+            }
+          }
+          cleanupRetained(node);
+          const placeholder = doc.createComment('ae-keep-alive:' + key);
+          node.replaceWith(placeholder);
+          const record = { key, node, placeholder };
+          run.captured.push(record);
+          cache.set(key, { key, node });
+        }
+      }
+
+      function restoreKeepAlive(view, keepAlive) {
+        const restored = [];
+        if (!cache.size) return restored;
+        for (const [key, entry] of Array.from(cache)) {
+          if (entry.node === view || view.contains(entry.node)) {
+            cache.delete(key);
+            cleanupRetained(entry.node);
+            restored.push(entry.node);
+          }
+        }
+        const groups = new Map();
+        const candidates = Array.from(view.querySelectorAll(keepAlive.selector));
+        candidates.forEach((node, index) => {
+          const key = keepAliveKey(node, index, keepAlive.keyAttribute);
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(node);
+        });
+        for (const [key, elements] of groups) {
+          const entry = cache.get(key);
+          if (!entry) continue;
+          const retained = entry.node;
+          if (retained === view || view.contains(retained)) continue;
+          cache.delete(key);
+          cleanupRetained(retained);
+          let placed = false;
+          for (const slot of elements) {
+            if (!placed && slot.parentNode) {
+              slot.replaceWith(retained);
+              placed = true;
+            } else if (slot.parentNode) {
+              slot.remove();
+            }
+          }
+          if (placed) restored.push(retained);
+          else cache.set(key, entry);
+        }
+        return restored;
+      }
+
+      function cleanupRun(run) {
+        if (run.phase === 'leaving') {
+          if (run.leaving) restoreElement(run.leaving);
+          restorePendingKeepAlive(run);
+          restoreCaptured(run);
+        }
+        if (run.phase === 'entering') {
+          if (run.view) restoreElement(run.view);
+          if (run.restored) {
+            for (const node of run.restored) restoreElement(node);
+          }
+        }
+      }
+
+      function cancelActive(reason, superseded) {
+        const run = active;
+        if (!run) return false;
+        active = null;
+        run.cancelled = true;
+        run.abortHandle(reason || 'cancelled');
+        cleanupRun(run);
+        if (run.cancelWait) run.cancelWait();
+        if (!run.settled) {
+          run.settled = true;
+          run.resolve({
+            status: 'cancelled',
+            cancelled: true,
+            reason: reason || 'cancelled',
+            view: current
+          });
+        }
+        if (!superseded) {
+          restoreBusy();
+          settleWaiters();
+        }
+        return true;
+      }
+
+      function finishRun(run, outcome) {
+        if (run.settled) return;
+        run.settled = true;
+        if (active === run) active = null;
+        restoreBusy();
+        settleWaiters();
+        run.resolve(outcome);
+      }
+
+      function failRun(run, error, context) {
+        if (run.settled) return;
+        if (run.phase === 'leaving') {
+          restorePendingKeepAlive(run);
+          restoreCaptured(run);
+        }
+        if (run.view) {
+          restoreElement(run.view);
+          if (run.restored) {
+            for (const node of run.restored) restoreElement(node);
+          }
+          if (run.view.isConnected) current = run.view;
+          else if (current === run.view) current = null;
+        } else if (run.leaving && run.leaving.isConnected) {
+          restoreElement(run.leaving);
+          current = run.leaving;
+        }
+        run.settled = true;
+        if (active === run) active = null;
+        restoreBusy();
+        settleWaiters();
+        reportError(run, error, context);
+        run.reject(error);
+      }
+
+      async function execute(run, render) {
+        const runConfig = run.config;
+        const signal = run.signal;
+        const baseContext = { container, controller, signal };
+        const keepAlive = normalizeKeepAlive(runConfig.keepAlive);
+        const old = current;
+        const motionEnabled = runConfig.motion !== false && !reducedMotion();
+        run.leaving = old;
+        try {
+          run.scroll = runConfig.scroll === 'keep' ? captureScroll() : null;
+          run.phase = 'before-leave';
+          callCallback(run, 'onBeforeLeave', {
+            ...baseContext, previous: old, next: null, keepAliveKeys: getKeepAliveKeys()
+          });
+          if (run.cancelled) return;
+          run.phase = 'leaving';
+          if (old && old.isConnected && keepAlive) {
+            await captureKeepAlive(run, old, keepAlive, motionEnabled);
+            if (run.cancelled) return;
+          }
+          if (old && old.isConnected) {
+            if (motionEnabled) {
+              const exit = motionConfig(runConfig.exit, baseDefaults.exit);
+              if (exit) await motion.exit(old, exit.variant, exit.options);
+            }
+            if (run.cancelled) return;
+            restoreElement(old);
+            if (old.isConnected) old.remove();
+          }
+          for (const record of run.captured) {
+            if (record.placeholder.isConnected) record.placeholder.remove();
+          }
+          run.captured = [];
+          run.leaving = null;
+          if (current === old) current = null;
+          for (const child of Array.from(container.childNodes)) child.remove();
+          run.phase = 'left';
+          callCallback(run, 'onAfterLeave', {
+            ...baseContext, previous: old, next: null, keepAliveKeys: getKeepAliveKeys()
+          });
+          if (run.cancelled) return;
+          run.phase = 'rendering';
+          const keepAliveNodes = new Map(Array.from(cache, ([key, entry]) => [key, entry.node]));
+          const keepAliveKeys = Array.from(cache.keys());
+          const renderContext = {
+            ...baseContext,
+            previous: old,
+            keepAlive: keepAliveNodes,
+            keepAliveKeys
+          };
+          const renderPromise = Promise.resolve().then(() => render(renderContext));
+          renderPromise.catch(() => { /* stale or reported via race */ });
+          const rendered = await Promise.race([renderPromise, run.cancelPromise]);
+          if (run.cancelled || rendered === CANCELLED) return;
+          const normalized = normalizeNode(rendered);
+          let node = normalized.node;
+          let view = normalized.view;
+          let restoredRoot = null;
+          if (view && keepAlive && view.matches(keepAlive.selector)) {
+            const key = keepAliveKey(view, 0, keepAlive.keyAttribute);
+            const entry = cache.get(key);
+            if (entry && entry.node !== view) {
+              cleanupRetained(entry.node);
+              cache.delete(key);
+              view = entry.node;
+              node = entry.node;
+              restoredRoot = view;
+            } else if (entry && entry.node === view) {
+              cleanupRetained(view);
+              cache.delete(key);
+              restoredRoot = view;
+            }
+          }
+          run.node = node;
+          run.phase = 'mounting';
+          for (const child of Array.from(container.childNodes)) {
+            if (child !== view) child.remove();
+          }
+          let restored = [];
+          if (view) {
+            container.append(view);
+            current = view;
+            run.view = view;
+            if (keepAlive) {
+              restored = restoreKeepAlive(view, keepAlive);
+              if (restoredRoot && !restored.includes(restoredRoot)) restored.push(restoredRoot);
+            }
+          } else {
+            current = null;
+          }
+          run.restored = restored;
+          run.phase = 'entering';
+          callCallback(run, 'onBeforeEnter', {
+            ...baseContext, previous: old, view, node,
+            keepAlive: keepAliveNodes, keepAliveKeys, restored
+          });
+          if (run.cancelled) return;
+          let enter = null;
+          if (view && motionEnabled) {
+            enter = motionConfig(runConfig.enter, baseDefaults.enter);
+            if (enter) await motion.enter(view, enter.variant, enter.options);
+          }
+          if (run.cancelled) return;
+          if (keepAlive && keepAlive.animate && motionEnabled && enter && restored.length) {
+            for (const retained of restored) {
+              if (run.cancelled) return;
+              if (retained.isConnected) await motion.enter(retained, enter.variant, enter.options);
+            }
+          }
+          if (run.cancelled) return;
+          if (runConfig.scroll === 'top') scrollToTop();
+          else if (runConfig.scroll === 'keep' && run.scroll) restoreScroll(run.scroll);
+          if (view) focusView(view, runConfig.focus);
+          callCallback(run, 'onAfterEnter', {
+            ...baseContext, previous: old, view, node,
+            keepAlive: keepAliveNodes, keepAliveKeys, restored
+          });
+          if (run.cancelled) return;
+          run.phase = 'done';
+          finishRun(run, { status: 'completed', cancelled: false, view, node, restored });
+        } catch (error) {
+          if (run.cancelled) return;
+          failRun(run, error, {
+            ...baseContext, previous: old, view: run.view, node: run.node
+          });
+        }
+      }
+
+      function go(render, overrides) {
+        if (destroyed) {
+          return Promise.reject(new Error('Aether.transition controller has been destroyed'));
+        }
+        if (typeof render !== 'function') {
+          return Promise.reject(new TypeError('Aether.transition go expects a render function'));
+        }
+        const runConfig = resolveConfig(config, overrides);
+        if (active) cancelActive('superseded', true);
+        const run = {
+          config: runConfig,
+          signal: null,
+          cancelled: false,
+          settled: false,
+          phase: 'idle',
+          leaving: null,
+          view: null,
+          node: null,
+          captured: [],
+          restored: [],
+          pendingKeepAlive: null,
+          scroll: null,
+          abortHandle: null,
+          cancelWait: null,
+          resolve: null,
+          reject: null
+        };
+        run.signal = makeAbort(run);
+        run.cancelPromise = new Promise(resolve => { run.cancelWait = () => resolve(CANCELLED); });
+        const promise = new Promise((resolve, reject) => {
+          run.resolve = resolve;
+          run.reject = reject;
+        });
+        active = run;
+        syncBusy();
+        execute(run, render);
+        return promise;
+      }
+
+      function cancel(reason) {
+        if (destroyed) return false;
+        return cancelActive(reason || 'cancelled', false);
+      }
+
+      function destroy() {
+        if (destroyed) return;
+        cancelActive('destroyed', false);
+        destroyed = true;
+        const liveKeepAlive = normalizeKeepAlive(config.keepAlive);
+        if (current && liveKeepAlive) {
+          const nodes = [];
+          if (current.matches(liveKeepAlive.selector)) nodes.push(current);
+          for (const node of current.querySelectorAll(liveKeepAlive.selector)) nodes.push(node);
+          for (const node of nodes) {
+            cleanupRetained(node);
+            notifyRelease(node);
+          }
+        }
+        releaseKeepAlive();
+        if (current) restoreElement(current);
+        current = null;
+        restoreBusy();
+        const pending = waiters;
+        waiters = [];
+        for (const resolve of pending) resolve();
+      }
+
+      const controller = {
+        get container() { return container; },
+        get current() { return current; },
+        get isTransitioning() { return Boolean(active); },
+        go,
+        cancel,
+        destroy,
+        whenIdle,
+        releaseKeepAlive,
+        getKeepAliveKeys
+      };
+      return controller;
+    }
+
+    return { mount };
+  })();
+  window.Aether.transition = transition;
+
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
