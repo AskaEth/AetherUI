@@ -19,6 +19,7 @@ import aether.ui.component.AetherDetailHeader;
 import aether.ui.component.AetherDialog;
 import aether.ui.component.AetherDrawer;
 import aether.ui.component.AetherEmptyState;
+import aether.ui.component.AetherFieldGroup;
 import aether.ui.component.AetherLabel;
 import aether.ui.component.AetherMenu;
 import aether.ui.component.AetherPathListEditor;
@@ -40,6 +41,7 @@ import aether.ui.component.AetherTextField;
 import aether.ui.component.AetherToast;
 import aether.ui.component.AetherTopbar;
 import aether.ui.component.GlassCard;
+import aether.ui.component.Orientation;
 import aether.ui.demo.AetherDemo;
 import aether.ui.render.AetherColors;
 import aether.ui.render.AetherPainter;
@@ -75,6 +77,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.event.FocusEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.awt.image.BufferedImage;
@@ -126,6 +129,7 @@ public final class AetherUiVerification {
             verifySliderAndProgress();
             verifyAlerts();
             verifyTabs();
+            verifyOrientation();
             verifyTextArea();
             verifySelect();
             verifyDialog();
@@ -6391,6 +6395,208 @@ public final class AetherUiVerification {
         check(diffPixels(render(offContainer, blockPref.width, blockPref.height),
                         render(onContainer, blockPref.width, blockPref.height)) == 0,
                 "skeleton ignores container mode like a control");
+    }
+
+    private static void verifyOrientation() {
+        AetherTheme theme = AetherTheme.defaults();
+        AetherTheme reduced = theme.withReducedMotion(true);
+
+        check(Orientation.HORIZONTAL.key().equals("horizontal")
+                        && Orientation.VERTICAL.key().equals("vertical")
+                        && Orientation.fromKey("vertical") == Orientation.VERTICAL
+                        && Orientation.fromKey(" HORIZONTAL ") == Orientation.HORIZONTAL
+                        && Orientation.fromKey("unknown") == Orientation.HORIZONTAL
+                        && Orientation.fromKey(null) == Orientation.HORIZONTAL,
+                "orientation keys and horizontal default");
+
+        // Tabs: default stays horizontal; vertical stacks tabs in a left column.
+        AetherTabs defaultTabs = new AetherTabs(theme);
+        defaultTabs.addTab("概览");
+        defaultTabs.addTab("记录");
+        defaultTabs.addTab("设置");
+        check(defaultTabs.orientation() == Orientation.HORIZONTAL && !defaultTabs.isVertical(),
+                "tabs default to horizontal orientation");
+        Dimension horizontalPref = defaultTabs.getPreferredSize();
+
+        AetherTabs vertical = new AetherTabs(reduced, Orientation.VERTICAL);
+        vertical.addTab("概览");
+        vertical.addTab("记录", new AetherLabel(reduced, "右栏内容"));
+        vertical.addTab("设置");
+        check(vertical.orientation() == Orientation.VERTICAL && vertical.isVertical(),
+                "tabs accept vertical orientation in constructor");
+        Dimension verticalPref = vertical.getPreferredSize();
+        check(verticalPref.height > horizontalPref.height,
+                "vertical tabs grow tall instead of wide");
+        check(verticalPref.width > vertical.getComponent(0).getPreferredSize().width,
+                "vertical tabs reserve tab column and content column");
+
+        BufferedImage verticalImg = render(vertical, verticalPref.width, verticalPref.height);
+        check(nonEmpty(verticalImg), "vertical tabs render non-empty");
+        check(countNear(verticalImg, theme.color(ColorRole.PRIMARY), 55, 120) > 8,
+                "vertical selected tab draws primary underline");
+        check(!containsOpaqueColor(verticalImg, theme.color(ColorRole.BORDER)),
+                "vertical tabs draw no border");
+
+        // Vertical tab keyboard bindings: Up/Down move, Home/End jump, horizontal keys unbound.
+        vertical.getActionMap().get("aether-next").actionPerformed(null);
+        check(vertical.selectedIndex() == 1, "vertical tabs next selects second tab");
+        vertical.getActionMap().get("aether-prev").actionPerformed(null);
+        check(vertical.selectedIndex() == 0, "vertical tabs previous moves back");
+        vertical.getActionMap().get("aether-prev").actionPerformed(null);
+        check(vertical.selectedIndex() == 2, "vertical tabs previous wraps to last");
+        vertical.getActionMap().get("aether-first").actionPerformed(null);
+        check(vertical.selectedIndex() == 0, "vertical tabs Home selects first");
+        vertical.getActionMap().get("aether-last").actionPerformed(null);
+        check(vertical.selectedIndex() == 2, "vertical tabs End selects last");
+        check(vertical.getInputMap(JComponent.WHEN_FOCUSED)
+                        .get(javax.swing.KeyStroke.getKeyStroke(KeyEvent.VK_DOWN, 0)) != null
+                        && vertical.getInputMap(JComponent.WHEN_FOCUSED)
+                        .get(javax.swing.KeyStroke.getKeyStroke(KeyEvent.VK_UP, 0)) != null
+                        && vertical.getInputMap(JComponent.WHEN_FOCUSED)
+                        .get(javax.swing.KeyStroke.getKeyStroke(KeyEvent.VK_LEFT, 0)) == null
+                        && vertical.getInputMap(JComponent.WHEN_FOCUSED)
+                        .get(javax.swing.KeyStroke.getKeyStroke(KeyEvent.VK_RIGHT, 0)) == null,
+                "vertical tabs bind Up/Down only");
+
+        // Content panel sits to the right of the vertical tab column.
+        vertical.setSelectedIndexImmediate(1);
+        vertical.setSize(verticalPref);
+        vertical.doLayout();
+        Component content = vertical.getComponent(0);
+        check(content.getX() > AetherPainter.CONTROL_CHROME + 48,
+                "vertical tab content lays out to the right of tab column");
+        check(content.getY() == AetherPainter.CONTROL_CHROME,
+                "vertical tab content aligns to the top chrome");
+        check(content.getWidth() > 0 && content.getHeight() > 0,
+                "vertical tab content receives positive bounds");
+        check(content.isVisible(), "selected tab content visible in vertical layout");
+
+        // Hit testing follows the vertical column.
+        vertical.setSelectedIndexImmediate(0);
+        int probeX = AetherPainter.CONTROL_CHROME + 4 + 8;
+        int probeY = AetherPainter.CONTROL_CHROME + 4 + 8;
+        vertical.dispatchEvent(new MouseEvent(vertical, MouseEvent.MOUSE_PRESSED,
+                System.currentTimeMillis(), MouseEvent.BUTTON1_DOWN_MASK, probeX, probeY, 1,
+                false, MouseEvent.BUTTON1));
+        vertical.dispatchEvent(new MouseEvent(vertical, MouseEvent.MOUSE_RELEASED,
+                System.currentTimeMillis(), 0, probeX, probeY, 1, false, MouseEvent.BUTTON1));
+        check(vertical.selectedIndex() == 0, "vertical tab click selects first tab");
+
+        AetherTabs setOrientationTabs = new AetherTabs(theme);
+        setOrientationTabs.addTab("一");
+        setOrientationTabs.addTab("二");
+        setOrientationTabs.setOrientation("vertical");
+        check(setOrientationTabs.orientation() == Orientation.VERTICAL,
+                "setOrientation(String) switches to vertical");
+        check(setOrientationTabs.getPreferredSize().height
+                        > new AetherTabs(theme).getPreferredSize().height,
+                "setOrientation recomputes preferred size");
+        setOrientationTabs.setOrientation(Orientation.HORIZONTAL);
+        check(setOrientationTabs.orientation() == Orientation.HORIZONTAL
+                        && setOrientationTabs.getInputMap(JComponent.WHEN_FOCUSED)
+                        .get(javax.swing.KeyStroke.getKeyStroke(KeyEvent.VK_RIGHT, 0)) != null,
+                "setOrientation back to horizontal rebinds left/right");
+
+        // Narrow width: the vertical column clamps and drawing stays inside the component.
+        AetherTabs narrow = new AetherTabs(reduced, Orientation.VERTICAL);
+        narrow.addTab("很长很长的标签");
+        narrow.addTab("第二个标签");
+        int narrowW = 70;
+        narrow.setSize(narrowW, 120);
+        narrow.doLayout();
+        BufferedImage narrowImg = render(narrow, narrowW, 120);
+        check(nonEmpty(narrowImg), "narrow vertical tabs render without exception");
+        check(narrowW <= 70, "narrow vertical tabs stay within requested width");
+
+        AetherTabs focusTabs = new AetherTabs(reduced, Orientation.VERTICAL);
+        focusTabs.addTab("焦点");
+        focusTabs.addTab("其他");
+        focusTabs.setSelectionProgress(1.0);
+        BufferedImage restImg = render(focusTabs);
+        focusTabs.setShowFocusRing(true);
+        BufferedImage focusImg = render(focusTabs);
+        check(countDiffNear(focusImg, restImg, theme.color(ColorRole.PRIMARY), 12, 64) > 10,
+                "vertical tabs focus highlight uses primary colour");
+
+        AetherTabs disabled = new AetherTabs(reduced, Orientation.VERTICAL);
+        disabled.addTab("禁用");
+        disabled.addTab("次项");
+        disabled.setEnabled(false);
+        BufferedImage disabledImg = render(disabled);
+        check(maxAlpha(disabledImg) > 40 && maxAlpha(disabledImg) <= 160,
+                "disabled vertical tabs render at reduced alpha");
+        disabled.getActionMap().get("aether-next").actionPerformed(null);
+        check(disabled.selectedIndex() == 0, "disabled vertical tabs ignore keyboard");
+
+        // Radio group vertical layout stacks left-aligned with shared token gap.
+        AetherRadioGroup radioGroup = new AetherRadioGroup();
+        AetherRadio r0 = new AetherRadio(theme, "五分钟", true);
+        AetherRadio r1 = new AetherRadio(theme, "十分钟", false);
+        AetherRadio r2 = new AetherRadio(theme, "十五分钟", false);
+        radioGroup.add(r0);
+        radioGroup.add(r1);
+        radioGroup.add(r2);
+        check(radioGroup.orientation() == Orientation.HORIZONTAL && radioGroup.gap() == Tokens.SPACING[1],
+                "radio group defaults to horizontal with token gap");
+        radioGroup.setOrientation(Orientation.VERTICAL);
+        check(radioGroup.orientation() == Orientation.VERTICAL, "radio group switches to vertical");
+        JPanel host = new JPanel(null);
+        host.add(r0);
+        host.add(r1);
+        host.add(r2);
+        Dimension groupPref = radioGroup.preferredSize();
+        host.setSize(groupPref.width + 20, groupPref.height + 20);
+        radioGroup.layout(host);
+        check(r0.getX() == 0 && r1.getX() == 0 && r2.getX() == 0,
+                "vertical radio group aligns radios to the left");
+        check(r1.getY() == r0.getY() + r0.getHeight() + radioGroup.gap()
+                        && r2.getY() == r1.getY() + r1.getHeight() + radioGroup.gap(),
+                "vertical radio group stacks radios with uniform gap");
+        check(groupPref.height >= r0.getHeight() + r1.getHeight() + r2.getHeight()
+                        + radioGroup.gap() * 2,
+                "radio group preferred size includes all stacked radios");
+
+        JPanel narrowHost = new JPanel(null);
+        narrowHost.add(r0);
+        narrowHost.add(r1);
+        narrowHost.setSize(60, 200);
+        radioGroup.layout(narrowHost);
+        check(r0.getWidth() <= 60 && r1.getWidth() <= 60,
+                "narrow radio group clamps radio width to container");
+
+        // Field group stacks checkbox/switch/radio vertically or flows horizontally.
+        AetherFieldGroup fieldGroup = new AetherFieldGroup(theme);
+        AetherCheckbox checkA = new AetherCheckbox(theme, "记住选择", true);
+        AetherSwitch switchA = new AetherSwitch(theme, true);
+        AetherRadio radioA = new AetherRadio(theme, "仅一次", false);
+        check(fieldGroup.addField(checkA) == 0 && fieldGroup.addField(switchA) == 1
+                        && fieldGroup.addField(radioA) == 2,
+                "field group tracks added fields");
+        check(fieldGroup.orientation() == Orientation.HORIZONTAL && fieldGroup.fields().size() == 3,
+                "field group defaults to horizontal");
+        Dimension fieldHorizontal = fieldGroup.getPreferredSize();
+        fieldGroup.setOrientation(Orientation.VERTICAL);
+        Dimension fieldVertical = fieldGroup.getPreferredSize();
+        check(fieldVertical.height > fieldHorizontal.height
+                        && fieldVertical.width <= fieldHorizontal.width,
+                "vertical field group stacks fields in a column");
+        fieldGroup.setSize(fieldVertical);
+        fieldGroup.doLayout();
+        check(checkA.getX() == 0 && switchA.getX() == 0 && radioA.getX() == 0,
+                "vertical field group aligns fields left");
+        check(switchA.getY() == checkA.getY() + checkA.getHeight() + fieldGroup.gap()
+                        && radioA.getY() == switchA.getY() + switchA.getHeight() + fieldGroup.gap(),
+                "vertical field group stacks fields with gap");
+        check(fieldGroup.getAccessibleContext().getAccessibleName().equals("Field group")
+                        && fieldGroup.getAccessibleContext().getAccessibleDescription().equals("vertical"),
+                "field group exposes accessible orientation");
+        fieldGroup.setSize(50, 200);
+        fieldGroup.doLayout();
+        check(checkA.getWidth() <= 50 && switchA.getWidth() <= 50 && radioA.getWidth() <= 50,
+                "narrow field group clamps field widths");
+        fieldGroup.removeField(switchA);
+        check(fieldGroup.fields().size() == 2 && switchA.getParent() == null,
+                "field group removes fields from its container");
     }
 
     private static void verifySpinner() {

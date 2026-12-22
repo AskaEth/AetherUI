@@ -209,6 +209,8 @@ func (c *AetherCheckbox) labelWidth() int {
 	return checkboxLabelGap + w
 }
 
+func (c *AetherCheckbox) SetRect(rect Rect) { c.Rect = rect }
+
 func (c *AetherCheckbox) PreferredSize() (int, int) {
 	width := ControlChrome*2 + checkboxBoxSize + c.labelWidth()
 	height := maxInt(checkboxBoxSize, RoleControl.LineHeight()) + ControlChrome*2
@@ -391,6 +393,8 @@ func (r *AetherRadio) labelWidth() int {
 	return radioLabelGap + w
 }
 
+func (r *AetherRadio) SetRect(rect Rect) { r.Rect = rect }
+
 func (r *AetherRadio) PreferredSize() (int, int) {
 	width := ControlChrome*2 + radioBoxSize + r.labelWidth()
 	height := maxInt(radioBoxSize, RoleControl.LineHeight()) + ControlChrome*2
@@ -484,12 +488,123 @@ func (r *AetherRadio) paintContent(g *image.NRGBA) {
 	}
 }
 
-// AetherRadioGroup enforces mutual exclusion between AetherRadio controls.
+// AetherRadioGroup enforces mutual exclusion between AetherRadio controls and offers a
+// shared orientation for laying radios out in a row (default) or a left-aligned column.
 type AetherRadioGroup struct {
-	Radios []*AetherRadio
+	Radios      []*AetherRadio
+	Orientation Orientation
+	Gap         int
 }
 
-func NewRadioGroup() *AetherRadioGroup { return &AetherRadioGroup{} }
+func NewRadioGroup() *AetherRadioGroup {
+	return &AetherRadioGroup{Orientation: OrientationHorizontal, Gap: 8} // tokens.spacing[1]
+}
+
+// SetOrientation switches the group layout direction; horizontal is the default.
+func (g *AetherRadioGroup) SetOrientation(o Orientation) {
+	if o != OrientationVertical {
+		o = OrientationHorizontal
+	}
+	g.Orientation = o
+}
+
+// SetOrientationKey parses "vertical"/"horizontal" (defaults to horizontal).
+func (g *AetherRadioGroup) SetOrientationKey(key string) {
+	g.SetOrientation(OrientationFromKey(key))
+}
+
+// SetGap updates the spacing between radios.
+func (g *AetherRadioGroup) SetGap(gap int) {
+	if gap < 0 {
+		gap = 0
+	}
+	g.Gap = gap
+}
+
+// PreferredSize returns the stacked size for vertical groups or the single-row size for
+// horizontal groups.
+func (g *AetherRadioGroup) PreferredSize() (int, int) {
+	if g == nil || len(g.Radios) == 0 {
+		return 0, 0
+	}
+	if g.Orientation == OrientationVertical {
+		w, h := 0, 0
+		for i, radio := range g.Radios {
+			if radio == nil {
+				continue
+			}
+			pw, ph := radio.PreferredSize()
+			if pw > w {
+				w = pw
+			}
+			if i > 0 {
+				h += g.Gap
+			}
+			h += ph
+		}
+		return w, h
+	}
+	w, h := 0, 0
+	for i, radio := range g.Radios {
+		if radio == nil {
+			continue
+		}
+		pw, ph := radio.PreferredSize()
+		if i > 0 {
+			w += g.Gap
+		}
+		w += pw
+		if ph > h {
+			h = ph
+		}
+	}
+	return w, h
+}
+
+// Layout positions the radios inside bounds using the group's orientation and gap.
+// Vertical stacks left-align and clamp widths to the available width so narrow containers
+// do not overflow; horizontal wraps rows.
+func (g *AetherRadioGroup) Layout(bounds Rect) {
+	if g == nil || len(g.Radios) == 0 {
+		return
+	}
+	width, _ := g.PreferredSize()
+	availW := bounds.W
+	if availW <= 0 {
+		availW = width
+	}
+	if g.Orientation == OrientationVertical {
+		y := bounds.Y
+		for _, radio := range g.Radios {
+			if radio == nil {
+				continue
+			}
+			pw, ph := radio.PreferredSize()
+			w := minInt(pw, availW)
+			radio.SetRect(Rect{bounds.X, y, maxInt(0, w), ph})
+			y += ph + g.Gap
+		}
+		return
+	}
+	x, y, rowH := bounds.X, bounds.Y, 0
+	for _, radio := range g.Radios {
+		if radio == nil {
+			continue
+		}
+		pw, ph := radio.PreferredSize()
+		if x > bounds.X && availW > 0 && x-bounds.X+pw > availW {
+			x = bounds.X
+			y += rowH + g.Gap
+			rowH = 0
+		}
+		w := minInt(pw, availW)
+		radio.SetRect(Rect{x, y, maxInt(0, w), ph})
+		x += pw + g.Gap
+		if ph > rowH {
+			rowH = ph
+		}
+	}
+}
 
 func (g *AetherRadioGroup) Add(radio *AetherRadio) {
 	if g == nil || radio == nil {
@@ -1078,6 +1193,7 @@ const (
 // content panels based on SelectedIndex. No border and no inner shadow are drawn.
 type AetherTabs struct {
 	Component
+	Orientation       Orientation
 	Labels            []string
 	SelectedIndex     int
 	SelectionProgress float64
@@ -1178,6 +1294,17 @@ func (t *AetherTabs) tabWidth(index int) int {
 }
 
 func (t *AetherTabs) tabWidths() ([]int, int) {
+	if t.Orientation == OrientationVertical {
+		widths := make([]int, len(t.Labels))
+		uniform := 0
+		for i := range t.Labels {
+			uniform = maxInt(uniform, t.tabWidth(i))
+		}
+		for i := range widths {
+			widths[i] = uniform
+		}
+		return widths, tabsPadding*2 + uniform
+	}
 	widths := make([]int, len(t.Labels))
 	total := tabsPadding * 2
 	if len(t.Labels) > 1 {
@@ -1190,12 +1317,50 @@ func (t *AetherTabs) tabWidths() ([]int, int) {
 	return widths, total
 }
 
+func (t *AetherTabs) tabListHeight() int {
+	if t.Orientation == OrientationVertical {
+		if len(t.Labels) == 0 {
+			return tabsPadding * 2
+		}
+		tabHeight := t.theme().Density.ControlHeight() - tabsPadding*2
+		return tabsPadding*2 + len(t.Labels)*tabHeight + (len(t.Labels)-1)*tabsGap
+	}
+	return t.theme().Density.ControlHeight()
+}
+
+func (t *AetherTabs) layoutGeometry(availWidth int) ([]int, int, int) {
+	widths, listWidthFull := t.tabWidths()
+	avail := maxInt(0, availWidth-ControlChrome*2)
+	if t.Orientation == OrientationVertical {
+		listWidth := minInt(listWidthFull, avail)
+		inner := maxInt(0, listWidth-tabsPadding*2)
+		for i := range widths {
+			if widths[i] > inner {
+				widths[i] = inner
+			}
+		}
+		return widths, listWidth, t.tabListHeight()
+	}
+	listWidth := listWidthFull
+	if listWidth > avail {
+		listWidth = avail
+	}
+	return widths, listWidth, t.tabListHeight()
+}
+
 func (t *AetherTabs) tabRect(index int, widths []int) Rect {
+	tabHeight := t.theme().Density.ControlHeight() - tabsPadding*2
+	if t.Orientation == OrientationVertical {
+		y := ControlChrome + tabsPadding
+		if index > 0 {
+			y += index * (tabHeight + tabsGap)
+		}
+		return Rect{ControlChrome + tabsPadding, y, widths[index], tabHeight}
+	}
 	x := ControlChrome + tabsPadding
 	for i := 0; i < index && i < len(widths); i++ {
 		x += widths[i] + tabsGap
 	}
-	tabHeight := t.theme().Density.ControlHeight() - tabsPadding*2
 	return Rect{x, ControlChrome + tabsPadding, widths[index], tabHeight}
 }
 
@@ -1204,13 +1369,10 @@ func (t *AetherTabs) TabIndexAt(x, y int) int {
 	if len(t.Labels) == 0 || t.Rect.W <= 0 || t.Rect.H <= 0 {
 		return -1
 	}
-	widths, listWidth := t.tabWidths()
-	listHeight := t.theme().Density.ControlHeight()
-	if listWidth > t.Rect.W-ControlChrome*2 {
-		listWidth = t.Rect.W - ControlChrome*2
-	}
+	widths, listWidth, listHeight := t.layoutGeometry(t.Rect.W)
 	if x < ControlChrome || x > ControlChrome+listWidth ||
-		y < ControlChrome || y > ControlChrome+listHeight {
+		y < ControlChrome || y > ControlChrome+listHeight ||
+		x > t.Rect.W || y > t.Rect.H {
 		return -1
 	}
 	for i := range t.Labels {
@@ -1224,8 +1386,7 @@ func (t *AetherTabs) TabIndexAt(x, y int) int {
 
 func (t *AetherTabs) PreferredSize() (int, int) {
 	_, listWidth := t.tabWidths()
-	listHeight := t.theme().Density.ControlHeight()
-	return listWidth + ControlChrome*2, listHeight + ControlChrome*2
+	return listWidth + ControlChrome*2, t.tabListHeight() + ControlChrome*2
 }
 
 func (t *AetherTabs) Draw(dst *image.NRGBA) {
@@ -1254,10 +1415,9 @@ func (t *AetherTabs) paintContent(g *image.NRGBA) {
 	theme := t.theme()
 	mode := theme.ThemeMode
 	radius := float64(t.EffectiveRadius(ShapeControl))
-	listHeight := theme.Density.ControlHeight()
-	tabHeight := listHeight - tabsPadding*2
-	widths, listWidthFull := t.tabWidths()
-	listWidth := minInt(listWidthFull, maxInt(0, t.Rect.W-ControlChrome*2))
+	listHeight := t.tabListHeight()
+	tabHeight := theme.Density.ControlHeight() - tabsPadding*2
+	widths, listWidth, _ := t.layoutGeometry(t.Rect.W)
 	if listWidth <= 0 {
 		return
 	}
@@ -1283,8 +1443,17 @@ func (t *AetherTabs) paintContent(g *image.NRGBA) {
 	for i, label := range t.Labels {
 		rect := t.tabRect(i, widths)
 		rect.H = tabHeight
-		if rect.X > ControlChrome+listWidth {
+		if t.Orientation == OrientationVertical {
+			if rect.Y > ControlChrome+listHeight {
+				break
+			}
+		} else if rect.X > ControlChrome+listWidth {
 			break
+		}
+		displayLabel := label
+		if t.Orientation == OrientationVertical {
+			displayLabel = fitTextWidth(label, RoleControl.Size(),
+				maxInt(0, rect.W-tabsHorizontalPadding*2))
 		}
 		selected := i == t.SelectedIndex
 		hovered := !t.Disabled && i == t.HoverIndex && !selected
@@ -1309,6 +1478,9 @@ func (t *AetherTabs) paintContent(g *image.NRGBA) {
 
 			lineW := int(math.Round(float64(tabsUnderlineWidth) *
 				(tabsUnderlineScaleStart + (1.0-tabsUnderlineScaleStart)*progress)))
+			if maxLine := maxInt(2, rect.W-4); lineW > maxLine {
+				lineW = maxLine
+			}
 			if lineW < 1 {
 				lineW = 1
 			}
@@ -1319,13 +1491,13 @@ func (t *AetherTabs) paintContent(g *image.NRGBA) {
 				RoundedMask(lineW, tabsUnderlineHeight, float64(tabsUnderlineHeight)/2.0))
 
 			selectedText := Mix(muted, textColor, progress)
-			DrawTextCentered(g, label, RoleControl.Size(), selectedText, rect, true)
+			DrawTextCentered(g, displayLabel, RoleControl.Size(), selectedText, rect, true)
 		} else {
 			color := muted
 			if hovered {
 				color = textColor
 			}
-			DrawTextCentered(g, label, RoleControl.Size(), color, rect, true)
+			DrawTextCentered(g, displayLabel, RoleControl.Size(), color, rect, true)
 		}
 	}
 	if t.ShowFocusRing && focusIndex >= 0 {

@@ -515,6 +515,8 @@ func (s *AetherSwitch) Toggle() { s.SetChecked(!s.Checked) }
 
 func (s *AetherSwitch) SetKnobProgress(p float64) { s.KnobProgress = clamp01(p) }
 
+func (s *AetherSwitch) SetRect(rect Rect) { s.Rect = rect }
+
 func (s *AetherSwitch) PreferredSize() (int, int) {
 	return switchTrackWidth + ControlChrome*2, switchTrackHeight + ControlChrome*2
 }

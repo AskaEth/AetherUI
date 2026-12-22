@@ -14,15 +14,18 @@ from aether_ui import (
     SPACING,
     AetherAlert,
     AetherCheckbox,
+    AetherFieldGroup,
     AetherProgress,
     AetherRadio,
     AetherRadioGroup,
     AetherSlider,
+    AetherSwitch,
     AetherTabs,
     AlertTone,
     Canvas,
     ColorRole,
     ContainerMode,
+    Orientation,
     PaletteName,
     Density,
     RadiusMode,
@@ -1012,6 +1015,161 @@ class TabsTest(unittest.TestCase):
         self.assertEqual(tabs.effective_radius(RadiusShape.MICRO), 3)
         tabs.set_radius_mode_override(None)
         self.assertEqual(tabs.effective_radius(RadiusShape.MICRO), 8)
+
+
+class OrientationTest(unittest.TestCase):
+    def make_tabs(self, theme, orientation=Orientation.HORIZONTAL):
+        tabs = AetherTabs(theme, orientation)
+        for label in ("Overview", "Records", "Settings"):
+            tabs.add_tab(label)
+        return tabs
+
+    def test_orientation_keys_and_defaults(self):
+        self.assertEqual(Orientation.HORIZONTAL.key, "horizontal")
+        self.assertEqual(Orientation.VERTICAL.key, "vertical")
+        self.assertEqual(Orientation.from_key("vertical"), Orientation.VERTICAL)
+        self.assertEqual(Orientation.from_key(" HORIZONTAL "), Orientation.HORIZONTAL)
+        self.assertEqual(Orientation.from_key("unknown"), Orientation.HORIZONTAL)
+        theme = default_theme()
+        self.assertEqual(AetherTabs(theme).orientation, Orientation.HORIZONTAL)
+        self.assertEqual(AetherTabs(theme).set_orientation("vertical") or AetherTabs(theme).orientation,
+                         Orientation.HORIZONTAL)
+        tabs = AetherTabs(theme)
+        tabs.set_orientation("vertical")
+        self.assertEqual(tabs.orientation, Orientation.VERTICAL)
+        tabs.set_orientation(Orientation.HORIZONTAL)
+        self.assertEqual(tabs.orientation, Orientation.HORIZONTAL)
+
+    def test_vertical_tabs_layout_hit_testing_and_keyboard(self):
+        theme = default_theme()
+        horizontal = self.make_tabs(theme)
+        _, horizontal_h = horizontal.preferred_size()
+        tabs = self.make_tabs(theme, Orientation.VERTICAL)
+        w, h = tabs.preferred_size()
+        self.assertGreater(h, horizontal_h)
+        widths, list_width = tabs.tab_widths()
+        self.assertEqual(len(set(widths)), 1)
+        self.assertEqual(list_width, C.TABS_PADDING * 2 + widths[0])
+        self.assertEqual(h, tabs.tab_list_height() + CONTROL_CHROME * 2)
+        self.assertGreater(tabs.tab_list_height(), horizontal_h - CONTROL_CHROME * 2)
+
+        tabs.rect = Rect(0, 0, w, h)
+        for index in range(3):
+            rect = tabs.tab_rect(index, widths)
+            self.assertEqual(rect.x, CONTROL_CHROME + C.TABS_PADDING)
+            if index > 0:
+                prev = tabs.tab_rect(index - 1, widths)
+                self.assertEqual(rect.y, prev.y + prev.h + C.TABS_GAP)
+            self.assertEqual(tabs.tab_index_at(rect.x + 2, rect.y + 2), index)
+        self.assertEqual(tabs.tab_index_at(-1, 5), -1)
+        self.assertEqual(tabs.tab_index_at(CONTROL_CHROME + 1, CONTROL_CHROME + 1), -1)
+
+        canvas = draw_component(tabs, w, h)
+        self.assertGreater(max_alpha(canvas), 0)
+        self.assertGreater(count_near_opaque(canvas, theme.color(ColorRole.PRIMARY), 65), 3)
+
+        self.assertTrue(tabs.handle_key("ArrowDown"))
+        self.assertEqual(tabs.selected_index, 1)
+        self.assertTrue(tabs.handle_key("ArrowUp"))
+        self.assertEqual(tabs.selected_index, 0)
+        self.assertTrue(tabs.handle_key("ArrowUp"))
+        self.assertEqual(tabs.selected_index, 2)
+        self.assertTrue(tabs.handle_key("Home"))
+        self.assertEqual(tabs.selected_index, 0)
+        self.assertTrue(tabs.handle_key("End"))
+        self.assertEqual(tabs.selected_index, 2)
+        self.assertFalse(tabs.handle_key("ArrowRight"))
+        self.assertFalse(tabs.handle_key("ArrowLeft"))
+        self.assertFalse(horizontal.handle_key("ArrowDown"))
+
+        tabs.disabled = True
+        tabs.set_selected_index(0)
+        self.assertFalse(tabs.handle_key("ArrowDown"))
+        self.assertEqual(tabs.selected_index, 0)
+        tabs.disabled = False
+
+        tabs.show_focus_ring = True
+        focused = draw_component(tabs, w, h)
+        self.assertGreater(count_near(focused, theme.color(ColorRole.PRIMARY), 45, 64), 5)
+
+    def test_vertical_tabs_narrow_width_clamps_and_clips(self):
+        theme = default_theme()
+        tabs = AetherTabs(theme, Orientation.VERTICAL)
+        tabs.add_tab("A VERY LONG TAB LABEL")
+        tabs.add_tab("ANOTHER LONG LABEL")
+        tabs.rect = Rect(0, 0, 64, 140)
+        widths, list_width, list_height = tabs.layout_geometry(64)
+        self.assertLessEqual(list_width, 64 - CONTROL_CHROME * 2)
+        self.assertGreater(list_width, 0)
+        self.assertLessEqual(widths[0], list_width - C.TABS_PADDING * 2)
+        rect = tabs.tab_rect(0, widths)
+        self.assertLessEqual(rect.w, list_width - C.TABS_PADDING * 2)
+        canvas = new_canvas(64, 140)
+        tabs.draw(canvas)
+        self.assertGreater(max_alpha(canvas), 0)
+        self.assertEqual(tabs.tab_index_at(63, 139), 0 if 139 < list_height else -1)
+        self.assertEqual(tabs.tab_index_at(-1, 10), -1)
+
+    def test_vertical_radio_group_and_field_group(self):
+        theme = default_theme()
+        group = AetherRadioGroup()
+        self.assertEqual(group.orientation, Orientation.HORIZONTAL)
+        self.assertEqual(group.gap, SPACING[1])
+        radios = [AetherRadio(theme, "Five", True), AetherRadio(theme, "Ten", False), AetherRadio(theme, "Fifteen", False)]
+        for radio in radios:
+            group.add(radio)
+        group.set_orientation("vertical")
+        self.assertEqual(group.orientation, Orientation.VERTICAL)
+        gw, gh = group.preferred_size()
+        group.layout(Rect(0, 0, gw, gh))
+        for radio in radios:
+            self.assertEqual(radio.rect.x, 0)
+        self.assertEqual(radios[1].rect.y, radios[0].rect.y + radios[0].rect.h + group.gap)
+        self.assertEqual(radios[2].rect.y, radios[1].rect.y + radios[1].rect.h + group.gap)
+        group.layout(Rect(0, 0, 50, gh))
+        for radio in radios:
+            self.assertLessEqual(radio.rect.w, 50)
+        group.layout(Rect(0, 0, gw, gh))
+        canvas = new_canvas(gw, gh)
+        for radio in radios:
+            radio.draw(canvas)
+        self.assertGreater(max_alpha(canvas), 0)
+        group.select(radios[1])
+        self.assertTrue(radios[1].selected)
+        self.assertFalse(radios[0].selected)
+
+        fields = AetherFieldGroup(theme)
+        self.assertEqual(fields.orientation, Orientation.HORIZONTAL)
+        self.assertEqual(fields.gap, SPACING[1])
+        checkbox = AetherCheckbox(theme, "Remember", True)
+        radio = AetherRadio(theme, "Once", False)
+        switch = AetherSwitch(theme, True)
+        self.assertEqual(fields.add_field(checkbox), 0)
+        self.assertEqual(fields.add_field(radio), 1)
+        self.assertEqual(fields.add_field(switch), 2)
+        self.assertEqual(fields.add_field(radio), 1)
+        fh_w, fh_h = fields.preferred_size()
+        fields.set_orientation(Orientation.VERTICAL)
+        fv_w, fv_h = fields.preferred_size()
+        self.assertGreater(fv_h, fh_h)
+        self.assertLessEqual(fv_w, fh_w)
+        fields.rect = Rect(0, 0, fv_w, fv_h)
+        fields.layout()
+        for field in (checkbox, radio, switch):
+            self.assertEqual(field.rect.x, 0)
+        self.assertEqual(radio.rect.y, checkbox.rect.y + checkbox.rect.h + fields.gap)
+        self.assertEqual(switch.rect.y, radio.rect.y + radio.rect.h + fields.gap)
+        fields.rect = Rect(0, 0, 48, fv_h)
+        fields.layout()
+        for field in (checkbox, radio, switch):
+            self.assertLessEqual(field.rect.w, 48)
+        fields.rect = Rect(0, 0, fv_w, fv_h)
+        fields.layout()
+        field_canvas = new_canvas(fv_w, fv_h)
+        fields.draw(field_canvas)
+        self.assertGreater(max_alpha(field_canvas), 0)
+        fields.remove_field(radio)
+        self.assertEqual(len(fields.fields), 2)
 
 
 if __name__ == "__main__":

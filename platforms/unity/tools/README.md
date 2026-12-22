@@ -30,10 +30,12 @@ platforms/unity/
 │   ├── AetherSurfaceWashElement.cs       115° 洗色 + 左上高光网格图层
 │   ├── AetherAnimation.cs                UI Toolkit 调度器过渡辅助
 │   ├── AetherCard.cs / AetherButton.cs / AetherBadge.cs / AetherAlert.cs
-│   ├── AetherSwitch.cs / AetherCheckbox.cs / AetherRadio.cs（含 AetherRadioGroup）
+│   ├── AetherOrientation.cs（AetherOrientation / AetherOrientations）
+│   ├── AetherSwitch.cs / AetherCheckbox.cs / AetherRadio.cs（含 AetherRadioGroup 与排序/方向布局）
+│   ├── AetherFieldGroup.cs（复选/单选/开关字段分组，横向换行/竖向堆叠）
 │   ├── AetherSlider.cs / AetherProgress.cs
 │   ├── AetherTextField.cs（含 AetherTextInputBase）/ AetherTextArea.cs / AetherSelect.cs
-│   ├── AetherTabs.cs（含 AetherTabItem）/ AetherList.cs / AetherListItem.cs
+│   ├── AetherTabs.cs（含 AetherTabItem，横向/竖向排列）/ AetherList.cs / AetherListItem.cs
 │   ├── Overlays/
 │   │   ├── AetherDialog.cs（AetherDialogAction / AetherDialogBackdrop）
 │   │   ├── AetherDrawer.cs（AetherDrawerAction / AetherDrawerSide）
@@ -128,7 +130,7 @@ platforms/unity/
 
 ### 组件覆盖
 
-- **首批控件**：`AetherCard`（ContainerMode，panel 圆角，可选标题与染色）、`AetherButton`（Primary/Secondary/Danger/Ghost/Soft/Icon，hover/pressed/focus/disabled，按压缩放 0.98 与回弹）、`AetherBadge`（Neutral/Success/Warning/Danger）、`AetherAlert`（Info/Success/Warning/Danger，标题/多行/状态点）、`AetherSwitch`、`AetherCheckbox`（含半选）、`AetherRadio` / `AetherRadioGroup`（互斥组）、`AetherSlider`（Min/Max/Step/Value、拖动与键盘、拇指 1.1 按压）、`AetherProgress`（0..1，slow 过渡）、`AetherTextField`（单行胶囊 default/subtle/none、非法/只读/禁用/占位）、`AetherTextArea`（多行 control 圆角）、`AetherSelect`（占位/禁用选项/开合/同树绝对定位下拉菜单）、`AetherTabs` / `AetherTabItem`（ContainerMode 标签栏 + 可选内容宿主）、`AetherList` / `AetherListItem`（ContainerMode 列表 + 选中/悬停/禁用项）。
+- **首批控件**：`AetherCard`（ContainerMode，panel 圆角，可选标题与染色）、`AetherButton`（Primary/Secondary/Danger/Ghost/Soft/Icon，hover/pressed/focus/disabled，按压缩放 0.98 与回弹）、`AetherBadge`（Neutral/Success/Warning/Danger）、`AetherAlert`（Info/Success/Warning/Danger，标题/多行/状态点）、`AetherSwitch`、`AetherCheckbox`（含半选）、`AetherRadio` / `AetherRadioGroup`（互斥组，支持 `AetherOrientation` 与 `ApplyLayout`）、`AetherFieldGroup`（checkbox/radio/switch 横向换行或竖向堆叠字段分组）、`AetherSlider`（Min/Max/Step/Value、拖动与键盘、拇指 1.1 按压）、`AetherProgress`（0..1，slow 过渡）、`AetherTextField`（单行胶囊 default/subtle/none、非法/只读/禁用/占位）、`AetherTextArea`（多行 control 圆角）、`AetherSelect`（占位/禁用选项/开合/同树绝对定位下拉菜单）、`AetherTabs` / `AetherTabItem`（ContainerMode 标签栏 + 可选内容宿主，支持 `AetherOrientation` 竖向排列）、`AetherList` / `AetherListItem`（ContainerMode 列表 + 选中/悬停/禁用项）。
 - **浮层**：`AetherDialog`（遮罩档位 default/subtle/strong/none/transparent、面板最大宽 520、标题/正文/自定义内容/操作/关闭按钮、开合进度与位移缩放、Escape/遮罩关闭、`OpenedChanged` 等事件，浮层保持自身表面）、`AetherDrawer`（宽 380、Right/Left、header/body/footer/操作、开合 slow 位移、`ContainerMode` 遵循）、`AetherToast` / `AetherToastRegion`（四档色调、状态点、定时进度、手动关闭、3 条可见队列、`AutoSchedule` 真实时间调度与 `Tick`/`Advance`、浮层保持自身表面）、`AetherMenu` / `AetherMenuItem`（选中/高亮/悬停/禁用、键盘导航、窗口化滚动、外部点击/Escape、`ContainerIndependent`）。
 - **布局外壳**：`AetherLayoutShell` 基类与 `AetherTopbar`（banner）、`AetherBottombar`（contentinfo）、`AetherSidebar`（complementary，默认宽 264、720px 宿主驱动窄屏堆叠）；子项 `AetherLayoutItem` 为轻量标签，可 `AddContent` 加入任意组件；根表面遵循 `ContainerMode`（默认 OFF）。
 - **加载**：`AetherSkeleton`（Text 192×12 / Block 240×120 / Circle 40×40、100° 网格扫光 `ShimmerProgress`、`ReducedMotion` 静态占位）与 `AetherSpinner`（Orbit/Prism/Fold/Echo、尺寸 16/24/32 自动匹配描边 2/3/4、`Angle`/`Progress` 宿主驱动、2D 网格折线近似）；均为平面元素，不读取容器轴（局部覆盖仍生效）。
@@ -163,7 +165,7 @@ D:\TuanjieEditor\Tuanjie.exe -batchmode -nographics -projectPath D:\tmp\aether-u
 ### 运行
 
 ```bash
-# 默认：host=ml、D:\TuanjieEditor\Tuanjie.exe、远端根 D:\tmp、全部 11 个套件（共 9762 checks）
+# 默认：host=ml、D:\TuanjieEditor\Tuanjie.exe、远端根 D:\tmp、全部 11 个套件（共 9865 checks）
 platforms/unity/tools/verify-unity.sh
 
 # 只运行某个套件或中间组合入口
@@ -195,7 +197,7 @@ platforms/unity/tools/verify-unity.sh
 
 成功时日志逐个输出各套件的 `PASSED (N checks)`（共 11 行），失败时输出 `FAILED (...)` 与逐项 `FAIL:` 明细并以非零退出码结束。脚本要求 `ssh` / `scp` 可免密访问目标主机，且远端主机存在 Tuanjie/Unity 2022.3 与有效许可证。
 
-本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理导入并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 11 行 `PASSED (N checks)`：Core 4422、Components 958、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352、Media 830、Motion 269、ViewTransition 697，共 9762 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
+本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理导入并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 11 行 `PASSED (N checks)`：Core 4422、Components 1061、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352、Media 830、Motion 269、ViewTransition 697，共 9865 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
 
 ## 测试覆盖
 
@@ -217,6 +219,7 @@ platforms/unity/tools/verify-unity.sh
 - `ContainerMode` 默认 OFF、局部/主题/覆盖优先级、不改变表面解析、不向控件继承；`AetherCard`、`AetherTabs` 标签栏、`AetherList` 的 ON/OFF 与填充/洗色；控件自身表面不受影响。
 - 焦点 L 形网格几何（左下半+底左半、2px、端点渐隐、峰值 0.95、负 alpha 0.55）、填充亮度自适应、非法 danger、高对比 3px 轮廓、焦点环 Placement 与非拦截。
 - reduced-motion/高对比/减少透明度降级矩阵与局部覆盖不能绕过；主题传播到内部子组件；颜色/表面/透明/圆角/容器覆盖恢复。
+- 排列方向：`AetherOrientation`/`AetherOrientations` 键值与解析回退；竖向 `AetherTabs` 根 Row+Wrap、标签栏 Column、页签间距/裁剪/内容右侧/选中态/下划线/焦点 L 高光/方向键上下与 Home-End/横向键忽略/减少动效/容器开关；`AetherRadioGroup` 方向与 `ApplyLayout` 容器方向/项目间距/互斥/移除；`AetherFieldGroup` 添加/去重/移除、横向换行与竖向堆叠、间距、无边框与可访问描述。
 
 ### `AetherOverlaysTestRunner`
 

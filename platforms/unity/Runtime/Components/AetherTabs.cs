@@ -152,10 +152,19 @@ namespace Aether.UI
         private int _selectedIndex = -1;
         private int _hoverIndex = -1;
         private int _pressedIndex = -1;
+        private AetherOrientation _orientation = AetherOrientation.Horizontal;
 
         public AetherTabs(AetherTheme theme = null)
+            : this(theme, AetherOrientation.Horizontal)
+        {
+        }
+
+        public AetherTabs(AetherTheme theme, AetherOrientation orientation)
             : base(theme)
         {
+            _orientation = orientation == AetherOrientation.Vertical
+                ? AetherOrientation.Vertical
+                : AetherOrientation.Horizontal;
             focusable = false;
             style.flexDirection = FlexDirection.Column;
             style.alignItems = Align.Stretch;
@@ -188,8 +197,9 @@ namespace Aether.UI
             RefreshStyle();
         }
 
-        public AetherTabs(IEnumerable<string> labels, AetherTheme theme = null)
-            : this(theme)
+        public AetherTabs(IEnumerable<string> labels, AetherTheme theme = null,
+            AetherOrientation orientation = AetherOrientation.Horizontal)
+            : this(theme, orientation)
         {
             if (labels != null)
             {
@@ -201,6 +211,38 @@ namespace Aether.UI
         }
 
         public event System.Action<int> SelectionChanged;
+
+        public AetherOrientation Orientation
+        {
+            get { return _orientation; }
+            set
+            {
+                AetherOrientation next = value == AetherOrientation.Vertical
+                    ? AetherOrientation.Vertical
+                    : AetherOrientation.Horizontal;
+                if (_orientation == next)
+                {
+                    return;
+                }
+                _orientation = next;
+                RefreshStyle();
+            }
+        }
+
+        public bool IsVertical
+        {
+            get { return _orientation == AetherOrientation.Vertical; }
+        }
+
+        public void SetOrientation(AetherOrientation orientation)
+        {
+            Orientation = orientation;
+        }
+
+        public void SetOrientationKey(string key)
+        {
+            Orientation = AetherOrientations.FromKey(key);
+        }
 
         public IReadOnlyList<AetherTabItem> Items
         {
@@ -433,31 +475,63 @@ namespace Aether.UI
             {
                 return false;
             }
+            bool vertical = _orientation == AetherOrientation.Vertical;
             int next = index;
-            if (keyCode == KeyCode.LeftArrow || keyCode == KeyCode.UpArrow)
+            if (vertical)
             {
-                next = (index - 1 + _items.Count) % _items.Count;
-            }
-            else if (keyCode == KeyCode.RightArrow || keyCode == KeyCode.DownArrow)
-            {
-                next = (index + 1) % _items.Count;
-            }
-            else if (keyCode == KeyCode.Home)
-            {
-                next = 0;
-            }
-            else if (keyCode == KeyCode.End)
-            {
-                next = _items.Count - 1;
-            }
-            else if (keyCode == KeyCode.Space || keyCode == KeyCode.Return || keyCode == KeyCode.KeypadEnter)
-            {
-                Select(index, true);
-                return true;
+                if (keyCode == KeyCode.UpArrow)
+                {
+                    next = (index - 1 + _items.Count) % _items.Count;
+                }
+                else if (keyCode == KeyCode.DownArrow)
+                {
+                    next = (index + 1) % _items.Count;
+                }
+                else if (keyCode == KeyCode.Home)
+                {
+                    next = 0;
+                }
+                else if (keyCode == KeyCode.End)
+                {
+                    next = _items.Count - 1;
+                }
+                else if (keyCode == KeyCode.Space || keyCode == KeyCode.Return || keyCode == KeyCode.KeypadEnter)
+                {
+                    Select(index, true);
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
             }
             else
             {
-                return false;
+                if (keyCode == KeyCode.LeftArrow)
+                {
+                    next = (index - 1 + _items.Count) % _items.Count;
+                }
+                else if (keyCode == KeyCode.RightArrow)
+                {
+                    next = (index + 1) % _items.Count;
+                }
+                else if (keyCode == KeyCode.Home)
+                {
+                    next = 0;
+                }
+                else if (keyCode == KeyCode.End)
+                {
+                    next = _items.Count - 1;
+                }
+                else if (keyCode == KeyCode.Space || keyCode == KeyCode.Return || keyCode == KeyCode.KeypadEnter)
+                {
+                    Select(index, true);
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
             }
             Select(next, true);
             if (panel != null)
@@ -479,6 +553,7 @@ namespace Aether.UI
             {
                 AccessibleName = "Tabs";
             }
+            AccessibleDescription = _orientation.Key();
             for (int i = 0; i < _items.Count; i++)
             {
                 _items[i].AccessibleDescription = i == _selectedIndex ? "Selected" : string.Empty;
@@ -489,10 +564,31 @@ namespace Aether.UI
         {
             UpdateAccessible();
             ClearRootSurface();
-            style.flexDirection = FlexDirection.Column;
-            style.alignItems = Align.Stretch;
+            bool vertical = _orientation == AetherOrientation.Vertical;
+            style.flexDirection = vertical ? FlexDirection.Row : FlexDirection.Column;
+            style.alignItems = vertical ? Align.FlexStart : Align.Stretch;
+            style.flexWrap = vertical ? Wrap.Wrap : Wrap.NoWrap;
 
-            _contentContainer.style.marginTop = ContentGap;
+            if (vertical)
+            {
+                _tabBar.style.flexWrap = Wrap.NoWrap;
+                _tabBar.style.alignSelf = Align.FlexStart;
+                _tabBar.style.flexShrink = 0;
+                _contentContainer.style.marginTop = 0;
+                _contentContainer.style.marginLeft = ContentGap;
+                _contentContainer.style.flexShrink = 1;
+                _contentContainer.style.minWidth = 0;
+            }
+            else
+            {
+                _tabBar.style.flexWrap = Wrap.Wrap;
+                _tabBar.style.alignSelf = Align.Stretch;
+                _tabBar.style.flexShrink = 0;
+                _contentContainer.style.marginTop = ContentGap;
+                _contentContainer.style.marginLeft = 0;
+                _contentContainer.style.flexShrink = 1;
+                _contentContainer.style.minWidth = 0;
+            }
             _contentContainer.style.flexDirection = FlexDirection.Column;
             _contentContainer.style.flexGrow = 1f;
 
@@ -517,9 +613,10 @@ namespace Aether.UI
             _tabBar.style.paddingBottom = TabBarPadding;
             _tabBar.style.paddingLeft = TabBarPadding;
             _tabBar.style.paddingRight = TabBarPadding;
-            _tabBar.style.flexDirection = FlexDirection.Row;
-            _tabBar.style.alignItems = Align.Center;
-            _tabBar.style.flexWrap = Wrap.Wrap;
+            bool vertical = _orientation == AetherOrientation.Vertical;
+            _tabBar.style.flexDirection = vertical ? FlexDirection.Column : FlexDirection.Row;
+            _tabBar.style.alignItems = vertical ? Align.Stretch : Align.Center;
+            _tabBar.style.flexWrap = vertical ? Wrap.NoWrap : Wrap.Wrap;
 
             if (_tabBarWash != null)
             {
@@ -557,12 +654,25 @@ namespace Aether.UI
             item.Index = index;
             item.AccessibleDescription = selected ? "Selected" : string.Empty;
 
+            bool vertical = _orientation == AetherOrientation.Vertical;
             item.style.height = tabHeight;
             item.style.minHeight = tabHeight;
             item.style.minWidth = TabMinWidth;
             item.style.paddingLeft = TabHorizontalPadding;
             item.style.paddingRight = TabHorizontalPadding;
-            item.style.marginRight = index < _items.Count - 1 ? TabBarGap : 0;
+            if (vertical)
+            {
+                item.style.marginRight = 0;
+                item.style.marginBottom = index < _items.Count - 1 ? TabBarGap : 0;
+                item.style.alignSelf = Align.Stretch;
+            }
+            else
+            {
+                item.style.marginBottom = 0;
+                item.style.marginRight = index < _items.Count - 1 ? TabBarGap : 0;
+                item.style.alignSelf = Align.Auto;
+            }
+            item.style.overflow = Overflow.Hidden;
             item.style.flexDirection = FlexDirection.Column;
             item.style.alignItems = Align.Center;
             item.style.justifyContent = Justify.Center;
@@ -612,6 +722,15 @@ namespace Aether.UI
                 AetherStyle.ApplyText(item.LabelElement, ResolveTypography(AetherTypographyRole.Control), textColor);
                 item.LabelElement.style.unityFontStyleAndWeight = selected ? FontStyle.Bold : FontStyle.Normal;
                 item.LabelElement.style.unityTextAlign = TextAnchor.MiddleCenter;
+                item.LabelElement.style.flexShrink = 1;
+                if (vertical)
+                {
+                    item.LabelElement.style.maxWidth = Length.Percent(100);
+                }
+                else
+                {
+                    item.LabelElement.style.maxWidth = StyleKeyword.Null;
+                }
             }
             if (item.UnderlineElement != null)
             {

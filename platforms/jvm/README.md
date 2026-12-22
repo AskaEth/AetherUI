@@ -58,11 +58,13 @@ platforms/jvm/
     │   │   ├── AetherSelect.java           下拉选择器（占位/键盘/鼠标/禁用选项，自绘下拉列表与浮层）
     │   │   ├── AetherCheckbox.java         复选框（勾选/半选/焦点/禁用与勾选过渡）
     │   │   ├── AetherRadio.java            单选按钮（圆形/圆角切换、选中点过渡）
-    │   │   ├── AetherRadioGroup.java       单选互斥组
+    │   │   ├── AetherRadioGroup.java       单选互斥组（支持横向/竖向布局）
+    │   │   ├── Orientation.java            共享排列方向枚举（horizontal / vertical）
+    │   │   ├── AetherFieldGroup.java       复选/单选/开关控件字段分组（横向换行/竖向堆叠）
     │   │   ├── AetherSlider.java           滑块（轨道/已播放主色/拇指、键盘与拖动）
     │   │   ├── AetherProgress.java         进度条（主色填充与 slow 过渡）
     │   │   ├── AetherAlert.java            提示条（信息/成功/警告/危险 + 标题/多行）
-    │   │   ├── AetherTabs.java             标签页（ContainerMode 标签栏、强调色下划线、可选内容面板）
+    │   │   ├── AetherTabs.java             标签页（ContainerMode 标签栏、强调色下划线、可选内容面板、横向/竖向排列）
     │   │   ├── AetherDialog.java           模态对话框叠层（可配遮罩暗度/标题/正文/内容区/操作区）
     │   │   ├── AetherToast.java            轻提示（信息/成功/警告/危险、自动消失与 3 条队列）
     │   │   ├── AetherMenu.java             浮层菜单/操作列表（禁用/可选/选中、键盘导航与开合过渡）
@@ -365,11 +367,11 @@ Aether.applyTheme(card, theme.withThemeMode(ThemeMode.DARK).withPaletteName(Pale
 - **AetherDialog**：浮层组件，保持自身表面，不受 `ContainerMode` 全局开关或局部覆盖影响；模态对话框叠层容器（宿主可放入 `JLayeredPane` 等覆盖层），绘制居中 PANEL 圆角（24/10/0）浮起卡片与可配置背景遮罩：`Backdrop.SUBTLE` / `DEFAULT` / `STRONG` / `NONE` 分别对应 24% / 当前透明档（云母 42%、磨砂 34%、超高 26%）/ 62% / 0%，也可用 `setBackdropOpacity(0..1)` 逐实例覆盖（0 为不启用遮罩）；包含标题、始终可见的关闭按钮、多行正文/自定义内容区（`setContent`）与右对齐操作区（`addAction`）；点击关闭按钮、Escape 或遮罩关闭（`setDismissOnEscape` / `setDismissOnBackdrop` 可分别关闭），打开/关闭按 slow 220ms 过渡遮罩透明度、8px 位移与 0.98→1 缩放，减少动效直接到达终态；无实线边框/内阴影，遵守四档表面与局部覆盖。
 - **AetherToast**：浮层组件，保持自身表面，不受 `ContainerMode` 全局开关或局部覆盖影响；轻提示，支持 `INFO/SUCCESS/WARNING/DANGER` 四档语义（柔色状态底 + 状态圆点 + 对应状态文字，配色沿用提示条）；CONTROL 圆角与浮起柔影；显示/退场按 slow 220ms 对透明度、8px 位移与 0.98 缩放过渡（减少动效直接终态）；默认 4 秒自动消失（`setDuration` / `setAutoDismiss`），提供 `showToast()` / `dismiss()` / `showImmediate()` 与 `transitionProgress()` / `setTransitionProgress()` 供 headless 验证；`AetherToast.Queue` 默认最多同时显示 3 条，溢出按 FIFO 排队，并在活动提示退场后自动补位。
 - **AetherCheckbox**：20px 复选框 + 可选标签；未选中 `trackInk`、选中主色（半透明档使用 `controlGlass.actionInk`），`onPrimary` 勾线按 fast 过渡缩放；支持半选横线、左下角 L 形焦点高光（选中/半选填充 primary 时随填充明暗自适应：深色填充浅色高光，浅色填充深色约 55% 半透明高光；未选中保持 primary 高光）、禁用与键盘 Space、点击切换；圆角走 MICRO 桶（default 8 / subtle 3 / none 0）。
-- **AetherRadio / AetherRadioGroup**：20px 单选控件 + 可选标签，默认/Subtle 为圆形、`none` 为直角；`onPrimary` 内点 8px 按 fast 过渡缩放；`AetherRadioGroup` 保证互斥选中，支持点击、Space、焦点高光（选中时随 primary 填充明暗自适应，未选中保持 primary 高光）与禁用。
+- **AetherRadio / AetherRadioGroup**：20px 单选控件 + 可选标签，默认/Subtle 为圆形、`none` 为直角；`onPrimary` 内点 8px 按 fast 过渡缩放；`AetherRadioGroup` 保证互斥选中，支持点击、Space、焦点高光（选中时随 primary 填充明暗自适应，未选中保持 primary 高光）与禁用。组支持 `Orientation.HORIZONTAL`（默认）/`VERTICAL`：`setOrientation(...)`、`preferredSize()` 与 `layout(container)` 可按组间距（默认 `tokens.spacing[1]` 8px）左对齐横向排布（窄容器折行）或竖向堆叠（宽度裁剪到容器，不溢出）。
 - **AetherSlider**：透明容器 + 6px 轨道 + 14×18 拇指；已播放轨道与拇指使用主色与 `controlGlass` / 透明度档不透明度，轨道未播放段使用 `trackInk`；值变化按 fast 过渡，按压拇指缩放 1.1、松开按 `releaseEase` 回弹（减少动效直接终态）；支持点击/拖动、方向键、PageUp/PageDown、Home/End 与步进取整。
 - **AetherProgress**：8px 进度条，轨道 `trackInk`、已播放主色；`setValue` 按 slow 220ms + `Motion.EASE` 过渡，减少动效直接到达；支持 0..1 裁剪与可访问百分比描述。
 - **AetherAlert**：信息/成功/警告/危险四档提示条，使用 `surface` 或 `successSoft/warningSoft/dangerSoft` 柔色底与对应状态文字色，带前置状态圆点、控制圆角、单向柔影与可选标题/多行文本；无边框、无内阴影。
-- **AetherTabs**：容器标签栏遵循 `ContainerMode`（默认 OFF）：OFF 时标签栏不绘制容器背景/渐变/模糊/阴影，但保留高度、CONTROL 圆角、内部 4px 间距、选中标签柔影面/主色下划线、悬停/焦点/禁用状态与内容面板布局；ON 时恢复柔彩磨砂标签栏（`density.controlHeight` 高、CONTROL 圆角、内部 4px 间距）。选中过渡按 slow 220ms + `Motion.EASE`（缩放 0.94→1、下划线 0.35→1）；支持左右方向键/Home/End（循环）、鼠标点击、左下角 L 形主色焦点高光、禁用；可选内容面板随选中项切换并与 `Aether.applyTheme` 递归联动。
+- **AetherTabs**：容器标签栏遵循 `ContainerMode`（默认 OFF）：OFF 时标签栏不绘制容器背景/渐变/模糊/阴影，但保留高度、CONTROL 圆角、内部 4px 间距、选中标签柔影面/主色下划线、悬停/焦点/禁用状态与内容面板布局；ON 时恢复柔彩磨砂标签栏（`density.controlHeight` 高、CONTROL 圆角、内部 4px 间距）。选中过渡按 slow 220ms + `Motion.EASE`（缩放 0.94→1、下划线 0.35→1）；支持方向键/Home/End（循环）、鼠标点击、左下角 L 形主色焦点高光、禁用；可选内容面板随选中项切换并与 `Aether.applyTheme` 递归联动。`Orientation.HORIZONTAL` 为默认横向；`Orientation.VERTICAL`（构造参数或 `setOrientation`）将标签栏纵列在左、内容面板排到右侧，上下方向键/Home/End 导航，窄宽度下标签列与下划线裁剪不溢出。
 - **AetherMenu**：浮层菜单/操作列表，保持自身磨砂表面，不受 `ContainerMode` 开关影响；CONTROL 圆角、浮起柔影、无实线边框/内阴影，支持局部 surface/transparency/radius 覆盖与禁用（55% 不透明度）。最小宽 192px、最大高 320px、内边距 6px、行高 36px；支持菜单项标签、禁用项、不可选择项、悬停行、键盘焦点行（左下角 L 形主色渐隐高光）与选中行（主色浅底 + 3px 主色条，选中过渡 slow 220ms + `Motion.EASE`，减少动效直接到位）；悬停按 fast 140ms 过渡；开合使用 Web translateY(-4px) + scale(0.98) + 透明度 slow 220ms 过渡，减少动效直接终态，`setOpenProgress` / `setSelectionProgress` / `setHoverProgress` 供确定性渲染。键盘支持上下方向键循环跳过禁用项、Home/End、Enter/Space 激活、Escape 收起，并提供 `moveHighlight` / `highlightFirstEnabled` / `highlightLastEnabled` / `activateHighlighted` 辅助方法；超出高度可用滚轮与高亮滚动，激活触发 `ActionListener`（命令为标签）与选择变化的 `ChangeListener`。
 - **AetherTable**：数据表，容器型组件遵循 `ContainerMode`（默认 OFF）：OFF 时不绘制根表面/渐变/模糊/阴影，表头底色与斑马行填充同为透明，但保留列文本、悬停/选中状态、空状态与滚动容器；ON 时绘制玻璃面板、外向柔影与表头/斑马行填充（表头底色取 `mist` + `tableHead` 透明档，斑马行取 `surface` + `tableRow`，悬停取 `primary` + `tableHover`，减少透明回退为实色）。PANEL 圆角（24/10/0）同步裁切表头与末行外角；支持列定义（标签、默认 160 / 自定义宽度、LEFT/CENTER/RIGHT 对齐，多列不足宽度时按剩余均分拉伸）、行数据（缺省补空、越界拒绝）、空状态文案（默认「暂无数据」）、悬停行（fast 140ms 过渡）、选中行（主色浅底 + 3px 主色条，点击/上下方向键/Home/End，`ChangeListener`）与左下角 L 形主色焦点高光；内嵌透明 `JScrollPane` 承载 `view()`，垂直/水平按需出现自绘无箭头滚动条（单位增量对齐行高/单元格内边距，最大可视高 24rem/384px），长表与宽表均可滚动；支持局部 surface/transparency/radius/container 覆盖与禁用（55% 不透明度），无实线边框/内阴影，未提供排序、分页与列固定。
 - **AetherCodeCard**：代码卡片，容器型组件遵循 `ContainerMode`（默认 OFF）：OFF 时不绘制卡片背景/渐变/模糊/阴影，但标题栏、语言徽标、代码区、行号、分隔线、条纹与复制按钮继续渲染；ON 时使用 PANEL 圆角（24/10/0）玻璃表面与外向柔影，支持局部 surface/transparency/radius 覆盖与禁用（55% 不透明度）。默认 `title="代码"`、`language="text"`（去空白，空值归一为 `text`）、`meta=""`、`lineNumbers=true`、`wrap=false`；等宽逻辑字体 `Monospaced` 14px、行高 20px（对齐编辑器比例），行号列按位数动态测量（`digits × 字符宽 + 8×2`）并在右侧绘制 1px 18% 低对比竖向分隔线；奇数行叠加轻微条纹（浅色 3% / 深色 4%）；`wrap=false` 时行宽不足使用横向滚动（自绘无箭头滚动条），`wrap=true` 时按字形宽度自动换行并保留行号列与竖向分隔线，切换保留原有内容与滚动；提供可访问复制按钮（角色 `PUSH_BUTTON`、名称「复制代码」，鼠标/空格/Enter 触发）与 `performCopy()` / `setCopyAction` / `ActionListener` / `isCopied` / `resetCopied`，复制到系统剪贴板由宿主在回调中完成；未实现 Web 的 js/html/css 词法着色与手动复制文本域回退。
@@ -384,6 +386,36 @@ Aether.applyTheme(card, theme.withThemeMode(ThemeMode.DARK).withPaletteName(Pale
 - **AetherDrawer**：侧边抽屉面板，容器型组件遵循 `ContainerMode`（默认 OFF）：OFF 时不绘制根表面/渐变/模糊/阴影，但标题、关闭按钮、内部滚动正文与页脚操作继续渲染；ON 时使用 PANEL 圆角（24/10/0）玻璃表面与浮起柔影，支持局部 surface/transparency/radius/container 覆盖、禁用（55% 不透明度）、无实线边框/内阴影。默认宽 380px（`DRAWER_WIDTH`，含内边距）、头/身/脚间距 16px、标题 18px 加粗（按可用宽度换行）、右上角 24px 关闭按钮（`closeButton()`，角色 `PUSH_BUTTON`，无障碍名称「关闭」+标题或「关闭抽屉」，点击/Space/Enter 触发关闭）；`setContent(Component)` 放入内部透明 `JScrollPane`（`scrollPane()`），正文超出可用高度时垂直滚动（自绘无箭头滚动条，单位增量 16）；`addFooterAction`/`removeFooterAction`/`clearFooterActions`/`footerActions` 管理右对齐换行页脚按钮（gap 8）。`Side` 支持 `RIGHT`（默认，从右滑入）/`LEFT`（从左滑入）；`open()`/`close()` 按 slow 220ms（`Motion.EASE`/`releaseEase`）过渡整体位移与透明度，`isOpen()`/`isClosing()`/`transitionProgress()`/`setTransitionProgress`/`isAnimating()`/`setOpenImmediate` 供宿主与确定性渲染，减少动效直接到达终态；关闭时隐藏子控件；根无障碍名称取标题（缺省「抽屉」）。
 - **AetherSkeleton**：加载骨架占位，`Shape` 支持 `TEXT`（默认，高 12px、MICRO 圆角桶 8/3/0）、`BLOCK`（高 120px、PANEL 圆角桶 24/10/0）与 `CIRCLE`（40px，任何圆角档均保持圆形）；`setSkeletonWidth`/`setSkeletonHeight`/`setCircleSize` 覆盖尺寸（0 恢复默认）。底色取 `soft` 并按透明档/局部 surface、transparency 覆盖应用 `softOpacity`，高光为 text 9% 斜向扫过条带；`setShimmer(boolean)`（默认开启）切换扫光/静态，`shimmerProgress()`/`setShimmerProgress` 供确定性渲染，`isShimmerActive()`/`isAnimating()` 暴露状态；减少动效（`reducedMotion`）停止动画并回退为静态占位，减少透明回退保持占位不透明；不使用容器表面（忽略 `ContainerMode`），无边框/内阴影，无障碍名称「加载骨架」并标注形态。
 - **AetherSpinner**：几何加载指示器，`Variant` 支持 `ORBIT`（默认，轨道+中心点+环绕卫星）、`PRISM`（六边形折面棱镜）、`FOLD`（双折板折叠）与 `ECHO`（同心回声环），`Size` 支持 `SMALL`（16px/2px 线宽）、`MEDIUM`（默认 24px/3px）与 `LARGE`（32px/4px）。墨色取 `primary` 并按透明档/局部 surface、transparency 覆盖应用 `actionOpacity`；`isSpinning()`/`setSpinning(boolean)` 控制自转（各变体周期对齐 Web：ORBIT 1.3s、PRISM 1.7s、FOLD 1.25s、ECHO 1.6s），`angle()`/`setAngle`（度，归一到 [0,360)）与 `progress()`/`setProgress`（0..1）提供角度/进度状态与确定性渲染，`isAnimating()` 暴露动画状态；减少动效停止旋转并重置为静态角度，仍保留可辨几何图形；不使用容器表面（忽略 `ContainerMode`），无实线边框/内阴影，无障碍名称「加载中」并标注变体。
+
+## 排列方向 Orientation
+
+统一参数与 Web `data-ae-orientation="horizontal" | "vertical"` 语义一致，默认 `HORIZONTAL` 保持既有横向行为。共享枚举 `aether.ui.component.Orientation` 提供 `key()`（`"horizontal"`/`"vertical"`）、`vertical()` 与 `fromKey(String)`（未知值回退横向）。
+
+```java
+AetherTabs tabs = new AetherTabs(theme, Orientation.VERTICAL);
+tabs.addTab("概览");
+tabs.addTab("记录", new AetherLabel(theme, "今日完成 3 轮。"));
+tabs.addTab("设置");
+// 或运行时切换：tabs.setOrientation("vertical");
+// 键盘：上下方向键切换、Home/End 首尾；横向时为左右方向键
+
+AetherRadioGroup radios = new AetherRadioGroup();
+radios.setOrientation(Orientation.VERTICAL);
+radios.add(new AetherRadio(theme, "五分钟", true));
+radios.add(new AetherRadio(theme, "十分钟"));
+radios.setGap(Tokens.SPACING[1]); // 默认 8px
+radios.layout(hostPanel);         // 左对齐竖向堆叠，窄宽度裁剪到容器；横向时按宽度折行
+
+AetherFieldGroup fields = new AetherFieldGroup(theme, Orientation.VERTICAL);
+fields.addField(new AetherCheckbox(theme, "记住选择", true));
+fields.addField(new AetherSwitch(theme, true));
+```
+
+- 支持组件：`AetherTabs`（标签栏纵列、内容面板右侧布局、下划线/选中态/焦点/滚动与窄宽裁剪）、`AetherRadioGroup`（互斥组横向/竖向堆叠与 `layout`）、`AetherFieldGroup`（checkbox/radio/switch 字段分组，横向换行或竖向左对齐堆叠；无专用组的复选框/开关由该分组承载布局，单选互斥仍由 `AetherRadioGroup` 负责）。
+- 垂直标签宽度统一为最宽标签并受可用宽度裁剪（标签文字与下划线同步裁剪）；键盘在竖向仅绑定上/下与 Home/End，横向仅绑定左/右与 Home/End；`setOrientation` 重新绑定按键并刷新首选尺寸。
+- 无边框、无内阴影、不引入额外表面；沿用各组件既有 surface/transparency/radius/color/ContainerMode/减少动效与 L 形焦点高光；`AetherFieldGroup` 与 `AetherRadioGroup` 不绘制自身表面。
+- 窄宽度：标签列与字段/单选宽度裁剪到可用宽度，横向字段/单选组按宽度折行，避免横向溢出。
+- 无障碍：`AetherTabs` 可访问名称保持「Tabs」、描述跟随当前选中标签；`AetherFieldGroup` 提供可访问名称「Field group」并在描述中暴露 `horizontal`/`vertical`；单选/复选/开关保留各自的可访问名称、焦点高光与键盘操作（Space 切换、Tab 顺序由宿主布局决定）。
 
 ## 表面合成、圆角与回退
 
@@ -409,7 +441,7 @@ mkdir -p build/classes build/verify-classes
 javac -encoding UTF-8 -Xlint:all -d build/classes $(find src/main/java -name '*.java')
 javac -encoding UTF-8 -Xlint:all -cp build/classes -d build/verify-classes $(find src/verify/java -name '*.java')
 java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.verify.AetherUiVerification
-# 结果：Aether UI JVM verification PASSED (2317 checks)
+# 结果：Aether UI JVM verification PASSED (2358 checks)
 ```
 
 验证内容：
@@ -426,6 +458,7 @@ java -Djava.awt.headless=true -cp build/classes:build/verify-classes aether.ui.v
    - 滑块/进度条：播放/未播放轨道颜色与无边框、值过渡与减少动效、步进取整与上下限裁剪、键盘方向键/Home/End、鼠标点击与拖动、拇指 1.1 缩放与回弹、主色焦点 L 高光、禁用、半透明 alpha、密度高度；进度条 slow 过渡、可访问百分比描述与禁用 alpha。
    - 提示条：四档底色/文字色/状态圆点、无边框、标题与多行增高、切换 tone 重绘、深色主题状态色、最小 48px 高度。
    - 标签页：密度高度与控制圆角、选中主色下划线、切换过渡/中间态/减少动效、方向键循环与 Home/End、鼠标点击、主色焦点 L 高光、禁用忽略键盘/alpha、内容面板可见性与布局切换、圆角 none、半透明表面、`Aether.applyTheme` 递归联动。
+   - 排列方向：`Orientation` 键值与横向默认；竖向标签栏的列布局、内容面板右侧布局、上下方向键/Home/End/横向键解绑、鼠标命中、焦点/禁用/下划线/无边框渲染与窄宽裁剪；`AetherRadioGroup` 竖向堆叠/间隙/左对齐/窄宽裁剪与 `preferredSize`；`AetherFieldGroup` checkbox/switch/radio 添加移除、横向与竖向堆叠、间隙、可访问描述与窄宽裁剪。
    - 文本域：控制高度 × 2.5 最小高度与密度高度、换行/透明编辑区与滚动单位、占位色、多行文本替换与着色、焦点/非法高光、`dangerSoft` 底、悬停强调过渡与回落、可编辑切换、禁用禁用编辑区与 alpha、圆角 none、局部半透明表面、无边框。
    - 选择器：选项增删与禁用元数据、占位与当前值、主色焦点 L 高光、悬停强调过渡、打开/关闭过渡与减少动效、方向键跳过禁用项与循环、Home/End、Enter/Space 提交、Escape 关闭、`ChangeListener` 去重、鼠标点击开关与选项/禁用项、禁用控件忽略键鼠、下拉列表最小宽/渲染与选中/禁用视觉、圆角 none、局部表面/透明覆盖、`Aether.applyTheme`。
    - 对话框：遮罩 `SUBTLE/DEFAULT/STRONG/NONE` 与透明档/局部覆盖/实例 0..1 覆盖及裁剪、居中 520px 卡片与 PANEL 圆角、卡片焦点 L 高光、默认/自定义内容区与操作区布局、始终可见关闭按钮点击、Escape/遮罩点击与禁用项、关闭后隐藏子组件、打开/关闭与中间帧过渡、减少动效、无遮罩时卡片仍投柔影、圆角 none、半透明表面。

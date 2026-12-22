@@ -9,10 +9,94 @@ using UnityEngine.UIElements;
 
 namespace Aether.UI
 {
-    /// <summary>Mutual-exclusion group for AetherRadio; selecting one radio clears the others.</summary>
+    /// <summary>
+    /// Mutual-exclusion group for AetherRadio; selecting one radio clears the others.
+    /// Orientation defaults to horizontal and can be switched to vertical; ApplyLayout
+    /// configures a host container's flex direction and radio margins.
+    /// </summary>
     public sealed class AetherRadioGroup
     {
+        public const int DefaultGap = 8;
         private readonly List<AetherRadio> _radios = new List<AetherRadio>();
+        private AetherOrientation _orientation = AetherOrientation.Horizontal;
+        private int _gap = DefaultGap;
+
+        public AetherOrientation Orientation
+        {
+            get { return _orientation; }
+            set
+            {
+                AetherOrientation next = value == AetherOrientation.Vertical
+                    ? AetherOrientation.Vertical
+                    : AetherOrientation.Horizontal;
+                if (_orientation == next)
+                {
+                    return;
+                }
+                _orientation = next;
+                ApplyItemMargins();
+            }
+        }
+
+        public int Gap
+        {
+            get { return _gap; }
+            set
+            {
+                _gap = value < 0 ? 0 : value;
+                ApplyItemMargins();
+            }
+        }
+
+        public void SetOrientation(AetherOrientation orientation)
+        {
+            Orientation = orientation;
+        }
+
+        public void SetOrientationKey(string key)
+        {
+            Orientation = AetherOrientations.FromKey(key);
+        }
+
+        /// <summary>
+        /// Configures a host container for the group's orientation and applies the gap as
+        /// margins between radios. Vertical stacks left-aligned; horizontal wraps rows.
+        /// </summary>
+        public void ApplyLayout(VisualElement container)
+        {
+            if (container != null)
+            {
+                bool vertical = _orientation == AetherOrientation.Vertical;
+                container.style.flexDirection = vertical ? FlexDirection.Column : FlexDirection.Row;
+                container.style.flexWrap = vertical ? Wrap.NoWrap : Wrap.Wrap;
+                container.style.alignItems = vertical ? Align.FlexStart : Align.Center;
+            }
+            ApplyItemMargins();
+        }
+
+        private void ApplyItemMargins()
+        {
+            bool vertical = _orientation == AetherOrientation.Vertical;
+            for (int i = 0; i < _radios.Count; i++)
+            {
+                AetherRadio radio = _radios[i];
+                if (radio == null)
+                {
+                    continue;
+                }
+                bool hasNext = i < _radios.Count - 1;
+                if (vertical)
+                {
+                    radio.style.marginRight = 0;
+                    radio.style.marginBottom = hasNext ? _gap : 0;
+                }
+                else
+                {
+                    radio.style.marginBottom = 0;
+                    radio.style.marginRight = hasNext ? _gap : 0;
+                }
+            }
+        }
 
         public IReadOnlyList<AetherRadio> Radios
         {
@@ -61,6 +145,7 @@ namespace Aether.UI
             {
                 EnsureSingleSelection(radio, false);
             }
+            ApplyItemMargins();
         }
 
         public void Remove(AetherRadio radio)
@@ -70,6 +155,9 @@ namespace Aether.UI
                 return;
             }
             radio.DetachGroup(this);
+            radio.style.marginRight = 0;
+            radio.style.marginBottom = 0;
+            ApplyItemMargins();
         }
 
         internal void EnsureSingleSelection(AetherRadio selected, bool animate)
