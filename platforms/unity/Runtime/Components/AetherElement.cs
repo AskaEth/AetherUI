@@ -29,6 +29,8 @@ namespace Aether.UI
         private AetherContainerMode? _containerOverride;
         private string _accessibleName = string.Empty;
         private string _accessibleDescription = string.Empty;
+        private bool _keepAlive;
+        private string _keepAliveKey = string.Empty;
 
         protected AetherElement(AetherTheme theme = null)
         {
@@ -66,6 +68,45 @@ namespace Aether.UI
         {
             get { return _accessibleDescription; }
             set { _accessibleDescription = value ?? string.Empty; }
+        }
+
+        /// <summary>
+        /// Opt-in keep-alive marker recognized by AetherViewTransition. When true the component
+        /// instance is preserved across view transitions keyed by KeepAliveKey (default off).
+        /// </summary>
+        public bool KeepAlive
+        {
+            get { return _keepAlive; }
+            set { _keepAlive = value; }
+        }
+
+        /// <summary>Key matching this KeepAlive component to a slot in a later view.</summary>
+        public string KeepAliveKey
+        {
+            get { return _keepAliveKey; }
+            set { _keepAliveKey = value ?? string.Empty; }
+        }
+
+        public AetherElement WithKeepAlive(bool keepAlive = true, string key = null)
+        {
+            _keepAlive = keepAlive;
+            if (key != null)
+            {
+                _keepAliveKey = key;
+            }
+            return this;
+        }
+
+        public AetherElement WithKeepAlive(string key)
+        {
+            _keepAlive = true;
+            _keepAliveKey = key ?? string.Empty;
+            return this;
+        }
+
+        public AetherElement SetKeepAlive(bool keepAlive, string key = null)
+        {
+            return WithKeepAlive(keepAlive, key);
         }
 
         public bool IsDisabled

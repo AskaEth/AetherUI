@@ -2,7 +2,7 @@
   "name": "com.askaeth.aether-ui",
   "version": "0.1.0",
   "displayName": "Aether UI",
-  "description": "Aether UI design language for Unity: core tokens, five paired palettes, theme and local overrides, surface resolution, easing and radius modes, plus a full UI Toolkit component set (base controls, overlays, layout shells, loading, data display, content surfaces, path list editor, the AetherVideoPlayer media component with live UI mode and the opt-in AetherMotion dynamic motion helper) with L-shaped focus highlight, container-switch semantics and accessibility fields. UI Toolkit has no backdrop blur; translucent or opaque fill fallback is marked explicitly. The video player binds the built-in UnityEngine.Video module by reflection when enabled and bundles no player library. Zero external dependencies.",
+  "description": "Aether UI design language for Unity: core tokens, five paired palettes, theme and local overrides, surface resolution, easing and radius modes, plus a full UI Toolkit component set (base controls, overlays, layout shells, loading, data display, content surfaces, path list editor, the AetherVideoPlayer media component with live UI mode, the opt-in AetherMotion dynamic motion helper and the opt-in AetherViewTransition page/view transition orchestrator with keep-alive components) with L-shaped focus highlight, container-switch semantics and accessibility fields. UI Toolkit has no backdrop blur; translucent or opaque fill fallback is marked explicitly. The video player binds the built-in UnityEngine.Video module by reflection when enabled and bundles no player library. Zero external dependencies.",
   "unity": "2022.3",
   "keywords": [
     "aether",

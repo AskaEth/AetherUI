@@ -5,9 +5,9 @@
 namespace Aether.UI.Tests
 {
     /// <summary>
-    /// Combined Editor batchmode entry for the dynamic motion helper mission: runs the existing
-    /// Core and Components suites plus the new Motion suite. Each suite prints its own
-    /// PASSED (N checks) line. Invoke with:
+    /// Combined Editor batchmode entry for the dynamic motion helper and view transition
+    /// missions: runs the existing Core and Components suites plus the Motion and ViewTransition
+    /// suites. Each suite prints its own PASSED (N checks) line. Invoke with:
     /// -executeMethod Aether.UI.Tests.AetherMotionAllTestRunner.Run
     /// </summary>
     public static class AetherMotionAllTestRunner
@@ -17,6 +17,7 @@ namespace Aether.UI.Tests
             AetherCoreTestRunner.Run();
             AetherComponentsTestRunner.Run();
             AetherMotionTestRunner.Run();
+            AetherViewTransitionTestRunner.Run();
         }
     }
 }

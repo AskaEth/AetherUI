@@ -1,6 +1,6 @@
 # Aether UI · Unity 0.1.0 核心包、UI Toolkit 组件、媒体播放器、动态动效与验证说明
 
-Aether UI 的 Unity 包：UPM 包 `com.askaeth.aether-ui`（版本 `0.1.0`，Unity `2022.3`，对应设计语言 `language/v0.1.0`），零外部依赖，命名空间 `Aether.UI`。运行时包含 `AetherUI.Core`（token/色卡/主题/表面解析/圆角/动效）与 `AetherUI.Components`（UI Toolkit 视觉基础、完整组件集、媒体组件 `AetherVideoPlayer` 与动态动效辅助 `AetherMotion`）；测试程序集 `AetherUI.Tests.Editor` 同时覆盖两者。
+Aether UI 的 Unity 包：UPM 包 `com.askaeth.aether-ui`（版本 `0.1.0`，Unity `2022.3`，对应设计语言 `language/v0.1.0`），零外部依赖，命名空间 `Aether.UI`。运行时包含 `AetherUI.Core`（token/色卡/主题/表面解析/圆角/动效）与 `AetherUI.Components`（UI Toolkit 视觉基础、完整组件集、媒体组件 `AetherVideoPlayer`、动态动效辅助 `AetherMotion` 与页面/视图切换编排 `AetherViewTransition`）；测试程序集 `AetherUI.Tests.Editor` 同时覆盖两者。
 
 - 共享语义来自 `foundations/tokens.json` 与 `docs/cross-platform-design-foundation.md`；本包独立实现，不导入 Web / JVM / Go / Python 运行时。
 - 所有源文件保留 SPDX 版权头（`Aether UI · Unity 0.1.0` / `Copyright 2026 AskaEth` / `Apache-2.0`）。
@@ -63,6 +63,7 @@ platforms/unity/
 │   │   └── AetherVideoPlayer.cs
 │   └── Motion/
 │       ├── AetherMotion.cs（AetherMotion / AetherMotionOptions / AetherMotionHandle / 变体与 kind）
+│       ├── AetherViewTransition.cs（AetherViewTransition / Options / Controller / Handle / 上下文 / keep-alive）
 │       └── AetherMotionAssemblyInfo.cs
 ├── Tests/Editor/
 │   ├── AetherUI.Tests.Editor.asmdef      仅 Editor 程序集，引用 AetherUI.Core + AetherUI.Components，不依赖 Test Framework 包
@@ -82,8 +83,9 @@ platforms/unity/
 │   ├── Media/AetherMediaTestRunner.cs            视频播放器 / 控制栏 / 直播 UI / 后端接缝与限制说明断言
 │   ├── Media/AetherMediaAllTestRunner.cs         Core + Components + Media 组合入口
 │   ├── Motion/AetherMotionTestRunner.cs          Motion 辅助断言
-│   ├── Motion/AetherMotionAllTestRunner.cs       Core + Components + Motion 组合入口
-│   └── AetherAllTestRunner.cs            完整组合入口：依次运行全部 10 个套件
+│   ├── Motion/AetherViewTransitionTestRunner.cs  视图切换编排与 keep-alive 断言
+│   ├── Motion/AetherMotionAllTestRunner.cs       Core + Components + Motion + ViewTransition 组合入口
+│   └── AetherAllTestRunner.cs            完整组合入口：依次运行全部 11 个套件
 └── tools/
     ├── verify-unity.sh                  本地 bash：安全引号同步、远端批处理、回收日志、清理临时目录
     ├── run-verify.ps1                   远端 PowerShell：调用 Tuanjie -batchmode -nographics
@@ -135,7 +137,8 @@ platforms/unity/
 - **路径列表编辑器**：`AetherPathListEditor`（增改删、行内编辑、空状态、错误提示、禁用、宿主驱动或内置过渡进度、可访问状态播报；根表面遵循 `ContainerMode`，行使用平面填充）。
 - **媒体组件**：`AetherVideoPlayer`（自包含 UI Toolkit 视频播放器：`UnityEngine.Video` 反射后端 `AetherUnityVideoBackend` / 可注入 `IAetherVideoBackend` 与 `AetherSimulatedVideoBackend`；持有并释放 RenderTexture 与隐藏 VideoPlayer 宿主；玻璃控制栏含中央播放/重播按钮 `AetherVideoCenterButton`、三层进度条、时间标签、静音与音量滑块、倍速菜单、循环、全屏（`Screen.fullScreen` 或 `FullscreenHandler`）、等待层与错误重试；`LiveMode` auto/true/false、`SetLive(bool|string)`、`SetLiveMode`、LIVE 徽标/标签、禁用 seek 与倍速、无 DVR 限制；不捆绑播放库，宿主需启用 `com.unity.modules.video`）；辅助 `AetherVideoTypes`（`AetherVideoFormat` 时间/倍速/音量格式化与倍速归一化、`AetherVideoLiveDetector` URL 协议/扩展名直播检测、`AetherVideoMessages` 默认文案、`AetherVideoLimitations` 能力说明）。
 - **动态动效辅助**：`AetherMotion`（纯 opt-in，变体 fade/rise/scale/collapse，`Enter`/`Exit`/`Remove` 返回可取消/可等待的 `AetherMotionHandle`，`AetherMotionOptions` 支持时长/缓动/延迟/错峰/位移/缩放/主题/减少动效；仅动画目标元素本身、不触碰子元素；Enter 恢复既有内联样式、Exit 保留终态、Remove 恢复并移除；重复调用取消并反转；未挂接/隐藏/减少动效立即完成；调度器约 16ms 或 `handle.Advance` 驱动；对应 Web `.ae-enter-*`/`.ae-exit-*` 与 `Aether.motion`）。
-- 容器开关仅作用于上述容器型组件与外壳（默认 OFF、局部覆盖优先、不继承、不改变表面/透明/圆角/色卡）；`AetherVideoPlayer` 根表面遵循 `ContainerMode`（舞台/控制栏内容保留），控件、下拉菜单、`AetherDialog`、`AetherToast`、`AetherMenu` 保持自身表面；`AetherSkeleton` / `AetherSpinner` 为平面加载元素、`AetherMotion` 为纯辅助类，均不读取容器轴。
+- **页面/视图切换编排与 keep-alive**：`AetherViewTransition`（纯 opt-in；`Mount(container, options)` 返回 controller，`Go` 按“退出旧视图→render→进入新视图”执行，latest wins 取消旧过渡与陈旧 render；`Cancel`/`CompleteImmediately`/`Advance`/`Destroy`、`Current`/`IsTransitioning`/`Completion` 与事件；默认复用 `AetherMotion` 的 Fade/Rise/Scale/Collapse 与 220/140ms token；reduced-motion 同步完成；焦点/ScrollView 可选复位与 `AccessibleRole`/`AccessibleDescription`/`IsBusy`；`AetherElement.KeepAlive`/`KeepAliveKey` 与 `AetherKeepAliveSlot` 跨视图保留实例/状态，`Destroy`/`ReleaseKeepAlive`/`ClearKeepAlive` 清理；详见 `platforms/unity/README.md`）。
+- 容器开关仅作用于上述容器型组件与外壳（默认 OFF、局部覆盖优先、不继承、不改变表面/透明/圆角/色卡）；`AetherVideoPlayer` 根表面遵循 `ContainerMode`（舞台/控制栏内容保留），控件、下拉菜单、`AetherDialog`、`AetherToast`、`AetherMenu` 保持自身表面；`AetherSkeleton` / `AetherSpinner` 为平面加载元素、`AetherMotion` / `AetherViewTransition` 为纯辅助类，均不读取容器轴且不绘制包装表面。
 
 用法示例见 `platforms/unity/README.md`。组件均为纯 C# 构建 `VisualElement`，输入框/文本域/路径输入包装 Unity 内置 `TextField` 保留原生输入/选区/IME；`AetherSelect` 与菜单/对话框/Toast 为同树元素/绝对定位子元素。无障碍提供 `focusable`/`tabIndex`/文本、`AccessibleName`/`AccessibleDescription`/`AccessibleRole` 与键盘方法；Unity 2022.3 UI Toolkit 的读屏节点接入由宿主完成，高对比/减少动效/减少透明度由宿主通过 `AetherTheme.With...` 显式传入。
 
@@ -148,7 +151,7 @@ platforms/unity/
 - `project/ProjectSettings/ProjectVersion.txt` 与仅启用内置 `com.unity.modules.uielements` 的 `project/Packages/manifest.json`（包 `dependencies` 仍为空）
 - `run-verify.ps1`：远端 PowerShell 入口（接收 `-Method`）
 
-远端执行（默认 `AETHER_UNITY_METHOD=Aether.UI.Tests.AetherAllTestRunner.Run`，依次运行全部 10 个套件；可用环境变量覆盖为任一单套件或组合入口）：
+远端执行（默认 `AETHER_UNITY_METHOD=Aether.UI.Tests.AetherAllTestRunner.Run`，依次运行全部 11 个套件；可用环境变量覆盖为任一单套件或组合入口）：
 
 ```powershell
 D:\TuanjieEditor\Tuanjie.exe -batchmode -nographics -projectPath D:\tmp\aether-unity-<id>\project `
@@ -160,7 +163,7 @@ D:\TuanjieEditor\Tuanjie.exe -batchmode -nographics -projectPath D:\tmp\aether-u
 ### 运行
 
 ```bash
-# 默认：host=ml、D:\TuanjieEditor\Tuanjie.exe、远端根 D:\tmp、全部 10 个套件（共 9065 checks）
+# 默认：host=ml、D:\TuanjieEditor\Tuanjie.exe、远端根 D:\tmp、全部 11 个套件（共 9762 checks）
 platforms/unity/tools/verify-unity.sh
 
 # 只运行某个套件或中间组合入口
@@ -177,6 +180,7 @@ AETHER_UNITY_METHOD=Aether.UI.Tests.AetherMotionTestRunner.Run platforms/unity/t
 AETHER_UNITY_METHOD=Aether.UI.Tests.AetherOverlaysAllTestRunner.Run platforms/unity/tools/verify-unity.sh
 AETHER_UNITY_METHOD=Aether.UI.Tests.AetherDataAllTestRunner.Run platforms/unity/tools/verify-unity.sh
 AETHER_UNITY_METHOD=Aether.UI.Tests.AetherMediaAllTestRunner.Run platforms/unity/tools/verify-unity.sh
+AETHER_UNITY_METHOD=Aether.UI.Tests.AetherViewTransitionTestRunner.Run platforms/unity/tools/verify-unity.sh
 AETHER_UNITY_METHOD=Aether.UI.Tests.AetherMotionAllTestRunner.Run platforms/unity/tools/verify-unity.sh
 
 # 需要保留日志供排查时
@@ -189,9 +193,9 @@ AETHER_UNITY_REMOTE_BASE='D:\tmp' \
 platforms/unity/tools/verify-unity.sh
 ```
 
-成功时日志逐个输出各套件的 `PASSED (N checks)`（共 10 行），失败时输出 `FAILED (...)` 与逐项 `FAIL:` 明细并以非零退出码结束。脚本要求 `ssh` / `scp` 可免密访问目标主机，且远端主机存在 Tuanjie/Unity 2022.3 与有效许可证。
+成功时日志逐个输出各套件的 `PASSED (N checks)`（共 11 行），失败时输出 `FAILED (...)` 与逐项 `FAIL:` 明细并以非零退出码结束。脚本要求 `ssh` / `scp` 可免密访问目标主机，且远端主机存在 Tuanjie/Unity 2022.3 与有效许可证。
 
-本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理导入并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 10 行 `PASSED (N checks)`：Core 4422、Components 958、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352、Media 830、Motion 269，共 9065 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
+本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理导入并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 11 行 `PASSED (N checks)`：Core 4422、Components 958、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352、Media 830、Motion 269、ViewTransition 697，共 9762 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
 
 ## 测试覆盖
 
@@ -253,6 +257,12 @@ platforms/unity/tools/verify-unity.sh
 - 未挂接/隐藏/`display:none`/`visible = false` 元素立即完成与 `WasImmediate`；Fade/Rise/Scale/Collapse 的 Enter/Exit/Remove 进度、数值推进与终态（Enter 恢复宿主内联样式、Exit 保留终态、Remove 恢复并移除层级）。
 - 延迟/错峰/自定义时长与缓动、重复调用取消并从当前值反转、`Cancel`/`CompleteImmediately`/`Advance`/`Then`/`Finished`/`Completion`、元素运行中隐藏或分离的收束。
 - 减少动效立即完成且不创建动画；仅目标元素被写入 opacity/translate/scale/height/overflow，子元素保持原样；与既有组件共存不清空或接管其内置动画。
+
+### `AetherViewTransitionTestRunner`
+
+- 默认选项/token 时长与覆盖、`Mount`/`Go` 生命周期与事件顺序（退出→render→进入）、latest wins（退出/异步 render/进入与三段链式切换）及陈旧 render 丢弃、`Cancel`/`CompleteImmediately`/`Destroy` 各阶段语义、同步/异步/null render 错误清理、减少动效（选项/主题/脱离 Panel）。
+- 仅动画视图根节点且常驻外壳（Topbar/Bottombar/Sidebar）与子元素不受影响、容器不绘制额外表面/阴影、与既有组件/动画共存；焦点（FirstFocusable/None/Container/Custom/回退与恢复）、ScrollView 回顶与禁用、无障碍/状态字段。
+- keep-alive：`AetherElement.KeepAlive`/`KeepAliveKey`（含名称回退）、`AetherKeepAliveSlot`、render 上下文查询与直接复用、同 key 实例引用与输入/状态/事件保留、不同 key 隔离、无匹配缓存后恢复、插槽替换顺序与位置、取消/快速连续切换/错误/Destroy 时缓存与层级一致、`ReleaseKeepAlive`/`ClearKeepAlive`、残留内联样式清理与不冻结宽高位置/响应式 flex 样式、焦点、重播动画策略（默认关闭/显式开启）、减少动效、禁用开关。
 
 ### `AetherMediaTestRunner`
 
