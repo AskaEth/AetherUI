@@ -37,7 +37,7 @@
     <div class="page-head">
       <p class="eyebrow">CANONICAL EXAMPLE · 视频播放器</p>
       <h1>视频播放器 VideoPlayer</h1>
-      <p>通用媒体组件中的自包含视频播放器：<code>Aether.media.mountVideoPlayer(host, options)</code> 生成磨砂玻璃控制栏、中央大播放按钮、可点击拖动的三层进度轨道、音量与倍速菜单、字幕开关、全屏与可用时的画中画，并支持键盘快捷键、自动隐藏与错误重试。演示视频、海报与字幕均由本地 <code>media/</code> 离线提供。</p>
+      <p>通用媒体组件中的自包含视频播放器：<code>Aether.media.mountVideoPlayer(host, options)</code> 生成磨砂玻璃控制栏、中央大播放按钮、可点击拖动的三层进度轨道、音量与倍速菜单、字幕开关、全屏与可用时的画中画，并支持键盘快捷键、PC 鼠标悬停/静止 1 秒自动隐藏、触屏点按画面切换控制栏与错误重试。演示视频、海报与字幕均由本地 <code>media/</code> 离线提供。</p>
     </div>
     <noscript>请启用 JavaScript 以使用视频播放器示例。</noscript>
     <section class="video-demo" aria-label="视频播放器示例">
@@ -85,8 +85,11 @@
               <option value="off">强制关闭</option>
             </select>
           </label>
+          <label class="video-option-switch">弹幕输入
+            <input class="ae-switch" id="danmaku-toggle" type="checkbox" role="switch" aria-label="切换弹幕发送输入框" aria-checked="false">
+          </label>
         </div>
-        <p class="note">快捷键：<kbd>Space</kbd> / <kbd>K</kbd> 播放暂停，<kbd>←</kbd> / <kbd>→</kbd> 前后 5 秒，<kbd>↑</kbd> / <kbd>↓</kbd> 调整音量，<kbd>M</kbd> 静音，<kbd>F</kbd> 全屏，<kbd>Home</kbd> / <kbd>End</kbd> 跳转首尾（直播时 <kbd>Home</kbd> 到 DVR 窗口起点、<kbd>End</kbd> 回直播边缘），<kbd>Esc</kbd> 关闭倍速菜单。点击视频切换播放，双击进入全屏；播放时控制栏在约 2.6 秒后自动隐藏。</p>
+        <p class="note">快捷键：<kbd>Space</kbd> / <kbd>K</kbd> 播放暂停，<kbd>←</kbd> / <kbd>→</kbd> 前后 5 秒，<kbd>↑</kbd> / <kbd>↓</kbd> 调整音量，<kbd>M</kbd> 静音，<kbd>F</kbd> 全屏，<kbd>Home</kbd> / <kbd>End</kbd> 跳转首尾（直播时 <kbd>Home</kbd> 到 DVR 窗口起点、<kbd>End</kbd> 回直播边缘），<kbd>Esc</kbd> 关闭倍速菜单。PC 鼠标端：点击画面切换播放、双击进入全屏；播放时控制栏在鼠标移出播放器或于画面上静止约 1 秒后自动渐隐，悬停控制栏时保持可见，离开控制栏回到画面后重新计时。触屏端：点按画面切换控制栏显示/隐藏（不切换播放），播放/暂停由中央大播放键与控制栏按钮负责，且不会自动隐藏。</p>
       </div>
       <aside class="ae-card ae-glass ae-tint-mist video-side" data-ae-container="on" aria-labelledby="status-title">
         <h2 id="status-title">状态与事件</h2>
@@ -109,7 +112,8 @@
     </section>
     <p class="note">演示视频同时提供 <code>media/aether-demo.webm</code>（VP9 + Opus）与 <code>media/aether-demo.mp4</code>（H.264 Baseline + AAC-LC，faststart），通过 <code>sources</code> 数组标注 <code>type</code> 由浏览器选择支持的格式；浏览器依次尝试，只有所有来源都失败后才显示错误层。离线 <code>file://</code> 下浏览器会拦截跨文件字幕轨道，示例以内嵌 WebVTT 数据地址提供字幕，HTTP(S) 下直接读取 <code>media/aether-demo.vtt</code>；视频、海报与字幕始终来自页面相对目录的本地 <code>media/</code>，在 <code>file://</code>、本地 HTTP 与子路径部署下路径一致。</p>
     <p class="note">Live UI：不捆绑 HLS / DASH / DRM 或任何播放库，仅基于原生 <code>&lt;video&gt;</code> 的时长（<code>duration</code> 为 <code>Infinity</code> / 非有限值）、<code>srcObject</code> MediaStream 与 <code>seekable</code> DVR 窗口提供直播界面；<code>live: 'auto' | true | false</code> 与 <code>setLiveMode()</code> 可切换，上面的「直播 UI」下拉用强制开启在本地演示片上预览 LIVE 徽标、回到直播按钮、直播时间与禁用倍速。真实直播流可通过 <code>video.srcObject</code> 或 <code>setSourceObject(stream)</code> 接入；存在 seekable DVR 窗口时进度条可在窗口内回看，无 DVR 时降级为不可拖动的直播指示。</p>
-    <p class="note">调用核心：<code>Aether.media.mountVideoPlayer(host, { src, sources, srcObject, poster, title, tracks, live, liveLabel, liveEdgeTolerance, autoHide, surface, onPlay, onPause, onLiveStateChange, … })</code>，返回带 <code>play / pause / toggle / seek / seekBy / setVolume / setMuted / toggleMute / setPlaybackRate / requestFullscreen / exitFullscreen / toggleFullscreen / requestPictureInPicture / setSource / setSourceObject / setLiveMode / jumpToLive / getSnapshot / subscribe / destroy</code> 的控制器。播放器只依赖 <code>aether.css + aether.js + video.css + video.js</code>，可离线打开。返回<a class="link ae-radius-control" href="index.html"> 示例索引</a>查看其他组合。</p>
+    <p class="note">响应式折叠与弹幕：控制栏通过 <code>ResizeObserver</code> 监测自身尺寸，容器变窄或页面缩放导致空间不足时（<code>overflowMenu</code> 默认 <code>true</code> 自动折叠，<code>'always'</code> 强制折叠，<code>false</code> 关闭）会把倍速、字幕、画中画、LIVE 与弹幕输入入口按优先级折叠进玻璃「更多」菜单按钮，空间恢复后自动还原并同步状态；菜单支持点击外部 / <code>Esc</code> 关闭与键盘方向键。上面的「弹幕输入」开关（默认关）对应 <code>danmakuInput</code>、<code>placeholder</code>、<code>onDanmaku(text, api)</code> 与 <code>aether:video:danmaku</code> 自定义事件，发送后清空输入框；输入框聚焦时控制栏保持可见，折叠时入口移入「更多」菜单。</p>
+    <p class="note">调用核心：<code>Aether.media.mountVideoPlayer(host, { src, sources, srcObject, poster, title, tracks, live, liveLabel, liveEdgeTolerance, autoHide, overflowMenu, danmakuInput, placeholder, onDanmaku, surface, onPlay, onPause, onLiveStateChange, … })</code>，返回带 <code>play / pause / toggle / seek / seekBy / setVolume / setMuted / toggleMute / setPlaybackRate / setDanmakuInputEnabled / isDanmakuInputEnabled / requestFullscreen / exitFullscreen / toggleFullscreen / requestPictureInPicture / setSource / setSourceObject / setLiveMode / jumpToLive / getSnapshot / subscribe / destroy</code> 的控制器。播放器只依赖 <code>aether.css + aether.js + video.css + video.js</code>，可离线打开。返回<a class="link ae-radius-control" href="index.html"> 示例索引</a>查看其他组合。</p>
   </main>
   <script>
   document.addEventListener('DOMContentLoaded', () => {
@@ -130,7 +134,7 @@
     const vttText = 'WEBVTT\n\n'
       + '00:00.000 --> 00:02.000\n雾蓝与浅粉在柔彩磨砂玻璃后缓慢流动。\n\n'
       + '00:02.000 --> 00:04.000\n这是 Aether UI 离线演示视频，无需网络即可播放。\n\n'
-      + '00:04.000 --> 00:06.000\n点击视频画面切换播放，双击进入全屏。\n\n'
+      + '00:04.000 --> 00:06.000\n桌面点击画面切换播放，触屏点按切换控制栏。\n\n'
       + '00:06.000 --> 00:08.000\n空格或 K 播放，方向键定位与调节音量。\n';
     const demoTrack = () => location.protocol === 'file:'
       ? 'data:text/vtt;charset=utf-8,' + encodeURIComponent(vttText)
@@ -199,9 +203,13 @@
         title: 'Aether 柔彩演示片',
         tracks: [{ src: demoTrack(), kind: 'subtitles', srclang: 'zh', label: '中文', default: true }],
         initialVolume: 0.8,
-        autoHide: 2600,
+        autoHide: 1000,
+        overflowMenu: true,
+        danmakuInput: $('danmaku-toggle').checked,
+        placeholder: '发一条弹幕…',
         surface: $('surface-select').value,
         live: liveModeValue(),
+        onDanmaku: text => log('danmaku', '已发送弹幕：' + text),
         onReady: snapshot => log('ready', '播放器就绪，' + (snapshot.isLive ? '直播模式' : '时长 ' + clock(snapshot.duration))),
         onLiveStateChange: snapshot => {
           log('live', snapshot.isLive
@@ -271,6 +279,14 @@
     $('radius-select').addEventListener('change', event => { root.dataset.aeRadius = event.target.value; });
     $('container-select').addEventListener('change', event => { root.dataset.aeContainer = event.target.value; });
     $('live-select').value = 'auto';
+    $('danmaku-toggle').setAttribute('aria-checked', String($('danmaku-toggle').checked));
+    $('danmaku-toggle').addEventListener('change', event => {
+      const enabled = event.target.checked;
+      event.target.setAttribute('aria-checked', String(enabled));
+      if (!player) return;
+      player.setDanmakuInputEnabled(enabled);
+      log('danmaku', enabled ? '弹幕输入框已开启' : '弹幕输入框已关闭');
+    });
     $('surface-select').addEventListener('change', mount);
     $('live-select').addEventListener('change', event => {
       if (!player) return;

@@ -543,7 +543,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'WEBVTT', '',
     '00:00.000 --> 00:02.000', '雾蓝与浅粉在柔彩磨砂玻璃后缓慢流动。', '',
     '00:02.000 --> 00:04.000', '这是 Aether UI 离线演示视频，无需网络即可播放。', '',
-    '00:04.000 --> 00:06.000', '点击视频画面切换播放，双击进入全屏。', '',
+    '00:04.000 --> 00:06.000', '桌面点击画面切换播放，触屏点按切换控制栏。', '',
     '00:06.000 --> 00:08.000', '空格或 K 播放，方向键定位与调节音量。', ''
   ].join('\n');
   const videoTrackSrc = () => location.protocol === 'file:'
@@ -558,6 +558,10 @@ document.addEventListener('DOMContentLoaded', () => {
     <label class="video-player-live-toggle">
       <span>Live UI</span>
       <input class="ae-switch" type="checkbox" role="switch" aria-label="切换视频播放器 Live UI" aria-checked="false" data-demo-video-live>
+    </label>
+    <label class="video-player-live-toggle">
+      <span>弹幕输入</span>
+      <input class="ae-switch" type="checkbox" role="switch" aria-label="切换视频播放器弹幕输入框" aria-checked="false" data-demo-video-danmaku>
     </label>
   </div>`;
   const videoSource = [
@@ -578,7 +582,11 @@ document.addEventListener('DOMContentLoaded', () => {
     "    live: 'auto',",
     "    liveLabel: 'LIVE',",
     "    initialVolume: 0.8,",
-    "    autoHide: 2600,",
+    "    autoHide: 1000,",
+    "    overflowMenu: true,",
+    "    danmakuInput: true,",
+    "    placeholder: '发一条弹幕…',",
+    "    onDanmaku: (text, player) => console.log('danmaku', text),",
     "    onPlay: () => console.log('play'),",
     "    onPause: () => console.log('pause'),",
     "    onEnded: () => console.log('ended'),",
@@ -600,13 +608,23 @@ document.addEventListener('DOMContentLoaded', () => {
       muted: true,
       initialMuted: true,
       autoplay: false,
-      autoHide: 2600
+      autoHide: 1000,
+      overflowMenu: true,
+      danmakuInput: false,
+      placeholder: '发一条弹幕…'
     });
     const liveToggle = document.querySelector('[data-demo-video-live]');
     if (liveToggle) {
       liveToggle.addEventListener('change', () => {
         liveToggle.setAttribute('aria-checked', String(liveToggle.checked));
         player.setLiveMode(liveToggle.checked ? true : false);
+      });
+    }
+    const danmakuToggle = document.querySelector('[data-demo-video-danmaku]');
+    if (danmakuToggle) {
+      danmakuToggle.addEventListener('change', () => {
+        danmakuToggle.setAttribute('aria-checked', String(danmakuToggle.checked));
+        player.setDanmakuInputEnabled(danmakuToggle.checked);
       });
     }
   });
