@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN" data-ae-theme="light" data-ae-palette="default" data-ae-radius="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>跨页面保留组件 · Aether Examples</title>
+  <link rel="icon" href="../gallery/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../gallery/atmosphere.css">
+  <link rel="stylesheet" href="flow.css">
+  <link rel="stylesheet" href="canonical.css">
+  <link rel="stylesheet" href="page-transition.css">
+  <script src="../../platforms/web/dist/aether.js" defer></script>
+  <script src="canonical.js" defer></script>
+  <script src="keep-alive.js" defer></script>
+</head>
+<body>
+  <header class="ae-card ae-glass ae-tint-mist bar" data-ae-container="on">
+    <a class="brand ae-radius-control" href="index.html"><img src="../gallery/mark.svg" alt="" width="36" height="36">Aether Examples</a>
+    <nav aria-label="示例导航">
+      <a class="ae-radius-control" href="index.html">示例索引</a>
+      <a class="ae-radius-control" href="app-shell.html">应用外壳</a>
+      <a class="ae-radius-control" href="page-transition.html">页面切换</a>
+      <a class="ae-radius-control" href="keep-alive.html" aria-current="page">保留组件</a>
+      <a class="ae-radius-control" href="table.html">数据表</a>
+      <a class="ae-radius-control" href="video-player.html">视频播放器</a>
+    </nav>
+    <div class="actions">
+      <button class="ae-btn ae-btn-icon ae-tint-mist" id="theme" type="button" aria-label="切换深色模式"></button>
+      <a class="ae-btn ae-btn-sm" href="../index.html#examples">展示中心 ↗</a>
+    </div>
+  </header>
+  <main>
+    <div class="page-head">
+      <p class="eyebrow">KEEP-ALIVE · 跨页面保留组件</p>
+      <h1>页面切换时保留组件实例与状态</h1>
+      <p>给组件根节点加 <code>data-ae-keep-alive="focus-timer"</code> 后，<code>Aether.transition</code> 会在旧视图退出前把它按 key 存入缓存，新视图出现同 key 插槽时用原 DOM 实例替换插槽。计时、输入值、事件监听与节点引用连续保留，恢复后仍跟随当前容器宽度与响应式布局。</p>
+    </div>
+    <div class="pt-layout">
+      <aside class="ae-sidebar ae-glass ae-tint-mist" aria-label="保留组件演示控制" data-ae-container="on">
+        <span class="shell-nav-title">演示路由</span>
+        <nav aria-label="演示路由">
+          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#a" data-route="a" aria-current="page">路由 A · 工作台</a>
+          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#b" data-route="b">路由 B · 清单</a>
+          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#c" data-route="c">路由 C · 关于（无计时器）</a>
+        </nav>
+        <div class="pt-side-group">
+          <span class="pt-side-label">切换与清理</span>
+          <div class="pt-controls">
+            <button class="ae-btn ae-btn-sm" id="rapid" type="button">快速 A → B → A</button>
+            <button class="ae-btn ae-btn-sm" id="release" type="button">释放缓存 releaseKeepAlive()</button>
+            <button class="ae-btn ae-btn-sm" id="destroy" type="button">销毁控制器 destroy()</button>
+            <button class="ae-btn ae-btn-sm" id="remount" type="button" hidden>重新挂载控制器</button>
+            <label class="pt-control"><input class="ae-check" type="checkbox" id="skip-motion"> 跳过动画（motion: false）</label>
+          </div>
+        </div>
+        <p class="shell-note">切到路由 C 时计时器进入缓存继续运行；点击「释放缓存」或「销毁控制器」会派发 <code>aether:keep-alive:release</code> 并清理内部计时器。</p>
+      </aside>
+      <section class="pt-stage" aria-label="视图容器与保留状态">
+        <div class="pt-toolbar">
+          <span class="pt-meta">
+            <span class="ae-badge" id="route-badge">a</span>
+            <span id="busy-state" role="status" aria-live="polite">空闲</span>
+          </span>
+          <span class="pt-meta">容器 <code>aria-busy</code>：<code id="busy-attr">无</code></span>
+          <label class="pt-control">容器宽度 <input class="ae-range" id="width" type="range" min="360" max="1080" step="20" value="960" aria-label="调整内容容器宽度"></label>
+        </div>
+        <div class="ae-card ae-glass ae-tint-mist ka-state" data-ae-container="on" aria-label="保留状态">
+          <div>缓存 key：<code id="ka-keys">[]</code></div>
+          <div>DOM 实例：<code id="ka-instance">尚未创建</code></div>
+          <div>当前挂载：<code id="ka-mount">无</code></div>
+          <div>组件尺寸：<code id="ka-size">-</code></div>
+          <div>输入值：<code id="ka-note-value">（空）</code></div>
+        </div>
+        <div class="ka-stage" id="stage">
+          <div id="view" class="pt-view"></div>
+        </div>
+      </section>
+    </div>
+    <section class="ae-card ae-glass ae-tint-mist pt-log-card" data-ae-container="on" aria-labelledby="log-title">
+      <div class="panel-head">
+        <h2 id="log-title">保留与生命周期日志</h2>
+        <button class="ae-btn ae-btn-sm" id="clear-log" type="button">清空日志</button>
+      </div>
+      <ol class="pt-log" id="log" aria-label="保留组件日志"></ol>
+    </section>
+    <p class="note">页面示例只保留在源码仓库 <code>showcase/examples/</code>，不随发行包分发。返回<a class="link ae-radius-control" href="index.html"> 示例索引</a>查看其他组合。</p>
+  </main>
+</body>
+</html>
