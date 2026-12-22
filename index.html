@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Aether UI · 柔彩磨砂玻璃设计语言</title>
-  <meta name="description" content="Aether UI：共享柔彩磨砂玻璃设计语言的跨平台组件库，已提供 Web、JVM（Java Swing）、Go、Python 与 Unity（C# UPM 包）五端实现，支持明暗主题、五套柔彩色卡、四档表面与三档圆角；Web 端可离线直接使用。">
+  <meta name="description" content="Aether UI：共享柔彩磨砂玻璃设计语言的跨平台组件库，已提供 Web、JVM（Java Swing）、Go、Python 与 Unity（C# UPM 包）五端实现，支持明暗主题、五套柔彩色卡、四档表面、三档圆角、页面切换编排、跨页保留 Keep-Alive 与排列方向；Web 端可离线直接使用。">
   <link rel="icon" href="showcase/gallery/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="platforms/web/dist/aether.css">
   <link rel="stylesheet" href="platforms/web/dist/aether-palettes.css">
@@ -68,6 +68,7 @@
           <span class="ae-badge ae-tint-mist">设计语言 v0.1.0</span>
           <span class="ae-badge ae-tint-mist">Web / JVM / Go / Python / Unity 五端</span>
           <span class="ae-badge ae-tint-mist">原生实现 · 零依赖</span>
+          <span class="ae-badge ae-tint-iris">页面切换 · Keep-Alive · 排列方向</span>
         </div>
         <div class="actions">
           <a class="ae-btn ae-btn-primary ae-btn-lg" href="showcase/index.html">浏览全部组件 <span aria-hidden="true">→</span></a>
@@ -138,6 +139,39 @@
             <li><a href="showcase/quickstart.html">中文快速上手 <span aria-hidden="true">→</span></a></li>
             <li><a href="showcase/quickstart.en.html">English quickstart <span aria-hidden="true">→</span></a></li>
             <li><a href="platforms/unity/README.md">Unity 包说明 <span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </article>
+        <article class="entry ae-card ae-glass ae-tint-iris" data-ae-container="on">
+          <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span>
+          <h3>页面/路由切换编排</h3>
+          <p>Web <code>Aether.transition</code> 与 Unity <code>AetherViewTransition</code> 提供路由无关的编排原语：旧视图退出并等待，项目 <code>render</code> 挂载新视图，新视图进入；支持 latest-wins 取消、错误清理、焦点/滚动与减少动效。路由、历史、URL 与数据加载仍由项目负责。</p>
+          <ul class="entry-links">
+            <li><a href="docs/components.md">组件说明 · 页面/路由切换编排 <span aria-hidden="true">↗</span></a></li>
+            <li><a href="platforms/web/README.md">Web 包说明 <span aria-hidden="true">↗</span></a></li>
+            <li><a href="platforms/unity/README.md">Unity 包说明 <span aria-hidden="true">↗</span></a></li>
+            <li><a href="showcase/examples/page-transition.html">页面切换示例 <span aria-hidden="true">→</span></a></li>
+          </ul>
+        </article>
+        <article class="entry ae-card ae-glass ae-tint-mist" data-ae-container="on">
+          <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-layers"/></svg></span>
+          <h3>跨页保留 Keep-Alive</h3>
+          <p>Web 根节点 <code>data-ae-keep-alive</code>、Unity <code>AetherElement.KeepAlive</code> / <code>KeepAliveKey</code>：切换时保留同一实例、输入值、计时器与事件状态；恢复后不冻结宽高或定位，继续跟随当前容器布局。JVM / Go / Python 暂无编排与保留原语。</p>
+          <ul class="entry-links">
+            <li><a href="docs/components.md">组件说明 · 组件跨页保留 Keep-Alive <span aria-hidden="true">↗</span></a></li>
+            <li><a href="platforms/web/README.md">Web 包说明 <span aria-hidden="true">↗</span></a></li>
+            <li><a href="platforms/unity/README.md">Unity 包说明 <span aria-hidden="true">↗</span></a></li>
+            <li><a href="showcase/examples/keep-alive.html">跨页保留示例 <span aria-hidden="true">→</span></a></li>
+          </ul>
+        </article>
+        <article class="entry ae-card ae-glass ae-tint-peach" data-ae-container="on">
+          <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-corners"/></svg></span>
+          <h3>排列方向与竖向控件组</h3>
+          <p>五端统一排列方向：Web <code>data-ae-orientation</code>、JVM / Go / Python <code>Orientation</code>、Unity <code>AetherOrientation</code>，支持竖向 Tabs、选择控件组与 <code>AetherFieldGroup</code>；默认横向，方向键、ARIA 与窄宽裁剪同步更新。</p>
+          <ul class="entry-links">
+            <li><a href="docs/components.md">组件说明 · 排列方向 Orientation <span aria-hidden="true">↗</span></a></li>
+            <li><a href="platforms/jvm/README.md">JVM 说明</a> · <a href="platforms/go/README.md">Go 说明</a> · <a href="platforms/python/README.md">Python 说明</a></li>
+            <li><a href="platforms/unity/README.md">Unity 包说明 <span aria-hidden="true">↗</span></a></li>
+            <li><a href="showcase/examples/orientation.html">排列方向示例 <span aria-hidden="true">→</span></a></li>
           </ul>
         </article>
         <article class="entry ae-card ae-glass ae-tint-peach" data-ae-container="on">
@@ -235,11 +269,11 @@
           </div>
           <p>共享设计语言与语义契约；各平台独立实现、验证与发版。</p>
           <ul class="platform-list">
-            <li><span class="ae-badge ae-success">已交付</span><div><strong>Web v0.1.5</strong><span>原生 HTML / CSS / JS 组件库，提供 npm 与静态包，支持 <code>file://</code> 离线使用</span></div></li>
-            <li><span class="ae-badge ae-success">已交付</span><div><strong>JVM / Java Swing 0.1.0</strong><span>零外部依赖的 aether.ui 基础组件，无真实背景模糊</span></div></li>
-            <li><span class="ae-badge ae-success">已交付</span><div><strong>Go 标准库 0.1.0</strong><span>零外部依赖的 aetherui 包，提供绘制核心、控件、表格、图表与 PNG 示例</span></div></li>
-            <li><span class="ae-badge ae-success">已交付</span><div><strong>Python 标准库 0.1.0</strong><span>零第三方依赖的 aether_ui 包，提供绘制核心、控件、图表与 PNG 示例</span></div></li>
-            <li><span class="ae-badge ae-success">已交付</span><div><strong>Unity / C# UPM 0.1.0</strong><span>标签 <code>unity/v0.1.0</code>（UPM Git URL <code>https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.0</code> 或 Release 提供的 <code>com.askaeth.aether-ui-0.1.0.tgz</code>，见 <a href="docs/release-unity-v0.1.0.md">Unity 0.1.0 发布说明</a>）；零外部依赖的 com.askaeth.aether-ui 包（Unity 2022.3）：Core 令牌 / 色卡 / 主题 / 表面解析与完整 UI Toolkit 组件集（控件、浮层、布局外壳、加载、数据、内容、路径编辑器、视频播放器 AetherVideoPlayer 与动态动效辅助 AetherMotion），Tuanjie 2022.3 批处理验证 10 个套件共 9065 项通过；视频播放器支持玻璃控制栏与直播 UI（LiveMode auto/true/false、LIVE 徽标、无 DVR），反射后端依赖宿主启用 com.unity.modules.video、不捆绑播放库，动态动效纯 opt-in 不触碰子元素；无真实背景模糊与阴影</span></div></li>
+            <li><span class="ae-badge ae-success">已交付</span><div><strong>Web v0.1.5</strong><span>原生 HTML / CSS / JS 组件库，提供 npm 与静态包，支持 <code>file://</code> 离线使用；含页面/路由切换编排 <code>Aether.transition</code>、跨页保留 <code>data-ae-keep-alive</code> 与排列方向 <code>data-ae-orientation</code></span></div></li>
+            <li><span class="ae-badge ae-success">已交付</span><div><strong>JVM / Java Swing 0.1.0</strong><span>零外部依赖的 aether.ui 基础组件，无真实背景模糊，支持排列方向 <code>Orientation</code> 与字段分组 <code>AetherFieldGroup</code>；暂无页面切换编排原语</span></div></li>
+            <li><span class="ae-badge ae-success">已交付</span><div><strong>Go 标准库 0.1.0</strong><span>零外部依赖的 aetherui 包，提供绘制核心、控件、表格、图表与 PNG 示例，支持 <code>Orientation</code> 与 <code>AetherFieldGroup</code>；暂无页面切换编排原语</span></div></li>
+            <li><span class="ae-badge ae-success">已交付</span><div><strong>Python 标准库 0.1.0</strong><span>零第三方依赖的 aether_ui 包，提供绘制核心、控件、图表与 PNG 示例，支持 <code>Orientation</code>、<code>AetherFieldGroup</code> 与竖向 Tabs；暂无页面切换编排原语</span></div></li>
+            <li><span class="ae-badge ae-success">已交付</span><div><strong>Unity / C# UPM 0.1.0</strong><span>标签 <code>unity/v0.1.0</code>（UPM Git URL <code>https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.0</code> 或 Release 提供的 <code>com.askaeth.aether-ui-0.1.0.tgz</code>，见 <a href="docs/release-unity-v0.1.0.md">Unity 0.1.0 发布说明</a>）；零外部依赖的 com.askaeth.aether-ui 包（Unity 2022.3）：Core 令牌 / 色卡 / 主题 / 表面解析与完整 UI Toolkit 组件集（控件、浮层、布局外壳、加载、数据、内容、路径编辑器、视频播放器 AetherVideoPlayer、动态动效辅助 AetherMotion、页面/视图切换编排与 keep-alive <code>AetherViewTransition</code> 及排列方向 <code>AetherOrientation</code> / <code>AetherFieldGroup</code>），Tuanjie 2022.3 批处理验证 11 个套件共 9865 项通过；视频播放器支持玻璃控制栏与直播 UI（LiveMode auto/true/false、LIVE 徽标、无 DVR），反射后端依赖宿主启用 com.unity.modules.video、不捆绑播放库，动态动效纯 opt-in 不触碰子元素；无真实背景模糊与阴影</span></div></li>
             <li><span class="ae-badge ae-tint-mist">只读</span><div><strong>Aether Studio 只读版</strong><span>离线浏览跨端语义、令牌、映射与边界</span></div></li>
             <li><span class="ae-badge">规划中</span><div><strong>Apple / Android / Windows / Flutter / Unreal Engine 4/5</strong><span>其余五个平台仍为规划中、未开发，映射表仅为设计方向示例（Unreal Engine 4/5：C++、Blueprint、UMG / Slate）</span></div></li>
           </ul>
@@ -270,14 +304,14 @@
           <h3>基础控件</h3>
           <p class="component-sub">输入、操作与即时状态反馈</p>
           <ul class="tag-list">
-            <li>按钮</li><li>输入框与搜索</li><li>表单与字段</li><li>路径列表编辑器</li><li>开关 / 复选 / 单选 / 滑块</li><li>徽标与状态</li><li>提示条</li><li>进度 / Spinner / 骨架</li><li>轻提示</li><li>动态动效 / Motion</li>
+            <li>按钮</li><li>输入框与搜索</li><li>表单与字段</li><li>字段分组 / 排列方向</li><li>路径列表编辑器</li><li>开关 / 复选 / 单选 / 滑块</li><li>徽标与状态</li><li>提示条</li><li>进度 / Spinner / 骨架</li><li>轻提示</li><li>动态动效 / Motion</li>
           </ul>
         </article>
         <article class="ae-card ae-glass ae-tint-iris component-card" data-ae-container="on">
           <h3>布局与导航</h3>
           <p class="component-sub">页面外壳、浮层与导航容器</p>
           <ul class="tag-list">
-            <li>卡片</li><li>顶栏 / 底栏 / 侧栏</li><li>滚动条 / 滚动容器</li><li>抽屉</li><li>对话框</li><li>确认框</li><li>下拉操作</li><li>标签页</li><li>列表</li><li>表格</li>
+            <li>卡片</li><li>顶栏 / 底栏 / 侧栏</li><li>滚动条 / 滚动容器</li><li>页面/路由切换编排</li><li>跨页保留 Keep-Alive</li><li>排列方向 / 竖向 Tabs</li><li>抽屉</li><li>对话框</li><li>确认框</li><li>下拉操作</li><li>标签页</li><li>列表</li><li>表格</li>
           </ul>
         </article>
         <article class="ae-card ae-glass ae-tint-peach component-card" data-ae-container="on">
