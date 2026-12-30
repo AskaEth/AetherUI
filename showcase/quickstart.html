@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aether UI · 离线入门</title>
   <link rel="stylesheet" href="../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../platforms/web/dist/aether-navigation.css">
   <script src="../platforms/web/dist/aether.js" defer></script>
   <style>
     a:not(.ae-btn) { text-underline-offset: 3px; transition: color var(--ae-fast) var(--ae-state-ease), text-decoration-color var(--ae-fast) var(--ae-state-ease); }
@@ -23,7 +24,7 @@
   </style>
 </head>
 <body>
-  <main>
+  <main class="ae-enter-stagger">
     <header class="row"><strong>Aether UI · Web</strong><span class="ae-badge">离线入门</span></header>
     <h1>做一张可操作的卡片</h1>
     <p>本页直接引用 <code>../platforms/web/dist/</code> 的 <code>aether.css</code>（含设计变量和组件样式）与 <code>aether.js</code>（交互增强）；在自己的页面中使用时，把这两个文件放在页面同一目录。只使用设计变量时才需要单独引用 <code>aether-tokens.css</code>。</p>

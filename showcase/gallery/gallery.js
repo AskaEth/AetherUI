@@ -4,12 +4,9 @@
   const pageParams = new URLSearchParams(location.search);
   if (['light', 'dark'].includes(pageParams.get('theme'))) root.dataset.aeTheme = pageParams.get('theme');
   if (['default', 'ice', 'blush', 'twilight', 'midnight'].includes(pageParams.get('palette'))) root.dataset.aePalette = pageParams.get('palette');
-  if (['default', 'subtle', 'none'].includes(pageParams.get('radius'))) root.dataset.aeRadius = pageParams.get('radius');
-  let containerOn = pageParams.get('container') === 'on';
-  root.dataset.aeContainer = containerOn ? 'on' : 'off';
   const $ = selector => document.querySelector(selector);
   const query = $('#query');
-  const filters = [...document.querySelectorAll('.filters button')];
+  const samples = [];
   const titles = {
     components: ['组件总览', '预览柔彩磨砂组件，复制示例代码。'],
     spatial: ['空间 2D', '同一套原生控件，两种视角。对照平面与透视。'],
@@ -54,9 +51,56 @@
     });
   }
 
+  // Appearance belongs to the whole gallery, independently of the active category.
+  const preferenceKey = 'aether.gallery.appearance';
+  const corners = document.querySelectorAll('.corners input');
+  const containerToggle = $('#container-toggle');
+  const showCollapse = $('#show-collapse');
+  const collapse = $('#catalog-sidebar .ae-sidebar-collapse');
+  const appearance = {radius: 'default', container: 'off', collapse: 'on'};
+
+  function readAppearance(params) {
+    if (['default', 'subtle', 'none'].includes(params.get('radius'))) appearance.radius = params.get('radius');
+    for (const key of ['container', 'collapse']) {
+      if (['on', 'off'].includes(params.get(key))) appearance[key] = params.get(key);
+    }
+  }
+  function applyAppearance() {
+    if (root.dataset.aeRadius !== appearance.radius) root.dataset.aeRadius = appearance.radius;
+    if (root.dataset.aeContainer !== appearance.container) root.dataset.aeContainer = appearance.container;
+    for (const radio of corners) radio.checked = radio.value === appearance.radius;
+    containerToggle.checked = appearance.container === 'on';
+    showCollapse.checked = appearance.collapse === 'on';
+    if (collapse) collapse.hidden = !showCollapse.checked;
+  }
+  function saveAppearance() {
+    applyAppearance();
+    const snapshot = new URLSearchParams(appearance).toString();
+    try { sessionStorage.setItem(preferenceKey, snapshot); } catch { /* Storage may be blocked on file: pages. */ }
+    if (history.state?.galleryAppearance !== snapshot) {
+      history.replaceState({...history.state, galleryAppearance: snapshot}, '');
+    }
+  }
+  // URL parameters seed a new visit. Reloads keep edits made after opening that URL.
+  const previous = history.state?.galleryAppearance;
+  let stored;
+  try { stored = sessionStorage.getItem(preferenceKey); } catch { /* Use history instead. */ }
+  readAppearance(new URLSearchParams(stored || previous || ''));
+  if (!previous) readAppearance(pageParams);
+  saveAppearance();
+  window.addEventListener('pageshow', applyAppearance);
   $('.corners').addEventListener('change', event => {
-    root.dataset.aeRadius = event.target.value;
+    appearance.radius = event.target.value;
+    saveAppearance();
     pulseLink();
+  });
+  containerToggle.addEventListener('change', () => {
+    appearance.container = containerToggle.checked ? 'on' : 'off';
+    saveAppearance();
+  });
+  showCollapse.addEventListener('change', () => {
+    appearance.collapse = showCollapse.checked ? 'on' : 'off';
+    saveAppearance();
   });
 
   function orientationToggle(label) {
@@ -86,12 +130,16 @@
     });
   });
 
-  function sample(name, english, category, html, aliases = '', preview = html) {
+  function sample(name, english, category, html, aliases = '', preview = html, mount) {
+    const keywords = `${name} ${english} ${category} ${aliases}`.toLowerCase();
+    samples.push({name, english, category, html, keywords, preview, mount});
+  }
+
+  function createCard({name, english, category, html, preview}) {
     const card = document.createElement('article');
     card.className = 'ae-card ae-glass tile';
     card.dataset.aeContainer = 'on';
     card.dataset.category = category;
-    card.dataset.keywords = `${name} ${english} ${category} ${aliases}`.toLowerCase();
     card.innerHTML = `
       <div class="between">
         <h2>${name}<small lang="en">${english}</small></h2>
@@ -101,7 +149,7 @@
       </div>
       <div class="preview">${preview}</div>`;
     snippet(card.querySelector('button'), `${name} · ${english}`, () => html);
-    $('#results').append(card);
+    return card;
   }
 
   sample('按钮', 'Button', '基础', `<button class="ae-btn ae-btn-primary" type="button" onclick="Aether.toast('已点击新建')">
@@ -116,14 +164,45 @@
     <path d="M12 21S2 15 2 8.5C2 3 8.5 1 12 6c3.5-5 10-3 10 2.5C22 15 12 21 12 21Z"/>
   </svg>
 </button>`, 'icon 图标');
-  sample('输入框', 'Input', '表单', `<label style="position:relative;display:block;width:100%">
+  sample('文字提示', 'Tooltip', '浮层', `<button class="ae-btn" type="button" data-ae-tooltip="保留原件，创建一份可编辑的副本">另存副本</button>
+<button class="ae-btn ae-btn-icon" type="button" aria-label="帮助" data-ae-tooltip="按 Esc 关闭提示">?</button>`, '提示气泡 悬停 键盘 弹出 hover hint');
+  sample('气泡卡片', 'Popover', '浮层', `<button class="ae-btn ae-btn-soft" type="button" data-ae-popover="share-info">共享设置</button>
+<div class="ae-popover" id="share-info" aria-label="共享设置" hidden>
+  <strong>访问权限</strong>
+  <p>仅持有链接的成员可以查看。</p>
+  <label class="ae-field-row">允许评论 <input type="checkbox" class="ae-switch" checked></label>
+  <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" data-ae-dismiss>完成</button>
+</div>`, '浮窗 弹出 气泡 锚点 面板');
+  sample('组合框', 'ComboBox', '选择控件', `<select class="ae-select ae-combobox" aria-label="城市" name="city" data-ae-placeholder="搜索城市…">
+  <option value="hz">杭州</option>
+  <option value="nj">南京</option>
+  <option value="sh">上海</option>
+  <option value="bj">北京</option>
+  <option value="sz" disabled>苏州</option>
+  <option value="cd">成都</option>
+</select>`, '表单 搜索 下拉 单选 自动完成 autocomplete filter');
+  sample('多选框', 'MultiSelect', '选择控件', `<select class="ae-select ae-multiselect" multiple name="tags" aria-label="标签" data-ae-placeholder="添加标签…">
+  <option selected>设计</option><option selected>开发</option>
+  <option>测试</option><option>文档</option><option>动效</option>
+</select>`, '表单 搜索 下拉 标签 chips 多选选择器');
+  sample('数字输入框', 'InputNumber', '表单输入', `<input class="ae-input ae-input-number" type="number" aria-label="缩放倍数"
+  name="scale" min="0.5" max="3" step="0.25" value="1">`, '步进器 计数器 数值 加减 stepper spinbutton');
+  sample('日期选择器', 'DatePicker', '选择控件', `<input class="ae-input ae-date-picker" type="date" aria-label="开始日期"
+  name="start" min="2024-01-01" max="2030-12-31" value="2026-12-24">`, '表单 日历 年月日 calendar');
+  sample('时间选择器', 'TimePicker', '选择控件', `<input class="ae-input ae-time-picker" type="time" aria-label="提醒时间"
+  name="reminder" min="08:00" max="21:00" value="09:30">`, '表单 时间 时分 闹钟 clock');
+  sample('分页', 'Pagination', '导航', `<nav class="ae-pagination" aria-label="任务分页" data-ae-pages="20" data-ae-page="4"
+  onchange="this.nextElementSibling.textContent = '第 ' + this.dataset.aePage + ' 页'"></nav>
+<output style="width:100%; text-align:center">第 4 页</output>`, '页码 翻页 上一页 下一页 pager');
+
+  sample('输入框', 'Input', '表单输入', `<label style="position:relative;display:block;width:100%">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"
     style="position:absolute;z-index:1;pointer-events:none;left:14px;top:50%;transform:translateY(-50%);color:var(--ae-muted)">
     <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
   </svg>
   <input class="ae-input" type="search" style="padding-left:42px" aria-label="搜索内容" placeholder="搜索内容…">
 </label>`, 'search 搜索 SearchField 搜索框 搜索字段 搜索输入框');
-  sample('开关', 'Switch', '表单', `<div style="display:grid;gap:18px;width:100%">
+  sample('开关', 'Switch', '选择控件', `<div style="display:grid;gap:18px;width:100%">
   <label style="display:flex;justify-content:space-between;align-items:center">消息通知
     <input class="ae-switch" type="checkbox" checked>
   </label>
@@ -148,8 +227,8 @@
     <button onclick="Aether.toast('已选择编辑');this.closest('details').open=false">编辑</button>
     <button onclick="Aether.toast('已选择归档');this.closest('details').open=false">归档</button>
   </div>
-</details>`, '弹出 弹层 弹窗 锚点 菜单 menu popover');
-  sample('徽标', 'Badge', '数据展示', `<span class="ae-badge">默认</span>
+</details>`, '弹出 弹层 弹窗 锚点 菜单 menu');
+  sample('徽标', 'Badge', '基础', `<span class="ae-badge">默认</span>
 <span class="ae-badge ae-success">已完成</span>
 <span class="ae-badge ae-warning">待处理</span>
 <span class="ae-badge ae-danger">失败</span>`, '状态 徽章 状态徽章 StatusBadge tag 标签');
@@ -173,7 +252,7 @@
   <div id="weekly" role="tabpanel" aria-labelledby="week" hidden>已专注 12 小时 40 分钟</div>
   <div id="monthly" role="tabpanel" aria-labelledby="month" hidden>已专注 48 小时 20 分钟</div>
 </div>`));
-  sample('滑块', 'Range', '表单', `<label style="width:100%">
+  sample('滑块', 'Range', '表单输入', `<label style="width:100%">
   音量 <output style="float:right;color:var(--ae-primary)">64%</output>
   <input class="ae-range" type="range" min="0" max="100" value="64" aria-label="音量"
     style="display:block;margin-top:10px" oninput="this.previousElementSibling.value = this.value + '%'">
@@ -183,7 +262,7 @@
     <label><input class="ae-check" type="checkbox"> 写作</label>
     <label><input class="ae-check" type="checkbox"> 运动</label>
   </div>`;
-  sample('复选框', 'Checkbox', '表单', `<!-- 默认横向；竖向改为 data-ae-orientation="vertical"（逐项堆叠、左对齐） -->
+  sample('复选框', 'Checkbox', '选择控件', `<!-- 默认横向；竖向改为 data-ae-orientation="vertical"（逐项堆叠、左对齐） -->
 <div class="ae-field-group" data-ae-orientation="horizontal">
   <label><input class="ae-check" type="checkbox" checked> 阅读</label>
   <label><input class="ae-check" type="checkbox"> 写作</label>
@@ -197,7 +276,7 @@
       <label><input class="ae-radio" name="size" type="radio"> 大</label>
     </div>
   </fieldset>`;
-  sample('单选框', 'Radio', '表单', `<!-- 竖向：在 fieldset 或 .ae-field-group 上设置 data-ae-orientation="vertical" -->
+  sample('单选框', 'Radio', '选择控件', `<!-- 竖向：在 fieldset 或 .ae-field-group 上设置 data-ae-orientation="vertical" -->
 <fieldset class="ae-fieldset" data-ae-orientation="horizontal">
   <legend>尺寸</legend>
   <div class="ae-field-group">
@@ -211,18 +290,18 @@
     <label><input class="ae-switch" type="checkbox" role="switch"> 自动保存</label>
     <label><input class="ae-switch" type="checkbox" role="switch"> 勿扰模式</label>
   </div>`;
-  sample('开关组', 'SwitchGroup', '表单', `<!-- 选择控件组同样支持 data-ae-orientation="vertical" -->
+  sample('开关组', 'SwitchGroup', '选择控件', `<!-- 选择控件组同样支持 data-ae-orientation="vertical" -->
 <div class="ae-field-group" data-ae-orientation="horizontal">
   <label><input class="ae-switch" type="checkbox" role="switch" checked> 消息通知</label>
   <label><input class="ae-switch" type="checkbox" role="switch"> 自动保存</label>
   <label><input class="ae-switch" type="checkbox" role="switch"> 勿扰模式</label>
 </div>`, '开关组 SwitchGroup 开关 竖向 vertical 横向 horizontal orientation 排列方向', orientationDemo('开关组排列方向', switchGroup));
-  sample('选择器', 'Select', '表单', `<select class="ae-select" aria-label="专注时长">
+  sample('选择器', 'Select', '选择控件', `<select class="ae-select" aria-label="专注时长">
   <option>25 分钟 · 番茄钟</option>
   <option>50 分钟 · 深度专注</option>
   <option>90 分钟 · 心流</option>
 </select>`, '选择框 下拉框');
-  sample('文本域', 'Textarea', '表单', `<textarea class="ae-textarea" rows="2" aria-label="笔记" placeholder="写下灵感…"></textarea>`, '多行输入框');
+  sample('文本域', 'Textarea', '表单输入', `<textarea class="ae-textarea" rows="2" aria-label="笔记" placeholder="写下灵感…"></textarea>`, '多行输入框');
   const motionDemoPreview = `<div class="motion-demo" data-motion-demo>
   <ul class="ae-list ae-tint-mist motion-demo-list" aria-label="动态列表" aria-live="polite">
     <li class="ae-list-item motion-demo-item">设计令牌</li>
@@ -256,25 +335,23 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 </script>`;
-  sample('动态动效', 'Motion', '基础', motionDemoSource, 'motion 动效 动画 动态 创建 删除 进入 退出 enter exit remove collapse', motionDemoPreview);
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-motion-demo]').forEach(root => {
-      const list = root.querySelector('.motion-demo-list');
-      let seq = list.children.length;
-      root.querySelector('[data-motion-add]').addEventListener('click', () => {
-        const item = document.createElement('li');
-        item.className = 'ae-list-item motion-demo-item';
-        item.textContent = '新条目 ' + (++seq);
-        list.append(item);
-        Aether.motion.enter(item, 'rise');
-      });
-      root.querySelector('[data-motion-remove]').addEventListener('click', () => {
-        const last = list.lastElementChild;
-        if (last) Aether.motion.remove(last, 'fade');
-      });
-      root.querySelector('[data-motion-clear]').addEventListener('click', () => {
-        [...list.children].forEach(item => Aether.motion.remove(item, 'collapse'));
-      });
+  sample('动态动效', 'Motion', '基础', motionDemoSource, 'motion 动效 动画 动态 创建 删除 进入 退出 enter exit remove collapse', motionDemoPreview, card => {
+    const root = card.querySelector('[data-motion-demo]');
+    const list = root.querySelector('.motion-demo-list');
+    let seq = list.children.length;
+    root.querySelector('[data-motion-add]').addEventListener('click', () => {
+      const item = document.createElement('li');
+      item.className = 'ae-list-item motion-demo-item';
+      item.textContent = '新条目 ' + (++seq);
+      list.append(item);
+      Aether.motion.enter(item, 'rise');
+    });
+    root.querySelector('[data-motion-remove]').addEventListener('click', () => {
+      const last = list.lastElementChild;
+      if (last) Aether.motion.remove(last, 'fade');
+    });
+    root.querySelector('[data-motion-clear]').addEventListener('click', () => {
+      [...list.children].forEach(item => Aether.motion.remove(item, 'collapse'));
     });
   });
   function dataDemo(name, english, aliases, options, summary) {
@@ -284,10 +361,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const config = Object.entries(options).map(([key, value]) =>
       `    ${key}: ${JSON.stringify(value).replaceAll('<', '\\u003c')}`).join(',\n');
     const source = `${preview}\n<script>\ndocument.addEventListener('DOMContentLoaded', () => {\n  Aether.${method}(document.getElementById('${id}'), {\n${config}\n  });\n});\n</script>`;
-    sample(name, english, '数据展示', source, aliases, preview);
-    document.addEventListener('DOMContentLoaded', () => {
-      Aether[method](document.getElementById(id), options);
-    });
+    sample(name, english, '图表与代码', source, aliases, preview,
+      card => Aether[method](card.querySelector('#' + id), options));
   }
   const labels = ['10:30', '10:35', '10:40', '10:45', '10:50', '10:55', '11:00'];
   dataDemo('折线图', 'Line Chart', '监控 图表 时序 趋势 多序列 曲线 linechart', {
@@ -371,19 +446,24 @@ document.addEventListener('DOMContentLoaded', () => {
   </label>
   <button class="ae-btn ae-btn-primary ae-btn-sm" type="button" onclick="Aether.toast('已同步全部更改')">同步</button>
 </footer>`);
-  sample('侧边栏', 'Sidebar', '布局', `<aside class="ae-sidebar" aria-label="工作区侧栏" style="--ae-sidebar-width:224px">
-  <strong style="font-size:16px">归雨工作区</strong>
-  <nav aria-label="侧栏导航" style="display:grid;gap:6px">
-    <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#components" aria-current="page" style="justify-content:flex-start">概览</a>
-    <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#foundations" style="justify-content:flex-start">设计基础</a>
-    <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#examples" style="justify-content:flex-start">示例</a>
+  sample('侧边栏', 'Sidebar', '导航', `<aside class="ae-sidebar ae-radius-panel" data-ae-container="on" style="--ae-sidebar-width:248px">
+  <div class="ae-sidebar-header">
+    <span class="ae-sidebar-heading">工作区</span>
+    <button type="button" class="ae-sidebar-collapse" aria-label="折叠侧边栏"></button>
+  </div>
+  <button type="button" class="ae-sidebar-toggle">工作区导航</button>
+  <nav class="ae-sidebar-nav" aria-label="工作区">
+    <a class="ae-sidebar-item" href="#components/navigation" aria-current="page">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>
+      </svg>
+      导航 <span class="ae-sidebar-meta">4</span>
+    </a>
+    <a class="ae-sidebar-item" href="#foundations">设计基础</a>
+    <a class="ae-sidebar-item" href="#examples">产品示例</a>
+    <button type="button" class="ae-sidebar-item" disabled>回收站</button>
   </nav>
-  <label style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px">紧凑模式
-    <input class="ae-switch" type="checkbox" role="switch" aria-label="紧凑模式"
-      onchange="Aether.toast(this.checked ? '已启用紧凑模式' : '已恢复舒适模式')">
-  </label>
-  <button class="ae-btn" type="button" onclick="Aether.toast('设置已保存')">保存偏好</button>
-</aside>`, '侧边栏 Sidebar 侧栏 纵向 aside 导航栏 布局');
+</aside>`, '侧边栏 Sidebar 侧栏 纵向 aside 导航栏 布局 NavigationRail');
   sample('滚动条', 'Scrollbar', '布局', `<div class="scroll-demo" style="display:grid;gap:10px;width:100%;max-width:100%;min-width:0">
   <small style="margin:0;color:var(--ae-muted)">滚动时 0.3s 渐显，停止 1s 后 0.3s 渐隐；大圆角容器内轨道两端自动内缩，避免 thumb 被圆角裁切（Firefox 以即时显隐回退）。</small>
   <div style="display:grid;gap:5px;min-width:0">
@@ -418,7 +498,7 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
   </div>
 </div>`, '滚动 滚动条 scrollbar scroll 滚动容器 滚动区域 纵向 横向 vertical horizontal 自动隐藏 渐显 渐隐 内缩 圆角 裁切 0.3s 1s Firefox');
-  sample('抽屉', 'Drawer', '弹出', `<button class="ae-btn ae-btn-primary" type="button" data-ae-open="demo-drawer">打开抽屉</button>
+  sample('抽屉', 'Drawer', '浮层', `<button class="ae-btn ae-btn-primary" type="button" data-ae-open="demo-drawer">打开抽屉</button>
 <dialog class="ae-dialog ae-drawer" id="demo-drawer" aria-labelledby="demo-drawer-title">
   <div class="ae-drawer-header">
     <h2 id="demo-drawer-title">筛选条件</h2>
@@ -437,7 +517,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <button class="ae-btn ae-btn-primary" type="button" data-ae-close onclick="Aether.toast('已应用筛选')">应用</button>
   </div>
 </dialog>`, 'Drawer 抽屉 侧拉 侧滑 面板 弹层 弹出 offcanvas');
-  sample('空状态', 'EmptyState', '状态/加载', `<div class="ae-empty-state ae-card ae-tint-mist" style="width:100%">
+  sample('空状态', 'EmptyState', '状态与加载', `<div class="ae-empty-state ae-card ae-tint-mist" style="width:100%">
   <span class="ae-empty-state-icon" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16v13H4zM4 7l2-4h12l2 4M9 12h6"/></svg>
   </span>
@@ -447,7 +527,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <button class="ae-btn ae-btn-primary" type="button" onclick="Aether.toast('已创建任务')">新建任务</button>
   </div>
 </div>`, 'EmptyState 空状态 空列表 无数据 占位 empty 状态 加载');
-  sample('错误状态', 'ErrorState', '状态/加载', `<div class="ae-empty-state ae-card ae-tint-mist ae-danger" role="alert">
+  sample('错误状态', 'ErrorState', '状态与加载', `<div class="ae-empty-state ae-card ae-tint-mist ae-danger" role="alert">
   <span class="ae-empty-state-icon" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
   </span>
@@ -457,7 +537,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <button class="ae-btn" type="button" onclick="Aether.toast('正在重试')">重试</button>
   </div>
 </div>`, 'ErrorState 错误状态 失败状态 异常 重试 empty error 状态 加载');
-  sample('骨架屏', 'Skeleton', '状态/加载', `<div class="ae-card ae-tint-mist" aria-hidden="true" style="display:grid;gap:10px;width:100%">
+  sample('骨架屏', 'Skeleton', '状态与加载', `<div class="ae-card ae-tint-mist" aria-hidden="true" style="display:grid;gap:10px;width:100%">
   <div style="display:flex;align-items:center;gap:12px">
     <span class="ae-skeleton ae-skeleton-circle"></span>
     <div style="display:grid;gap:6px;flex:1;min-width:0">
@@ -467,7 +547,7 @@ document.addEventListener('DOMContentLoaded', () => {
   </div>
   <span class="ae-skeleton ae-skeleton-block" style="--ae-skeleton-height:72px"></span>
 </div>`, 'Skeleton 骨架屏 加载占位 占位 loading placeholder 状态 加载');
-  sample('加载指示器', 'Spinner', '状态/加载', `<div role="status" aria-label="加载中" style="display:flex;align-items:center;justify-content:center;gap:14px 18px;flex-wrap:wrap">
+  sample('加载指示器', 'Spinner', '状态与加载', `<div role="status" aria-label="加载中" style="display:flex;align-items:center;justify-content:center;gap:14px 18px;flex-wrap:wrap">
   <span style="display:grid;justify-items:center;gap:8px;font-size:12px;color:var(--ae-muted)">
     <span class="ae-spinner"></span>经典
   </span>
@@ -512,7 +592,7 @@ document.addEventListener('DOMContentLoaded', () => {
     </button>
   </li>
 </ul>`, 'List DataList 列表 数据列表 列表项 列表行 list item 数据展示');
-  sample('表单字段', 'Form', '表单', `<form class="ae-form ae-card ae-tint-mist" style="width:100%" onsubmit="event.preventDefault();Aether.toast('偏好已保存')">
+  sample('表单字段', 'Form', '表单输入', `<form class="ae-form ae-card ae-tint-mist" style="width:100%" onsubmit="event.preventDefault();Aether.toast('偏好已保存')">
   <div class="ae-field">
     <label class="ae-field-label" for="demo-email">邮箱地址</label>
     <input class="ae-input" id="demo-email" type="email" placeholder="you@example.com" aria-describedby="demo-email-hint">
@@ -541,7 +621,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
     </div>
   </div>`;
-  sample('操作组', 'ActionGroup', '表单', `<!-- 表单、确认、抽屉、详情、内容面板与空状态操作组均支持 data-ae-orientation="vertical" -->
+  sample('操作组', 'ActionGroup', '表单输入', `<!-- 表单、确认、抽屉、详情、内容面板与空状态操作组均支持 data-ae-orientation="vertical" -->
 <div class="ae-form-actions" data-ae-orientation="horizontal">
   <button class="ae-btn" type="button">取消</button>
   <button class="ae-btn ae-btn-primary" type="button">保存</button>
@@ -556,7 +636,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <input class="ae-switch" type="checkbox" role="switch" aria-label="禁用路径编辑"> 禁用编辑
   </label>
 </div>`;
-  sample('路径列表编辑器', 'PathListEditor', '表单', `<div id="demo-path-list" class="ae-tint-mist" lang="zh-CN"></div>
+  sample('路径列表编辑器', 'PathListEditor', '表单输入', `<div id="demo-path-list" class="ae-tint-mist" lang="zh-CN"></div>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   Aether.pathListEditor(document.getElementById('demo-path-list'), {
@@ -565,16 +645,15 @@ document.addEventListener('DOMContentLoaded', () => {
     onChange: items => console.log(items)
   });
 });
-</script>`, 'CollectionEditor PathListEditor 路径编辑器 路径列表 媒体库路径 目录列表 添加路径 路径 path list collection editor 表单', pathEditorPreview);
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-demo-path-editor]').forEach(host => {
-      const editor = Aether.pathListEditor(host, {
-        label: '扫描路径',
-        items: ['/data/library', '/mnt/archive']
-      });
-      const toggle = host.closest('[data-path-editor-demo]')?.querySelector('input[type="checkbox"]');
-      toggle?.addEventListener('change', () => editor.setDisabled(toggle.checked));
+</script>`, 'CollectionEditor PathListEditor 路径编辑器 路径列表 媒体库路径 目录列表 添加路径 路径 path list collection editor 表单', pathEditorPreview, card => {
+    const host = card.querySelector('[data-demo-path-editor]');
+    const editor = Aether.pathListEditor(host, {
+      label: '扫描路径',
+      items: ['/data/library', '/mnt/archive']
     });
+    const toggle = card.querySelector('input[type="checkbox"]');
+    toggle.addEventListener('change', () => editor.setDisabled(toggle.checked));
+    return editor;
   });
   sample('详情页头', 'DetailHeader', '数据展示', `<header class="ae-detail-header ae-tint-mist" style="width:100%">
   <div class="ae-detail-cover" aria-hidden="true">
@@ -609,7 +688,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <li class="ae-summary-item"><span class="ae-summary-key">连续天数</span><span class="ae-summary-value ae-success">6 天</span></li>
   </ul>
 </section>`, 'Summary 摘要 汇总 概览 总计 统计 summary 数据展示');
-  sample('媒体播放器', 'MediaPlayer', '数据展示', `<article class="ae-card ae-tint-mist" style="width:100%;display:grid;gap:12px">
+  sample('媒体播放器', 'MediaPlayer', '媒体', `<article class="ae-card ae-tint-mist" style="width:100%;display:grid;gap:12px">
   <div style="display:flex;align-items:center;gap:12px;min-width:0">
     <img src="gallery/mark.svg" alt="" width="52" height="52" class="ae-radius-control">
     <div style="display:grid;gap:2px;min-width:0">
@@ -687,10 +766,31 @@ document.addEventListener('DOMContentLoaded', () => {
     '});',
     '<\/script>'
   ].join('\n');
-  sample('视频播放器', 'VideoPlayer', '数据展示', videoSource, '视频 视频播放器 video player 播放器 播放 字幕 全屏 音量 进度条 直播 live', videoPreview);
-  document.addEventListener('DOMContentLoaded', () => {
-    const host = document.querySelector('[data-demo-video-player]');
-    if (!host || !window.Aether?.media?.mountVideoPlayer) return;
+  sample('视频播放器', 'VideoPlayer', '媒体', videoSource, '视频 视频播放器 video player 播放器 播放 字幕 全屏 音量 进度条 直播 live', videoPreview, mountVideo);
+  let videoModule;
+  function loadVideo() {
+    if (!videoModule) {
+      videoModule = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = '../platforms/web/dist/media/video.js';
+        script.onload = resolve;
+        script.onerror = () => { videoModule = null; reject(new Error('视频组件加载失败')); };
+        document.head.append(script);
+      });
+    }
+    return videoModule;
+  }
+
+  function mountVideo(card) {
+    const host = card.querySelector('[data-demo-video-player]');
+    let player;
+    loadVideo().then(() => {
+      if (card.isConnected) player = startVideo(card, host);
+    }).catch(error => { host.textContent = error.message; });
+    return {destroy() { player?.destroy(); }};
+  }
+
+  function startVideo(card, host) {
     const player = Aether.media.mountVideoPlayer(host, {
       sources: videoSources,
       poster: 'examples/media/aether-demo-poster.svg',
@@ -705,21 +805,22 @@ document.addEventListener('DOMContentLoaded', () => {
       danmakuInput: false,
       placeholder: '发一条弹幕…'
     });
-    const liveToggle = document.querySelector('[data-demo-video-live]');
+    const liveToggle = card.querySelector('[data-demo-video-live]');
     if (liveToggle) {
       liveToggle.addEventListener('change', () => {
         liveToggle.setAttribute('aria-checked', String(liveToggle.checked));
         player.setLiveMode(liveToggle.checked ? true : false);
       });
     }
-    const danmakuToggle = document.querySelector('[data-demo-video-danmaku]');
+    const danmakuToggle = card.querySelector('[data-demo-video-danmaku]');
     if (danmakuToggle) {
       danmakuToggle.addEventListener('change', () => {
         danmakuToggle.setAttribute('aria-checked', String(danmakuToggle.checked));
         player.setDanmakuInputEnabled(danmakuToggle.checked);
       });
     }
-  });
+    return player;
+  }
   sample('内容面板', 'ContentPanel', '数据展示', `<div data-content-demo style="display:grid;justify-items:center;gap:10px;width:100%">
   <div role="group" aria-label="内容对齐" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px">
     <button class="ae-btn ae-btn-sm ae-btn-primary" type="button" aria-pressed="true"
@@ -804,63 +905,239 @@ ${content}
       <button class="ae-btn" style="padding-inline:12px" type="button" aria-label="增大字号" onclick="const text = this.parentElement.previousElementSibling; text.style.fontSize = Math.min(28, parseInt(text.style.fontSize) + 2) + 'px'">A+</button>
     </div>`, '按钮 toolbar');
 
-  const cards = [...$('#results').children];
-  function filter(selected = $('.filters [aria-pressed="true"]')) {
-    filters.forEach(button => button.setAttribute('aria-pressed', button === selected));
-    const spatial = location.hash === '#spatial';
-    const term = spatial ? '' : query.value.trim().toLowerCase();
-    let count = 0;
-    for (const card of cards) {
-      const group = spatial ? card.dataset.category === '空间'
-        : selected === filters[0] || selected.textContent === card.dataset.category
-          || (selected.textContent === '弹出' && card.dataset.keywords.includes('弹出'));
-      card.hidden = !group || !card.dataset.keywords.includes(term);
-      if (!card.hidden) count++;
-    }
-    $('#count').textContent = `${count} 个组件`;
-    $('#empty').hidden = count !== 0;
+  // Category links are also deep links. Keep only metadata until a page is selected.
+  const groups = [
+    ['basic', '基础', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
+    ['input', '表单输入', 'M3 5h18v14H3zM8 9v6M12 15h5'],
+    ['selection', '选择控件', 'M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11M8 4v4m9 2v4M6 16v4'],
+    ['navigation', '导航', 'M3 4h18v16H3zM10 4v16M6 9h1m-1 4h1'],
+    ['layout', '布局', 'M3 4h18v16H3zM3 10h18M12 10v10'],
+    ['overlay', '浮层', 'M3 4h18v13h-6l-5 4v-4H3zM8 10h8'],
+    ['data', '数据展示', 'M3 5h18v14H3zM3 10h18M3 15h18M9 5v14'],
+    ['charts', '图表与代码', 'M4 4v16h16M9 15v-4m5 4V6m5 9V9'],
+    ['feedback', '反馈', 'M18 10a6 6 0 0 0-12 0c0 5-2 5-2 7h16c0-2-2-2-2-7M10 20q2 2 4 0'],
+    ['states', '状态与加载', 'M21 12a9 9 0 1 1-9-9M12 8v4l3 2M19 4v4m-2-2h4'],
+    ['media', '媒体', 'M3 5h18v14H3zM10 9l5 3-5 3z']
+  ];
+  const sidebar = $('#catalog-sidebar');
+  const categoryToggle = sidebar.querySelector('.ae-sidebar-toggle');
+  const categories = $('#categories');
+  const results = $('#results');
+  const pager = $('#search-pages');
+  const pageSize = 6;
+  const library = samples.filter(item => item.category !== '空间');
+  $('#library-size').textContent = library.length;
+  for (const [id, label, path] of groups) {
+    const count = library.filter(item => item.category === label).length;
+    const link = document.createElement('a');
+    link.className = 'ae-sidebar-item';
+    link.href = '#components/' + id;
+    link.title = label;
+    link.setAttribute('aria-label', `${label}，${count} 个组件`);
+    link.innerHTML = `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg><span class="ae-sidebar-label">${label}</span><span class="ae-sidebar-meta">${count}</span>`;
+    categories.append(link);
   }
-  filters.forEach(button => button.addEventListener('click', () => filter(button)));
+
+  // Filtering keeps catalog order. Leave surviving nodes in place so refining
+  // a search doesn't restart a video or discard changes to a visible control.
+  const displayed = new Map();
+  function render(items) {
+    for (const [item, view] of displayed) {
+      if (items.includes(item)) continue;
+      view.controller?.destroy?.();
+      view.card.remove();
+      displayed.delete(item);
+    }
+    const fresh = [];
+    items.forEach((item, index) => {
+      if (displayed.has(item)) return;
+      const card = createCard(item);
+      const view = {item, card};
+      displayed.set(item, view);
+      fresh.push(view);
+      results.insertBefore(card, results.children[index] || null);
+    });
+    for (const view of fresh) view.controller = view.item.mount?.(view.card);
+    if (fresh.length) Aether.enhance(results);
+  }
+
+  const components = $('#components');
+  const intro = $('.hero .intro');
+  const pageLinks = document.querySelectorAll('body > header nav a');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let currentPage;
+  let currentHash;
+  let leaving;
+
+  // The same section handles multiple routes. Keep its DOM mounted until the
+  // exit ends and replace only the destination if more clicks arrive meanwhile.
+  function finishLeave() {
+    if (!leaving) return;
+    const {node, targets} = leaving;
+    leaving = null;
+    node.removeAttribute('aria-busy');
+    node.classList.remove('gallery-leaving');
+    for (const target of targets) Aether.motion.enter(target, 'fade', {duration: 0});
+  }
+
+  function switchView(node, commit, pageChange) {
+    if (node && leaving?.node === node) {
+      leaving.commit = commit;
+      return;
+    }
+    finishLeave();
+    if (!node || reducedMotion.matches || document.hidden) {
+      commit();
+      return;
+    }
+    const targets = pageChange ? [node, intro] : [node];
+    const run = {node, targets, commit};
+    leaving = run;
+    // Sample current opacity before invalidating the navigation styles.
+    const exits = targets.map(target => Aether.motion.exit(target, 'fade', {
+      duration: 100, easing: 'ease-out'
+    }));
+    node.setAttribute('aria-busy', 'true');
+    node.classList.add('gallery-leaving');
+    Promise.all(exits).then(() => {
+      if (run !== leaving) return;
+      finishLeave();
+      run.commit();
+    });
+  }
+
+  function markCurrent(links, hash) {
+    for (const link of links) {
+      if (link.hash === hash) {
+        if (!link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'page');
+      } else if (link.hasAttribute('aria-current')) link.removeAttribute('aria-current');
+    }
+  }
+
+  function navigate({instant = false} = {}) {
+    const hash = location.hash;
+    const [route, search] = hash.slice(1).split('?');
+    const [section, category] = route.split('/');
+    const page = Object.hasOwn(titles, section) ? section : 'components';
+    const spatial = page === 'spatial';
+    const group = groups.find(([id]) => id === category) || groups[0];
+    const params = new URLSearchParams(search);
+    const value = page === 'components' ? params.get('q') || '' : '';
+    if (query.value !== value) query.value = value;
+    const term = value.trim().toLowerCase();
+    const pageChange = page !== currentPage;
+    const first = currentPage == null;
+    const same = hash === currentHash;
+    const matches = spatial ? samples.filter(item => item.category === '空间') :
+      library.filter(item => term ? item.keywords.includes(term) : item.category === group[1]);
+    const pages = term ? Math.ceil(matches.length / pageSize) : 1;
+    const current = Math.max(1, Math.min(pages, parseInt(params.get('page'), 10) || 1));
+    const start = (current - 1) * pageSize;
+    const visible = term ? matches.slice(start, start + pageSize) : matches;
+    const label = term ? '搜索结果' : group[1];
+
+    const oldSection = currentPage === 'spatial' ? components : document.getElementById(currentPage);
+    const outgoing = pageChange ? oldSection : displayed.size ? results : $('#empty');
+    switchView(first || instant || same ? null : outgoing, () => {
+      // Read the old geometry before changing the grid. Leave an already
+      // visible toolbar exactly where it is, even when the new list is short.
+      if (scrollY && !first) {
+        if (pageChange) window.scrollTo(0, 0);
+        else if (page === 'components') {
+          const delta = components.getBoundingClientRect().top - parseFloat(getComputedStyle(sidebar).top);
+          if (delta < -1) window.scrollBy(0, delta);
+        }
+      }
+      if (same) return;
+      currentHash = hash;
+      currentPage = page;
+      if (pageChange) {
+        for (const section of document.querySelectorAll('main > section')) {
+          section.hidden = section.id !== (spatial ? 'components' : page);
+        }
+        sidebar.hidden = spatial;
+        $('#spatial-guide').hidden = !spatial;
+        $('#category-title').hidden = spatial;
+        $('h1').textContent = titles[page][0];
+        $('#subtitle').textContent = titles[page][1];
+      }
+      document.title = (page === 'components' ? label + ' · ' : '') + titles[page][0] + ' · Aether UI';
+      if (!components.hidden) {
+        $('#category-title').textContent = label;
+        $('#mobile-category').textContent = label;
+        $('#count').textContent = `${matches.length} 个${spatial ? '示例' : '组件'}`;
+        $('#empty').hidden = matches.length !== 0;
+        pager.hidden = pages < 2;
+        if (!pager.hidden) {
+          pager.dataset.aePages = pages;
+          pager.dataset.aePage = current;
+        }
+      }
+      results.classList.toggle('ae-enter-stagger', !instant);
+      render(components.hidden ? [] : visible);
+      if (pageChange && !first && !instant && !reducedMotion.matches && !document.hidden) {
+        Aether.motion.enter(intro, 'rise', {duration: 175, distance: 5});
+        // Components and Spatial reuse the same grid with different columns.
+        // Reveal its new layout only after the sidebar has moved into place.
+        if (!components.hidden) Aether.motion.enter(components, 'fade', {duration: 140});
+      }
+    }, pageChange);
+    markCurrent(pageLinks, '#' + page);
+    markCurrent(categories.children, term ? null : '#components/' + group[0]);
+    if (categoryToggle?.getAttribute('aria-expanded') === 'true') categoryToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  // The narrow-screen menu floats over the catalog instead of pushing it down.
+  categoryToggle?.addEventListener('click', () => {
+    if (categoryToggle.getAttribute('aria-expanded') !== 'true') return;
+    const box = sidebar.getBoundingClientRect();
+    let room = innerHeight - box.bottom - 14;
+    if (room < 150) {
+      const delta = box.top - parseFloat(getComputedStyle(sidebar).top);
+      if (delta > 0) window.scrollBy(0, delta);
+      room += Math.max(0, delta);
+    }
+    sidebar.style.setProperty('--catalog-room', Math.max(48, room) + 'px');
+  });
+  function dismissCategories(event) {
+    if (categoryToggle?.getAttribute('aria-expanded') === 'true' && !sidebar.contains(event.target)) {
+      categoryToggle.setAttribute('aria-expanded', 'false');
+    }
+  }
+  document.addEventListener('pointerdown', dismissCategories);
+  document.addEventListener('focusin', dismissCategories);
+
+  function go(hash, {replace = false, instant = false} = {}) {
+    if (hash !== location.hash) history[replace ? 'replaceState' : 'pushState'](history.state, '', hash);
+    navigate({instant});
+  }
+  window.addEventListener('hashchange', () => {
+    applyAppearance();
+    navigate();
+  });
+  for (const nav of [$('body > header nav'), categories]) {
+    nav.addEventListener('click', event => {
+      const link = event.target.closest('a');
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      go(link.hash);
+    });
+  }
+  function search(page) {
+    const [route, previousSearch] = location.hash.split('?');
+    const base = route.split('/')[0] === '#components' ? route : '#components';
+    const params = new URLSearchParams();
+    if (query.value) params.set('q', query.value);
+    if (page > 1) params.set('page', page);
+    go(base + (params.size ? '?' + params : ''), {replace: previousSearch != null && page == null, instant: page == null});
+  }
+  pager.addEventListener('change', () => search(Number(pager.dataset.aePage)));
+  query.addEventListener('input', event => { if (!event.isComposing) search(); });
+  query.addEventListener('compositionend', () => search());
   $('#empty button').addEventListener('click', () => {
     query.value = '';
-    filter(filters[0]);
+    search();
     query.focus();
-  });
-  function navigate() {
-    const hash = location.hash.slice(1);
-    const page = Object.hasOwn(titles, hash) ? hash : 'components';
-    document.querySelectorAll('header nav a').forEach(link => {
-      if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
-    });
-    const spatial = page === 'spatial';
-    for (const section of document.querySelectorAll('main > section')) {
-      section.hidden = section.id !== (spatial ? 'components' : page);
-    }
-    $('.filters').hidden = spatial;
-    $('#spatial-guide').hidden = !spatial;
-    filter();
-    $('h1').textContent = titles[page][0];
-    $('#subtitle').textContent = titles[page][1];
-    document.title = titles[page][0] + ' · Aether UI';
-    window.scrollTo(0, 0);
-  }
-  window.addEventListener('hashchange', navigate);
-  document.querySelectorAll('header nav a').forEach(link => link.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    if (link.hash !== location.hash) history.pushState(null, '', link.hash);
-    query.value = '';
-    filter(filters[0]);
-    navigate();
-  }));
-  query.addEventListener('input', () => {
-    if ($('#components').hidden || location.hash === '#spatial') {
-      history.pushState(null, '', '#components');
-      navigate();
-    }
-    filter(filters[0]);
-    window.scrollTo(0, 0);
   });
   document.addEventListener('keydown', event => {
     if (event.defaultPrevented || $('dialog[open]') || event.isComposing) return;
@@ -930,14 +1207,6 @@ ${content}
     palette();
     pulseLink();
   });
-  const containerToggle = $('#container-toggle');
-  if (containerToggle) {
-    containerToggle.checked = containerOn;
-    containerToggle.addEventListener('change', () => {
-      containerOn = containerToggle.checked;
-      root.dataset.aeContainer = containerOn ? 'on' : 'off';
-    });
-  }
   const surfaceModes = ['solid', 'mica', 'frosted', 'ultra'];
   if (!surfaceModes.includes(root.dataset.aeSurface)) root.dataset.aeSurface = 'frosted';
   $('#surface-select').value = root.dataset.aeSurface;
@@ -995,4 +1264,5 @@ ${content}
 
   navigate();
   palette();
+  Aether.enhance($('#radii'));
 })();

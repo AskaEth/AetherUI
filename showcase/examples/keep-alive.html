@@ -6,6 +6,7 @@
   <title>跨页面保留组件 · Aether Examples</title>
   <link rel="icon" href="../gallery/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether-navigation.css">
   <link rel="stylesheet" href="../gallery/atmosphere.css">
   <link rel="stylesheet" href="flow.css">
   <link rel="stylesheet" href="canonical.css">
@@ -30,7 +31,7 @@
       <a class="ae-btn ae-btn-sm" href="../index.html#examples">展示中心 ↗</a>
     </div>
   </header>
-  <main>
+  <main class="ae-enter-stagger">
     <div class="page-head">
       <p class="eyebrow">KEEP-ALIVE · 跨页面保留组件</p>
       <h1>页面切换时保留组件实例与状态</h1>
@@ -38,11 +39,12 @@
     </div>
     <div class="pt-layout">
       <aside class="ae-sidebar ae-glass ae-tint-mist" aria-label="保留组件演示控制" data-ae-container="on">
-        <span class="shell-nav-title">演示路由</span>
-        <nav aria-label="演示路由">
-          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#a" data-route="a" aria-current="page">路由 A · 工作台</a>
-          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#b" data-route="b">路由 B · 清单</a>
-          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#c" data-route="c">路由 C · 关于（无计时器）</a>
+        <button type="button" class="ae-sidebar-toggle">演示路由 <span class="ae-sidebar-meta" aria-hidden="true">⌄</span></button>
+        <nav class="ae-sidebar-nav" aria-label="演示路由">
+          <span class="ae-sidebar-heading">演示路由</span>
+          <a class="ae-sidebar-item" href="#a" data-route="a" aria-current="page">路由 A · 工作台</a>
+          <a class="ae-sidebar-item" href="#b" data-route="b">路由 B · 清单</a>
+          <a class="ae-sidebar-item" href="#c" data-route="c">路由 C · 关于（无计时器）</a>
         </nav>
         <div class="pt-side-group">
           <span class="pt-side-label">切换与清理</span>

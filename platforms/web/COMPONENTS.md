@@ -1,6 +1,6 @@
 # Aether UI Web · 组件目录与 API
 
-本目录基于设计语言 `v0.1.0`，列出当前源码中 `aether.css`、`aether.js` 与 `media/` 提供的全部通用组件、CSS 类和 JavaScript API，并给出最小用法与组合说明。组件行为、键盘操作和无障碍细节见源码仓库的 [组件说明](../../docs/components.md)；设计值见 [设计语言](../../docs/design-language.md)。
+本目录基于设计语言 `v0.1.0`，列出 Web `0.2.0` 中 `aether.css`、`aether-navigation.css`、`aether.js` 与 `media/` 提供的全部通用组件、CSS 类和 JavaScript API，并给出最小用法与组合说明。组件行为、键盘操作和无障碍细节见源码仓库的 [组件说明](../../docs/components.md)；设计值见 [设计语言](../../docs/design-language.md)。
 
 ## 包内文件与加载顺序
 
@@ -9,6 +9,7 @@
 | 静态发行包根目录 | npm 包内 | 用途 |
 | --- | --- | --- |
 | `aether.css` | `dist/aether.css` | 全部组件样式，已内置设计变量 |
+| `aether-navigation.css` | `dist/aether-navigation.css` | 可选，同源页面间淡出旧页快照 |
 | `aether.js` | `dist/aether.js` | 交互增强经典脚本，暴露 `window.Aether` 与 `Aether.ready`，用 `defer` 加载 |
 | `aether-tokens.css` | `dist/aether-tokens.css` | 仅设计变量；只使用变量表时单独引用 |
 | `aether-palettes.css` | `dist/aether-palettes.css` | 五套柔彩色卡；在 `aether.css` 之后加载 |
@@ -35,7 +36,7 @@
 <script src="./media/video.js" defer></script>
 ```
 
-加载顺序固定为：`aether.css`（可选 `aether-tokens.css` / `aether-palettes.css`）→ `aether.js` → `media/player.js` → 各媒体组件的 `.css` 与 `defer` 脚本（`transport` / `list` / `timed-text` / `video`）。`media/video.css` 与 `media/video.js` 自包含，只依赖 `aether.css` 与 `aether.js`，不需要 `media/player.js`，可单独引入或与其余媒体组件并存。`aether.js` 和媒体脚本在文档就绪时或注册后工作，无需 npm、构建步骤、框架或网络；`file://` 下使用相对页面目录的路径即可。
+加载顺序固定为：`aether.css`（可选 `aether-tokens.css` / `aether-palettes.css` / `aether-navigation.css`）→ `aether.js` → `media/player.js` → 各媒体组件的 `.css` 与 `defer` 脚本（`transport` / `list` / `timed-text` / `video`）。`media/video.css` 与 `media/video.js` 自包含，只依赖 `aether.css` 与 `aether.js`，不需要 `media/player.js`，可单独引入或与其余媒体组件并存。`aether.js` 和媒体脚本在文档就绪时或注册后工作，无需 npm、构建步骤、框架或网络；`file://` 下使用相对页面目录的路径即可。
 
 ### 脚本启动顺序与 `Aether.ready`
 
@@ -172,9 +173,15 @@ Web 组件统一使用 `data-ae-orientation` 控制排列方向，取值 `vertic
 
 动态显隐为纯 opt-in 能力，只为宿主显式新增或移除的元素服务；状态更新、焦点移动、读屏通知与既有组件的内置动画不等待、也不使用这些动效。进入约 220ms 先快后慢，退出约 140ms 先慢后快；位移约 8px，缩放约 0.96。时序变量为 `--ae-motion-enter-duration`、`--ae-motion-exit-duration`、`--ae-motion-enter-ease`、`--ae-motion-exit-ease`、`--ae-motion-rise`、`--ae-motion-scale`，`prefers-reduced-motion: reduce` 下进入/退出时长归零。
 
-- **CSS 工具类**：`<li class="ae-enter-rise">…</li>` 显式启用进入；退出时加 `.ae-exit-fade` / `.ae-exit-rise` / `.ae-exit-scale` 由宿主移除类或节点。进入使用 `backwards` 填充，结束即回到宿主自身样式，不长期覆盖 hover / active / scale；退出使用 `forwards` 保留终态。工具类只作用于被加类的元素自身，不使用后代选择器，也不改写任何现有组件动画与关键帧。
+- **CSS 工具类**：`<li class="ae-enter-rise">…</li>` 显式启用进入；退出时加 `.ae-exit-fade` / `.ae-exit-rise` / `.ae-exit-scale` 由宿主移除类或节点。进入使用 `backwards` 填充，结束即回到宿主自身样式，不长期覆盖 hover / active / scale；退出使用 `forwards` 保留终态。上述单元素工具类只作用于被加类的元素自身，不使用后代选择器，也不改写任何现有组件动画与关键帧。
 - **JS API**：`await Aether.motion.enter(el, 'rise')`、`await Aether.motion.exit(el, 'fade')`、`await Aether.motion.remove(el, 'collapse')`。`variant` 支持 `fade`（透明度）、`rise`（透明度 + 位移）、`scale`（透明度 + 缩放）、`collapse`（高度折叠）；`options` 支持 `duration`（ms）、`easing`、`delay`（ms）、`distance`（px，覆盖 `rise` 位移）、`scale`（覆盖缩放）。基于 WAAPI，只动画传入元素自身的 `opacity` / `translate` / `scale` 或 `collapse` 的 `height`，不触碰子元素；返回 `Promise<void>`。重复调用会取消旧动画并从当前状态接续；已断开、`hidden` 或 `display: none` 的元素立即完成；`animation.finished` 不可用时以超时兜底。`exit` 保留终态供宿主移除，`remove` 在退出后移除元素；`enter` 完成后清理临时内联状态，宿主原有 hover / focus / 过渡继续生效。`prefers-reduced-motion: reduce` 或时长为 0 时立即完成且不产生动画。
 - **边界与降级**：现有 Dialog、Toast、Drawer、Tabs、PathListEditor 行、Chart 刷新、Skeleton / Spinner 的入场退场动画与子元素状态完全保持原样，不会自动套用动效；需要在显式增删节点时由宿主自行调用或加类。减少动效时保留最终可见性与可读状态；高对比与强制颜色继续使用既有轮廓与系统色。
+
+## 分组入场与跨文档过渡
+
+`<main class="ae-enter-stagger">…</main>` 为前 10 个直接子元素启用淡入和小幅上移。前三个元素分别延迟 0、20、40 ms，其余参与动画的元素延迟 60 ms。直接插入的新元素也会入场。可用 `--ae-motion-enter-duration` 和 `--ae-motion-rise` 调整时长与位移。若子元素本身有动画，请将分组入场应用在外层布局上。
+
+要连接不同 URL，在两个同源页面的 `aether.css` 后加载 `aether-navigation.css`。支持的浏览器会在新页面就绪时将旧页快照淡出，时长 130 ms。新文档独立初始化。省略这份样式仍可使用分组入场。系统开启减少动态效果时，两种动画都跳过。接入示例见 [Web 使用说明](README.md)。
 
 ## 页面/视图切换编排 Transition 与 Keep-Alive
 
@@ -288,6 +295,92 @@ controller.go(context => {
 | 进度指示 ProgressIndicator | `.ae-progress`、`.ae-spinner`、`.ae-spinner-sm`、`.ae-spinner-lg`、`.ae-spinner-orbit`、`.ae-spinner-prism`、`.ae-spinner-fold`、`.ae-spinner-echo`、`.ae-sr-only` | `<progress class="ae-progress" max="100" value="68">68%</progress>`；未知进度用 `<span class="ae-spinner" role="status" aria-label="扫描中"></span>` 或省略 `value` 的进度条。`.ae-spinner-orbit`（轨道）、`.ae-spinner-prism`（棱镜折面）、`.ae-spinner-fold`（玻璃折板）与 `.ae-spinner-echo`（同心回声）为纯 CSS 几何变体，共享尺寸与颜色变量，尊重减少动效与强制颜色。 |
 | 加载骨架 Skeleton | `.ae-skeleton`、`.ae-skeleton-text`、`.ae-skeleton-block`、`.ae-skeleton-circle` | `<div class="ae-skeleton ae-skeleton-block" aria-hidden="true"></div>`；容器设 `aria-busy="true"`，结束后替换为真实内容。 |
 
+<a id="web-controls"></a>
+
+## 侧栏、浮层、输入与分页
+
+以下接口从 `0.2.0` 起提供。使用同一版本的 `aether.css` 和 `aether.js`。静态页面会自动初始化。将新片段插入文档后，可以调用 `Aether.enhance(container)`。重复调用会跳过已经初始化的节点。
+
+### 侧栏导航 Sidebar
+
+```html
+<aside class="ae-sidebar ae-radius-panel" data-ae-container="on">
+  <div class="ae-sidebar-header">
+    <span class="ae-sidebar-heading">我的项目</span>
+    <button class="ae-sidebar-collapse" type="button" aria-label="折叠侧边栏"></button>
+  </div>
+  <button class="ae-sidebar-toggle" type="button">展开或收起工作区</button>
+  <nav class="ae-sidebar-nav" aria-label="工作区">
+    <a class="ae-sidebar-item" href="#overview" aria-current="page">概览</a>
+    <a class="ae-sidebar-item" href="#tasks">任务 <span class="ae-sidebar-meta">8</span></a>
+    <button class="ae-sidebar-item" type="button" disabled>归档</button>
+  </nav>
+</aside>
+```
+
+宿主在路由变化时更新 `aria-current="page"`。按钮可用 `aria-pressed="true"` 表示选中。上下方向键和 Home、End 移动焦点，跳过禁用项。
+
+- 宽屏下，`.ae-sidebar-header` 中的 `.ae-sidebar-collapse` 可折叠整个侧栏。省略按钮即可保持展开。默认折叠宽度为 64px，可用 `--ae-sidebar-collapsed-width` 修改。使用网格布局时，为侧栏所在列设置 `auto`，内容列使用 `minmax(0, 1fr)`。
+- 折叠时仍需切换分类，可在 `.ae-sidebar-nav` 上添加 `data-ae-rail`。为每个导航项提供图标、`aria-label` 和 `title`，用 `.ae-sidebar-label` 包裹文字。折叠后仅显示图标，标题、标签和计数自动隐藏。
+- 视口宽度不超过 720px 时，使用导航之前的同级按钮 `.ae-sidebar-toggle` 控制列表。点击导航项或按 Esc 收起列表。省略此按钮即可在窄屏保持展开。桌面与窄屏的展开状态互相独立。
+
+### 文字提示 Tooltip 与气泡卡片 Popover
+
+```html
+<button type="button" class="ae-btn" data-ae-tooltip="保存到本地草稿">保存</button>
+<button type="button" class="ae-btn" data-ae-popover="share-panel">共享设置</button>
+<div id="share-panel" class="ae-popover" aria-label="共享设置" hidden>
+  <label>允许评论 <input type="checkbox" class="ae-switch"></label>
+  <button type="button" class="ae-btn" data-ae-dismiss>完成</button>
+</div>
+```
+
+提示只展示纯文本，悬停或聚焦触发，脚本保留已有的 `aria-describedby` 引用。可交互内容使用 Popover。每个触发器关联独立的面板 ID。打开后焦点进入面板，按 Esc 或通过 `data-ae-dismiss` 关闭时焦点回到触发器。点击外部或将焦点移出也会关闭。浮层根据视口空间上下翻转，并随滚动和窗口尺寸变化重新定位。
+
+### 表单控件
+
+```html
+<form id="project">
+  <label for="city">城市</label>
+  <select id="city" name="city" class="ae-select ae-combobox">
+    <option value="hz">杭州</option><option value="sh">上海</option>
+  </select>
+  <label for="tags">标签</label>
+  <select id="tags" name="tags" class="ae-select ae-multiselect" multiple data-ae-placeholder="添加标签…">
+    <option selected>设计</option><option>开发</option><option disabled>归档</option>
+  </select>
+  <input class="ae-input ae-input-number" aria-label="数量" name="count" type="number" min="0" max="10" step="0.5" value="1">
+  <input class="ae-input ae-date-picker" aria-label="日期" name="date" type="date">
+  <input class="ae-input ae-time-picker" aria-label="时间" name="time" type="time" min="08:00" max="21:00">
+  <button type="reset" class="ae-btn">重置</button>
+</form>
+```
+
+| 组件 | 操作 |
+| --- | --- |
+| ComboBox | 输入按选项文本过滤，上下键导航，Enter 选择，Esc 取消过滤。禁用选项不可选。 |
+| MultiSelect | 原生 `multiple` 决定多选模式。Enter 切换选择，点击标签移除，搜索框为空时 Backspace 移除最后一个可编辑标签。 |
+| InputNumber | 加减按钮按 `step` 步进，支持小数和上下限。仍可直接编辑数值。 |
+| DatePicker | 日历从周一开始。方向键移动一天或一周，Home、End 移至周首或周末，PageUp、PageDown 切换月份，Enter 选中。 |
+| TimePicker | 在面板中选择时、分，含秒值或秒级步长时可选秒。点击确定后写回原生字段。 |
+
+原生字段持有最终值，保留表单提交、校验和重置行为。读取多选值用 `new FormData(form).getAll('tags')`。控件提交新值时派发冒泡的 `input` 与 `change` 事件，搜索过程不改写原值。脚本直接更新 `value` 或 `selected` 后，请向原字段派发 `change` 同步显示。日期和时间的范围、步长交由浏览器校验。
+
+### 分页 Pagination
+
+```html
+<nav id="pages" class="ae-pagination" aria-label="任务分页" data-ae-pages="20" data-ae-page="4"></nav>
+<script>
+  const pages = document.getElementById('pages');
+  pages.addEventListener('change', () => {
+    const page = Number(pages.dataset.aePage);
+    console.log(page);
+  });
+</script>
+```
+
+页码从 1 开始。`data-ae-pages` 指总页数，`data-ae-page` 指当前页。点击按钮会更新当前页并派发 `change`，宿主负责获取或切分数据。直接修改属性会更新按钮并校正越界页码，不触发业务事件。
+
 ## 布局、导航与容器
 
 | 通用名称 / 需求别名 | CSS 类 / JS API | 最小用法与组合 |
@@ -325,6 +418,7 @@ controller.go(context => {
 | API | 参数 | 返回 / 说明 |
 | --- | --- | --- |
 | `Aether.ready` | 无 | `Promise<void>`；在核心与所有经典 `defer` 媒体脚本执行完毕（`DOMContentLoaded`）后 resolve，文档已就绪时微任务立即 resolve。 |
+| `Aether.enhance(scope?)` | 已插入文档的元素或 `document`（默认） | 增强当前节点和后代的声明式控件，重复调用不会叠加监听器。 |
 | `Aether.toast(message)` | 纯文本字符串 | 无返回值；右下角轻提示，自动尊重减少动效。 |
 | `Aether.motion.enter(el, variant?, options?)` | 元素、`'fade' \| 'rise' \| 'scale' \| 'collapse'`（默认 `'rise'`）、`{ duration?, easing?, delay?, distance?, scale? }` | `Promise<void>`；仅动画传入元素自身的 `opacity` / `translate` / `scale`（或 `collapse` 的 `height`），完成后清理临时状态使宿主原有 hover / focus / 过渡继续生效。 |
 | `Aether.motion.exit(el, variant?, options?)` | 元素、`'fade' \| 'rise' \| 'scale' \| 'collapse'`（默认 `'fade'`）、同上 | `Promise<void>`；退出并保留终态供宿主移除或后续 `enter` 恢复，不触碰子元素。 |

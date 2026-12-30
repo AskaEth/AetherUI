@@ -17,6 +17,17 @@
       sync();
     });
   }
+  const links = document.querySelectorAll('.shell-page nav a[href^="#"]');
+  if (links.length) {
+    function syncNavigation() {
+      for (const link of links) {
+        if (link.hash === (location.hash || '#overview')) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    window.addEventListener('hashchange', syncNavigation);
+    syncNavigation();
+  }
   const radius = document.getElementById('radius');
   if (radius) {
     radius.value = root.dataset.aeRadius || 'default';

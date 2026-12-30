@@ -6,6 +6,7 @@
   <title>响应式应用外壳 · Aether Examples</title>
   <link rel="icon" href="../gallery/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether-navigation.css">
   <link rel="stylesheet" href="../../platforms/web/dist/aether-palettes.css">
   <link rel="stylesheet" href="../gallery/atmosphere.css">
   <link rel="stylesheet" href="flow.css">
@@ -33,17 +34,18 @@
     </header>
     <div class="shell-body">
       <aside class="ae-sidebar ae-glass ae-tint-mist" aria-label="工作区导航" data-ae-container="on">
-        <span class="shell-nav-title">工作区</span>
-        <nav aria-label="侧栏导航">
-          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#overview" aria-current="page">概览</a>
-          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#deployments">发布记录</a>
-          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#activity">最近活动</a>
-          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="settings.html">偏好设置</a>
-          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="index.html">示例索引</a>
+        <button type="button" class="ae-sidebar-toggle">工作区导航 <span class="ae-sidebar-meta" aria-hidden="true">⌄</span></button>
+        <nav class="ae-sidebar-nav" aria-label="侧栏导航">
+          <span class="ae-sidebar-heading">工作区</span>
+          <a class="ae-sidebar-item" href="#overview" aria-current="page">概览</a>
+          <a class="ae-sidebar-item" href="#deployments">发布记录</a>
+          <a class="ae-sidebar-item" href="#activity">最近活动</a>
+          <a class="ae-sidebar-item" href="settings.html">偏好设置</a>
+          <a class="ae-sidebar-item" href="index.html">示例索引</a>
         </nav>
-        <p class="shell-note">宽屏使用侧栏，窄屏自动折叠为横向导航；顶栏与内容区保持全宽。</p>
+        <p class="shell-note">使用上下方向键切换导航项，按回车打开。</p>
       </aside>
-      <main class="shell-main" id="overview">
+      <main class="ae-enter-stagger shell-main" id="overview">
         <div class="shell-head">
           <div>
             <p class="eyebrow">CANONICAL EXAMPLE · 响应式应用外壳</p>
@@ -89,7 +91,7 @@
                   <tr><th scope="col">应用</th><th scope="col">版本</th><th scope="col">环境</th><th scope="col">状态</th></tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">Aether Web</th><td>0.1.6</td><td>生产</td><td><span class="ae-badge ae-success">已发布</span></td></tr>
+                  <tr><th scope="row">Aether Web</th><td>0.2.0</td><td>生产</td><td><span class="ae-badge ae-success">已发布</span></td></tr>
                   <tr><th scope="row">Aether Studio</th><td>0.4.0</td><td>预发</td><td><span class="ae-badge ae-warning">待审核</span></td></tr>
                   <tr><th scope="row">Aether Music</th><td>0.3.2</td><td>生产</td><td><span class="ae-badge ae-success">已发布</span></td></tr>
                   <tr><th scope="row">Aether Gallery</th><td>0.2.5</td><td>测试</td><td><span class="ae-badge ae-danger">失败</span></td></tr>
@@ -103,7 +105,7 @@
               <span class="ae-badge ae-tint-mist">本地示例</span>
             </div>
             <ul class="ae-list" aria-label="最近活动">
-              <li><a class="ae-list-item" href="table.html"><span class="ae-list-item-body"><span class="ae-list-item-title">Aether Web 0.1.6 已发布</span><span class="ae-list-item-meta">2 分钟前 · 生产</span></span><span class="ae-list-item-trailing"><span class="ae-badge ae-success">成功</span></span></a></li>
+              <li><a class="ae-list-item" href="table.html"><span class="ae-list-item-body"><span class="ae-list-item-title">Aether Web 0.2.0 已发布</span><span class="ae-list-item-meta">2 分钟前 · 生产</span></span><span class="ae-list-item-trailing"><span class="ae-badge ae-success">成功</span></span></a></li>
               <li><a class="ae-list-item" href="table.html"><span class="ae-list-item-body"><span class="ae-list-item-title">Aether Studio 0.4.0 等待审核</span><span class="ae-list-item-meta">18 分钟前 · 预发</span></span><span class="ae-list-item-trailing"><span class="ae-badge ae-warning">待审核</span></span></a></li>
               <li><a class="ae-list-item" href="table.html"><span class="ae-list-item-body"><span class="ae-list-item-title">Aether Gallery 构建失败</span><span class="ae-list-item-meta">1 小时前 · 测试</span></span><span class="ae-list-item-trailing"><span class="ae-badge ae-danger">失败</span></span></a></li>
               <li><a class="ae-list-item" href="settings.html"><span class="ae-list-item-body"><span class="ae-list-item-title">偏好设置已更新</span><span class="ae-list-item-meta">今天 09:20</span></span><span class="ae-list-item-trailing"><span class="ae-badge">设置</span></span></a></li>

@@ -12,9 +12,8 @@ body {
   --glint: color-mix(in srgb, var(--ae-highlight) 68%, transparent);
 }
 
-header nav a, .filters button, .corners label { position: relative; isolation: isolate; background: transparent; }
-header nav a[aria-current] { padding-inline: 22px; }
-header nav a::before, .filters button::before, .corners label::before {
+header nav a, .corners label { position: relative; isolation: isolate; background: transparent; }
+header nav a::before, .corners label::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -25,17 +24,17 @@ header nav a::before, .filters button::before, .corners label::before {
   pointer-events: none;
   transition: opacity var(--ae-slow) var(--ae-ease);
 }
-header nav a:hover::before, .filters button:hover::before, .corners label:hover::before { opacity: .38; }
-header nav a[aria-current]::before, .filters button[aria-pressed="true"]::before, .corners label:has(:checked)::before { opacity: 1; }
+header nav a:hover::before, .corners label:hover::before { opacity: .38; }
+header nav a[aria-current]::before, .corners label:has(:checked)::before { opacity: 1; }
 @supports (color: color-mix(in srgb, blue, transparent)) {
-  header nav a::before, .filters button::before, .corners label::before {
+  header nav a::before, .corners label::before {
     background: var(--ae-light), linear-gradient(145deg,
       color-mix(in srgb, var(--ae-mist) 23%, transparent),
       color-mix(in srgb, var(--ae-fill-glass) 74%, transparent) 58%,
       color-mix(in srgb, var(--ae-peach) 13%, transparent));
   }
 }
-header nav a::after, .filters button::after, .corners label::after {
+header nav a::after, .corners label::after {
   content: "";
   position: absolute;
   left: 50%; bottom: 2px;
@@ -47,7 +46,7 @@ header nav a::after, .filters button::after, .corners label::after {
   pointer-events: none;
   transition: opacity var(--ae-slow), transform var(--ae-slow) var(--ae-ease);
 }
-header nav a[aria-current]::after, .filters button[aria-pressed="true"]::after,
+header nav a[aria-current]::after,
 .corners label:has(:checked)::after { opacity: 1; transform: translateX(-50%) skewX(-35deg) scaleX(1); }
 [data-ae-theme="dark"] header nav a[aria-current] { background: transparent; color: var(--ae-text); }
 body::before, body::after {
@@ -75,17 +74,17 @@ body::after {
 }
 
 :where(a, button, label, summary, input, select, textarea) { -webkit-tap-highlight-color: transparent; }
-:where(.brand, header nav a, .filters button, .corners label, .link) {
+:where(.brand, header nav a, .corners label, .link) {
   transition: background-color var(--ae-fast), color var(--ae-fast), box-shadow var(--ae-fast), transform var(--ae-fast) var(--ae-ease);
 }
-:is(header nav a, .filters button):not(:focus-visible) {
+header nav a:not(:focus-visible) {
   transition: background-color var(--ae-slow), color var(--ae-slow), box-shadow var(--ae-slow), transform var(--ae-slow) var(--ae-ease);
 }
-:is(.brand, header nav a, .filters button, .link):active {
+:is(.brand, header nav a, .link):active {
   background-color: var(--ae-mist);
   transform: translateY(1px) scale(.985);
 }
-:is(header nav a, .filters button):active { background-color: transparent; }
+header nav a:active { background-color: transparent; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  :is(.brand, header nav a, .filters button, .link):active { transform: none; }
+  :is(.brand, header nav a, .link):active { transform: none; }
 }

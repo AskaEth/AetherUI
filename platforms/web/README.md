@@ -1,8 +1,16 @@
 # Aether UI Web · 源码与发行包使用说明
 
-`@askaeth/aether-ui` 是 Aether UI Web 平台的发行包，版本 `0.1.6` 对应 `web/v0.1.6` 与设计语言 `v0.1.0`。发行包只包含组件运行时、使用说明、更新日志与许可证：Web 运行时文件与通用媒体组件、本说明（`README.md`）、组件目录（`COMPONENTS.md`）、更新日志（[`CHANGELOG.md`](CHANGELOG.md)）、`LICENSE` 与 `NOTICE`。每次发版都会更新 `CHANGELOG.md` 并随 npm 包与静态发行包一同分发（npm 包 19 项、静态发行包 18 个文件，含 13 个 CSS/JS 运行时文件）。所有 CSS/JS 文件顶部均带有统一的保留式 SPDX 版权头（`Aether UI · Web 0.1.6` / `Copyright 2026 AskaEth` / `SPDX-License-Identifier: Apache-2.0`），`NOTICE` 随 npm 包与静态发行包一同分发。可直接用于静态站点，不需要 Node.js 运行时、服务器、框架或构建步骤，无第三方依赖。
+`@askaeth/aether-ui` 是 Aether UI Web 平台的发行包，版本 `0.2.0` 对应 `web/v0.2.0` 与设计语言 `v0.1.0`。发行包只包含组件运行时、使用说明、更新日志与许可证：Web 运行时文件与通用媒体组件、本说明（`README.md`）、组件目录（`COMPONENTS.md`）、更新日志（[`CHANGELOG.md`](CHANGELOG.md)）、`LICENSE` 与 `NOTICE`。每次发版都会更新 `CHANGELOG.md` 并随 npm 包与静态发行包一同分发。本版 npm 包共 20 项，静态发行包共 19 个文件，两者共用 14 个 CSS/JS 运行时文件。所有 CSS/JS 文件顶部均带有统一的保留式 SPDX 版权头（`Aether UI · Web 0.2.0` / `Copyright 2026 AskaEth` / `SPDX-License-Identifier: Apache-2.0`），`NOTICE` 随 npm 包与静态发行包一同分发。可直接用于静态站点，不需要 Node.js 运行时、服务器、框架或构建步骤，无第三方依赖。
 
-npm 与静态 H5 发行包是同一 Web 平台的两种分发通道，共用同一份 `platforms/web/dist/` 运行时文件，版本同步，不单独引入新的平台版本。静态发行包采用扁平布局，归档根目录直接是 `aether.css`、`aether-tokens.css`、`aether-palettes.css`、`aether.js`、`media/`、`README.md`、`COMPONENTS.md`、`CHANGELOG.md`、`LICENSE` 与 `NOTICE`；npm 包中同样的运行时文件位于 `dist/` 下，说明、更新日志与许可文件位于包根目录。展示页、组件画廊、产品示例与快速上手页只保留在源码仓库的 `showcase/` 中，不随 npm 包或静态发行包分发。
+npm 与静态 H5 发行包是同一 Web 平台的两种分发通道，共用同一份 `platforms/web/dist/` 运行时文件，版本同步，不单独引入新的平台版本。静态发行包采用扁平布局，归档根目录直接是 `aether.css`、`aether-navigation.css`、`aether-tokens.css`、`aether-palettes.css`、`aether.js`、`media/`、`README.md`、`COMPONENTS.md`、`CHANGELOG.md`、`LICENSE` 与 `NOTICE`；npm 包中同样的运行时文件位于 `dist/` 下，说明、更新日志与许可文件位于包根目录。展示页、组件画廊、产品示例与快速上手页只保留在源码仓库的 `showcase/` 中，不随 npm 包或静态发行包分发。
+
+## Web 0.2.0 新增内容
+
+本版新增 Tooltip、Popover、ComboBox、MultiSelect、InputNumber、DatePicker、TimePicker、Pagination，并为 Sidebar 提供标准导航项和窄屏折叠。接口与可复制示例见 [组件目录](COMPONENTS.md#web-controls)。动态插入组件后调用 `Aether.enhance(container)`。
+
+在源码仓库中打开 `showcase/index.html` 即可离线浏览。侧栏按分类切换，每次只创建当前分类的演示。按 `/` 跨分类搜索，结果每页最多 6 项。分类、关键词和页码可通过地址栏分享。离开分类后会释放对应的演示，当前标签页保留全局圆角、容器表面和折叠按钮的显示偏好。点击分类标题旁的按钮可收起侧栏，保留可点击的分类图标。在「显示设置」中关闭「显示侧栏折叠按钮」即可固定展开。
+
+切换分类时，旧卡片淡出后再挂载新卡片。顶部导航、侧栏与工具条保持原位。搜索输入即时更新。需要跨文档过渡时，在参与跳转的页面引入 `aether-navigation.css`。
 
 ## 包内文件
 
@@ -11,6 +19,7 @@ npm 与静态 H5 发行包是同一 Web 平台的两种分发通道，共用同�
 | `aether.css` | `dist/aether.css` | 完整组件样式，已内置设计变量 |
 | `aether-tokens.css` | `dist/aether-tokens.css` | 仅设计变量表，需要单独引用变量时使用 |
 | `aether-palettes.css` | `dist/aether-palettes.css` | 五套柔彩色卡；在 `aether.css` 之后加载 |
+| `aether-navigation.css` | `dist/aether-navigation.css` | 可选的同源跨文档过渡，在 `aether.css` 之后加载 |
 | `aether.js` | `dist/aether.js` | 交互增强经典脚本，使用 `defer` 加载，暴露 `window.Aether` 与 `Aether.ready` |
 | `media/player.js` | `dist/media/player.js` | 通用媒体播放核心，注册 `Aether.media.createPlayer` |
 | `media/transport.css`、`media/transport.js` | `dist/media/transport.css`、`dist/media/transport.js` | 播放控制条与迷你播放条，注册 `Aether.media.mountTransport` |
@@ -25,10 +34,10 @@ npm 与静态 H5 发行包是同一 Web 平台的两种分发通道，共用同�
 
 ## 安装与用法一：npm 包
 
-从 [Web 0.1.6 Release](https://github.com/AskaEth/AetherUI/releases/tag/web/v0.1.6) 下载 npm 压缩包至项目根目录，然后在该目录执行以下命令。
+从 [Web 0.2.0 Release](https://github.com/AskaEth/AetherUI/releases/tag/web/v0.2.0) 下载 npm 压缩包至项目根目录，然后在该目录执行以下命令。
 
 ```sh
-npm install ./askaeth-aether-ui-0.1.6.tgz
+npm install ./askaeth-aether-ui-0.2.0.tgz
 ```
 
 包内没有 `dependencies`、构建脚本或运行时依赖。打包器项目可直接导入：
@@ -140,6 +149,29 @@ import '@askaeth/aether-ui/aether.js';
 - **滚动条与滚动容器**：页面根滚动条、`.ae-sidebar`、`.ae-dialog`、`.ae-drawer-body`、`.ae-menu`、`.ae-tabs [role="tablist"]`、`.ae-data-scroll`（含图表与代码卡片的横向滚动区）、`.ae-media-list-list`、`.ae-timed-text-view` 与 `.ae-textarea` 统一使用 Aether 滚动条：透明轨道配圆角胶囊半透明柔色 thumb（基于 `--ae-primary` 与当前明暗主题/色卡混色），无实线描边与内阴影；thumb 悬停与激活时加深并略微加宽。滚动条默认隐藏且始终保留滚动槽位（不产生布局跳动）：`aether.js` 在捕获阶段监听页面根与任意滚动容器的 `scroll`，切换 `data-ae-scrollbar`（`visible` / `idle`）；触发滚动时用 0.3s 过渡渐显 thumb，滚动停止后暂留 1s 再用 0.3s 渐隐（时长由 `--ae-scrollbar-fade`、`--ae-scrollbar-hold` 控制）。WebKit/Chromium 伪元素自身的 `transition` / `@keyframes` 不会驱动滚动条重绘，因此由宿主元素过渡已注册的 `@property --ae-scrollbar-visibility` 变量，并在 thumb 的 `color-mix` 中按该变量调制透明度。颜色由 `--ae-scrollbar-thumb` / `--ae-scrollbar-thumb-hover` / `--ae-scrollbar-thumb-active` 与对应 `--ae-scrollbar-thumb-*` 透明度变量控制，尺寸、圆角、轨道与 thumb 内缩由 `--ae-scrollbar-size`、`--ae-scrollbar-radius`、`--ae-scrollbar-track`、`--ae-scrollbar-thumb-inset` 控制。大圆角容器会把贴在边缘的滚动条 thumb 顶部/底部裁切，因此 `::-webkit-scrollbar-track` 使用 `margin: var(--ae-scrollbar-track-inset)` 让轨道两端安全内缩：`.ae-card` / `.ae-content-panel` / `.ae-dialog` / `.ae-sidebar` 等面板容器使用 `--ae-scrollbar-panel-inset`（大圆角 14px、`subtle` 4px、`none` 0），`.ae-menu` / `.ae-tabs [role="tablist"]` / `.ae-textarea` 使用 `--ae-scrollbar-control-inset`（4px），局部 `data-ae-radius` 同样生效，确保 thumb 在顶部/底部极端位置完整显示。`data-ae-radius` 切换时 thumb 圆角跟随（`subtle` 收至 3px，`none` 为 0），色卡与明暗主题切换后自动更新。WebKit/Chromium 使用 `::-webkit-scrollbar`、`::-webkit-scrollbar-track`、`::-webkit-scrollbar-thumb` 与 `::-webkit-scrollbar-corner` 伪元素；Firefox 在 `@supports not selector(::-webkit-scrollbar)` 中改用 `scrollbar-width: thin` 与 `scrollbar-color`，默认 `transparent transparent`，滚动时切换为 `var(--ae-scrollbar-thumb)` / `var(--ae-scrollbar-track)`，1s 后恢复隐藏；标准滚动条不支持渐显渐隐动画，Firefox 中显隐为即时切换（无悬停色与圆角胶囊）。`data-ae-transparency="reduced"` 与 `prefers-reduced-transparency: reduce` 提高 thumb 不透明度，`prefers-contrast: more` 进一步提升对比；`forced-colors` 使用系统 `ButtonText` / `Highlight` / `Canvas` 颜色与系统滚动条并始终可见，不参与自动隐藏；`prefers-reduced-motion: reduce` 将 `--ae-scrollbar-fade` 置为 0ms，显隐即时完成。自定义滚动容器可加 `.ae-scroll`（可选工具类）获得 `overflow: auto`、`overscroll-behavior: contain` 与 `scrollbar-gutter: stable`，在内容增减时预留滚动条槽位、避免布局跳动，并可在自定义圆角容器上覆盖 `--ae-scrollbar-track-inset`；滚动区仍应按需提供 `tabindex="0"`、`role="region"` 与可读 `aria-label`，保持键盘可达。
 
 `aether.js` 使用 `defer` 经典脚本即可在离线 `file://` 页面工作；标签页、对话框与抽屉、下拉增强、图表 `Aether.chart`、代码卡片 `Aether.codeCard`、确认框 `Aether.confirm` 与轻提示 `Aether.toast` 均在页面加载时初始化；动态显隐 `Aether.motion` 与页面/视图切换编排 `Aether.transition` 在脚本加载后即可显式调用，不会自动接入现有组件。`Aether.media` 由媒体组件经典脚本按加载顺序注册：`media/player.js` 提供 `createPlayer`，`transport.js`、`list.js`、`timed-text.js` 分别追加 `mountTransport`、`mountList`、`mountTimedText`，`video.js` 追加自包含的 `mountVideoPlayer`（不依赖 `player.js`）。色彩、表面、圆角、抽屉与媒体组件都兼容减少动效、高对比与强制颜色回退。
+
+## 跨 URL 跳转和分组入场
+
+在起点页和目标页的 `<head>` 中按顺序加载两份样式。保留普通链接。在希望分批显示内容的容器上加 `ae-enter-stagger`，把常驻导航放在容器外。
+
+```html
+<link rel="stylesheet" href="./aether.css">
+<link rel="stylesheet" href="./aether-navigation.css">
+```
+
+```html
+<nav><a href="./reports.html">查看报表</a></nav>
+<main class="ae-enter-stagger">
+  <section class="ae-card">本周概览</section>
+  <section class="ae-card">最近活动</section>
+</main>
+```
+
+使用 npm 包时，在基础样式之后导入 `@askaeth/aether-ui/aether-navigation.css`。只需要新组件入场时，加载 `aether.css` 即可。
+
+- 支持[跨文档视图过渡](https://developer.chrome.com/docs/web-platform/view-transitions/cross-document)的浏览器在两个同源页面均启用时，可在站内跳转和前进、后退时淡出旧页快照。浏览器负责导航与历史记录，AUI 不会拦截链接或跨文档传递组件状态。
+- 直接打开、跨源跳转、离线文件或浏览器跳过过渡时，新加载的内容仍可独立入场。系统开启减少动态效果后，两种动画都会跳过。
+- 同一文档内替换视图时，使用下面的 `Aether.transition`。普通标签面板由 `.ae-tabs` 自动处理。
 
 ## 页面/视图切换编排 `Aether.transition`（opt-in）
 
@@ -531,7 +563,7 @@ Web 组件统一使用 `data-ae-orientation` 控制排列方向，取值 `vertic
 
 - 源码仓库：<https://github.com/AskaEth/AetherUI>
 - GitHub Pages：产品首页 <https://askaeth.github.io/AetherUI/>，展示中心 <https://askaeth.github.io/AetherUI/showcase/>
-- npm 包 `@askaeth/aether-ui@0.1.6` 与静态发行包 `web/v0.1.6` 同步，文件内容取自该标签下的 `platforms/web/dist/`；回退时请整套切换到上一已验证版本，避免混用不同版本的 CSS 与脚本。
+- npm 包 `@askaeth/aether-ui@0.2.0` 与静态发行包 `web/v0.2.0` 同步，文件内容取自该标签下的 `platforms/web/dist/`；回退时请整套切换到上一已验证版本，避免混用不同版本的 CSS 与脚本。
 - 各版本变更记录见 [CHANGELOG.md](CHANGELOG.md)；每次发版必须更新并随发行包携带该文件，历史发布说明保留于仓库 `docs/`。
 - 展示中心、组件画廊、快速上手页与产品示例仅保留在源码仓库的 `showcase/` 中，不随 npm 包或静态发行包分发。
 

@@ -1,5 +1,5 @@
 /*!
- * Aether UI · Web 0.1.6
+ * Aether UI · Web 0.2.0
  * Copyright 2026 AskaEth
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -13,14 +13,6 @@
     const value = Number.parseFloat(raw);
     if (!Number.isFinite(value)) return fallback;
     return raw.endsWith('ms') ? value : value * 1000;
-  }
-
-  function nextFrame(callback) {
-    if (typeof window.requestAnimationFrame === 'function') {
-      window.requestAnimationFrame(() => window.requestAnimationFrame(callback));
-    } else {
-      window.setTimeout(callback, 0);
-    }
   }
 
   function navigationTarget(event, items, vertical) {
@@ -55,7 +47,6 @@
     const inlineTabsHeightPriority = tabs.style.getPropertyPriority('height');
     const canAnimateTabsHeight = !inlineTabsHeight || inlineTabsHeight.trim() === 'auto';
     let tabsHeightTimer = null;
-    let tabsHeightRevision = 0;
     let syncedAria = null;
     const readOrientation = () => readTabsOrientation(tabs, list, syncedAria);
     const isVertical = () => readOrientation() === 'vertical';
@@ -99,7 +90,6 @@
       panelTimers.delete(panel);
     }
     function clearTabsHeightTimer() {
-      tabsHeightRevision += 1;
       if (tabsHeightTimer) window.clearTimeout(tabsHeightTimer);
       tabsHeightTimer = null;
     }
@@ -112,138 +102,79 @@
       tabs.classList.remove('ae-tab-height-transitioning');
     }
     function transitionTabsHeight(fromHeight, toHeight, duration) {
-      const revision = ++tabsHeightRevision;
       tabs.style.height = `${fromHeight}px`;
       tabs.classList.add('ae-tab-height-transitioning');
       tabs.getBoundingClientRect();
-      nextFrame(() => {
-        if (revision !== tabsHeightRevision) return;
-        tabs.style.height = `${toHeight}px`;
-        tabsHeightTimer = window.setTimeout(() => {
-          if (revision !== tabsHeightRevision) return;
-          restoreTabsHeight();
-          tabsHeightTimer = null;
-        }, duration);
-      });
+      tabs.style.height = `${toHeight}px`;
+      tabsHeightTimer = window.setTimeout(() => {
+        restoreTabsHeight();
+        tabsHeightTimer = null;
+      }, duration);
     }
-    function transitionPanel(panel, selected, leavingMetrics) {
-      clearPanelTimer(panel);
-      const duration = cssMilliseconds(panel, '--ae-slow', 220);
-      if (selected) {
-        const wasHidden = panel.hidden;
-        panel.hidden = false;
-        panel.setAttribute('aria-hidden', 'false');
-        panel.classList.remove('ae-tabpanel-leaving');
-        clearPanelPosition(panel);
-        if (!wasHidden) {
-          panel.classList.remove('ae-tabpanel-entering');
-          return;
-        }
-        if (duration <= 0) {
-          panel.classList.remove('ae-tabpanel-entering');
-          return;
-        }
-        panel.classList.add('ae-tabpanel-entering');
-        nextFrame(() => panel.classList.remove('ae-tabpanel-entering'));
-        return;
-      }
-      panel.setAttribute('aria-hidden', 'true');
-      if (panel.hidden) {
-        panel.classList.remove('ae-tabpanel-entering', 'ae-tabpanel-leaving');
-        clearPanelPosition(panel);
-        return;
-      }
-      if (duration <= 0) {
-        panel.hidden = true;
-        panel.classList.remove('ae-tabpanel-entering', 'ae-tabpanel-leaving');
-        clearPanelPosition(panel);
-        return;
-      }
-      const vertical = isVertical();
-      const metrics = leavingMetrics && typeof leavingMetrics === 'object' ? leavingMetrics : null;
-      let verticalTop = null;
-      let left = null;
-      let width = null;
-      if (vertical) {
-        if (metrics && Number.isFinite(metrics.left) && Number.isFinite(metrics.width)) {
-          verticalTop = metrics.top;
-          left = metrics.left;
-          width = metrics.width;
-        } else {
-          const rect = panel.getBoundingClientRect();
-          const tabsRect = tabs.getBoundingClientRect();
-          verticalTop = rect.top - tabsRect.top;
-          left = rect.left - tabsRect.left;
-          width = rect.width;
-        }
-      }
-      const top = vertical && Number.isFinite(verticalTop)
-        ? verticalTop
-        : (metrics && Number.isFinite(metrics.offsetTop) ? metrics.offsetTop : panel.offsetTop);
-      panel.style.top = top + 'px';
-      if (left === null || width === null) {
-        panel.style.removeProperty('left');
-        panel.style.removeProperty('width');
-        panel.style.removeProperty('right');
-      } else {
-        panel.style.left = left + 'px';
-        panel.style.width = width + 'px';
-        panel.style.right = 'auto';
-      }
-      panel.classList.remove('ae-tabpanel-entering');
-      panel.classList.add('ae-tabpanel-leaving');
-      panelTimers.set(panel, window.setTimeout(() => {
-        if (panel.classList.contains('ae-tabpanel-leaving')) {
-          panel.hidden = true;
-          panel.classList.remove('ae-tabpanel-leaving');
-          clearPanelPosition(panel);
-        }
-        panelTimers.delete(panel);
-      }, duration));
+    function hidePanel(panel) {
+      panel.hidden = true;
+      panel.classList.remove('ae-tabpanel-leaving');
+      clearPanelPosition(panel);
+      panelTimers.delete(panel);
     }
     function activate(target) {
+      const incoming = panels.get(target);
+      if (target.getAttribute('aria-selected') === 'true' && !incoming.hidden) return;
       const duration = cssMilliseconds(tabs, '--ae-slow', 220);
-      const fromHeight = tabs.getBoundingClientRect().height;
       const animateHeight = duration > 0 && canAnimateTabsHeight;
-      const tabsRect = tabs.getBoundingClientRect();
-      const leavingMetrics = new Map();
-      panels.forEach((panel, tab) => {
-        if (target === tab || panel.hidden) return;
-        const rect = panel.getBoundingClientRect();
-        leavingMetrics.set(panel, {
-          offsetTop: panel.offsetTop,
-          top: rect.top - tabsRect.top,
-          left: rect.left - tabsRect.left,
-          width: rect.width
-        });
-      });
+      const vertical = isVertical();
+      const tabsRect = duration > 0 ? tabs.getBoundingClientRect() : null;
+      const outgoing = Array.from(panels.values()).find(panel => !panel.hidden && panel.getAttribute('aria-hidden') !== 'true');
+      // Read the outgoing position while the original layout is still intact.
+      const rect = tabsRect && outgoing && vertical ? outgoing.getBoundingClientRect() : null;
+      const top = rect ? rect.top - tabsRect.top : tabsRect && outgoing ? outgoing.offsetTop : 0;
       clearTabsHeightTimer();
-      if (animateHeight) {
-        tabs.style.height = `${fromHeight}px`;
-        tabs.getBoundingClientRect();
-      } else {
-        restoreTabsHeight();
-      }
+      restoreTabsHeight();
       panels.forEach((panel, tab) => {
         const selected = target === tab;
         tab.setAttribute('aria-selected', String(selected));
         tab.tabIndex = selected ? 0 : -1;
-        transitionPanel(panel, selected, leavingMetrics.get(panel));
-      });
-      if (animateHeight) {
-        const from = tabs.style.height;
-        tabs.style.removeProperty('height');
-        const toHeight = tabs.getBoundingClientRect().height;
-        tabs.style.height = from;
-        if (Math.abs(toHeight - fromHeight) > 0.5) {
-          transitionTabsHeight(fromHeight, toHeight, duration);
-        } else {
-          restoreTabsHeight();
+        panel.setAttribute('aria-hidden', String(!selected));
+        clearPanelTimer(panel);
+        if (selected) {
+          panel.hidden = false;
+          panel.classList.remove('ae-tabpanel-leaving');
+          clearPanelPosition(panel);
+          if (duration > 0) panel.classList.add('ae-tabpanel-entering');
+        } else if (panel === outgoing && duration > 0) {
+          panel.style.top = top + 'px';
+          if (rect) {
+            panel.style.left = (rect.left - tabsRect.left) + 'px';
+            panel.style.width = rect.width + 'px';
+            panel.style.right = 'auto';
+          }
+          panel.classList.add('ae-tabpanel-leaving');
+          panelTimers.set(panel, window.setTimeout(() => hidePanel(panel), duration));
+        } else if (!panel.hidden) {
+          hidePanel(panel);
         }
+      });
+      if (duration <= 0) return;
+      // This measurement also establishes the starting style. Both phases
+      // now share one CSS timeline, even on a slow frame or rapid reselect.
+      const toHeight = tabs.getBoundingClientRect().height;
+      incoming.classList.remove('ae-tabpanel-entering');
+      if (animateHeight && Math.abs(toHeight - tabsRect.height) > 0.5) {
+        transitionTabsHeight(tabsRect.height, toHeight, duration);
       }
     }
     const first = buttons.find(tab => enabled(tab) && tab.getAttribute('aria-selected') === 'true') || buttons.find(enabled);
-    if (first) activate(first);
+    // Initial markup has no outgoing view. Avoid measuring and animating
+    // the entire tab set while its containing page is still being built.
+    if (first) {
+      panels.forEach((panel, tab) => {
+        const selected = tab === first;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        panel.hidden = !selected;
+        panel.setAttribute('aria-hidden', String(!selected));
+      });
+    }
     buttons.forEach(tab => {
       tab.addEventListener('click', event => {
         event.preventDefault();
@@ -289,7 +220,7 @@
     range.style.setProperty('--played', `${(ratio * 100).toFixed(2)}%`);
   }
 
-  function setupRangeProgress() {
+  function setupLiveControls() {
     const syncAll = root => {
       if (root instanceof Element && root.matches('.ae-range')) syncRangeProgress(root);
       root.querySelectorAll?.('.ae-range').forEach(syncRangeProgress);
@@ -303,6 +234,11 @@
     syncAll(document);
     if (typeof MutationObserver === 'function' && document.body) {
       new MutationObserver(records => {
+        if (openAnchors.size) {
+          for (const [node, layer] of openAnchors) {
+            if (!node.isConnected || !layer.anchor.isConnected) layer.close();
+          }
+        }
         for (const record of records) {
           for (const node of record.addedNodes) {
             if (node instanceof Element) syncAll(node);
@@ -354,42 +290,41 @@
     }, { capture: true, passive: true });
   }
 
-  function setupDialogs() {
-    document.querySelectorAll('button[data-ae-open]').forEach(trigger => {
-      const dialog = document.getElementById(trigger.dataset.aeOpen);
-      if (!dialog || !dialog.matches('dialog.ae-dialog')) return;
-      trigger.setAttribute('aria-haspopup', 'dialog');
-      trigger.addEventListener('click', event => {
-        event.preventDefault();
-        if (!enabled(trigger) || dialog.open) return;
-        // showModal 会记录当前焦点；菜单项折叠后只能回到可见的 summary。
-        const dropdown = trigger.closest('details.ae-dropdown > .ae-menu')?.parentElement;
-        const summary = dropdown?.querySelector(':scope > summary');
-        if (summary) dropdown.open = false;
-        (summary || trigger).focus({ preventScroll: true });
-        dialog.showModal();
-      });
+  function setupDialogTrigger(trigger) {
+    const dialog = document.getElementById(trigger.dataset.aeOpen);
+    if (!dialog || !dialog.matches('dialog.ae-dialog')) return false;
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.addEventListener('click', event => {
+      event.preventDefault();
+      if (!enabled(trigger) || dialog.open) return;
+      // showModal 会记录当前焦点；菜单项折叠后只能回到可见的 summary。
+      const dropdown = trigger.closest('details.ae-dropdown > .ae-menu')?.parentElement;
+      const summary = dropdown?.querySelector(':scope > summary');
+      if (summary) dropdown.open = false;
+      (summary || trigger).focus({ preventScroll: true });
+      dialog.showModal();
     });
-    document.querySelectorAll('dialog.ae-dialog').forEach(dialog => {
-      dialog.addEventListener('click', event => {
-        const close = event.target.closest('[data-ae-close]');
-        if (close && close.closest('dialog') === dialog && enabled(close)) {
-          event.preventDefault();
-          animateDialogClose(dialog);
-        } else if (event.target === dialog && event.detail) {
-          const box = dialog.getBoundingClientRect();
-          if (event.clientX < box.left || event.clientX > box.right ||
-              event.clientY < box.top || event.clientY > box.bottom) animateDialogClose(dialog);
-        }
-      });
-      dialog.addEventListener('cancel', event => {
+  }
+
+  function setupDialog(dialog) {
+    dialog.addEventListener('click', event => {
+      const close = event.target.closest('[data-ae-close]');
+      if (close && close.closest('dialog') === dialog && enabled(close)) {
         event.preventDefault();
         animateDialogClose(dialog);
-      });
-      dialog.addEventListener('close', () => {
-        dialog.classList.remove('ae-dialog-closing');
-        delete dialog.dataset.aeClosing;
-      });
+      } else if (event.target === dialog && event.detail) {
+        const box = dialog.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right ||
+            event.clientY < box.top || event.clientY > box.bottom) animateDialogClose(dialog);
+      }
+    });
+    dialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      animateDialogClose(dialog);
+    });
+    dialog.addEventListener('close', () => {
+      dialog.classList.remove('ae-dialog-closing');
+      delete dialog.dataset.aeClosing;
     });
   }
 
@@ -414,10 +349,12 @@
     function sync() {
       if (dropdown.open) {
         position();
+        openAnchors.set(dropdown, {anchor: dropdown, close: finishClose});
         window.addEventListener('resize', position);
         document.addEventListener('click', outside);
         document.addEventListener('focusin', outside);
       } else {
+        openAnchors.delete(dropdown);
         window.removeEventListener('resize', position);
         document.removeEventListener('click', outside);
         document.removeEventListener('focusin', outside);
@@ -519,19 +456,44 @@
     append();
   }
 
+  // Only open overlays keep document listeners. The DOM observer releases detached anchors.
+  const openAnchors = new Map();
+  const enhancements = [
+    ['.ae-tabs [role="tablist"]', setupTabs],
+    ['details.ae-dropdown', setupDropdown],
+    ['input.ae-switch[type="checkbox"]:not([role])', node => node.setAttribute('role', 'switch')],
+    ['button[data-ae-open]', setupDialogTrigger],
+    ['dialog.ae-dialog', setupDialog],
+    ['.ae-sidebar-nav', setupSidebar],
+    ['[data-ae-tooltip]', setupTooltip],
+    ['button[data-ae-popover]', setupPopover],
+    ['select.ae-combobox, select.ae-multiselect', setupCombo],
+    ['input.ae-input-number[type="number"]', setupNumber],
+    ['input.ae-date-picker[type="date"], input.ae-time-picker[type="time"]', setupPicker],
+    ['.ae-pagination', setupPagination]
+  ].map(([selector, setup]) => ({selector, setup, seen: new WeakSet()}));
+
+  function enhance(scope = document) {
+    for (const {selector, setup, seen} of enhancements) {
+      function apply(node) {
+        if (!seen.has(node) && setup(node) !== false) seen.add(node);
+      }
+      if (scope.matches?.(selector)) apply(scope);
+      scope.querySelectorAll(selector).forEach(apply);
+    }
+  }
+
   function init() {
     document.body.append(region);
-    document.querySelectorAll('.ae-tabs [role="tablist"]').forEach(setupTabs);
-    document.querySelectorAll('details.ae-dropdown').forEach(setupDropdown);
-    document.querySelectorAll('input.ae-switch[type="checkbox"]:not([role])').forEach(input => input.setAttribute('role', 'switch'));
-    setupRangeProgress();
+    enhance();
+    setupLiveControls();
     setupRangePressFeedback();
     setupScrollbarAutoHide();
-    setupDialogs();
   }
   window.Aether = window.Aether || {};
   let resolveReady;
   window.Aether.ready = new Promise(resolve => { resolveReady = resolve; });
+  window.Aether.enhance = enhance;
   window.Aether.toast = toast;
   window.Aether.confirm = confirmDialog;
 
@@ -623,12 +585,12 @@
       return { duration, easing, delay };
     }
 
-    function readState(el) {
+    function readState(el, variant) {
       const cs = getComputedStyle(el);
       const opacity = Number.isFinite(Number.parseFloat(cs.opacity)) ? cs.opacity : '1';
-      const translate = cs.translate && cs.translate !== 'none' ? cs.translate : '0px 0px';
-      const scale = cs.scale && cs.scale !== 'none' ? cs.scale : '1';
-      return { opacity, translate, scale, height: cs.height };
+      const translate = variant === 'rise' && cs.translate && cs.translate !== 'none' ? cs.translate : '0px 0px';
+      const scale = variant === 'scale' && cs.scale && cs.scale !== 'none' ? cs.scale : '1';
+      return { opacity, translate, scale, height: variant === 'collapse' ? cs.height : null };
     }
 
     function isHidden(el) {
@@ -660,7 +622,8 @@
         : readNumber(el, '--ae-motion-scale', 0.96);
 
       return new Promise(resolve => {
-        const current = readState(el);
+        const immediate = reducedMotion() || timing.duration <= 0;
+        const current = immediate ? null : readState(el, variant);
         const prior = records.get(el);
         const priorSettled = Boolean(prior && prior.settled);
         const previous = cancelRecord(el);
@@ -669,7 +632,6 @@
           return;
         }
 
-        const immediate = reducedMotion() || timing.duration <= 0;
         if (immediate || isHidden(el)) {
           if (kind === 'enter') {
             restoreBase(el);
@@ -687,12 +649,10 @@
         }
 
         restoreBase(el);
-        const natural = readState(el);
-        const useCurrent = kind === 'enter'
-          ? Boolean(previous && previous.kind === 'exit')
-          : true;
         let keyframes;
         if (kind === 'enter') {
+          const natural = readState(el, variant);
+          const useCurrent = previous?.kind === 'exit';
           if (variant === 'fade') {
             keyframes = [
               { opacity: useCurrent ? current.opacity : '0' },
@@ -1453,6 +1413,663 @@
   function localText(host) {
     const chinese = /^zh\b/i.test(host.closest('[lang]')?.lang);
     return (zh, en) => chinese ? zh : en;
+  }
+
+  let controlId = 0;
+  function ensureId(node) {
+    if (!node.id) {
+      let id;
+      do { id = 'ae-control-' + ++controlId; } while (document.getElementById(id));
+      node.id = id;
+    }
+    return node.id;
+  }
+
+  function setupSidebar(nav) {
+    const sidebar = nav.closest('.ae-sidebar');
+    // The desktop width and the narrow-screen disclosure are independent.
+    const collapse = sidebar?.querySelector(':scope > .ae-sidebar-header > .ae-sidebar-collapse');
+    if (collapse) {
+      const t = localText(sidebar);
+      collapse.setAttribute('aria-controls', ensureId(nav));
+      if (!collapse.childElementCount && !collapse.textContent.trim()) {
+        const icon = svg('svg', {viewBox: '0 0 24 24', width: 19, height: 19, fill: 'none',
+          stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round',
+          'stroke-linejoin': 'round', 'aria-hidden': 'true'});
+        icon.append(svg('rect', {x: 3, y: 4, width: 18, height: 16, rx: 3}),
+          svg('path', {d: 'M9 4v16m7-11-3 3 3 3'}));
+        collapse.append(icon);
+      }
+      function setExpanded(open) {
+        collapse.setAttribute('aria-expanded', String(open));
+        collapse.title = open ? t('折叠侧边栏', 'Collapse sidebar') : t('展开侧边栏', 'Expand sidebar');
+        collapse.setAttribute('aria-label', collapse.title);
+      }
+      setExpanded(collapse.getAttribute('aria-expanded') !== 'false');
+      collapse.addEventListener('click', () => setExpanded(collapse.getAttribute('aria-expanded') !== 'true'));
+    }
+    const toggle = sidebar?.querySelector(':scope > .ae-sidebar-toggle');
+    function expand(open) {
+      toggle.setAttribute('aria-expanded', String(open));
+    }
+    if (toggle) {
+      toggle.setAttribute('aria-controls', ensureId(nav));
+      expand(toggle.getAttribute('aria-expanded') === 'true');
+      toggle.addEventListener('click', () => expand(toggle.getAttribute('aria-expanded') !== 'true'));
+      toggle.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+          event.preventDefault();
+          expand(false);
+        }
+      });
+      nav.addEventListener('click', event => {
+        const item = event.target.closest('.ae-sidebar-item');
+        if (item && enabled(item) && toggle.getClientRects().length) {
+          expand(false);
+          toggle.focus({preventScroll: true});
+        }
+      });
+    }
+    nav.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && toggle?.getClientRects().length) {
+        event.preventDefault();
+        expand(false);
+        toggle.focus();
+        return;
+      }
+      if (!['Home', 'End', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      const items = Array.from(nav.querySelectorAll('.ae-sidebar-item')).filter(item => enabled(item) && item.getClientRects().length);
+      const target = navigationTarget(event, items, true);
+      if (target && items.includes(event.target)) {
+        event.preventDefault();
+        target.focus();
+      }
+    });
+  }
+
+  const floatingStack = [];
+  // Native top layer preserves local theme inheritance and escapes clipping ancestors.
+  // Browsers without it temporarily host the panel in the nearest modal or body.
+  function floating(anchor, panel, {above, matchWidth, onClose} = {}) {
+    panel.classList.add('ae-floating', 'ae-radius-panel');
+    panel.hidden = true;
+    const topLayer = typeof panel.showPopover === 'function';
+    if (topLayer) panel.setAttribute('popover', 'manual');
+    let events, observer, marker, frame;
+    function position() {
+      frame = 0;
+      if (!events) return;
+      const box = anchor.getBoundingClientRect();
+      const view = window.visualViewport;
+      const x = view?.offsetLeft || 0;
+      const y = view?.offsetTop || 0;
+      const width = view?.width || document.documentElement.clientWidth;
+      const height = view?.height || document.documentElement.clientHeight;
+      if (!anchor.isConnected || !box.width || box.bottom < y || box.top > y + height ||
+          box.right < x || box.left > x + width) return close();
+      panel.style.maxWidth = Math.max(0, width - 16) + 'px';
+      if (matchWidth) panel.style.width = box.width + 'px';
+      const before = box.top - y - 16;
+      const after = y + height - box.bottom - 16;
+      const wanted = Math.min(panel.scrollHeight + 2, 360);
+      const up = above ? before >= wanted || before > after : after < wanted && before > after;
+      panel.style.maxHeight = Math.min(360, Math.max(0, up ? before : after)) + 'px';
+      const left = above ? box.left + (box.width - panel.offsetWidth) / 2 : box.left;
+      panel.style.left = Math.max(x + 8, Math.min(left, x + width - panel.offsetWidth - 8)) + 'px';
+      panel.style.top = (up ? box.top - panel.offsetHeight - 8 : box.bottom + 8) + 'px';
+    }
+    function schedule(event) {
+      if (event.target instanceof Node && panel.contains(event.target)) return;
+      if (!frame) frame = requestAnimationFrame(position);
+    }
+    function close(restore = false) {
+      if (!events) return;
+      events.abort();
+      events = null;
+      openAnchors.delete(panel);
+      floatingStack.splice(floatingStack.indexOf(panel), 1);
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (topLayer && panel.matches(':popover-open')) panel.hidePopover();
+      panel.hidden = true;
+      marker?.replaceWith(panel);
+      onClose?.();
+      if (restore === true && anchor.isConnected) anchor.focus({preventScroll: true});
+    }
+    function outside(event) {
+      if (!panel.contains(event.target) && !anchor.contains(event.target)) close();
+    }
+    function open() {
+      if (events || !anchor.isConnected) return;
+      events = new AbortController();
+      const {signal} = events;
+      floatingStack.push(panel);
+      openAnchors.set(panel, {anchor, close});
+      if (!topLayer) {
+        marker = document.createComment('ae-panel');
+        panel.replaceWith(marker);
+        (anchor.closest('dialog[open]') || document.body).append(panel);
+      }
+      panel.hidden = false;
+      if (topLayer) panel.showPopover();
+      position();
+      if (signal.aborted) return;
+      if (typeof ResizeObserver === 'function') {
+        observer = new ResizeObserver(() => position());
+        observer.observe(anchor);
+        observer.observe(panel);
+      }
+      window.addEventListener('resize', schedule, {signal});
+      document.addEventListener('scroll', schedule, {capture: true, signal});
+      window.visualViewport?.addEventListener('resize', schedule, {signal});
+      window.visualViewport?.addEventListener('scroll', schedule, {signal});
+      document.addEventListener('pointerdown', outside, {capture: true, signal});
+      document.addEventListener('focusin', outside, {signal});
+      document.addEventListener('keydown', event => {
+        if (!event.defaultPrevented && event.key === 'Escape' && !event.isComposing && floatingStack.at(-1) === panel) {
+          event.preventDefault();
+          close(panel.contains(document.activeElement));
+        }
+      }, {signal});
+    }
+    return {open, close, get visible() { return !!events; }};
+  }
+
+  function setupTooltip(trigger) {
+    const tip = element('span', 'ae-tooltip', trigger.dataset.aeTooltip);
+    trigger.after(tip);
+    tip.setAttribute('role', 'tooltip');
+    const ids = [trigger.getAttribute('aria-describedby'), ensureId(tip)].filter(Boolean);
+    trigger.setAttribute('aria-describedby', ids.join(' '));
+    const layer = floating(trigger, tip, {above: true});
+    let timer;
+    function show(delay) {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!enabled(trigger) || !trigger.dataset.aeTooltip) return;
+        tip.textContent = trigger.dataset.aeTooltip;
+        layer.open();
+      }, delay);
+    }
+    function leave() {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!trigger.matches(':focus-visible, :hover') && !tip.matches(':hover')) layer.close();
+      }, 120);
+    }
+    trigger.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') show(300); });
+    trigger.addEventListener('pointerleave', leave);
+    tip.addEventListener('pointerenter', () => clearTimeout(timer));
+    tip.addEventListener('pointerleave', leave);
+    trigger.addEventListener('focus', () => show(0));
+    trigger.addEventListener('blur', leave);
+  }
+
+  function bindPanel(trigger, panel, prepare) {
+    panel.setAttribute('role', 'dialog');
+    panel.tabIndex = -1;
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', ensureId(panel));
+    trigger.setAttribute('aria-expanded', 'false');
+    const layer = floating(trigger, panel, {onClose: () => trigger.setAttribute('aria-expanded', 'false')});
+    trigger.addEventListener('click', () => {
+      if (layer.visible) return layer.close();
+      if (!enabled(trigger)) return;
+      prepare?.();
+      layer.open();
+      if (!layer.visible) return;
+      trigger.setAttribute('aria-expanded', 'true');
+      const focus = panel.querySelector('[autofocus], [tabindex="0"]') ||
+        panel.querySelector('button:enabled, input:enabled, select:enabled, a[href]') || panel;
+      focus.focus({preventScroll: true});
+      if (panel.scrollHeight > panel.clientHeight) focus.scrollIntoView({block: 'nearest'});
+    });
+    panel.addEventListener('click', event => {
+      const dismiss = event.target.closest('[data-ae-dismiss]');
+      if (dismiss?.closest('.ae-floating') === panel) layer.close(true);
+    });
+    return layer;
+  }
+
+  function setupPopover(trigger) {
+    const panel = document.getElementById(trigger.dataset.aePopover);
+    if (!panel) return false;
+    panel.classList.add('ae-popover');
+    if (!panel.hasAttribute('aria-label') && !panel.hasAttribute('aria-labelledby')) {
+      panel.setAttribute('aria-labelledby', ensureId(trigger));
+    }
+    bindPanel(trigger, panel);
+  }
+
+  function commit(control) {
+    for (const type of ['input', 'change']) control.dispatchEvent(new Event(type, {bubbles: true}));
+  }
+
+  // Keep the original form control as the submitted value, also for form="..." owners.
+  const resetControls = new WeakMap();
+  function syncControl(control, sync) {
+    resetControls.set(control, sync);
+    if (control instanceof HTMLInputElement) control.addEventListener('input', sync);
+    control.addEventListener('change', sync);
+    new MutationObserver(sync).observe(control, {
+      childList: true, subtree: true, characterData: true, attributes: true,
+      attributeFilter: ['selected', 'disabled', 'readonly', 'min', 'max', 'step', 'value', 'label', 'required', 'aria-invalid']
+    });
+    sync();
+  }
+  document.addEventListener('reset', event => {
+    queueMicrotask(() => {
+      if (!event.defaultPrevented && event.target instanceof HTMLFormElement) {
+        for (const control of event.target.elements) resetControls.get(control)?.();
+      }
+    });
+  }, true);
+
+  function setupCombo(select) {
+    const t = localText(select);
+    const multiple = select.multiple;
+    const box = element('div', 'ae-combo ae-input');
+    const input = element('input', 'ae-combo-search');
+    const chips = element('span', 'ae-combo-chips');
+    const list = element('div', 'ae-combo-options');
+    const label = select.getAttribute('aria-label') || select.labels[0]?.textContent.trim() || t('选择', 'Select');
+    const placeholder = select.dataset.aePlaceholder || t('搜索选项…', 'Search…');
+    select.before(box);
+    box.append(select, chips, input, list);
+    select.classList.add('ae-combo-native');
+    select.tabIndex = -1;
+    select.setAttribute('aria-hidden', 'true');
+    select.addEventListener('focus', () => input.focus());
+    input.autocomplete = 'off';
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', ensureId(list));
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-label', label);
+    for (const attr of ['aria-labelledby', 'aria-describedby']) {
+      if (select.hasAttribute(attr)) input.setAttribute(attr, select.getAttribute(attr));
+    }
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', label);
+    if (multiple) list.setAttribute('aria-multiselectable', 'true');
+    let matches = [];
+    let active = -1;
+    let filter = '';
+    const layer = floating(box, list, {
+      matchWidth: true,
+      onClose() {
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+        filter = '';
+        sync();
+      }
+    });
+
+    function highlight(index) {
+      list.querySelector('[data-active]')?.removeAttribute('data-active');
+      active = index;
+      const item = matches[active]?.item;
+      if (!item) return input.removeAttribute('aria-activedescendant');
+      item.dataset.active = '';
+      input.setAttribute('aria-activedescendant', item.id);
+      if (layer.visible) {
+        if (item.offsetTop < list.scrollTop) list.scrollTop = item.offsetTop;
+        if (item.offsetTop + item.offsetHeight > list.scrollTop + list.clientHeight) {
+          list.scrollTop = item.offsetTop + item.offsetHeight - list.clientHeight;
+        }
+      }
+    }
+    function render() {
+      matches = [];
+      const fragment = document.createDocumentFragment();
+      const term = filter.trim().toLowerCase();
+      for (const option of select.options) {
+        if (option.hidden || !option.label.toLowerCase().includes(term)) continue;
+        const item = element('div', 'ae-combo-option ae-radius-control', option.label);
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', String(option.selected));
+        item.id = list.id + '-' + option.index;
+        item.dataset.index = option.index;
+        if (option.matches(':disabled')) item.setAttribute('aria-disabled', 'true');
+        else matches.push({option, item});
+        fragment.append(item);
+      }
+      if (!fragment.childElementCount) fragment.append(element('div', 'ae-combo-empty', t('没有匹配项', 'No matches')));
+      list.replaceChildren(fragment);
+      if (!layer.visible) layer.open();
+      if (!layer.visible) return;
+      input.setAttribute('aria-expanded', 'true');
+      const index = matches.findIndex(row => row.option.selected);
+      highlight(matches.length ? Math.max(0, index) : -1);
+    }
+    function toggle(option) {
+      if (!option || option.matches(':disabled') || select.matches(':disabled')) return;
+      const changed = multiple || !option.selected;
+      option.selected = multiple ? !option.selected : true;
+      filter = '';
+      if (!multiple) layer.close();
+      input.focus({preventScroll: true});
+      if (changed) commit(select);
+      if (multiple && layer.visible) highlight(matches.findIndex(row => row.option === option));
+    }
+    function sync() {
+      input.disabled = select.disabled;
+      input.setAttribute('aria-required', String(select.required));
+      input.setAttribute('aria-invalid', String(select.matches(':user-invalid') || select.getAttribute('aria-invalid') === 'true'));
+      if (input.disabled && layer.visible) return layer.close();
+      const selected = [...select.selectedOptions];
+      const value = multiple ? '' : selected[0]?.label || '';
+      input.value = layer.visible ? filter : value;
+      input.placeholder = layer.visible && value ? value : placeholder;
+      chips.replaceChildren();
+      if (multiple) {
+        for (const option of selected) {
+          const chip = element('button', 'ae-combo-chip ae-radius-control', option.label);
+          chip.type = 'button';
+          chip.disabled = input.disabled || option.matches(':disabled');
+          chip.setAttribute('aria-label', t('移除 ', 'Remove ') + option.label);
+          chip.addEventListener('click', () => toggle(option));
+          chips.append(chip);
+        }
+      }
+      if (layer.visible) render();
+    }
+    function open() {
+      if (input.disabled || layer.visible) return;
+      input.focus({preventScroll: true});
+      render();
+      if (layer.visible) {
+        input.placeholder = input.value || placeholder;
+        input.value = filter;
+      }
+    }
+    box.addEventListener('click', event => {
+      if (event.target === box || event.target === input) open();
+    });
+    list.addEventListener('pointerdown', event => { if (event.pointerType === 'mouse') event.preventDefault(); });
+    list.addEventListener('click', event => {
+      const item = event.target.closest('[data-index]');
+      if (item) toggle(select.options[item.dataset.index]);
+    });
+    input.addEventListener('focus', () => input.select());
+    input.addEventListener('input', event => {
+      event.stopPropagation();
+      filter = input.value;
+      render();
+    });
+    input.addEventListener('change', event => event.stopPropagation());
+    input.addEventListener('keydown', event => {
+      if (event.isComposing || event.ctrlKey || event.metaKey) return;
+      const key = event.key;
+      if (key === 'Backspace' && multiple && !input.value) {
+        const last = [...select.selectedOptions].reverse().find(option => !option.matches(':disabled'));
+        if (last) toggle(last);
+        return;
+      }
+      if (key === 'Tab') { layer.close(); return; }
+      if (key === 'ArrowDown' || key === 'ArrowUp') {
+        event.preventDefault();
+        if (!layer.visible) return open();
+        if (matches.length) highlight((active + (key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length);
+      } else if (layer.visible && key === 'Enter') {
+        event.preventDefault();
+        toggle(matches[active]?.option);
+      } else if (layer.visible && matches.length && ['Home', 'End'].includes(key)) {
+        event.preventDefault();
+        highlight(key === 'Home' ? 0 : matches.length - 1);
+      }
+    });
+    select.addEventListener('invalid', () => input.setAttribute('aria-invalid', 'true'));
+    syncControl(select, sync);
+  }
+
+  function setupNumber(input) {
+    const t = localText(input);
+    const group = element('div', 'ae-number');
+    const minus = button('−');
+    const plus = button('+');
+    minus.setAttribute('aria-label', t('减少', 'Decrease'));
+    plus.setAttribute('aria-label', t('增加', 'Increase'));
+    input.before(group);
+    input.classList.add('ae-input');
+    group.append(minus, input, plus);
+    // Use native stepping on a copy so a partial final step also disables the button.
+    function candidate(action) {
+      const probe = input.cloneNode();
+      const up = action === plus;
+      if (probe.step === 'any') {
+        probe.valueAsNumber = Number(input.value) + (up ? 1 : -1);
+        if (probe.validity.rangeOverflow) probe.value = input.max;
+        if (probe.validity.rangeUnderflow) probe.value = input.min;
+      } else if (up) probe.stepUp();
+      else probe.stepDown();
+      return probe.value;
+    }
+    for (const action of [minus, plus]) {
+      action.classList.add('ae-btn-icon');
+      action.addEventListener('click', () => {
+        if (input.readOnly || input.matches(':disabled')) return;
+        const next = candidate(action);
+        if (input.value === next) return;
+        input.value = next;
+        commit(input);
+      });
+    }
+    syncControl(input, () => {
+      for (const action of [minus, plus]) {
+        action.disabled = input.readOnly || input.disabled || candidate(action) === input.value;
+      }
+    });
+  }
+
+  function setupPicker(input) {
+    const date = input.type === 'date';
+    if (!date && input.type !== 'time') return;
+    const t = localText(input);
+    const group = element('div', 'ae-picker');
+    const panel = element('div', date ? 'ae-calendar' : 'ae-clock');
+    const trigger = button();
+    const label = date ? t('选择日期', 'Choose date') : t('选择时间', 'Choose time');
+    trigger.classList.add('ae-btn-icon');
+    trigger.setAttribute('aria-label', label);
+    panel.setAttribute('aria-label', label);
+    const icon = svg('svg', {viewBox: '0 0 24 24', width: 19, height: 19, fill: 'none', stroke: 'currentColor',
+      'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true'});
+    icon.append(svg('path', {d: date ? 'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16' :
+      'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'}));
+    trigger.append(icon);
+    input.before(group);
+    input.classList.add('ae-input');
+    group.append(input, trigger, panel);
+    function choose(value) {
+      const previous = input.value;
+      layer.close(true);
+      if (input.matches(':disabled') || input.readOnly) return;
+      input.value = value;
+      if (previous !== input.value) commit(input);
+    }
+    const layer = bindPanel(trigger, panel, () => {
+      panel.replaceChildren();
+      const clear = button(t('清空', 'Clear'));
+      clear.classList.add('ae-btn-sm', 'ae-btn-ghost');
+      clear.addEventListener('click', () => choose(''));
+      // Delegate min, max and step calculations to the same native input type.
+      const probe = input.cloneNode();
+      probe.removeAttribute('id');
+      if (date) calendar(input, panel, probe, clear, choose);
+      else clock(input, panel, probe, clear, choose);
+    });
+    syncControl(input, () => {
+      trigger.disabled = input.disabled || input.readOnly;
+      if (layer.visible) layer.close();
+    });
+  }
+
+  function calendar(input, panel, probe, clear, choose) {
+    const t = localText(input);
+    const now = new Date();
+    const day = 86400000;
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const iso = stamp => new Date(stamp).toISOString().slice(0, 10);
+    function bound(raw, fallback) {
+      probe.value = raw;
+      return probe.value && probe.value.length === 10 ? probe.valueAsNumber : Date.parse(fallback);
+    }
+    const min = bound(input.min, '0001-01-01');
+    const max = Math.max(min, bound(input.max, '9999-12-31'));
+    const clamp = stamp => Math.min(max, Math.max(min, stamp));
+    const head = element('div', 'ae-picker-row');
+    const title = element('strong');
+    title.setAttribute('aria-live', 'polite');
+    const back = button('‹');
+    const next = button('›');
+    back.setAttribute('aria-label', t('上个月', 'Previous month'));
+    next.setAttribute('aria-label', t('下个月', 'Next month'));
+    for (const control of [back, next]) control.classList.add('ae-btn-sm', 'ae-btn-icon', 'ae-btn-ghost');
+    head.append(back, title, next);
+    const days = element('div', 'ae-calendar-days');
+    const foot = element('div', 'ae-picker-row');
+    const jump = button(t('今天', 'Today'));
+    jump.classList.add('ae-btn-sm', 'ae-btn-soft');
+    probe.value = iso(today);
+    jump.disabled = !probe.validity.valid;
+    jump.addEventListener('click', () => choose(iso(today)));
+    foot.append(clear, jump);
+    panel.append(head, days, foot);
+    let cursor = clamp(Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : today);
+    function shift(delta) {
+      const month = new Date(cursor);
+      const number = month.getUTCDate();
+      month.setUTCMonth(month.getUTCMonth() + delta, 1);
+      const end = new Date(month);
+      end.setUTCMonth(end.getUTCMonth() + 1, 0);
+      return clamp(Math.min(month.getTime() + (number - 1) * day, end.getTime()));
+    }
+    function draw(stamp, focus) {
+      cursor = clamp(stamp);
+      const month = new Date(cursor);
+      const first = month.setUTCDate(1);
+      const start = (month.getUTCDay() + 6) % 7;
+      const end = month.setUTCMonth(month.getUTCMonth() + 1);
+      title.textContent = new Date(first).toLocaleDateString(t('zh-CN', 'en'), {timeZone: 'UTC', year: 'numeric', month: 'long'});
+      back.disabled = first <= min;
+      next.disabled = end > max;
+      days.replaceChildren();
+      for (const text of t('一 二 三 四 五 六 日', 'Mo Tu We Th Fr Sa Su').split(' ')) days.append(element('span', '', text));
+      for (let time = first; time < end; time += day) {
+        const date = iso(time);
+        const item = button((time - first) / day + 1);
+        item.className = 'ae-day ae-radius-control';
+        if (time === first) item.style.gridColumnStart = start + 1;
+        item.setAttribute('aria-label', date);
+        item.setAttribute('aria-pressed', String(input.value === date));
+        if (time === today) item.setAttribute('aria-current', 'date');
+        item.tabIndex = time === cursor ? 0 : -1;
+        probe.value = date;
+        if (!probe.validity.valid) item.setAttribute('aria-disabled', 'true');
+        item.addEventListener('click', () => { if (enabled(item)) choose(date); });
+        days.append(item);
+      }
+      if (focus) days.querySelector('[tabindex="0"]').focus();
+    }
+    back.addEventListener('click', () => draw(shift(-1), false));
+    next.addEventListener('click', () => draw(shift(1), false));
+    days.addEventListener('keydown', event => {
+      const offset = (new Date(cursor).getUTCDay() + 6) % 7;
+      const delta = {ArrowLeft: -1, ArrowRight: 1, ArrowDown: 7, ArrowUp: -7, Home: -offset, End: 6 - offset};
+      const key = event.key;
+      if (Object.hasOwn(delta, key)) draw(cursor + delta[key] * day, true);
+      else if (key === 'PageUp' || key === 'PageDown') draw(shift(key === 'PageUp' ? -1 : 1), true);
+      else return;
+      event.preventDefault();
+    });
+    draw(cursor, false);
+  }
+
+  function clock(input, panel, probe, clear, choose) {
+    const t = localText(input);
+    const fields = element('div', 'ae-picker-row');
+    const foot = element('div', 'ae-picker-row');
+    const hint = element('div', 'ae-clock-hint');
+    hint.setAttribute('role', 'status');
+    const apply = button(t('确定', 'Apply'));
+    apply.classList.add('ae-btn-primary', 'ae-btn-sm');
+    probe.value = input.min;
+    const parts = (input.value || probe.value || '00:00').split(':');
+    const labels = [t('时', 'Hour'), t('分', 'Minute')];
+    if (parts.length === 3 || (input.step && Number(input.step) % 60)) labels.push(t('秒', 'Second'));
+    const selects = labels.map((label, index) => {
+      const select = element('select', 'ae-select');
+      select.setAttribute('aria-label', label);
+      if (!index) select.tabIndex = 0;
+      for (let i = 0; i < (index ? 60 : 24); i++) select.add(new Option(String(i).padStart(2, '0')));
+      select.selectedIndex = Math.floor(Number(parts[index] || 0));
+      if (index) fields.append(':');
+      fields.append(select);
+      return select;
+    });
+    function check() {
+      probe.value = selects.map(select => select.value).join(':');
+      apply.disabled = !probe.validity.valid;
+      hint.textContent = probe.validationMessage;
+    }
+    fields.addEventListener('change', event => { event.stopPropagation(); check(); });
+    fields.addEventListener('input', event => event.stopPropagation());
+    apply.addEventListener('click', () => choose(probe.value));
+    foot.append(clear, apply);
+    panel.append(fields, hint, foot);
+    check();
+  }
+
+  function setupPagination(nav) {
+    const t = localText(nav);
+    if (!nav.hasAttribute('aria-label') && !nav.hasAttribute('aria-labelledby')) nav.setAttribute('aria-label', t('分页', 'Pagination'));
+    const positive = raw => Number.isSafeInteger(+raw) && +raw > 0 ? +raw : 1;
+    function draw() {
+      const pages = positive(nav.dataset.aePages);
+      const current = Math.min(pages, positive(nav.dataset.aePage));
+      if (nav.dataset.aePage !== String(current)) nav.dataset.aePage = current;
+      const focused = nav.contains(document.activeElement);
+      nav.replaceChildren();
+      function add(page, text, label) {
+        const target = button(text);
+        target.classList.add('ae-btn-sm', page === current ? 'ae-btn-primary' : 'ae-btn-ghost');
+        target.dataset.page = page;
+        target.setAttribute('aria-label', label);
+        target.disabled = page < 1 || page > pages;
+        if (page === current) {
+          target.setAttribute('aria-current', 'page');
+          target.dataset.total = pages;
+        }
+        nav.append(target);
+      }
+      add(current - 1, '‹', t('上一页', 'Previous page'));
+      let last = 0;
+      // Bound the number of buttons even for very large result sets.
+      const numbers = pages <= 7 ? Array.from({length: pages}, (_, i) => i + 1)
+        : current <= 4 ? [1, 2, 3, 4, 5, pages]
+        : current >= pages - 3 ? [1, pages - 4, pages - 3, pages - 2, pages - 1, pages]
+        : [1, current - 1, current, current + 1, pages];
+      for (const page of numbers) {
+        if (page - last > 1) nav.append(element('span', '', '…'));
+        add(page, page, t('第 ' + page + ' 页', 'Page ' + page));
+        last = page;
+      }
+      add(current + 1, '›', t('下一页', 'Next page'));
+      if (focused) nav.querySelector('[aria-current]').focus({preventScroll: true});
+    }
+    const observer = new MutationObserver(draw);
+    nav.addEventListener('click', event => {
+      const target = event.target.closest('button[data-page]');
+      if (!target || target.disabled || target.dataset.page === nav.dataset.aePage) return;
+      nav.dataset.aePage = target.dataset.page;
+      draw();
+      observer.takeRecords();
+      nav.dispatchEvent(new Event('change', {bubbles: true}));
+    });
+    draw();
+    observer.observe(nav, {attributes: true, attributeFilter: ['data-ae-page', 'data-ae-pages']});
   }
 
   let confirmSequence = 0;

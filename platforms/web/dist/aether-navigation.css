@@ -1,0 +1,17 @@
+/*!
+ * Aether UI · Web 0.2.0
+ * Copyright 2026 AskaEth
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/* Opt in on both documents. Let the browser own navigation and history.
+   Keep the new document live underneath a fading snapshot, with no scaling. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) { animation: none; }
+  ::view-transition-old(root) {
+    z-index: 1;
+    mix-blend-mode: normal;
+    animation: ae-motion-exit-fade 130ms ease-out both;
+  }
+  ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+}

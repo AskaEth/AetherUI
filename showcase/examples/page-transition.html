@@ -6,6 +6,7 @@
   <title>页面切换编排 · Aether Examples</title>
   <link rel="icon" href="../gallery/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether-navigation.css">
   <link rel="stylesheet" href="../gallery/atmosphere.css">
   <link rel="stylesheet" href="flow.css">
   <link rel="stylesheet" href="canonical.css">
@@ -30,7 +31,7 @@
       <a class="ae-btn ae-btn-sm" href="../index.html#examples">展示中心 ↗</a>
     </div>
   </header>
-  <main>
+  <main class="ae-enter-stagger">
     <div class="page-head">
       <p class="eyebrow">PAGE TRANSITION · 页面切换编排</p>
       <h1>路由无关的页面切换编排</h1>
@@ -38,13 +39,14 @@
     </div>
     <div class="pt-layout">
       <aside class="ae-sidebar ae-glass ae-tint-mist" aria-label="路由与切换控制" data-ae-container="on">
-        <span class="shell-nav-title">演示路由</span>
-        <nav aria-label="演示路由">
-          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#overview" data-route="overview" aria-current="page">概览</a>
-          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#deployments" data-route="deployments">发布记录</a>
-          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#activity" data-route="activity">最近活动</a>
-          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#reports" data-route="reports">年度报告</a>
-          <a class="ae-btn ae-btn-ghost ae-btn-sm" href="#broken" data-route="broken">错误演示</a>
+        <button type="button" class="ae-sidebar-toggle">演示路由 <span class="ae-sidebar-meta" aria-hidden="true">⌄</span></button>
+        <nav class="ae-sidebar-nav" aria-label="演示路由">
+          <span class="ae-sidebar-heading">演示路由</span>
+          <a class="ae-sidebar-item" href="#overview" data-route="overview" aria-current="page">概览</a>
+          <a class="ae-sidebar-item" href="#deployments" data-route="deployments">发布记录</a>
+          <a class="ae-sidebar-item" href="#activity" data-route="activity">最近活动</a>
+          <a class="ae-sidebar-item" href="#reports" data-route="reports">年度报告</a>
+          <a class="ae-sidebar-item" href="#broken" data-route="broken">错误演示</a>
         </nav>
         <div class="pt-side-group">
           <span class="pt-side-label">切换控制</span>

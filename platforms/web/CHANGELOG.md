@@ -3,9 +3,20 @@
 本文件记录 Aether UI Web 平台各发行版本的变更，最新版本在前。
 
 - **版本对应**：以下所有 Web 版本均对应设计语言 `v0.1.0`（`language/v0.1.0`）。
-- **标签与包名**：Web `X.Y.Z` 对应仓库标签 `web/vX.Y.Z`、静态发行包 `web/vX.Y.Z` 与 npm 包 `@askaeth/aether-ui@X.Y.Z`（例如 `0.1.6` ↔ `web/v0.1.6` ↔ `@askaeth/aether-ui@0.1.6`）。
-- **发行包携带规则**：自本更新日志纳入发行包起，每次发版的 npm 包（19 项，含 `package.json`）与静态发行包（18 个文件）都必须包含本文件，不得遗漏。已发布的 `0.1.2_b` 历史资产不重打。
-- 历史发布说明见 [Web 0.1.5 发布说明](../../docs/release-web-v0.1.5.md)、[Web 0.1.4 发布说明](../../docs/release-web-v0.1.4.md)、[Web 0.1.3 发布说明](../../docs/release-web-v0.1.3.md)、[Web 0.1.2_b 发布说明](../../docs/release-web-v0.1.2_b.md)、[Web 0.1.2 发布说明](../../docs/release-web-v0.1.2.md)、[Web 0.1.1 发布说明](../../docs/release-web-v0.1.1.md) 与 [Web 0.1.0 首版确认验证记录](../../docs/verification-web-v0.1.0.md)。
+- **标签与包名**：Web `X.Y.Z` 对应仓库标签 `web/vX.Y.Z`、静态发行包 `web/vX.Y.Z` 与 npm 包 `@askaeth/aether-ui@X.Y.Z`（例如 `0.2.0` ↔ `web/v0.2.0` ↔ `@askaeth/aether-ui@0.2.0`）。
+- **发行包携带规则**：自本更新日志纳入发行包起，每次发版的 npm 包与静态发行包都必须包含本文件，不得遗漏。已发布的 `0.1.2_b` 历史资产不重打。
+- 历史发布说明见 [Web 0.1.6 发布说明](https://github.com/AskaEth/AetherUI/releases/tag/web/v0.1.6)、[Web 0.1.5 发布说明](../../docs/release-web-v0.1.5.md)、[Web 0.1.4 发布说明](../../docs/release-web-v0.1.4.md)、[Web 0.1.3 发布说明](../../docs/release-web-v0.1.3.md)、[Web 0.1.2_b 发布说明](../../docs/release-web-v0.1.2_b.md)、[Web 0.1.2 发布说明](../../docs/release-web-v0.1.2.md)、[Web 0.1.1 发布说明](../../docs/release-web-v0.1.1.md) 与 [Web 0.1.0 首版确认验证记录](../../docs/verification-web-v0.1.0.md)。
+
+## 0.2.0 — web/v0.2.0
+
+2026-12-30 · 设计语言 `language/v0.1.0` · [发布说明与下载](https://github.com/AskaEth/AetherUI/releases/tag/web/v0.2.0)
+
+- Web 新增 `.ae-enter-stagger` 分组入场和可选的 `aether-navigation.css`。同源多页站点可使用浏览器原生跨文档过渡。开启减少动态效果后跳过动画。
+- 组件画廊切换分类时先淡出旧内容，再分批显示新卡片。固定滚动条占位和导航项宽度，窄屏分类菜单悬浮展开。Tabs 在同一动画周期内依次退出与进入。
+- 新增 Tooltip、Popover、ComboBox、MultiSelect、InputNumber、DatePicker、TimePicker 与 Pagination。通过 `Aether.enhance(scope)` 初始化动态插入的控件。
+- Sidebar 增加分组标题、导航项、选中状态、计数、键盘导航、可选的桌面折叠按钮与窄屏折叠。组件画廊按分类挂载，搜索结果分页，视频脚本按需加载。
+- 组件页的侧栏与其他页面控件跟随全局圆角。切换分类及刷新时，保留当前标签页的圆角与容器表面设置。
+- 升级时请一并替换 `aether.css` 和 `aether.js`。需要跨文档过渡的页面再引入 `aether-navigation.css`。静态包包含 19 个文件，npm 压缩包包含 20 个文件，两者共用 14 个运行时文件。
 
 ## 0.1.6 — web/v0.1.6
 

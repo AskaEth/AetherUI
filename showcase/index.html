@@ -6,13 +6,13 @@
   <title>组件总览 · Aether UI</title>
   <link rel="icon" href="gallery/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../platforms/web/dist/aether-navigation.css">
   <link rel="stylesheet" href="../platforms/web/dist/aether-palettes.css">
   <link rel="stylesheet" href="gallery/atmosphere.css">
   <link rel="stylesheet" href="gallery/gallery.css">
   <link rel="stylesheet" href="../platforms/web/dist/media/video.css">
-  <script src="gallery/gallery.js" defer></script>
   <script src="../platforms/web/dist/aether.js" defer></script>
-  <script src="../platforms/web/dist/media/video.js" defer></script>
+  <script src="gallery/gallery.js" defer></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -47,58 +47,65 @@
   <main class="wrap">
     <div class="hero ae-card ae-glass ae-tint-mist" data-ae-container="on">
       <img class="terrace" src="gallery/terrace.svg" alt="">
-      <div class="intro">
+      <div class="intro ae-enter-rise">
         <div class="version">
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></svg>
-          Aether UI <span class="ae-badge ae-tint-mist">Web v0.1.6</span>
+          Aether UI <span class="ae-badge ae-tint-mist">Web v0.2.0</span>
         </div>
         <h1>组件总览</h1>
         <p id="subtitle">预览柔彩磨砂组件，复制示例代码。</p>
       </div>
     </div>
     <section id="components" aria-label="组件库">
-      <div class="controls">
-        <div class="filters" role="group" aria-label="筛选分类">
-          <button class="ae-radius-control" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>全部</button>
-          <button class="ae-radius-control" aria-pressed="false">弹出</button>
-          <button class="ae-radius-control" aria-pressed="false">基础</button>
-          <button class="ae-radius-control" aria-pressed="false">表单</button>
-          <button class="ae-radius-control" aria-pressed="false">导航</button>
-          <button class="ae-radius-control" aria-pressed="false">布局</button>
-          <button class="ae-radius-control" aria-pressed="false">数据展示</button>
-          <button class="ae-radius-control" aria-pressed="false">反馈</button>
-          <button class="ae-radius-control" aria-pressed="false">状态/加载</button>
+      <aside id="catalog-sidebar" class="ae-sidebar ae-glass ae-radius-panel" data-ae-container="on">
+        <div class="ae-sidebar-header">
+          <div class="ae-sidebar-heading">组件分类 <span id="library-size" class="ae-sidebar-meta"></span></div>
+          <button type="button" class="ae-sidebar-collapse" aria-label="折叠侧边栏"></button>
         </div>
-        <p id="spatial-guide" hidden>试试切换透视，观察图文和控件的层次。呼吸浮动默认关闭，尊重系统的减少动效设置。</p>
-        <span id="count" role="status"></span>
-        <div class="corners" role="radiogroup" aria-label="组件圆角">
-          <label class="ae-radius-control"><input type="radio" name="corners" value="default" checked>
-            <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16V14Q2 2 14 2H16"/></svg>大圆角</label>
-          <label class="ae-radius-control"><input type="radio" name="corners" value="subtle">
-            <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16V6Q2 2 6 2H16"/></svg>小圆角</label>
-          <label class="ae-radius-control"><input type="radio" name="corners" value="none">
-            <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16V2H16"/></svg>无圆角</label>
+        <button class="ae-sidebar-toggle" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          组件分类 <strong id="mobile-category" class="ae-sidebar-meta"></strong>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <nav id="categories" class="ae-sidebar-nav" data-ae-rail aria-label="组件分类"></nav>
+      </aside>
+      <div class="catalog-main">
+        <div class="controls">
+          <p id="spatial-guide" hidden>试试切换透视，观察图文和控件的层次。呼吸浮动默认关闭，尊重系统的减少动效设置。</p>
+          <div class="category-summary">
+            <h2 id="category-title"></h2>
+            <span id="count" role="status"></span>
+          </div>
+          <div class="corners" role="radiogroup" aria-label="组件圆角">
+            <label class="ae-radius-control"><input type="radio" name="corners" value="default" checked>
+              <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16V14Q2 2 14 2H16"/></svg>大圆角</label>
+            <label class="ae-radius-control"><input type="radio" name="corners" value="subtle">
+              <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16V6Q2 2 6 2H16"/></svg>小圆角</label>
+            <label class="ae-radius-control"><input type="radio" name="corners" value="none">
+              <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 16V2H16"/></svg>无圆角</label>
+          </div>
+          <label class="containers ae-radius-control" title="切换容器型组件的表面样式（默认关闭）">
+            <input type="checkbox" class="ae-switch" id="container-toggle" role="switch">
+            <span>容器表面</span>
+          </label>
+          <button class="tool ae-btn ae-btn-icon ae-tint-mist" data-ae-open="appearance" title="显示设置" aria-label="显示设置"><svg class="icon" aria-hidden="true"><use href="#adjust"/></svg></button>
         </div>
-        <label class="containers ae-radius-control" title="切换容器型组件的表面样式（默认关闭）">
-          <input type="checkbox" class="ae-switch" id="container-toggle" role="switch">
-          <span>容器表面</span>
-        </label>
-        <button class="tool ae-btn ae-btn-icon ae-tint-mist" data-ae-open="appearance" title="显示设置" aria-label="显示设置"><svg class="icon" aria-hidden="true"><use href="#adjust"/></svg></button>
-      </div>
-      <noscript>请启用 JavaScript 以查看交互组件。</noscript>
-      <div id="results" class="grid"></div>
-      <div id="empty" class="ae-empty-state ae-card ae-tint-mist" data-ae-container="on" hidden>
-        <span class="ae-empty-state-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M8 10.5h5"/></svg>
-        </span>
-        <p class="ae-empty-state-title">没有找到匹配的组件</p>
-        <p class="ae-empty-state-description">换个关键词试试，或重置筛选查看全部组件。</p>
-        <div class="ae-empty-state-actions">
-          <button class="ae-btn ae-btn-soft" type="button">重置筛选</button>
+        <noscript>请启用 JavaScript 以查看交互组件。</noscript>
+        <div id="results" class="grid"></div>
+        <div id="empty" class="ae-empty-state ae-card ae-tint-mist" data-ae-container="on" hidden>
+          <span class="ae-empty-state-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M8 10.5h5"/></svg>
+          </span>
+          <p class="ae-empty-state-title">没有找到匹配的组件</p>
+          <p class="ae-empty-state-description">换个关键词试试，或清空搜索回到当前分类。</p>
+          <div class="ae-empty-state-actions">
+            <button class="ae-btn ae-btn-soft" type="button">清空搜索</button>
+          </div>
         </div>
+        <nav id="search-pages" class="ae-pagination" aria-label="搜索结果分页" hidden></nav>
       </div>
     </section>
-    <section id="foundations" aria-label="设计基础" hidden>
+    <section id="foundations" class="ae-enter-stagger" aria-label="设计基础" hidden>
       <div class="controls">
         <h2>材质对比</h2>
         <button class="ae-btn ae-btn-sm" data-ae-open="appearance"><svg class="icon" aria-hidden="true"><use href="#adjust"/></svg>显示设置</button>
@@ -120,7 +127,7 @@
           <button class="ae-btn" type="button" data-transparency-level="ultra" aria-pressed="false">超高透明磨砂</button>
         </div>
         <p class="transparency-note" id="transparency-note">支持背景模糊时，面填充依次降低；系统减少透明度和强制颜色优先使用实色回退。</p>
-        <div class="transparency-stage">
+        <div class="transparency-stage ae-radius-panel">
           <article class="ae-card ae-glass transparency-example" id="transparency-global-sample" data-ae-container="on">
             <h3>跟随全局</h3><p>此卡片和控件继承根级档位。</p>
             <button class="ae-btn ae-btn-primary" type="button">主要操作</button>
@@ -159,7 +166,7 @@
       <div class="grid" id="radii"></div>
     </section>
     <section id="examples" aria-label="产品示例" hidden>
-      <div class="grid">
+      <div class="grid ae-enter-stagger">
         <a class="ae-card ae-glass ae-tint-mist example" data-ae-container="on" href="examples/dashboard.html">
           <div class="thumbnail ae-radius-control chart" aria-hidden="true"><b>25:00</b><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i><i class="ae-radius-micro"></i></div>
           <h2>今日工作台<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></h2>
@@ -222,7 +229,7 @@
       </div>
     </section>
   </main>
-  <footer class="wrap">Aether UI · Web v0.1.6　<a class="quickstart ae-radius-control" href="quickstart.html">快速上手 ↗</a>　<a class="quickstart ae-radius-control" href="examples/index.html">示例索引 ↗</a>　<a class="quickstart ae-radius-control" href="../studio/index.html">Aether Studio ↗</a></footer>
+  <footer class="wrap">Aether UI · Web v0.2.0　<a class="quickstart ae-radius-control" href="quickstart.html">快速上手 ↗</a>　<a class="quickstart ae-radius-control" href="examples/index.html">示例索引 ↗</a>　<a class="quickstart ae-radius-control" href="../studio/index.html">Aether Studio ↗</a></footer>
   <dialog id="appearance" class="ae-dialog" aria-labelledby="display-title">
     <div class="dialog-title">
       <h2 id="display-title">显示设置</h2>
@@ -245,6 +252,7 @@
         <option value="blush">粉紫雾</option><option value="twilight">红蓝暮光</option><option value="midnight">深夜蓝粉</option>
       </select>
     </label>
+    <label class="between collapse-preference">显示侧栏折叠按钮<input id="show-collapse" type="checkbox" class="ae-switch" checked></label>
     <label class="between">降低透明度<input id="opaque" type="checkbox" class="ae-switch"></label>
   </dialog>
   <dialog id="snippet" class="ae-dialog ae-tint-mist" aria-labelledby="snippet-title">

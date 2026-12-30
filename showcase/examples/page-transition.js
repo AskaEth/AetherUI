@@ -92,7 +92,7 @@
       });
       const body = table.createTBody();
       [
-        ['Aether Web', '0.1.6', '生产', '已发布', 'ae-success'],
+        ['Aether Web', '0.2.0', '生产', '已发布', 'ae-success'],
         ['Aether Studio', '0.4.0', '预发', '待审核', 'ae-warning'],
         ['Aether Music', '0.3.2', '生产', '已发布', 'ae-success'],
         ['Aether Gallery', '0.2.5', '测试', '失败', 'ae-danger']
@@ -114,7 +114,7 @@
       );
       const list = el('ul', 'ae-list');
       [
-        ['Aether Web 0.1.6 已发布', '2 分钟前 · 生产'],
+        ['Aether Web 0.2.0 已发布', '2 分钟前 · 生产'],
         ['Aether Studio 0.4.0 等待审核', '18 分钟前 · 预发'],
         ['Aether Gallery 构建失败', '1 小时前 · 测试'],
         ['偏好设置已更新', '今天 09:20']

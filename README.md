@@ -2,7 +2,7 @@
 
 简体中文 · [English](README.en.md)
 
-**设计语言 v0.1.0 · Web 组件库 v0.1.6 · JVM 0.1.0 · Go 0.1.0 · Python 0.1.0 · Unity 0.1.1**
+**设计语言 v0.1.0 · Web 组件库 v0.2.0 · JVM 0.1.0 · Go 0.1.0 · Python 0.1.0 · Unity 0.1.1**
 
 **Aether Mist** 以柔彩磨砂玻璃为多数组件的默认表面。近白画布两侧的雾蓝与浅粉透入玻璃，左上漫射光和外投影勾勒层次。各状态都保持平整，无内阴影和实线边框。Web 首版提供可直接复制的原生 HTML、CSS 和 JavaScript 组件；跨平台另有 JVM / Java Swing、Go 与 Python 标准库零依赖包以及 Unity C# UPM 包（0.1.1，完整 UI Toolkit 组件集），详见下方仓库结构。
 
@@ -25,7 +25,7 @@
 
 从 [platforms/web/dist](platforms/web/dist/) 复制 `aether.css` 和 `aether.js` 到新目录，将下面的代码保存为同目录下的 `demo.html`，双击后选择「查看说明」。
 
-从 [Web 0.1.6 Release](https://github.com/AskaEth/AetherUI/releases/tag/web/v0.1.6) 下载 `askaeth-aether-ui-0.1.6.tgz`，将压缩包放入项目根目录后执行 `npm install ./askaeth-aether-ui-0.1.6.tgz`。打包器项目可直接导入样式与脚本。
+从 [Web 0.2.0 Release](https://github.com/AskaEth/AetherUI/releases/tag/web/v0.2.0) 下载 `askaeth-aether-ui-0.2.0.tgz`，将压缩包放入项目根目录后执行 `npm install ./askaeth-aether-ui-0.2.0.tgz`。打包器项目可直接导入样式与脚本。
 
 ```js
 import '@askaeth/aether-ui/aether.css';
@@ -33,7 +33,7 @@ import '@askaeth/aether-ui/aether-palettes.css';
 import '@askaeth/aether-ui/aether.js';
 ```
 
-也可以从 `node_modules/@askaeth/aether-ui/dist/` 复制静态文件到页面目录，再用相对路径引用。npm 包与静态发行包是同一 Web 平台的两种分发通道，共用 `platforms/web/dist/` 运行时文件、版本同步（`web/v0.1.6`）；发行包只分发组件运行时、使用说明（`README.md`、`COMPONENTS.md`）、更新日志（[`CHANGELOG.md`](platforms/web/CHANGELOG.md)）、`LICENSE` 与 `NOTICE`，`dist/` 下所有 CSS/JS 文件顶部带 SPDX 版权头（`Aether UI · Web 0.1.6` / `Copyright 2026 AskaEth` / `Apache-2.0`），不含展示页、示例或快速上手页。每次发版归档（静态包与 npm 包）都必须包含 `CHANGELOG.md`。复制出的静态文件仍可在 `file://` 下直接打开。完整说明见 [Web 发行包说明](platforms/web/README.md)、[组件目录](platforms/web/COMPONENTS.md)与 [Web 更新日志](platforms/web/CHANGELOG.md)。
+也可以从 `node_modules/@askaeth/aether-ui/dist/` 复制静态文件到页面目录，再用相对路径引用。npm 包与静态发行包是同一 Web 平台的两种分发通道，共用 `platforms/web/dist/` 运行时文件、版本同步（`web/v0.2.0`）；发行包只分发组件运行时、使用说明（`README.md`、`COMPONENTS.md`）、更新日志（[`CHANGELOG.md`](platforms/web/CHANGELOG.md)）、`LICENSE` 与 `NOTICE`，`dist/` 下所有 CSS/JS 文件顶部带 SPDX 版权头（`Aether UI · Web 0.2.0` / `Copyright 2026 AskaEth` / `Apache-2.0`），不含展示页、示例或快速上手页。每次发版归档（静态包与 npm 包）都必须包含 `CHANGELOG.md`。复制出的静态文件仍可在 `file://` 下直接打开。完整说明见 [Web 发行包说明](platforms/web/README.md)、[组件目录](platforms/web/COMPONENTS.md)与 [Web 更新日志](platforms/web/CHANGELOG.md)。
 
 Unity 0.1.1（标签 `unity/v0.1.1`）以 UPM 包 `com.askaeth.aether-ui@0.1.1` 交付，对应设计语言 `v0.1.0`：在 Unity 2022.3 工程的 Package Manager 中使用 Add package from git URL 输入 `https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.1`，或从 [GitHub Release `unity/v0.1.1`](https://github.com/AskaEth/AetherUI/releases/tag/unity/v0.1.1) 下载 UPM tarball `com.askaeth.aether-ui-0.1.1.tgz` 使用 Add package from tarball 安装。发行包白名单包含 `Runtime/`、`README.md`、`CHANGELOG.md`、`LICENSE.md` 与 `NOTICE.md`（不含 `Tests/` 与 `tools/`），`dependencies` 为空；完整说明见 [Unity 包说明](platforms/unity/README.md)、[Unity 更新日志](platforms/unity/CHANGELOG.md)与 [Unity 0.1.1 发布说明](docs/release-unity-v0.1.1.md)。
 
@@ -132,13 +132,13 @@ Unity 0.1.1（标签 `unity/v0.1.1`）以 UPM 包 `com.askaeth.aether-ui@0.1.1` 
 | [docs/design-language.md](docs/design-language.md) | 视觉品牌与构图、Pure / Mist / Prism、材质选择与降级 |
 | [docs/components.md](docs/components.md) | 组件用法、交互状态、键盘和无障碍规范 |
 | [docs/architecture.md](docs/architecture.md) | 原生映射、验证、独立发版、首版确认与 Studio 只读版说明 |
-| [docs/release-web-v0.1.6.md](docs/release-web-v0.1.6.md) | Web v0.1.6 发布说明：版本对应、新增内容、修复、已知限制、验证摘要与发行包内容 |
+| [docs/release-web-v0.2.0.md](docs/release-web-v0.2.0.md) | Web v0.2.0 发布说明：版本对应、新增内容、修复、已知限制、验证摘要与发行包内容 |
 | [docs/release-unity-v0.1.1.md](docs/release-unity-v0.1.1.md) | Unity v0.1.1 发布说明：版本对应（`unity/v0.1.1` / `com.askaeth.aether-ui@0.1.1`）、UPM 安装、功能与组件清单、Unity Editor 11 个套件共 9869 项检查、要求与已知限制、发行包内容与许可证 |
 | [docs/verification-web-v0.1.0.md](docs/verification-web-v0.1.0.md) | Web v0.1.0 首版确认门槛的逐项验证结论、环境与待确认事项（历史首版记录） |
-| [platforms/web/dist/](platforms/web/dist/) | 首个参考实现的静态运行时：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css` 与 `media/` 通用媒体组件（顶部均带 SPDX 版权头）；发行包仅取运行时、[组件目录](platforms/web/COMPONENTS.md)、使用说明、[更新日志](platforms/web/CHANGELOG.md)、许可证与 [NOTICE](NOTICE) |
-| [platforms/web/README.md](platforms/web/README.md) | Web 发行包 `@askaeth/aether-ui@0.1.6` 的安装、加载顺序与静态复制用法；与静态发行包共用运行时且版本同步 |
+| [platforms/web/dist/](platforms/web/dist/) | 首个参考实现的静态运行时：`aether.css`、`aether.js`、`aether-tokens.css`、`aether-palettes.css`、可选的 `aether-navigation.css` 与 `media/` 通用媒体组件（顶部均带 SPDX 版权头）；发行包仅取运行时、[组件目录](platforms/web/COMPONENTS.md)、使用说明、[更新日志](platforms/web/CHANGELOG.md)、许可证与 [NOTICE](NOTICE) |
+| [platforms/web/README.md](platforms/web/README.md) | Web 发行包 `@askaeth/aether-ui@0.2.0` 的安装、加载顺序与静态复制用法；与静态发行包共用运行时且版本同步 |
 | [platforms/web/COMPONENTS.md](platforms/web/COMPONENTS.md) | 随发行包分发的组件目录：中文通用名称、需求别名、CSS 类、`Aether.*` / `Aether.media` API 与最小用法 |
-| [platforms/web/CHANGELOG.md](platforms/web/CHANGELOG.md) | Web 平台更新日志：按版本记录 0.1.0 至 0.1.6 的新增、变更、修复与说明；每次发版随静态发行包与 npm 包携带 |
+| [platforms/web/CHANGELOG.md](platforms/web/CHANGELOG.md) | Web 平台更新日志：按版本记录 0.1.0 至 0.2.0 的新增、变更、修复与说明；每次发版随静态发行包与 npm 包携带 |
 | [platforms/jvm/README.md](platforms/jvm/README.md) | JVM / Java Swing 包说明（0.1.0）：`aether.ui` 源码包、token 映射、`ContainerMode` 容器表面开关（含 `AetherChart`、`AetherPathListEditor`、`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`、`AetherDrawer`；`AetherSkeleton` / `AetherSpinner` 不绘制容器外壳）与 `AetherTopbar` / `AetherBottombar` / `AetherSidebar` 布局外壳、基础、交互与内容组件（输入框、文本域、选择器、复选框、单选、滑块、进度条、提示条、标签页、菜单、数据表、代码卡片、图表、路径列表编辑器、空状态、统计卡、摘要、详情页头、内容面板、抽屉面板、加载骨架、加载指示器、对话框、轻提示）与共享排列方向 `Orientation`（`AetherTabs` / `AetherRadioGroup` / `AetherFieldGroup`，默认横向；暂无页面/路由切换编排与 keep-alive 原语）、无头验证（2361 项，覆盖内容表面组件、内容面板/抽屉/骨架/加载指示器、路径列表编辑器与排列方向）与已知差异（内容表面组件与内容面板为 Java2D 自绘文本与装饰，未实现 Web 的 SVG 占位与响应式字号，详情头封面图由宿主提供；抽屉为内联 Swing 面板而非原生 `JDialog`，不接管窗口层级/焦点陷阱；加载骨架/指示器为 Java2D 近似且不读取 `ContainerMode`） |
 | [platforms/go/README.md](platforms/go/README.md) | Go 标准库零依赖包说明（0.1.0）：模块 `github.com/AskaEth/AetherUI/platforms/go`、包 `aetherui`，token/色卡/主题、表面解析、`ContainerMode` 容器表面开关（卡片、标签栏、顶栏/底栏/侧栏布局外壳、数据表、代码卡片、图表、空状态、统计卡、摘要、详情页头、内容面板、抽屉 `AetherDrawer`（容器表面组件）与路径列表编辑器；加载骨架/指示器不绘制容器外壳）、基于 `image/draw` 的绘制核心与控件集合（卡片、按钮、徽标、开关、标签、复选框、单选、滑块、进度条、提示条、标签页、输入框、文本域、选择器、菜单、数据表、代码卡片、图表、内容组件（空状态、统计卡、摘要、详情页头）、内容面板、抽屉面板、加载骨架、加载指示器、路径列表编辑器、顶栏/底栏/侧栏布局外壳、对话框、轻提示），`go vet` / `go test` 验证（tokens/表面/容器开关对齐与渲染断言，覆盖代码卡片、图表、内容组件、详情页头/内容面板/抽屉、加载骨架/指示器与路径编辑器）与共享排列方向 `Orientation`（`AetherTabs` / `AetherRadioGroup` / `AetherFieldGroup`，默认横向；暂无页面/路由切换编排与 keep-alive 原语）、已知限制（无事件循环与动画计时器、输入控件为绘制层、布局外壳子项为轻量项、菜单/表格/代码卡片/图表/内容组件/详情页头/内容面板/加载骨架/加载指示器/路径编辑器为即时绘制、抽屉为即时绘制面板（`OpenProgress` 由宿主推进，`Body` 为折行文本、不含内部滚动或子组件树）、位图字体仅 ASCII、无真实背景模糊） |
 | [platforms/python/README.md](platforms/python/README.md) | Python 3 标准库零依赖包说明（0.1.0）：包 `aether_ui`，token/色卡/主题、表面解析、`ContainerMode` 容器表面开关（`GlassCard`、`AetherTabs` 标签栏、布局外壳 `AetherTopbar` / `AetherBottombar` / `AetherSidebar`、`AetherDrawer`、内容组件 `AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader`、`AetherContentPanel`、`AetherPathListEditor`、`AetherTable`、`AetherCodeCard` 与 `AetherChart` 的根/容器外壳；默认 `OFF`，局部覆盖优先；`AetherSkeleton` / `AetherSpinner` 为平面加载元素、不绘制容器外壳；`AetherMenu`、`AetherSelect` 下拉、`AetherDialog` 与 `AetherToast` 浮层及按钮/输入/开关/滑块/徽标/提示条等控件保持自身表面）、纯标准库 RGBA Canvas 绘制核心与内置 5×7 位图字体、基础组件（`GlassCard`、`AetherButton`、`AetherBadge`、`AetherSwitch`、`AetherLabel`）、交互控件（`AetherCheckbox`、`AetherRadio` / `AetherRadioGroup`、`AetherFieldGroup`、`AetherSlider`、`AetherProgress`、`AetherAlert`、`AetherTabs`）、高级输入与浮层（`AetherTextField`、`AetherTextArea`、`AetherSelect`、`AetherDialog`、`AetherToast`）、内容与路径（`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`（含 `ContentAlign`）、`AetherPathListEditor`）、数据展示（`AetherMenu`、`AetherTable`、`AetherCodeCard`、`AetherChart`）与布局/加载（`AetherTopbar`、`AetherBottombar`、`AetherSidebar`、`AetherDrawer`、`AetherSkeleton`、`AetherSpinner`），`unittest` 验证 140 项（tokens.json 对齐、渲染像素、各组件状态与局部覆盖、`ContainerMode`、浮层表面、排列方向/竖向 Tabs/分组与零第三方依赖检查）、支持共享排列方向 `Orientation`（`AetherTabs` / `AetherRadioGroup` / `AetherFieldGroup`，默认横向；暂无页面/路由切换编排与 keep-alive 原语）、`showcase` PNG 导出示例（含内容、数据展示、布局、抽屉与加载卡片）与已知限制（无事件循环与动画计时器、交互状态与过渡/定时进度由宿主驱动、位图字体仅 ASCII、无真实背景模糊与背景采样、`AetherContentPanel` 为即时绘制（不内嵌子组件树或点击事件，宿主通过 `action_bounds()` 命中操作按钮）、布局外壳与抽屉为轻量即时绘制（子项为轻量标签、抽屉正文为折行文本）、骨架与加载指示器为静态即时绘制、`Canvas` 不提供撤销/图层/文本选择/滚动/命中测试） |
@@ -147,7 +147,7 @@ Unity 0.1.1（标签 `unity/v0.1.1`）以 UPM 包 `com.askaeth.aether-ui@0.1.1` 
 | [studio/README.md](studio/README.md) | [Aether Studio 只读版](studio/index.html)说明：打开方式、四个视图、查看控制与只读边界 |
 | [showcase/](showcase/) | 离线展示中心、组件总览、色卡预览、产品示例与[中英文快速上手页](showcase/quickstart.html)；用于 GitHub Pages 展示和组合验证，不进入发行包 |
 
-单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web v0.1.6（标签 `web/v0.1.6`）、JVM / Java Swing 包 v0.1.0、Go 标准库零依赖包 v0.1.0、Python 3 标准库零依赖包 v0.1.0、Unity / C# UPM 包 v0.1.1（标签 `unity/v0.1.1`，`com.askaeth.aether-ui`，UI Toolkit 组件集、媒体播放器与动态动效辅助）、Aether Studio 只读版与 token-check 工具（Web / JVM / Go / Python 共 1814 项校验通过）；Apple、Android、Windows、Flutter、Unreal Engine 4/5 等其余平台仍在规划中。Web 首版明确用户确认待完成；Aether Studio 的编辑、导出与平台预览属于后续规划。
+单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web v0.2.0（标签 `web/v0.2.0`）、JVM / Java Swing 包 v0.1.0、Go 标准库零依赖包 v0.1.0、Python 3 标准库零依赖包 v0.1.0、Unity / C# UPM 包 v0.1.1（标签 `unity/v0.1.1`，`com.askaeth.aether-ui`，UI Toolkit 组件集、媒体播放器与动态动效辅助）、Aether Studio 只读版与 token-check 工具（Web / JVM / Go / Python 共 1814 项校验通过）；Apple、Android、Windows、Flutter、Unreal Engine 4/5 等其余平台仍在规划中。Web 首版明确用户确认待完成；Aether Studio 的编辑、导出与平台预览属于后续规划。
 
 ## 许可
 
