@@ -8,9 +8,15 @@
 
 下载并解压 `askaeth-aether-ui-qt-0.1.0.tar.gz`，或使用仓库标签 `qt/v0.1.0` 的源码。以下命令均在解压后的 `askaeth-aether-ui-qt-0.1.0/` 或仓库根目录执行。
 
-Linux、Windows 和 macOS 上的 Qt Quick 应用可共用这套 QML 和 C++ 源码。各目标平台要分别编译，随应用部署对应的 Qt 库、QML 模块、窗口系统插件与图像插件。具体操作系统、处理器和编译器组合见 [Qt 支持的平台](https://doc.qt.io/qt-6/supported-platforms.html)，请对照安装的 Qt 版本。
+Linux、Windows 和 macOS 可以共用同一套 QML 和 C++ 源码。每个目标系统和处理器架构都需要单独构建并部署匹配的 Qt 库、QML 模块和插件。仓库中规划的 SwiftUI 和 WinUI 组件库是独立的原生实现，使用 Qt Quick 无需等待它们发布。
 
-当前实测范围为 ARM64 Linux、Qt 6.10.2、Wayland / OpenGL 和离屏软件渲染。另通过 XWayland 验证了 X11 客户端的 OpenGL 离屏出图。独立 X11 会话、Windows、macOS 以及其他 Qt 版本仍待验证。移动端可以复用基础控件，画廊的最小窗口、触控热区、软键盘和安全区尚未做手机适配。
+| 目标系统 | 构建工具示例 | Qt Quick 图形后端示例 | Aether UI 0.1.0 验证情况 |
+| --- | --- | --- | --- |
+| Linux | GCC、CMake、Ninja | OpenGL、Vulkan | ARM64、Qt 6.10.2，已实测 Wayland / OpenGL 和离屏软件渲染 |
+| Windows | Visual Studio 2022、MSVC、CMake | Direct3D 11、Vulkan | 待构建和实机验证 |
+| macOS | Xcode、Apple Clang、CMake | Metal | 待构建和实机验证 |
+
+工具链以 [Qt 6.10 支持的平台](https://doc.qt.io/qt-6.10/supported-platforms.html) 为例。表中列出[可选的图形后端](https://doc.qt.io/qt-6/qtquick-visualcanvas-adaptations.html)，实际选择取决于 Qt 构建和设备驱动。Linux 上另验证了 XWayland 下的 OpenGL 离屏出图，独立 X11 会话和 Vulkan 尚未验证。移动端的触控热区、软键盘与安全区仍待适配。
 
 ### 构建依赖
 
@@ -29,21 +35,31 @@ QT_QPA_PLATFORM=wayland ./platforms/qt/run.sh
 QT_QUICK_BACKEND=software ./platforms/qt/run.sh
 ```
 
-### 确认图形加速
+### Windows 和 macOS 快速启动
 
-页脚显示应用使用的窗口系统。“材质与色彩”页显示 Qt Quick 实际选择的渲染后端。Wayland 和 X11 都可使用 OpenGL。[Qt 窗口系统插件](https://doc.qt.io/qt-6/qpa.html)中的 `xcb` 用于 X11 客户端，在 Wayland 桌面上也可经 XWayland 连接。
+在 Qt Creator 中打开 [CMakeLists.txt](CMakeLists.txt)，选择与目标架构匹配的桌面 Qt 套件，构建并运行 `aether-gallery`。下面是命令行构建示例，请按本机安装位置修改 Qt 路径。
 
-在图形会话的终端中运行以下命令查看实际设备。让 Qt 默认选择窗口系统即可。
+**Windows x64** 使用 Visual Studio 2022 的开发者 PowerShell 和 MSVC 版 Qt。将 Qt 的 `bin` 加入当前终端的搜索路径，方便画廊加载运行库。
 
-```sh
-QSG_INFO=1 ./platforms/qt/run.sh
+```powershell
+$qtRoot = "C:/Qt/6.10.2/msvc2022_64"
+$env:Path = "$qtRoot/bin;$env:Path"
+cmake -S platforms/qt -B .tmp/qt-win -G "Visual Studio 17 2022" -A x64 "-DCMAKE_PREFIX_PATH=$qtRoot" -DBUILD_TESTING=OFF
+cmake --build .tmp/qt-win --config Release --target aether-gallery
+& ".tmp/qt-win/gallery/Release/aether-gallery.exe"
 ```
 
-使用 OpenGL 时，查看日志里的 `OpenGL VENDOR` 与 `RENDERER`。本机验证时为 `freedreno` 和 `Adreno (TM) 840`。若显示 `llvmpipe`，OpenGL 调用走的是 CPU。`QT_QUICK_BACKEND=software` 会让 Qt Quick 使用软件渲染，背景模糊会回退到纯色。视频硬件解码由 Qt Multimedia 后端和系统驱动另行决定。
+**macOS** 使用 Xcode 提供的 Apple Clang 和 Ninja，默认按当前 Mac 的架构构建。
+
+```sh
+cmake -S platforms/qt -B .tmp/qt-mac -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$HOME/Qt/6.10.2/macos" -DBUILD_TESTING=OFF
+cmake --build .tmp/qt-mac --target aether-gallery
+./.tmp/qt-mac/gallery/aether-gallery
+```
 
 ### 桌面通用构建
 
-在 Qt Creator 中打开 [CMakeLists.txt](CMakeLists.txt)，选择本机的桌面开发套件并运行 `aether-gallery`。也可以在配置好 Qt 和编译器的终端中，执行下面的命令。Windows 可使用匹配 Qt 套件的开发者命令行，无需运行 Shell 脚本。
+已配置 Qt 和编译器的终端可用以下命令构建画廊和测试。只构建组件库时，改用 `-DAETHER_BUILD_GALLERY=OFF -DBUILD_TESTING=OFF` 并略过 `ctest`。
 
 ```sh
 cmake -S platforms/qt -B .tmp/aether-qt-desktop -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
@@ -51,7 +67,17 @@ cmake --build .tmp/aether-qt-desktop --config Release --parallel 2
 ctest --test-dir .tmp/aether-qt-desktop -C Release --output-on-failure
 ```
 
-单配置生成器将画廊放在构建目录的 `gallery/`，Visual Studio 等多配置生成器通常放在 `gallery/Release/`。只构建组件库时可传入 `-DAETHER_BUILD_GALLERY=OFF -DBUILD_TESTING=OFF`。
+### 确认图形加速
+
+页脚显示应用使用的窗口系统。“材质与色彩”页显示 Qt Quick 实际选择的渲染后端。Wayland 和 X11 都可使用 OpenGL。[Qt 窗口系统插件](https://doc.qt.io/qt-6/qpa.html)中的 `xcb` 用于 X11 客户端，在 Wayland 桌面上也可经 XWayland 连接。
+
+在 Qt Creator 的运行环境中添加 `QSG_INFO=1`，可从应用输出查看[场景图渲染信息](https://doc.qt.io/qt-6/qtquick-visualcanvas-scenegraph.html)。Linux 下也可以在图形会话的终端中运行以下命令。
+
+```sh
+QSG_INFO=1 ./platforms/qt/run.sh
+```
+
+使用 OpenGL 时，查看日志里的 `OpenGL VENDOR` 与 `RENDERER`。本机验证时为 `freedreno` 和 `Adreno (TM) 840`。若显示 `llvmpipe`，OpenGL 调用走的是 CPU。`QT_QUICK_BACKEND=software` 会让 Qt Quick 使用软件渲染，背景模糊会回退到纯色。视频硬件解码由 Qt Multimedia 后端和系统驱动另行决定。
 
 ## 画廊
 
@@ -207,7 +233,7 @@ QT_QPA_PLATFORM=wayland .tmp/aether-qt/build/tests/aether-qt-tests
 
 ## 重建发行包
 
-在仓库根目录使用 Python 3 运行[打包脚本](https://github.com/AskaEth/AetherUI/blob/qt/v0.1.0/platforms/qt/tools/package.py)。默认输出目录为 `.tmp/release-qt-v0.1.0/`。脚本检查随包文档的本地链接，按路径排序文件，固定归档时间和权限，并打印 SHA-256。第二条命令会在同一环境中重新生成归档数据，与现有文件逐字节比对。
+要复现已发布的归档，请在 `qt/v0.1.0` 标签对应的仓库根目录使用 Python 3 运行[打包脚本](https://github.com/AskaEth/AetherUI/blob/qt/v0.1.0/platforms/qt/tools/package.py)。默认输出目录为 `.tmp/release-qt-v0.1.0/`。归档包含随包文档，主分支的文档更新也会改变归档摘要。脚本检查随包文档的本地链接，按路径排序文件，固定归档时间和权限，并打印 SHA-256。第二条命令会在同一环境中重新生成归档数据，与现有文件逐字节比对。
 
 ```sh
 python3 platforms/qt/tools/package.py

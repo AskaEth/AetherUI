@@ -4,7 +4,7 @@
 
 **Design language v0.1.0 · Web component library v0.2.0 · Qt 0.1.0 · JVM 0.1.0 · Go 0.1.0 · Python 0.1.0 · Unity 0.1.1**
 
-**Aether Mist** uses softly tinted frosted glass as the default surface for most components. Soft blue and pink light from the sides of a near-white canvas shows through the glass. Diffuse light from the upper left and soft outer shadows give depth without inset shadows or hard borders, across all states. The first Web release ships native HTML, CSS and JavaScript components you can copy into your project. Cross-platform deliveries additionally include the JVM / Java Swing, Go and Python standard-library zero-dependency packages and the Unity C# UPM package (0.1.1, full UI Toolkit component set) listed in the repository table below.
+**Aether Mist** uses softly tinted frosted glass as the default surface for most components. Soft blue and pink light from the sides of a near-white canvas shows through the glass. Diffuse light from the upper left and soft outer shadows give depth without inset shadows or hard borders, across all states. The first Web release ships native HTML, CSS and JavaScript components you can copy into your project. The repository also includes the Qt Quick source package, the zero-dependency JVM / Java Swing, Go and Python packages, and the Unity C# UPM package (0.1.1, full UI Toolkit component set) listed in the repository table below.
 
 ## Qt Quick 0.1.0
 
@@ -12,7 +12,9 @@ Browse 16 native views in light and dark mode in the [Qt gallery](https://askaet
 
 [Download Qt source](https://github.com/AskaEth/AetherUI/releases/tag/qt/v0.1.0) · [Integration guide](platforms/qt/README.md) · [Component inventory](platforms/qt/COMPONENTS.md)
 
-On Linux, run `./platforms/qt/run.sh` from the root of this repository or the extracted release. The build requires Qt 6.5 or later, CMake and a C++20 compiler. The optional `Aether.Media` module provides audio and video players. This release was tested on ARM64 Linux.
+The same QML and C++ sources target **Linux, Windows and macOS**. Build separately for each target. Version 0.1.0 has been tested on ARM64 Linux. Windows and macOS builds still need verification. The planned WinUI and SwiftUI libraries are independent of Qt Quick.
+
+Use Qt 6.5 or later, CMake 3.21 or later and a C++20 compiler. On Linux, run `./platforms/qt/run.sh` from the root of the repository or extracted release. On Windows and macOS, open `platforms/qt/CMakeLists.txt` in Qt Creator, select a desktop kit and run `aether-gallery`. See the [platform guide](platforms/qt/README.md#平台与构建) for build commands and graphics backends. The optional `Aether.Media` module provides audio and video players.
 
 ## Preview offline
 
@@ -158,7 +160,7 @@ See the component guide [docs/components.md](docs/components.md) (sections on pa
 | [studio/README.md](studio/README.md) | [Aether Studio read-only version](studio/index.html) guide: how to open it, four views, view controls and read-only boundaries |
 | [showcase/](showcase/) | Offline showcase, component gallery, palette preview, example pages and [Chinese/English quickstarts](showcase/quickstart.html) for GitHub Pages and composition checks; not included in release packages |
 
-The gallery, examples and detailed specifications are in Chinese. One monorepo holds the shared design language. Each platform implements, tests and releases its own library and declares the design language version it targets. Current deliveries are Web v0.2.0 (tag `web/v0.2.0`), the JVM / Java Swing package v0.1.0, the Go standard-library zero-dependency package v0.1.0, the Python 3 standard-library zero-dependency package v0.1.0, the Unity / C# UPM package v0.1.1 (tag `unity/v0.1.1`, `com.askaeth.aether-ui`, UI Toolkit components, video player and dynamic motion helper), the Qt Quick source package v0.1.0 (tag `qt/v0.1.0`), the Aether Studio read-only version and the token-check alignment tool (1814 checks passing across Web / JVM / Go / Python); Apple, Android, Windows, Flutter, Unreal Engine 4/5 and other platforms remain planned. Explicit user approval of the first Web version is still pending; Studio editing, export and platform previews are future work.
+The gallery, examples and detailed specifications are in Chinese. One monorepo holds the shared design language. Each platform implements, tests and releases its own library and declares the design language version it targets. Current deliveries are Web v0.2.0 (tag `web/v0.2.0`), the JVM / Java Swing package v0.1.0, the Go standard-library zero-dependency package v0.1.0, the Python 3 standard-library zero-dependency package v0.1.0, the Unity / C# UPM package v0.1.1 (tag `unity/v0.1.1`, `com.askaeth.aether-ui`, UI Toolkit components, video player and dynamic motion helper), the Qt Quick source package v0.1.0 (tag `qt/v0.1.0`), the Aether Studio read-only version and the token-check alignment tool (1814 checks passing across Web / JVM / Go / Python); separate libraries for SwiftUI (Apple), Compose (Android), WinUI (Windows), Flutter and Unreal Engine 4/5 are planned. Explicit user approval of the first Web version is still pending; Studio editing, export and platform previews are future work.
 
 ## License
 

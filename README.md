@@ -4,7 +4,7 @@
 
 **设计语言 v0.1.0 · Web 组件库 v0.2.0 · Qt 0.1.0 · JVM 0.1.0 · Go 0.1.0 · Python 0.1.0 · Unity 0.1.1**
 
-**Aether Mist** 以柔彩磨砂玻璃为多数组件的默认表面。近白画布两侧的雾蓝与浅粉透入玻璃，左上漫射光和外投影勾勒层次。各状态都保持平整，无内阴影和实线边框。Web 首版提供可直接复制的原生 HTML、CSS 和 JavaScript 组件；跨平台另有 JVM / Java Swing、Go 与 Python 标准库零依赖包以及 Unity C# UPM 包（0.1.1，完整 UI Toolkit 组件集），详见下方仓库结构。
+**Aether Mist** 以柔彩磨砂玻璃为多数组件的默认表面。近白画布两侧的雾蓝与浅粉透入玻璃，左上漫射光和外投影勾勒层次。各状态都保持平整，无内阴影和实线边框。Web 首版提供可直接复制的原生 HTML、CSS 和 JavaScript 组件；仓库还提供 Qt Quick 源码包、JVM / Java Swing、Go 与 Python 的零依赖包，以及 Unity C# UPM 包（0.1.1，完整 UI Toolkit 组件集），详见下方仓库结构。
 
 ## Qt Quick 0.1.0
 
@@ -12,7 +12,9 @@
 
 [下载 Qt 源码包](https://github.com/AskaEth/AetherUI/releases/tag/qt/v0.1.0) · [接入说明](platforms/qt/README.md) · [组件清单](platforms/qt/COMPONENTS.md)
 
-Linux 下在仓库或发行包的根目录运行 `./platforms/qt/run.sh`。使用 Qt 6.5 以上版本、CMake 和 C++20 编译器。音视频播放器由可选的 `Aether.Media` 模块提供。当前已在 Linux ARM64 上验证。
+同一套 QML 和 C++ 源码可面向 **Linux、Windows 和 macOS** 分别构建。0.1.0 已在 ARM64 Linux 上验证，Windows 和 macOS 尚待实测。仓库中规划的 WinUI 和 SwiftUI 组件库独立于 Qt Quick。
+
+需要 Qt 6.5 及以上版本、CMake 3.21 及以上版本和 C++20 编译器。Linux 下可在仓库或发行包根目录运行 `./platforms/qt/run.sh`。Windows 和 macOS 可在 Qt Creator 中打开 `platforms/qt/CMakeLists.txt`，选择桌面套件并运行 `aether-gallery`。各系统的命令和图形后端见[平台与构建](platforms/qt/README.md#平台与构建)。可选的 `Aether.Media` 模块提供音视频播放。
 
 ## 离线预览
 
@@ -157,7 +159,7 @@ Unity 0.1.1（标签 `unity/v0.1.1`）以 UPM 包 `com.askaeth.aether-ui@0.1.1` 
 | [studio/README.md](studio/README.md) | [Aether Studio 只读版](studio/index.html)说明：打开方式、四个视图、查看控制与只读边界 |
 | [showcase/](showcase/) | 离线展示中心、组件总览、色卡预览、产品示例与[中英文快速上手页](showcase/quickstart.html)；用于 GitHub Pages 展示和组合验证，不进入发行包 |
 
-单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web v0.2.0（标签 `web/v0.2.0`）、JVM / Java Swing 包 v0.1.0、Go 标准库零依赖包 v0.1.0、Python 3 标准库零依赖包 v0.1.0、Unity / C# UPM 包 v0.1.1（标签 `unity/v0.1.1`，`com.askaeth.aether-ui`，UI Toolkit 组件集、媒体播放器与动态动效辅助）、Qt Quick 源码包 v0.1.0（标签 `qt/v0.1.0`）、Aether Studio 只读版与 token-check 工具（Web / JVM / Go / Python 共 1814 项校验通过）；Apple、Android、Windows、Flutter、Unreal Engine 4/5 等其余平台仍在规划中。Web 首版明确用户确认待完成；Aether Studio 的编辑、导出与平台预览属于后续规划。
+单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web v0.2.0（标签 `web/v0.2.0`）、JVM / Java Swing 包 v0.1.0、Go 标准库零依赖包 v0.1.0、Python 3 标准库零依赖包 v0.1.0、Unity / C# UPM 包 v0.1.1（标签 `unity/v0.1.1`，`com.askaeth.aether-ui`，UI Toolkit 组件集、媒体播放器与动态动效辅助）、Qt Quick 源码包 v0.1.0（标签 `qt/v0.1.0`）、Aether Studio 只读版与 token-check 工具（Web / JVM / Go / Python 共 1814 项校验通过）；SwiftUI（Apple）、Compose（Android）、WinUI（Windows）、Flutter 和 Unreal Engine 4/5 的独立组件库仍在规划中。Web 首版明确用户确认待完成；Aether Studio 的编辑、导出与平台预览属于后续规划。
 
 ## 许可
 

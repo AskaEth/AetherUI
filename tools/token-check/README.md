@@ -25,7 +25,7 @@ python3 tools/token-check/check.py
 脚本会动态发现 `platforms/` 下的所有子目录：
 
 - 已有校验器实现的平台（当前为 `web`、`jvm`、`go`、`python`）会执行逐项校验。
-- 目录存在但尚未实现校验器的平台，会在报告中输出“平台目录存在，但尚未实现校验器，跳过”。
+- 目录存在但尚未实现校验器的平台（当前为 `qt` 和 `unity`）会在报告中输出“平台目录存在，但尚未实现校验器，跳过”。
 - 已知平台目录缺失时，会输出“未发现平台目录 platforms/<name>，跳过”。
 
 因此后续新增平台时无需修改调用方式；实现对应校验器后加入 `PLATFORM_HANDLERS` 即可接入。
@@ -103,7 +103,7 @@ Python 校验仅读取上述两个文件，零第三方依赖、只读、无网�
 
 默认输出中文逐项报告，每项一行：`[通过]` 或 `[失败]`（失败项同时给出期望值与实际值），并在每个平台后输出小计、末尾输出总计与最终结果。
 
-`--json` 输出结构示例：
+以下节选 `--json` 输出。`summary` 是完整统计，`platforms` 只列出 JVM 的一项检查和两个跳过的平台。
 
 ```json
 {
@@ -112,20 +112,25 @@ Python 校验仅读取上述两个文件，零第三方依赖、只读、无网�
   "tokensFile": "foundations/tokens.json",
   "tokensVersion": "0.1.0",
   "ok": true,
-  "summary": {"checks": 1814, "passed": 1814, "failed": 0, "skippedPlatforms": 0},
+  "summary": {"checks": 1814, "passed": 1814, "failed": 0, "skippedPlatforms": 2},
   "platforms": [
     {
       "name": "jvm",
       "status": "checked",
-      "files": ["..."],
+      "files": [
+        "platforms/jvm/src/main/java/aether/ui/token/Tokens.java",
+        "platforms/jvm/src/main/java/aether/ui/token/PaletteValues.java"
+      ],
       "checks": [
-        {"key": "tokens/NAME", "ok": true, "expected": "Aether Mist", "actual": "Aether Mist", "file": "..."}
+        {"key": "tokens/NAME", "ok": true, "expected": "Aether Mist", "actual": "Aether Mist", "file": "platforms/jvm/src/main/java/aether/ui/token/Tokens.java"}
       ]
-    }
+    },
+    {"name": "qt", "status": "skipped", "reason": "平台目录存在，但尚未实现校验器，跳过", "checks": []},
+    {"name": "unity", "status": "skipped", "reason": "平台目录存在，但尚未实现校验器，跳过", "checks": []}
   ]
 }
 ```
 
 ## 验证
 
-在仓库根运行 `python3 tools/token-check/check.py` 应返回退出码 `0`（当前为 Web 474 项、JVM 323 项、Go 471 项、Python 546 项，共 1814 项全部通过，跳过平台 0 个）。可复制到临时目录并修改某个色值、CSS 变量、Go 常量/色卡色值或 Python 常量/`PALETTE_HEX` 色值，使用 `--root` 指向临时副本验证返回退出码 `1` 且报告定位到具体项。
+在仓库根运行 `python3 tools/token-check/check.py` 应返回退出码 `0`（当前为 Web 474 项、JVM 323 项、Go 471 项、Python 546 项，共 1814 项全部通过，跳过 `qt` 和 `unity` 两个平台）。可将仓库复制到独立的临时目录并修改某个色值、CSS 变量、Go 常量/色卡色值或 Python 常量/`PALETTE_HEX` 色值，使用 `--root` 指向临时副本验证返回退出码 `1` 且报告定位到具体项。

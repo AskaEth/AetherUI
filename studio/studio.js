@@ -150,7 +150,7 @@
         <div class="tile">
           <p class="stat-label">已实现平台</p>
           <p class="stat-value">6 / 11</p>
-          <p class="stat-note">Web v0.2.0、JVM v0.1.0、Go v0.1.0、Python v0.1.0、Unity v0.1.1、Qt v0.1.0（已实现 6）；Apple、Android、Windows、Flutter、Unreal Engine 4/5 五个平台规划中、未开发。另有 tools/token-check 工具（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过；Unity 与 Qt 目录暂无校验器，动态跳过并报告）。</p>
+          <p class="stat-note">按组件库统计。Qt Quick 覆盖 Linux、Windows 和 macOS 三个构建目标，计为一套实现。SwiftUI 和 WinUI 独立组件库仍在规划中。</p>
         </div>
         <div class="tile">
           <p class="stat-label">嵌入快照内容</p>
@@ -196,7 +196,7 @@
         ${alertBox('只读阶段不提供编辑、导出或 token 转换。顶部的主题、色卡、表面、透明度、圆角与密度只切换本页查看状态（写入根级 <code>data-ae-*</code> 属性），不会修改嵌入快照、共享 token 或任何平台实现。')}
         <ul class="plain-list" style="margin-top:.8rem">
           <li><span>令牌</span><span>浏览颜色、五套色卡、材质与光照、表面模式、透明度档位、圆角、密度、字体排版与动效；点击色卡可立即预览。</span></li>
-          <li><span>平台映射</span><span>查看 Web v0.2.0、JVM v0.1.0、Go v0.1.0、Python v0.1.0、Unity v0.1.1 与 Qt v0.1.0 的已实现映射、组件覆盖、验证方式与已知限制，tools/token-check 对齐工具，以及 Apple / Android / Windows / Flutter / Unreal Engine 4/5 的规划方向示例与原生 API 对应，明确未开发状态。</span></li>
+          <li><span>平台映射</span><span>查看已交付组件库的版本、覆盖范围和验证结果，以及 SwiftUI、Compose、WinUI、Flutter 与 Unreal Engine 4/5 的规划示例。</span></li>
           <li><span>差异与边界</span><span>查看共享语义契约与平台适配层边界、容器表面开关六端语义、Web 属性与 CSS 变量映射、无障碍与降级差异、Spatial 与透明折砖实验轴，以及只读阶段范围。</span></li>
         </ul>
       </section>
@@ -525,7 +525,7 @@
     { name: 'Go / Go 1.27 标准库', version: 'v0.1.0', status: 'implemented', note: 'platforms/go/ 零外部依赖源码包（aetherui）；ContainerMode、布局外壳、Menu、Table、CodeCard / Chart、EmptyState / Stat / Summary / DetailHeader / ContentPanel / Drawer / PathListEditor、Skeleton / Spinner 与基础/高级绘制控件；go vet / go test 通过' },
     { name: 'Python / Python 3 标准库', version: 'v0.1.0', status: 'implemented', note: 'platforms/python/aether_ui/ 零外部依赖源码包（aether_ui）；ContainerMode、tokens / theme / palette / surface / render / font / inputs / overlays / content / contentpanel / patheditor / menu / table / codecard / chart / layout / drawer / skeleton / spinner、GlassCard / Button / Badge / Switch / Label / Checkbox / Radio / RadioGroup / Slider / Progress / Alert / Tabs / TextField / TextArea / Select / Dialog / Toast / EmptyState / Stat / Summary / DetailHeader / ContentPanel / PathListEditor / Menu / Table / CodeCard / Chart / Topbar / Bottombar / Sidebar / Drawer / Skeleton / Spinner、showcase PNG 导出；140 tests 通过' },
     { name: 'Unity / C#、UI Toolkit', version: 'v0.1.1', status: 'implemented', note: 'platforms/unity/ UPM 包 com.askaeth.aether-ui（Unity 2022.3，零外部依赖，命名空间 Aether.UI）；Runtime/Core token / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效 + Runtime/Components 完整 UI Toolkit 组件集（首批控件 Card / Button / Badge / Alert / Switch / Checkbox / Radio / Slider / Progress / TextField / TextArea / Select / Tabs / List；浮层 Dialog / Drawer / Toast / Menu；布局外壳 Topbar / Bottombar / Sidebar；加载 Skeleton / Spinner；数据 Table / CodeCard / Chart；内容 EmptyState / Stat / Summary / DetailHeader / ContentPanel；路径 PathListEditor；媒体 VideoPlayer（含直播 UI）；动态动效 Motion）；Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查；无真实 backdrop blur/阴影/UXML·USS 资源，无语法高亮与图表指针 tooltip，无障碍读屏节点与系统偏好需宿主接入；VideoPlayer 反射后端需宿主启用 com.unity.modules.video（不捆绑播放库）、直播无 DVR/直播边缘/无字幕轨道解析；Spatial 2D 与其余通用媒体组件（媒体列表等）未实现' },
-    { name: 'Qt / Qt Quick、QML', version: 'qt/v0.1.0', status: 'implemented', note: 'platforms/qt/ 源码包，包含原生画廊、QML 控件和可选的音视频播放器。已在 ARM64 Linux 验证。' },
+    { name: 'Qt / Qt Quick、QML', version: 'qt/v0.1.0', status: 'implemented', note: '同一套 QML 和 C++ 源码可在 Linux、Windows 和 macOS 上分别构建，目前仅在 ARM64 Linux 上实测。' },
     { name: 'Apple / Swift、SwiftUI', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
     { name: 'Android / Kotlin、Compose', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
     { name: 'Windows / C#、WinUI', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
@@ -660,9 +660,10 @@
     rows: [
       ['组件与工具链', 'Qt 6.5 及以上、CMake 3.21 及以上、C++20', '<code>Aether.UI</code> 提供 68 个公开 QML 类型，另有 2 个播放器类型由 <code>Aether.Media</code> 提供。'],
       ['主题与材质', '<code>AetherTheme</code> 管理明暗、色卡、圆角和容器表面。', '<code>AetherSurface</code> 可采样指定背景，纯软件渲染时以实色代替模糊。'],
+      ['构建目标', 'Linux、Windows、macOS', '三端共用 QML 和 C++ 源码，分别编译并部署对应的 Qt 库及插件。'],
       ['交互与验证', '原生画廊使用 <code>AetherView</code> 切换页面，支持键盘导航和减少动效。', 'ARM64 Linux 上验证了 Wayland / OpenGL 和离屏软件渲染。']
     ],
-    note: 'Windows 和 macOS 需单独构建，尚未实测。播放器依赖 Qt Multimedia，纯软件渲染时只播放音轨。'
+    note: 'Windows 和 macOS 尚待实机验证。播放器依赖 Qt Multimedia，纯软件渲染时只播放音轨。'
   };
 
   const TOOL_CHECK = {
@@ -676,7 +677,7 @@
       ['JVM', '<code>Tokens.java</code>、<code>PaletteValues.java</code>', '323 项', '名称/版本/默认常量、圆角、间距、高光、光照、环境染色、控制玻璃、减少透明度、嵌套层、明暗/浮起/定向阴影、角色顺序与 260 色值'],
       ['Go', '<code>tokens.go</code>、<code>palette_data.go</code>', '471 项', '版本、默认回退值、枚举顺序、圆角/间距/高光/光照/环境染色/控制玻璃/减少透明度/嵌套层、表面四档、密度、排版、动效、阴影、透明度三档与 <code>reduced</code>、260 色值'],
       ['Python', '<code>platforms/python/aether_ui/tokens.py</code>、<code>theme.py</code>', '546 项', '基于标准库 <code>ast</code> 静态解析（不导入执行）；版本与 <code>tokens.json</code> 对齐、枚举顺序、回退值、圆角/间距/高光/光照/环境染色/控制玻璃/减少透明度/嵌套层、表面四档、密度、排版、动效、阴影、透明度三档与 <code>reduced</code>、<code>ContainerMode</code>（<code>off</code> / <code>on</code>）与 <code>Theme</code> 默认字段、260 色值'],
-      ['汇总', '<code>python3 tools/token-check/check.py</code>', '1814 项', 'Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项，全部通过（通过 1814、失败 0，退出码 0）；动态发现 <code>platforms/</code> 子目录，缺少校验器的平台跳过并报告，不阻断退出码（当前 Unity 与 Qt 目录暂无校验器，动态跳过并报告）']
+      ['汇总', '<code>python3 tools/token-check/check.py</code>', '1814 项', 'Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过，失败 0 项。跳过 2 个平台（Qt、Unity），退出码 0。']
     ],
     note: '支持 <code>--json</code> 输出完整 JSON 报告、<code>--root PATH</code> 指定仓库根；发现不一致或目标文件缺失时退出码为 1。Unity 与 Qt 目录暂无校验器，工具动态跳过并报告；Unity 自身由 <code>AetherAllTestRunner</code> 的 11 个套件单独校验。Studio 只读展示该工具的检查项与结果，不执行脚本、不写文件。'
   };
@@ -684,8 +685,8 @@
   const PLANNED_PLATFORMS = [
     {
       id: 'apple',
-      name: 'Apple',
-      stack: 'Swift · SwiftUI',
+      name: 'SwiftUI',
+      stack: 'Apple · Swift',
       meta: '方向示例来自《Aether 跨平台设计基础》；尚未选定交付顺序，当前没有源码、包、版本或测试。',
       delivery: '未来方向：Swift Package（platforms/apple/，目录尚不存在）。',
       checks: 'VoiceOver、动态字体、Reduce Motion / Transparency、安全区与键盘焦点',
@@ -718,8 +719,8 @@
     },
     {
       id: 'windows',
-      name: 'Windows',
-      stack: 'C# · WinUI',
+      name: 'WinUI',
+      stack: 'Windows · C#',
       meta: '方向示例来自《Aether 跨平台设计基础》与架构文档；尚未选定交付顺序，当前没有源码、包、版本或测试。',
       delivery: '未来方向：NuGet 包（platforms/windows/，目录尚不存在）。',
       checks: 'Narrator、高 DPI / 缩放、高对比与透明效果设置、键盘导航',
@@ -847,12 +848,12 @@
     return `<div class="view-stack">
       <header class="view-head">
         <h2>平台映射</h2>
-        <p>各平台用自己的语言、工具链和系统原语实现共享语义。当前已交付并实测 Web v0.2.0、JVM v0.1.0、Go v0.1.0、Python v0.1.0、Unity v0.1.1 与 Qt v0.1.0 六个平台实现（6 / 11），并由 tools/token-check 统一核对四端令牌（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过；Unity 与 Qt 目录暂无校验器，动态跳过并报告）；Apple、Android、Windows、Flutter、Unreal Engine 4/5 五个平台仅列出设计方向示例与原生 API 对应，尚未开发。</p>
+        <p>Web、JVM、Go、Python、Unity 与 Qt 已交付。Qt Quick 可面向 Linux、Windows 和 macOS 分别构建，目前仅在 ARM64 Linux 上实测。Apple 的 SwiftUI 与 Windows 的 WinUI 是另行规划的独立实现。</p>
       </header>
       <section class="ae-card ae-tint-mist studio-section">
         <div class="section-heading"><h3>平台状态总览</h3><span class="ae-badge ae-success">已实现 ${IMPLEMENTED_PLATFORM_COUNT} / ${PLATFORM_TOTAL_COUNT} 平台 · 工具 1</span></div>
         <div class="platform-status-list" aria-label="平台实现状态">${summaryRows}</div>
-        ${alertBox('Qt Quick <code>qt/v0.1.0</code> 提供桌面源码包。其他已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.2.0</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2361 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）、Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））、Python 3 标准库 <code>v0.1.0</code>（零第三方依赖 <code>aether_ui</code>，<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> 140 tests 通过（含 <code>test_contentpanel.py</code> 12 项与焦点高光对比自适应校验），含 260 色值、输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件像素与状态字段 / 局部覆盖 / 浮层表面 / reduced 回退 / showcase 参数断言）以及 Unity / C#（UPM 包 <code>com.askaeth.aether-ui</code> <code>v0.1.1</code>，Unity 2022.3，零外部依赖，<code>Runtime/Core</code> 令牌 / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效 + <code>Runtime/Components</code> 完整 UI Toolkit 组件集（首批控件 Card / Button / Badge / Alert / Switch / Checkbox / Radio / Slider / Progress / TextField / TextArea / Select / Tabs / List；浮层 Dialog / Drawer / Toast / Menu；布局外壳 Topbar / Bottombar / Sidebar；加载 Skeleton / Spinner；数据 Table / CodeCard / Chart；内容 EmptyState / Stat / Summary / DetailHeader / ContentPanel；路径 PathListEditor；媒体 VideoPlayer（含直播 UI）；动态动效 Motion），Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查，无真实 backdrop blur / 阴影 / UXML·USS 资源，无代码语法高亮与图表指针 tooltip；VideoPlayer 反射后端需宿主启用 com.unity.modules.video（不捆绑播放库）、直播无 DVR/直播边缘/无字幕轨道解析）；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过（Unity 与 Qt 目录暂无校验器，动态跳过并报告）。Apple、Android、Windows、Flutter、Unreal Engine 4/5 的条目是设计方向示例，不代表已开发、已发布或已选定交付顺序。')}
+        ${alertBox('Qt Quick <code>qt/v0.1.0</code> 提供桌面源码包。其他已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.2.0</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2361 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）、Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））、Python 3 标准库 <code>v0.1.0</code>（零第三方依赖 <code>aether_ui</code>，<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> 140 tests 通过（含 <code>test_contentpanel.py</code> 12 项与焦点高光对比自适应校验），含 260 色值、输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件像素与状态字段 / 局部覆盖 / 浮层表面 / reduced 回退 / showcase 参数断言）以及 Unity / C#（UPM 包 <code>com.askaeth.aether-ui</code> <code>v0.1.1</code>，Unity 2022.3，零外部依赖，<code>Runtime/Core</code> 令牌 / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效 + <code>Runtime/Components</code> 完整 UI Toolkit 组件集（首批控件 Card / Button / Badge / Alert / Switch / Checkbox / Radio / Slider / Progress / TextField / TextArea / Select / Tabs / List；浮层 Dialog / Drawer / Toast / Menu；布局外壳 Topbar / Bottombar / Sidebar；加载 Skeleton / Spinner；数据 Table / CodeCard / Chart；内容 EmptyState / Stat / Summary / DetailHeader / ContentPanel；路径 PathListEditor；媒体 VideoPlayer（含直播 UI）；动态动效 Motion），Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查，无真实 backdrop blur / 阴影 / UXML·USS 资源，无代码语法高亮与图表指针 tooltip；VideoPlayer 反射后端需宿主启用 com.unity.modules.video（不捆绑播放库）、直播无 DVR/直播边缘/无字幕轨道解析）；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过（Unity 与 Qt 目录暂无校验器，动态跳过并报告）。SwiftUI、Compose、WinUI、Flutter 与 Unreal Engine 4/5 目前仅提供规划示例。')}
       </section>
       <section class="ae-card studio-section platform-section">
         <div class="platform-top">
@@ -1070,7 +1071,7 @@
 
       <section class="ae-card studio-section">
         <div class="section-heading"><h3>未实现平台边界</h3><span class="ae-badge ae-warning">5 个规划中平台</span></div>
-        <p class="section-intro">当前已落地并实测的实现为 Web、JVM、Go、Python、Unity 与 Qt 六个平台包（6 / 11 已实现），以及只读令牌对齐工具 <code>tools/token-check</code>；以下五个平台（Apple、Android、Windows、Flutter、Unreal Engine 4/5）没有任何可导入的实现，设计方向示例不代表已开发或已选定交付顺序。</p>
+        <p class="section-intro">以下五套独立组件库仍在规划中。macOS 和 Windows 应用可使用已发布的 Qt Quick 源码分别构建，两个系统均待实机验证。</p>
         <div class="table-wrap table-wrap--wide" role="region" aria-label="未实现平台清单" tabindex="0">
           <table class="ae-table">
             <thead><tr><th scope="col">平台 / 语言</th><th scope="col">状态</th><th scope="col">仓库与交付</th><th scope="col">现有资料</th></tr></thead>
