@@ -1,4 +1,4 @@
-// Aether UI · Unity 0.1.0
+// Aether UI · Unity 0.1.1
 // Copyright 2026 AskaEth
 // SPDX-License-Identifier: Apache-2.0
 
@@ -310,7 +310,7 @@ namespace Aether.UI.Tests
                 EqualString("tokens.version", Str(root, "version"), AetherTokens.DesignLanguageVersion);
                 EqualString("tokens.designLanguageName.constant", AetherTokens.DesignLanguageName, "Aether Mist");
                 EqualString("tokens.designLanguageVersion.constant", AetherTokens.DesignLanguageVersion, "0.1.0");
-                EqualString("library.version", AetherTokens.LibraryVersion, "0.1.0");
+                EqualString("library.version", AetherTokens.LibraryVersion, "0.1.1");
                 EqualString("library.languageTag", AetherTokens.DesignLanguageTag, "language/v0.1.0");
                 EqualString("tokens.source", AetherTokens.TokensSource, "foundations/tokens.json");
                 EqualString("units.length", Str(root, "units", "length"), "logical");

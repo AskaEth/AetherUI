@@ -3,9 +3,17 @@
 本文件记录 Aether UI Unity 平台（UPM 包 `com.askaeth.aether-ui`）各发行版本的变更，最新版本在前。
 
 - **版本对应**：以下所有 Unity 版本均对应设计语言 `v0.1.0`（`language/v0.1.0`）。
-- **标签与包名**：Unity `X.Y.Z` 对应仓库标签 `unity/vX.Y.Z`、UPM 包 `com.askaeth.aether-ui@X.Y.Z` 与 GitHub Release 提供的 UPM tarball `com.askaeth.aether-ui-X.Y.Z.tgz`（例如 `0.1.0` ↔ `unity/v0.1.0` ↔ `com.askaeth.aether-ui@0.1.0`）。
+- **标签与包名**：Unity `X.Y.Z` 对应仓库标签 `unity/vX.Y.Z`、UPM 包 `com.askaeth.aether-ui@X.Y.Z` 与 GitHub Release 提供的 UPM tarball `com.askaeth.aether-ui-X.Y.Z.tgz`（例如 `0.1.1` ↔ `unity/v0.1.1` ↔ `com.askaeth.aether-ui@0.1.1`）。
 - **发行包携带规则**：每次发版的 UPM 包必须包含本文件、`LICENSE.md`、`NOTICE.md` 与 `README.md`，由 `platforms/unity/package.json` 的 `files` 白名单限定（`Runtime/`、`README.md`、`CHANGELOG.md`、`LICENSE.md`、`NOTICE.md`，不含 `Tests/` 与 `tools/`）。
-- 发布说明见 [Unity 0.1.0 发布说明](../../docs/release-unity-v0.1.0.md)。
+- 历史发布说明见 [Unity 0.1.0 发布说明](../../docs/release-unity-v0.1.0.md)。
+
+## 0.1.1 — unity/v0.1.1
+
+2026-12-30 · 设计语言 `language/v0.1.0` · [发布说明与下载](https://github.com/AskaEth/AetherUI/releases/tag/unity/v0.1.1)
+
+- `AetherViewTransition` 支持视图退出、渲染、进入、取消和跨页保留。取消时多个保留节点会回到原来的兄弟顺序。销毁期间，取消回调无法重新启动切换。
+- `AetherOrientation` 支持纵向标签页和单选组，`AetherFieldGroup` 可组合多个字段。单选项换组后，原组会同步更新成员和选中状态。
+- Unity 6.7 及以上版本在关闭域重载时自动重置动效状态和视频类型缓存。视频模块的查找范围限于 Unity 当前加载的程序集。
 
 ## 0.1.0 — unity/v0.1.0
 

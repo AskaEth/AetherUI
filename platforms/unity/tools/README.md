@@ -1,16 +1,16 @@
-# Aether UI · Unity 0.1.0 核心包、UI Toolkit 组件、媒体播放器、动态动效与验证说明
+# Aether UI · Unity 0.1.1 核心包、UI Toolkit 组件、媒体播放器、动态动效与验证说明
 
-Aether UI 的 Unity 包：UPM 包 `com.askaeth.aether-ui`（版本 `0.1.0`，Unity `2022.3`，对应设计语言 `language/v0.1.0`），零外部依赖，命名空间 `Aether.UI`。运行时包含 `AetherUI.Core`（token/色卡/主题/表面解析/圆角/动效）与 `AetherUI.Components`（UI Toolkit 视觉基础、完整组件集、媒体组件 `AetherVideoPlayer`、动态动效辅助 `AetherMotion` 与页面/视图切换编排 `AetherViewTransition`）；测试程序集 `AetherUI.Tests.Editor` 同时覆盖两者。
+Aether UI 的 Unity 包：UPM 包 `com.askaeth.aether-ui`（版本 `0.1.1`，Unity `2022.3`，对应设计语言 `language/v0.1.0`），零外部依赖，命名空间 `Aether.UI`。运行时包含 `AetherUI.Core`（token/色卡/主题/表面解析/圆角/动效）与 `AetherUI.Components`（UI Toolkit 视觉基础、完整组件集、媒体组件 `AetherVideoPlayer`、动态动效辅助 `AetherMotion` 与页面/视图切换编排 `AetherViewTransition`）；测试程序集 `AetherUI.Tests.Editor` 同时覆盖两者。
 
 - 共享语义来自 `foundations/tokens.json` 与 `docs/cross-platform-design-foundation.md`；本包独立实现，不导入 Web / JVM / Go / Python 运行时。
-- 所有源文件保留 SPDX 版权头（`Aether UI · Unity 0.1.0` / `Copyright 2026 AskaEth` / `Apache-2.0`）。
+- 所有源文件保留 SPDX 版权头（`Aether UI · Unity 0.1.1` / `Copyright 2026 AskaEth` / `Apache-2.0`）。
 - 远端验证通过 `tools/verify-unity.sh` 将包、测试与 `foundations/tokens.json` 同步到 `ml` 的 `D:\tmp\aether-unity-<id>` 临时目录，用 Tuanjie 2022.3 批处理编译并运行 Editor 测试，结束后始终清理远端临时目录。
 
 ## 目录结构
 
 ```text
 platforms/unity/
-├── package.json                          UPM 包清单（com.askaeth.aether-ui 0.1.0 / language/v0.1.0 / 空 dependencies）
+├── package.json                          UPM 包清单（com.askaeth.aether-ui 0.1.1 / language/v0.1.0 / 空 dependencies）
 ├── Runtime/Core/
 │   ├── AetherUI.Core.asmdef              程序集 AetherUI.Core，命名空间 Aether.UI
 │   ├── AetherTokens.cs                   token 常量与查表（颜色/表面/透明/圆角/密度/排版/间距/动效/阴影/光照/环境/controlGlass）
@@ -98,7 +98,7 @@ platforms/unity/
 
 ### AetherTokens / AetherColor / AetherPalette
 
-- `AetherTokens` 暴露 `foundations/tokens.json` 的对应值：`DesignLanguageName = "Aether Mist"`、`DesignLanguageVersion = "0.1.0"`、`LibraryVersion = "0.1.0"`、`DesignLanguageTag = "language/v0.1.0"`；默认值 light / default / comfortable / frosted / mica / default / container off；圆角 8/12/16/24 与 subtle 10/6/3、none 0；间距 4/8/12/16/24/32/48；密度 compact 36/16、comfortable 40/24、spacious 44/32；排版 6 角色（display 40/52/700、pageTitle 28/38/650、sectionTitle 20/28/650、body 16/26/400、control 14/20/500、caption 12/18/400）；动效 fast 140ms / slow 220ms / reduced 0 / ease `[0.2, 0.8, 0.2, 1]` / press scale 0.98、duration 80ms、releaseEase `[0.22, 1.4, 0.42, 1]` / dynamic enter 220ms、exit 140ms、enterEase `[0.2, 0.8, 0.2, 1]`、exitEase `[0.4, 0, 1, 1]`、rise 8、scale 0.96；明暗语义色、高光、阴影、光照、环境洗色、controlGlass、嵌套层、材质与减少透明度的回退值。
+- `AetherTokens` 暴露 `foundations/tokens.json` 的对应值：`DesignLanguageName = "Aether Mist"`、`DesignLanguageVersion = "0.1.0"`、`LibraryVersion = "0.1.1"`、`DesignLanguageTag = "language/v0.1.0"`；默认值 light / default / comfortable / frosted / mica / default / container off；圆角 8/12/16/24 与 subtle 10/6/3、none 0；间距 4/8/12/16/24/32/48；密度 compact 36/16、comfortable 40/24、spacious 44/32；排版 6 角色（display 40/52/700、pageTitle 28/38/650、sectionTitle 20/28/650、body 16/26/400、control 14/20/500、caption 12/18/400）；动效 fast 140ms / slow 220ms / reduced 0 / ease `[0.2, 0.8, 0.2, 1]` / press scale 0.98、duration 80ms、releaseEase `[0.22, 1.4, 0.42, 1]` / dynamic enter 220ms、exit 140ms、enterEase `[0.2, 0.8, 0.2, 1]`、exitEase `[0.4, 0, 1, 1]`、rise 8、scale 0.96；明暗语义色、高光、阴影、光照、环境洗色、controlGlass、嵌套层、材质与减少透明度的回退值。
 - `AetherColor`：`FromHex` / `ToHex` / `ToColor32` / `FromColor32` / `WithAlpha` / `Mix` / `Over` / `RelativeLuminance` / `ContrastRatio`，颜色以 `UnityEngine.Color` 直通 `Graphic.color` 与 UI Toolkit 自定义属性。
 - `AetherPalette`：5 套柔彩色卡（default 蓝白粉、ice 冰雾蓝、blush 粉紫雾、twilight 红蓝暮光、midnight 深夜蓝粉）× 明暗 × 26 色角色共 260 色值；`AetherPalette.Resolve(name, mode, role)`、`ResolveHex`、绑定实例 `AetherPalette.For(...).GetColor(role)`；未知色卡键回退 `default`，未知主题键回退 `light`。
 

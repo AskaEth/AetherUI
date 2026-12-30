@@ -1,4 +1,4 @@
-// Aether UI · Unity 0.1.0
+// Aether UI · Unity 0.1.1
 // Copyright 2026 AskaEth
 // SPDX-License-Identifier: Apache-2.0
 
@@ -190,7 +190,7 @@ namespace Aether.UI.Tests
 
             private void TestToolkitSurfaceFallback()
             {
-                EqualString("style.libraryVersion", AetherStyle.LibraryVersion, "0.1.0");
+                EqualString("style.libraryVersion", AetherStyle.LibraryVersion, "0.1.1");
                 EqualString("style.languageTag", AetherStyle.DesignLanguageTag, "language/v0.1.0");
                 EqualBool("style.backdropBlurSupported", AetherStyle.BackdropBlurSupported, false);
                 Check("style.backdropBlurNote", !string.IsNullOrEmpty(AetherStyle.BackdropBlurFallbackNote));
@@ -2255,7 +2255,7 @@ namespace Aether.UI.Tests
                     darkBlush, AetherColorRole.Primary, 1.0f);
 
                 EqualString("tokens.languageTag", AetherTokens.DesignLanguageTag, "language/v0.1.0");
-                EqualString("tokens.packageVersion", AetherTokens.LibraryVersion, "0.1.0");
+                EqualString("tokens.packageVersion", AetherTokens.LibraryVersion, "0.1.1");
                 EqualInt("tokens.radiusPanelDefault", AetherTokens.RadiusXl, 24);
                 EqualInt("tokens.radiusControlDefault", AetherTokens.RadiusMd, 12);
                 EqualInt("tokens.radiusMicroDefault", AetherTokens.RadiusSm, 8);

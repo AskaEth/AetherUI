@@ -1,7 +1,5 @@
 # Aether UI Web · 组件目录与 API
 
-> **源码预览**　本文说明仓库中的 `platforms/web/dist/`。`Aether.transition`、`data-ae-keep-alive`、排列方向和播放器的触屏控制、更多菜单及弹幕输入均在 `web/v0.1.5` 之后加入。试用这些功能时请整套使用仓库中的 CSS 与 JS。已发布的 npm 和静态包以 `web/v0.1.5` 标签为准。
-
 本目录基于设计语言 `v0.1.0`，列出当前源码中 `aether.css`、`aether.js` 与 `media/` 提供的全部通用组件、CSS 类和 JavaScript API，并给出最小用法与组合说明。组件行为、键盘操作和无障碍细节见源码仓库的 [组件说明](../../docs/components.md)；设计值见 [设计语言](../../docs/design-language.md)。
 
 ## 包内文件与加载顺序

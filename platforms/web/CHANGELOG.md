@@ -3,9 +3,18 @@
 本文件记录 Aether UI Web 平台各发行版本的变更，最新版本在前。
 
 - **版本对应**：以下所有 Web 版本均对应设计语言 `v0.1.0`（`language/v0.1.0`）。
-- **标签与包名**：Web `X.Y.Z` 对应仓库标签 `web/vX.Y.Z`、静态发行包 `web/vX.Y.Z` 与 npm 包 `@askaeth/aether-ui@X.Y.Z`（例如 `0.1.5` ↔ `web/v0.1.5` ↔ `@askaeth/aether-ui@0.1.5`）。
+- **标签与包名**：Web `X.Y.Z` 对应仓库标签 `web/vX.Y.Z`、静态发行包 `web/vX.Y.Z` 与 npm 包 `@askaeth/aether-ui@X.Y.Z`（例如 `0.1.6` ↔ `web/v0.1.6` ↔ `@askaeth/aether-ui@0.1.6`）。
 - **发行包携带规则**：自本更新日志纳入发行包起，每次发版的 npm 包（19 项，含 `package.json`）与静态发行包（18 个文件）都必须包含本文件，不得遗漏。已发布的 `0.1.2_b` 历史资产不重打。
 - 历史发布说明见 [Web 0.1.5 发布说明](../../docs/release-web-v0.1.5.md)、[Web 0.1.4 发布说明](../../docs/release-web-v0.1.4.md)、[Web 0.1.3 发布说明](../../docs/release-web-v0.1.3.md)、[Web 0.1.2_b 发布说明](../../docs/release-web-v0.1.2_b.md)、[Web 0.1.2 发布说明](../../docs/release-web-v0.1.2.md)、[Web 0.1.1 发布说明](../../docs/release-web-v0.1.1.md) 与 [Web 0.1.0 首版确认验证记录](../../docs/verification-web-v0.1.0.md)。
+
+## 0.1.6 — web/v0.1.6
+
+2026-12-30 · 设计语言 `language/v0.1.0` · [发布说明与下载](https://github.com/AskaEth/AetherUI/releases/tag/web/v0.1.6)
+
+- 用 `Aether.transition.mount` 编排页面退出、渲染和进入。连续导航时保留最后一次请求。用 `data-ae-keep-alive` 标记播放器等需要保留的节点。取消切换会恢复节点及其原有样式，销毁时会释放缓存。
+- 标签页和选择组支持 `data-ae-orientation="vertical"`。纵向标签页可用上、下方向键导航。
+- 视频播放器在桌面端空闲时默认等待 1 秒再隐藏控件。触屏轻点画面可以切换控件显隐。窄容器会把次要操作折叠到“更多”菜单，键盘移动焦点时菜单会滚动到当前选项。
+- 可选的 `danmakuInput` 接收弹幕文本。宿主通过 `onDanmaku` 或 `aether:video:danmaku` 事件处理发送和展示。
 
 ## 0.1.5 — web/v0.1.5
 

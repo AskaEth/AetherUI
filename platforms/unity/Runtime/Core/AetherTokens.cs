@@ -1,4 +1,4 @@
-// Aether UI · Unity 0.1.0
+// Aether UI · Unity 0.1.1
 // Copyright 2026 AskaEth
 // SPDX-License-Identifier: Apache-2.0
 
@@ -251,7 +251,7 @@ namespace Aether.UI
         // tokens.name / tokens.version
         public const string DesignLanguageName = "Aether Mist";
         public const string DesignLanguageVersion = "0.1.0";
-        public const string LibraryVersion = "0.1.0";
+        public const string LibraryVersion = "0.1.1";
         public const string TokensSource = "foundations/tokens.json";
         public const string DesignLanguageTag = "language/v0.1.0";
 

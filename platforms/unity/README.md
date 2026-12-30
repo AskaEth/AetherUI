@@ -1,31 +1,29 @@
 # Aether UI · Unity 源码与 UPM 包
 
-> **Unity 源码预览**　`AetherViewTransition`、跨页保留、`AetherOrientation` 和 `AetherFieldGroup` 在 `unity/v0.1.0` 之后加入。试用时请在 Package Manager 中从本地磁盘选择当前仓库的 `platforms/unity/package.json`。
-
-Aether UI 的 Unity 包：UPM 包 `com.askaeth.aether-ui`（版本 `0.1.0`，Unity `2022.3`，对应设计语言 `language/v0.1.0`），零外部依赖，命名空间 `Aether.UI`。当前源码包含两个运行时程序集：
+Aether UI 的 Unity 包：UPM 包 `com.askaeth.aether-ui`（版本 `0.1.1`，Unity `2022.3`，对应设计语言 `language/v0.1.0`），零外部依赖，命名空间 `Aether.UI`。包中包含两个运行时程序集：
 
 - `AetherUI.Core`（`Runtime/Core/`）：token、五套配对色卡、主题与局部覆盖、表面解析、圆角与动效。
 - `AetherUI.Components`（`Runtime/Components/`）：UI Toolkit 视觉基础与完整组件集（基础控件、浮层、布局外壳、加载、数据展示、内容表面、路径列表编辑器、媒体 `AetherVideoPlayer`、动态动效辅助 `AetherMotion` 与页面/视图切换编排 `AetherViewTransition`），仅依赖 `AetherUI.Core` 与 Unity 内置 `UnityEngine.UIElements`（播放通过 `UnityEngine.Video` 反射后端按需绑定，不捆绑播放库），不依赖 UXML/USS 资源或额外包。
 
-所有源文件保留 SPDX 版权头（`Aether UI · Unity 0.1.0` / `Copyright 2026 AskaEth` / `SPDX-License-Identifier: Apache-2.0`）。共享语义来自 `foundations/tokens.json` 与 `docs/cross-platform-design-foundation.md`；本包独立实现，不导入 Web / JVM / Go / Python 运行时，核心层既有 API 语义保持不变。
+所有源文件保留 SPDX 版权头（`Aether UI · Unity 0.1.1` / `Copyright 2026 AskaEth` / `SPDX-License-Identifier: Apache-2.0`）。共享语义来自 `foundations/tokens.json` 与 `docs/cross-platform-design-foundation.md`；本包独立实现，不导入 Web / JVM / Go / Python 运行时，核心层既有 API 语义保持不变。
 
 ## 安装
 
-对应标签 `unity/v0.1.0`，UPM 包 `com.askaeth.aether-ui@0.1.0`（UPM tarball 为 `com.askaeth.aether-ui-0.1.0.tgz`）。在 Unity 2022.3 工程的 Package Manager 中选择 Add package from git URL：
+对应标签 `unity/v0.1.1`，UPM 包 `com.askaeth.aether-ui@0.1.1`（UPM tarball 为 `com.askaeth.aether-ui-0.1.1.tgz`）。在 Unity 2022.3 工程的 Package Manager 中选择 Add package from git URL：
 
 ```text
-https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.0
+https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.1
 ```
 
-或从 GitHub Release `unity/v0.1.0` 下载 `com.askaeth.aether-ui-0.1.0.tgz` 使用 Add package from tarball 安装，也可通过 Add package from disk 指向本目录的 `package.json`。发布包由 `package.json` 的 `files` 白名单限定为 `Runtime/`、`README.md`、`CHANGELOG.md`、`LICENSE.md` 与 `NOTICE.md`（不含 `Tests/` 与 `tools/`）。发布说明见 [Unity 0.1.0 发布说明](../../docs/release-unity-v0.1.0.md)，更新日志见 [CHANGELOG.md](CHANGELOG.md)。
+或从 GitHub Release `unity/v0.1.1` 下载 `com.askaeth.aether-ui-0.1.1.tgz` 使用 Add package from tarball 安装，也可通过 Add package from disk 指向本目录的 `package.json`。发布包由 `package.json` 的 `files` 白名单限定为 `Runtime/`、`README.md`、`CHANGELOG.md`、`LICENSE.md` 与 `NOTICE.md`（不含 `Tests/` 与 `tools/`）。发布说明见 [Unity 0.1.1 发布说明](https://github.com/AskaEth/AetherUI/releases/tag/unity/v0.1.1)，更新日志见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 目录结构
 
 ```text
 platforms/unity/
-├── package.json                              UPM 清单（com.askaeth.aether-ui 0.1.0 / language/v0.1.0 / 空 dependencies / files 白名单）
+├── package.json                              UPM 清单（com.askaeth.aether-ui 0.1.1 / language/v0.1.0 / 空 dependencies / files 白名单）
 ├── README.md                                 本说明
-├── CHANGELOG.md                              Unity 更新日志（0.1.0）
+├── CHANGELOG.md                              Unity 更新日志（0.1.0 至 0.1.1）
 ├── LICENSE.md                                Apache License 2.0 全文
 ├── NOTICE.md                                 版权与许可声明
 ├── Runtime/Core/
