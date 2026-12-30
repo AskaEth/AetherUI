@@ -8,9 +8,13 @@
 
 当前源码新增 12 个条目，见[组件接口与示例](../platforms/web/COMPONENTS.md#desktop-controls)。[桌面控件分类](../showcase/index.html#components/desktop) 包含树形视图、分栏、菜单栏、工具栏、右键菜单、命令面板、快捷键录入和状态栏。面包屑位于[导航](../showcase/index.html#components/navigation)，折叠面板位于[布局](../showcase/index.html#components/layout)，颜色选择和文件拖放位于[表单输入](../showcase/index.html#components/input)。
 
+## Qt Quick 0.1.0
+
+[Qt 组件清单](../platforms/qt/COMPONENTS.md) 逐项对照 Web 的 65 个示例。可在[原生截图画廊](../showcase/qt/index.html)切换明暗主题。`AetherView` 支持页面进退场，表单与计时状态由宿主保存。接入示例见 [Qt 说明](../platforms/qt/README.md)。
+
 ## 跨平台实现范围
 
-本页其余章节以 Web 当前源码说明行为与用法，并登记 M173–M176 新增的页面/路由切换编排、跨页保留（keep-alive）与排列方向（Orientation）语义：页面/路由切换编排与 keep-alive 目前由 Web 与 Unity 提供，JVM / Go / Python 暂无编排原语；排列方向已在五端实现。当前已交付的跨平台实现为 [JVM / Java Swing 包 0.1.0](../platforms/jvm/README.md)、[Go 标准库零依赖包 0.1.0](../platforms/go/README.md)、[Python 3 标准库零依赖包 0.1.0](../platforms/python/README.md) 与 [Unity C# UPM 包 0.1.1](../platforms/unity/README.md)（`com.askaeth.aether-ui`，完整 UI Toolkit 组件集；标签 `unity/v0.1.1`，可通过 UPM Git URL `https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.1` 或 Release 提供的 `com.askaeth.aether-ui-0.1.1.tgz` 安装，见 [Unity 0.1.1 发布说明](release-unity-v0.1.1.md)），各端 token 对齐由 [token-check](../tools/token-check/README.md) 校验（Web 474、JVM 323、Go 471、Python 546，共 1814 项通过；Unity 暂无校验器，动态跳过并报告）。共享的是用途、状态与结果，像素形状由各端按原生能力实现。
+本页其余章节以 Web 当前源码说明行为与用法，并登记 M173–M176 新增的页面/路由切换编排、跨页保留（keep-alive）与排列方向（Orientation）语义：页面/路由切换编排与 keep-alive 目前由 Web 与 Unity 提供，JVM / Go / Python 暂无编排原语；排列方向已在五端实现。下表列出的跨平台实现为 [JVM / Java Swing 包 0.1.0](../platforms/jvm/README.md)、[Go 标准库零依赖包 0.1.0](../platforms/go/README.md)、[Python 3 标准库零依赖包 0.1.0](../platforms/python/README.md) 与 [Unity C# UPM 包 0.1.1](../platforms/unity/README.md)（`com.askaeth.aether-ui`，完整 UI Toolkit 组件集；标签 `unity/v0.1.1`，可通过 UPM Git URL `https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.1` 或 Release 提供的 `com.askaeth.aether-ui-0.1.1.tgz` 安装，见 [Unity 0.1.1 发布说明](release-unity-v0.1.1.md)），各端 token 对齐由 [token-check](../tools/token-check/README.md) 校验（Web 474、JVM 323、Go 471、Python 546，共 1814 项通过；Unity 和 Qt 暂无校验器，动态跳过并报告）。共享的是用途、状态与结果，像素形状由各端按原生能力实现。
 
 | 组件族 | Web 当前源码 | JVM / Java Swing 0.1.0 | Go 0.1.0 | Python 0.1.0（`aether_ui`） | Unity 当前源码（UI Toolkit） |
 | --- | --- | --- | --- | --- | --- |

@@ -113,7 +113,8 @@
       ['Go / Go 1.27 标准库', '<code>v0.1.0</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/go/</code> 零外部依赖源码包（包名 <code>aetherui</code>），含 <code>AetherDrawer</code> 等组件，<code>go vet</code> / <code>go test</code> 通过'],
       ['Python / Python 3 标准库', '<code>v0.1.0</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/python/aether_ui/</code> 零外部依赖源码包（包名 <code>aether_ui</code>，标准库即时绘制），含 <code>GlassCard</code> / <code>AetherButton</code> / <code>AetherBadge</code> / <code>AetherSwitch</code> / <code>AetherLabel</code> / <code>AetherCheckbox</code> / <code>AetherRadio</code> / <code>AetherRadioGroup</code> / <code>AetherSlider</code> / <code>AetherProgress</code> / <code>AetherAlert</code> / <code>AetherTabs</code> / <code>AetherTextField</code> / <code>AetherTextArea</code> / <code>AetherSelect</code> / <code>AetherDialog</code> / <code>AetherToast</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherPathListEditor</code> / <code>AetherMenu</code> / <code>AetherTable</code> / <code>AetherCodeCard</code> / <code>AetherChart</code> / <code>AetherTopbar</code> / <code>AetherBottombar</code> / <code>AetherSidebar</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>，140 tests 通过'],
       ['Unity / C#、UI Toolkit', '<code>v0.1.1</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/unity/</code> UPM 包 <code>com.askaeth.aether-ui</code>（Unity 2022.3，零外部依赖，命名空间 <code>Aether.UI</code>）；<code>Runtime/Core</code> 令牌 / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效与 <code>Runtime/Components</code> 完整 UI Toolkit 组件集（首批控件 <code>AetherCard</code> / <code>AetherButton</code> / <code>AetherBadge</code> / <code>AetherAlert</code> / <code>AetherSwitch</code> / <code>AetherCheckbox</code> / <code>AetherRadio</code> / <code>AetherSlider</code> / <code>AetherProgress</code> / <code>AetherTextField</code> / <code>AetherTextArea</code> / <code>AetherSelect</code> / <code>AetherTabs</code> / <code>AetherList</code>；浮层 <code>AetherDialog</code> / <code>AetherDrawer</code> / <code>AetherToast</code> / <code>AetherMenu</code>；布局外壳 <code>AetherTopbar</code> / <code>AetherBottombar</code> / <code>AetherSidebar</code>；加载 <code>AetherSkeleton</code> / <code>AetherSpinner</code>；数据展示 <code>AetherTable</code> / <code>AetherCodeCard</code> / <code>AetherChart</code>；内容表面 <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code>；路径 <code>AetherPathListEditor</code>、媒体 <code>AetherVideoPlayer</code>（含直播 UI）与动态动效辅助 <code>AetherMotion</code>），Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查；<code>AetherVideoPlayer</code> 需宿主启用 <code>com.unity.modules.video</code>（不捆绑播放库，直播无 DVR）'],
-      ['tools / token-check', '<code>v0.1.0</code>', '<span class="ae-badge ae-tint-mist">工具 · 已实现</span>', 'Python 3 标准库只读令牌对齐校验；Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过；Unity 目录暂无校验器，动态跳过并报告'],
+      ['Qt / Qt Quick、QML', '<code>qt/v0.1.0</code>', '<span class="ae-badge ae-success">已实现</span>', '<a href="../showcase/qt/index.html">Qt 原生画廊截图</a> · <code>Aether.UI</code> 组件库与可选的 <code>Aether.Media</code> 播放器模块'],
+      ['tools / token-check', '<code>v0.1.0</code>', '<span class="ae-badge ae-tint-mist">工具 · 已实现</span>', 'Python 3 标准库只读令牌对齐校验；Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过；Unity 与 Qt 目录暂无校验器，动态跳过并报告'],
       ['Apple / Swift、SwiftUI', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
       ['Android / Kotlin、Compose', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
       ['Windows / C#、WinUI', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
@@ -132,7 +133,7 @@
       ['减少透明度 reduced', `<code>${T.reducedTransparency.attributeValue}</code> 无障碍回退：blur ${T.reducedTransparency.blur}、fillOpacity ${T.reducedTransparency.fillOpacity}，优先于普通表面与透明度选择。`],
       ['折射强度', '可选屏幕空间/三维效果，不属于 surface 或 transparency；Web 侧仅 H5 玻璃方砖探索方向，不能宣称跨端通用实现。'],
       ['密度 / 圆角 / 空间姿态', `密度 ${Object.keys(T.density).join(' / ')}；圆角 ${Object.keys(T.radiusModes).join(' / ')}；空间姿态 Spatial 2D 默认关闭（spatial.enabled = ${String(T.spatial.enabled)}）。`],
-      ['容器表面 container', 'Web data-ae-container="on|off"（默认 off）；JVM ContainerMode OFF/ON（容器含 AetherContentPanel / AetherDrawer）；Go ContainerOff/ContainerOn（容器含 AetherDetailHeader / AetherContentPanel / AetherDrawer）；Python ContainerMode OFF/ON（默认 OFF，容器含 GlassCard、AetherTabs 标签栏、布局外壳 AetherTopbar / AetherBottombar / AetherSidebar、AetherDrawer、AetherEmptyState / AetherStat / AetherSummary / AetherDetailHeader / AetherContentPanel / AetherPathListEditor、AetherTable / AetherCodeCard / AetherChart）；Unity AetherContainerMode Off/On（默认 Off，容器含 AetherCard、AetherTabs 标签栏、AetherList、AetherDrawer、AetherTopbar / AetherBottombar / AetherSidebar、AetherTable、AetherCodeCard、AetherChart、AetherEmptyState、AetherStat、AetherSummary、AetherDetailHeader（封面始终保留）、AetherContentPanel、AetherPathListEditor 与 AetherVideoPlayer，AetherMotion 为纯辅助类不读取容器轴，不改变表面 / 透明 / 圆角解析）；JVM / Go / Python 的骨架与加载指示器为平面元素不绘制容器外壳（Python 仅响应局部 surface / transparency / radius 覆盖）；Python 的控件与 AetherSelect 下拉列表 / AetherDialog / AetherToast / AetherMenu 浮层保持自身表面；Unity 的控件与 AetherSelect 下拉菜单、AetherDialog / AetherToast / AetherMenu 浮层保持自身表面，AetherSkeleton / AetherSpinner 为平面加载元素不读取容器轴；只控制容器型组件外壳，局部覆盖优先且不向普通子组件继承；不改变 surface / transparency / radius 与色卡。']
+      ['容器表面 container', 'Web data-ae-container="on|off"（默认 off）；JVM ContainerMode OFF/ON（容器含 AetherContentPanel / AetherDrawer）；Go ContainerOff/ContainerOn（容器含 AetherDetailHeader / AetherContentPanel / AetherDrawer）；Python ContainerMode OFF/ON（默认 OFF，容器含 GlassCard、AetherTabs 标签栏、布局外壳 AetherTopbar / AetherBottombar / AetherSidebar、AetherDrawer、AetherEmptyState / AetherStat / AetherSummary / AetherDetailHeader / AetherContentPanel / AetherPathListEditor、AetherTable / AetherCodeCard / AetherChart）；Unity AetherContainerMode Off/On（默认 Off，容器含 AetherCard、AetherTabs 标签栏、AetherList、AetherDrawer、AetherTopbar / AetherBottombar / AetherSidebar、AetherTable、AetherCodeCard、AetherChart、AetherEmptyState、AetherStat、AetherSummary、AetherDetailHeader（封面始终保留）、AetherContentPanel、AetherPathListEditor 与 AetherVideoPlayer，AetherMotion 为纯辅助类不读取容器轴，不改变表面 / 透明 / 圆角解析）；JVM / Go / Python 的骨架与加载指示器为平面元素不绘制容器外壳（Python 仅响应局部 surface / transparency / radius 覆盖）；Python 的控件与 AetherSelect 下拉列表 / AetherDialog / AetherToast / AetherMenu 浮层保持自身表面；Unity 的控件与 AetherSelect 下拉菜单、AetherDialog / AetherToast / AetherMenu 浮层保持自身表面，AetherSkeleton / AetherSpinner 为平面加载元素不读取容器轴；Qt 使用 AetherTheme.containers 和卡片的 container 属性。只控制容器型组件外壳，局部覆盖优先且不向普通子组件继承；不改变 surface / transparency / radius 与色卡。']
     ].map((axis, index) => `<div class="axis-card"><h4><span class="axis-num" aria-hidden="true">${index + 1}</span>${esc(axis[0])}</h4><p>${esc(axis[1])}</p></div>`).join('');
 
     return `<div class="view-stack">
@@ -143,13 +144,13 @@
       <div class="stat-grid">
         <div class="tile">
           <p class="stat-label">发行基线</p>
-          <p class="stat-value">language/v${esc(T.version)} → web/v0.2.0 · Unity 0.1.1 · JVM / Go / Python 0.1.0</p>
+          <p class="stat-value">language/v${esc(T.version)} → web/v0.2.0 · Unity 0.1.1 · JVM / Go / Python / Qt 0.1.0</p>
           <p class="stat-note">平台库独立发版。当前 Web 和 Unity 均支持页面切换、跨页保留与排列方向。</p>
         </div>
         <div class="tile">
           <p class="stat-label">已实现平台</p>
-          <p class="stat-value">5 / 10</p>
-          <p class="stat-note">Web v0.2.0、JVM v0.1.0、Go v0.1.0、Python v0.1.0、Unity v0.1.1（已实现 5）；Apple、Android、Windows、Flutter、Unreal Engine 4/5 五个平台规划中、未开发。另有 tools/token-check 工具（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过；Unity 目录暂无校验器，动态跳过并报告）。</p>
+          <p class="stat-value">6 / 11</p>
+          <p class="stat-note">Web v0.2.0、JVM v0.1.0、Go v0.1.0、Python v0.1.0、Unity v0.1.1、Qt v0.1.0（已实现 6）；Apple、Android、Windows、Flutter、Unreal Engine 4/5 五个平台规划中、未开发。另有 tools/token-check 工具（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过；Unity 与 Qt 目录暂无校验器，动态跳过并报告）。</p>
         </div>
         <div class="tile">
           <p class="stat-label">嵌入快照内容</p>
@@ -186,7 +187,7 @@
 
       <section class="ae-card ae-tint-peach studio-section">
         <div class="section-heading"><h3>独立外观控制轴与容器表面开关</h3><span class="ae-badge">不得互为别名</span></div>
-        <p class="section-intro">这些控制轴相互独立，一个轴的值变化不应意外改变其他轴；显式局部设置优先于对应全局视觉设置，系统/应用级无障碍回退优先于两者。容器表面开关 Web / JVM / Go / Python / Unity 五端一致默认关闭；Studio 本页为保持结构卡片、表格与表面预览可见，在根级设置 <code>data-ae-container="on"</code>，不属于共享默认值。</p>
+        <p class="section-intro">这些控制轴相互独立，一个轴的值变化不应意外改变其他轴；显式局部设置优先于对应全局视觉设置，系统/应用级无障碍回退优先于两者。容器表面开关 Web / JVM / Go / Python / Unity / Qt 六端一致默认关闭；Studio 本页为保持结构卡片、表格与表面预览可见，在根级设置 <code>data-ae-container="on"</code>，不属于共享默认值。</p>
         <div class="axis-grid">${axes}</div>
       </section>
 
@@ -195,8 +196,8 @@
         ${alertBox('只读阶段不提供编辑、导出或 token 转换。顶部的主题、色卡、表面、透明度、圆角与密度只切换本页查看状态（写入根级 <code>data-ae-*</code> 属性），不会修改嵌入快照、共享 token 或任何平台实现。')}
         <ul class="plain-list" style="margin-top:.8rem">
           <li><span>令牌</span><span>浏览颜色、五套色卡、材质与光照、表面模式、透明度档位、圆角、密度、字体排版与动效；点击色卡可立即预览。</span></li>
-          <li><span>平台映射</span><span>查看 Web v0.2.0、JVM v0.1.0、Go v0.1.0、Python v0.1.0 与 Unity v0.1.1 的已实现映射、组件覆盖、验证方式与已知限制，tools/token-check 对齐工具，以及 Apple / Android / Windows / Flutter / Unreal Engine 4/5 的规划方向示例与原生 API 对应，明确未开发状态。</span></li>
-          <li><span>差异与边界</span><span>查看共享语义契约与平台适配层边界、容器表面开关五端语义、Web 属性与 CSS 变量映射、无障碍与降级差异、Spatial 与透明折砖实验轴，以及只读阶段范围。</span></li>
+          <li><span>平台映射</span><span>查看 Web v0.2.0、JVM v0.1.0、Go v0.1.0、Python v0.1.0、Unity v0.1.1 与 Qt v0.1.0 的已实现映射、组件覆盖、验证方式与已知限制，tools/token-check 对齐工具，以及 Apple / Android / Windows / Flutter / Unreal Engine 4/5 的规划方向示例与原生 API 对应，明确未开发状态。</span></li>
+          <li><span>差异与边界</span><span>查看共享语义契约与平台适配层边界、容器表面开关六端语义、Web 属性与 CSS 变量映射、无障碍与降级差异、Spatial 与透明折砖实验轴，以及只读阶段范围。</span></li>
         </ul>
       </section>
     </div>`;
@@ -524,12 +525,13 @@
     { name: 'Go / Go 1.27 标准库', version: 'v0.1.0', status: 'implemented', note: 'platforms/go/ 零外部依赖源码包（aetherui）；ContainerMode、布局外壳、Menu、Table、CodeCard / Chart、EmptyState / Stat / Summary / DetailHeader / ContentPanel / Drawer / PathListEditor、Skeleton / Spinner 与基础/高级绘制控件；go vet / go test 通过' },
     { name: 'Python / Python 3 标准库', version: 'v0.1.0', status: 'implemented', note: 'platforms/python/aether_ui/ 零外部依赖源码包（aether_ui）；ContainerMode、tokens / theme / palette / surface / render / font / inputs / overlays / content / contentpanel / patheditor / menu / table / codecard / chart / layout / drawer / skeleton / spinner、GlassCard / Button / Badge / Switch / Label / Checkbox / Radio / RadioGroup / Slider / Progress / Alert / Tabs / TextField / TextArea / Select / Dialog / Toast / EmptyState / Stat / Summary / DetailHeader / ContentPanel / PathListEditor / Menu / Table / CodeCard / Chart / Topbar / Bottombar / Sidebar / Drawer / Skeleton / Spinner、showcase PNG 导出；140 tests 通过' },
     { name: 'Unity / C#、UI Toolkit', version: 'v0.1.1', status: 'implemented', note: 'platforms/unity/ UPM 包 com.askaeth.aether-ui（Unity 2022.3，零外部依赖，命名空间 Aether.UI）；Runtime/Core token / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效 + Runtime/Components 完整 UI Toolkit 组件集（首批控件 Card / Button / Badge / Alert / Switch / Checkbox / Radio / Slider / Progress / TextField / TextArea / Select / Tabs / List；浮层 Dialog / Drawer / Toast / Menu；布局外壳 Topbar / Bottombar / Sidebar；加载 Skeleton / Spinner；数据 Table / CodeCard / Chart；内容 EmptyState / Stat / Summary / DetailHeader / ContentPanel；路径 PathListEditor；媒体 VideoPlayer（含直播 UI）；动态动效 Motion）；Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查；无真实 backdrop blur/阴影/UXML·USS 资源，无语法高亮与图表指针 tooltip，无障碍读屏节点与系统偏好需宿主接入；VideoPlayer 反射后端需宿主启用 com.unity.modules.video（不捆绑播放库）、直播无 DVR/直播边缘/无字幕轨道解析；Spatial 2D 与其余通用媒体组件（媒体列表等）未实现' },
+    { name: 'Qt / Qt Quick、QML', version: 'qt/v0.1.0', status: 'implemented', note: 'platforms/qt/ 源码包，包含原生画廊、QML 控件和可选的音视频播放器。已在 ARM64 Linux 验证。' },
     { name: 'Apple / Swift、SwiftUI', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
     { name: 'Android / Kotlin、Compose', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
     { name: 'Windows / C#、WinUI', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
     { name: 'Flutter / Dart', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
     { name: 'Unreal Engine 4/5 / C++、Blueprint、UMG / Slate', version: '—', status: 'planned', note: '仅设计方向映射示例（含材质 HLSL 方向）；未开发、未发布' },
-    { name: 'tools/token-check / Python 3', version: 'v0.1.0', status: 'tool', note: '只读令牌对齐校验工具；Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过；Unity 目录暂无校验器，动态跳过并报告' }
+    { name: 'tools/token-check / Python 3', version: 'v0.1.0', status: 'tool', note: '只读令牌对齐校验工具；Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过；Unity 与 Qt 目录暂无校验器，动态跳过并报告' }
   ];
 
   const IMPLEMENTED_PLATFORM_COUNT = PLATFORM_SUMMARY.filter(item => item.status === 'implemented').length;
@@ -627,7 +629,7 @@
     id: 'unity',
     name: 'Unity',
     stack: 'C# · UI Toolkit',
-    version: 'v0.1.0',
+    version: 'v0.1.1',
     tint: 'ae-tint-peach',
     meta: `对应设计语言 <code>language/v${esc(T.version)}</code>，本包版本 <code>0.1.1</code>，标签 <code>unity/v0.1.1</code>；<code>platforms/unity/</code> UPM 包 <code>com.askaeth.aether-ui</code>，Unity <code>2022.3</code>，命名空间 <code>Aether.UI</code>，零外部依赖。运行时含 <code>AetherUI.Core</code>（<code>Runtime/Core/</code>）与 <code>AetherUI.Components</code>（<code>Runtime/Components/</code>）两个程序集，组件仅依赖核心与内置 <code>UnityEngine.UIElements</code>（视频播放经反射按需绑定内置 <code>UnityEngine.Video</code>，不捆绑播放库），不依赖 UXML/USS 资源或额外包；独立实现，不导入 Web / JVM / Go / Python 运行时。安装方式：UPM Git URL <code>https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.1</code>，或从 <a href="https://github.com/AskaEth/AetherUI/releases/tag/unity/v0.1.1">GitHub Release <code>unity/v0.1.1</code></a> 下载 UPM tarball <code>com.askaeth.aether-ui-0.1.1.tgz</code>；发行包由 <code>files</code> 白名单限定为 <code>Runtime/</code>、<code>README.md</code>、<code>CHANGELOG.md</code>、<code>LICENSE.md</code> 与 <code>NOTICE.md</code>（不含 <code>Tests/</code> 与 <code>tools/</code>）。`,
     rows: [
@@ -648,6 +650,21 @@
     note: 'Unity 0.1.1 支持页面切换、跨页保留、排列方向和字段分组。Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查。源文件保留 SPDX 版权头（<code>Aether UI · Unity 0.1.1</code> / <code>Copyright 2026 AskaEth</code> / <code>Apache-2.0</code>）。详细 API、用法与限制见 <code>platforms/unity/README.md</code>；发布说明见 <a href="../docs/release-unity-v0.1.1.md"><code>docs/release-unity-v0.1.1.md</code></a>，更新日志见 <code>platforms/unity/CHANGELOG.md</code>，安装使用 UPM Git URL <code>https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.1</code> 或 Release 提供的 <code>com.askaeth.aether-ui-0.1.1.tgz</code>。'
   };
 
+  const QT_PLATFORM = {
+    id: 'qt',
+    name: 'Qt',
+    stack: 'Qt Quick · QML · C++20',
+    version: 'qt/v0.1.0',
+    tint: 'ae-tint-mist',
+    meta: '<a href="../showcase/qt/index.html">查看 Qt 原生画廊截图</a> · <a href="../platforms/qt/README.md">接入说明</a> · <a href="../platforms/qt/COMPONENTS.md">组件清单</a>',
+    rows: [
+      ['组件与工具链', 'Qt 6.5 及以上、CMake 3.21 及以上、C++20', '<code>Aether.UI</code> 提供 68 个公开 QML 类型，另有 2 个播放器类型由 <code>Aether.Media</code> 提供。'],
+      ['主题与材质', '<code>AetherTheme</code> 管理明暗、色卡、圆角和容器表面。', '<code>AetherSurface</code> 可采样指定背景，纯软件渲染时以实色代替模糊。'],
+      ['交互与验证', '原生画廊使用 <code>AetherView</code> 切换页面，支持键盘导航和减少动效。', 'ARM64 Linux 上验证了 Wayland / OpenGL 和离屏软件渲染。']
+    ],
+    note: 'Windows 和 macOS 需单独构建，尚未实测。播放器依赖 Qt Multimedia，纯软件渲染时只播放音轨。'
+  };
+
   const TOOL_CHECK = {
     id: 'token-check',
     name: 'tools/token-check',
@@ -659,9 +676,9 @@
       ['JVM', '<code>Tokens.java</code>、<code>PaletteValues.java</code>', '323 项', '名称/版本/默认常量、圆角、间距、高光、光照、环境染色、控制玻璃、减少透明度、嵌套层、明暗/浮起/定向阴影、角色顺序与 260 色值'],
       ['Go', '<code>tokens.go</code>、<code>palette_data.go</code>', '471 项', '版本、默认回退值、枚举顺序、圆角/间距/高光/光照/环境染色/控制玻璃/减少透明度/嵌套层、表面四档、密度、排版、动效、阴影、透明度三档与 <code>reduced</code>、260 色值'],
       ['Python', '<code>platforms/python/aether_ui/tokens.py</code>、<code>theme.py</code>', '546 项', '基于标准库 <code>ast</code> 静态解析（不导入执行）；版本与 <code>tokens.json</code> 对齐、枚举顺序、回退值、圆角/间距/高光/光照/环境染色/控制玻璃/减少透明度/嵌套层、表面四档、密度、排版、动效、阴影、透明度三档与 <code>reduced</code>、<code>ContainerMode</code>（<code>off</code> / <code>on</code>）与 <code>Theme</code> 默认字段、260 色值'],
-      ['汇总', '<code>python3 tools/token-check/check.py</code>', '1814 项', 'Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项，全部通过（通过 1814、失败 0，退出码 0）；动态发现 <code>platforms/</code> 子目录，缺少校验器的平台跳过并报告，不阻断退出码（当前 Unity 目录暂无校验器，动态跳过并报告）']
+      ['汇总', '<code>python3 tools/token-check/check.py</code>', '1814 项', 'Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项，全部通过（通过 1814、失败 0，退出码 0）；动态发现 <code>platforms/</code> 子目录，缺少校验器的平台跳过并报告，不阻断退出码（当前 Unity 与 Qt 目录暂无校验器，动态跳过并报告）']
     ],
-    note: '支持 <code>--json</code> 输出完整 JSON 报告、<code>--root PATH</code> 指定仓库根；发现不一致或目标文件缺失时退出码为 1。Unity 目录暂无校验器，工具动态跳过并报告；Unity 自身由 <code>AetherAllTestRunner</code> 的 11 个套件单独校验。Studio 只读展示该工具的检查项与结果，不执行脚本、不写文件。'
+    note: '支持 <code>--json</code> 输出完整 JSON 报告、<code>--root PATH</code> 指定仓库根；发现不一致或目标文件缺失时退出码为 1。Unity 与 Qt 目录暂无校验器，工具动态跳过并报告；Unity 自身由 <code>AetherAllTestRunner</code> 的 11 个套件单独校验。Studio 只读展示该工具的检查项与结果，不执行脚本、不写文件。'
   };
 
   const PLANNED_PLATFORMS = [
@@ -830,12 +847,12 @@
     return `<div class="view-stack">
       <header class="view-head">
         <h2>平台映射</h2>
-        <p>各平台用自己的语言、工具链和系统原语实现共享语义。当前已交付并实测 Web v0.2.0、JVM v0.1.0、Go v0.1.0、Python v0.1.0 与 Unity v0.1.1 五个平台实现（5 / 10），并由 tools/token-check 统一核对四端令牌（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过；Unity 目录暂无校验器，动态跳过并报告）；Apple、Android、Windows、Flutter、Unreal Engine 4/5 五个平台仅列出设计方向示例与原生 API 对应，尚未开发。</p>
+        <p>各平台用自己的语言、工具链和系统原语实现共享语义。当前已交付并实测 Web v0.2.0、JVM v0.1.0、Go v0.1.0、Python v0.1.0、Unity v0.1.1 与 Qt v0.1.0 六个平台实现（6 / 11），并由 tools/token-check 统一核对四端令牌（Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过；Unity 与 Qt 目录暂无校验器，动态跳过并报告）；Apple、Android、Windows、Flutter、Unreal Engine 4/5 五个平台仅列出设计方向示例与原生 API 对应，尚未开发。</p>
       </header>
       <section class="ae-card ae-tint-mist studio-section">
         <div class="section-heading"><h3>平台状态总览</h3><span class="ae-badge ae-success">已实现 ${IMPLEMENTED_PLATFORM_COUNT} / ${PLATFORM_TOTAL_COUNT} 平台 · 工具 1</span></div>
         <div class="platform-status-list" aria-label="平台实现状态">${summaryRows}</div>
-        ${alertBox('已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.2.0</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2361 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）、Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））、Python 3 标准库 <code>v0.1.0</code>（零第三方依赖 <code>aether_ui</code>，<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> 140 tests 通过（含 <code>test_contentpanel.py</code> 12 项与焦点高光对比自适应校验），含 260 色值、输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件像素与状态字段 / 局部覆盖 / 浮层表面 / reduced 回退 / showcase 参数断言）以及 Unity / C#（UPM 包 <code>com.askaeth.aether-ui</code> <code>v0.1.1</code>，Unity 2022.3，零外部依赖，<code>Runtime/Core</code> 令牌 / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效 + <code>Runtime/Components</code> 完整 UI Toolkit 组件集（首批控件 Card / Button / Badge / Alert / Switch / Checkbox / Radio / Slider / Progress / TextField / TextArea / Select / Tabs / List；浮层 Dialog / Drawer / Toast / Menu；布局外壳 Topbar / Bottombar / Sidebar；加载 Skeleton / Spinner；数据 Table / CodeCard / Chart；内容 EmptyState / Stat / Summary / DetailHeader / ContentPanel；路径 PathListEditor；媒体 VideoPlayer（含直播 UI）；动态动效 Motion），Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查，无真实 backdrop blur / 阴影 / UXML·USS 资源，无代码语法高亮与图表指针 tooltip；VideoPlayer 反射后端需宿主启用 com.unity.modules.video（不捆绑播放库）、直播无 DVR/直播边缘/无字幕轨道解析）；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过（Unity 目录暂无校验器，动态跳过并报告）。Apple、Android、Windows、Flutter、Unreal Engine 4/5 的条目是设计方向示例，不代表已开发、已发布或已选定交付顺序。')}
+        ${alertBox('Qt Quick <code>qt/v0.1.0</code> 提供桌面源码包。其他已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.2.0</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2361 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）、Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））、Python 3 标准库 <code>v0.1.0</code>（零第三方依赖 <code>aether_ui</code>，<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> 140 tests 通过（含 <code>test_contentpanel.py</code> 12 项与焦点高光对比自适应校验），含 260 色值、输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件像素与状态字段 / 局部覆盖 / 浮层表面 / reduced 回退 / showcase 参数断言）以及 Unity / C#（UPM 包 <code>com.askaeth.aether-ui</code> <code>v0.1.1</code>，Unity 2022.3，零外部依赖，<code>Runtime/Core</code> 令牌 / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效 + <code>Runtime/Components</code> 完整 UI Toolkit 组件集（首批控件 Card / Button / Badge / Alert / Switch / Checkbox / Radio / Slider / Progress / TextField / TextArea / Select / Tabs / List；浮层 Dialog / Drawer / Toast / Menu；布局外壳 Topbar / Bottombar / Sidebar；加载 Skeleton / Spinner；数据 Table / CodeCard / Chart；内容 EmptyState / Stat / Summary / DetailHeader / ContentPanel；路径 PathListEditor；媒体 VideoPlayer（含直播 UI）；动态动效 Motion），Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查，无真实 backdrop blur / 阴影 / UXML·USS 资源，无代码语法高亮与图表指针 tooltip；VideoPlayer 反射后端需宿主启用 com.unity.modules.video（不捆绑播放库）、直播无 DVR/直播边缘/无字幕轨道解析）；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过（Unity 与 Qt 目录暂无校验器，动态跳过并报告）。Apple、Android、Windows、Flutter、Unreal Engine 4/5 的条目是设计方向示例，不代表已开发、已发布或已选定交付顺序。')}
       </section>
       <section class="ae-card studio-section platform-section">
         <div class="platform-top">
@@ -855,6 +872,7 @@
       ${renderImplementedPlatform(GO_PLATFORM, 'Go 验证与已知限制')}
       ${renderImplementedPlatform(PYTHON_PLATFORM, 'Python 验证与已知限制')}
       ${renderImplementedPlatform(UNITY_PLATFORM, 'Unity 验证与已知限制')}
+      ${renderImplementedPlatform(QT_PLATFORM, 'Qt 已知限制')}
       ${renderToolCheckCard()}
       ${PLANNED_PLATFORMS.map(renderPlannedPlatform).join('')}
     </div>`;
@@ -877,7 +895,7 @@
       [`减少透明度 <code>${esc(rt.attributeValue)}</code>`, `blur ${rt.blur}、fillOpacity ${rt.fillOpacity}、priority ${esc(rt.priority)}；优先于普通表面与透明度选择，局部玻璃选择不能覆盖。`],
       ['折射强度', `${esc(sm.refraction)}；可选的屏幕空间 / 三维效果，不属于 surface 或 transparency，Web 侧仅 H5 玻璃方砖探索方向。`],
       ['密度、圆角、空间姿态', `密度 ${Object.keys(T.density).join(' / ')}；圆角 ${Object.keys(T.radiusModes).join(' / ')}；空间姿态 spatial.enabled = ${String(sp.enabled)}（可选实验轴，默认关闭）。`],
-      [`容器表面 <code>data-ae-container</code> / ContainerMode`, `Web <code>data-ae-container="on|off"</code>（默认 <code>off</code>）；JVM <code>ContainerMode</code> OFF / ON；Go <code>ContainerOff</code> / <code>ContainerOn</code>；Python <code>ContainerMode</code> <code>OFF</code> / <code>ON</code>（默认 OFF；容器含布局外壳 <code>AetherTopbar</code> / <code>AetherBottombar</code> / <code>AetherSidebar</code>、<code>AetherContentPanel</code> 与 <code>AetherDrawer</code>，<code>AetherSkeleton</code> / <code>AetherSpinner</code> 为平面元素）；Unity <code>AetherContainerMode</code> <code>Off</code> / <code>On</code>（默认 Off；容器含 <code>AetherCard</code>、<code>AetherTabs</code> 标签栏、<code>AetherList</code>、<code>AetherDrawer</code>、布局外壳、<code>AetherTable</code>、<code>AetherCodeCard</code>、<code>AetherChart</code>、<code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code>、<code>AetherPathListEditor</code> 与 <code>AetherVideoPlayer</code>，<code>AetherDialog</code> / <code>AetherToast</code> / <code>AetherMenu</code> 浮层与控件保持自身表面，<code>AetherSkeleton</code> / <code>AetherSpinner</code> 为平面加载元素、<code>AetherMotion</code> 为纯辅助类不读取容器轴）。只控制容器型组件外壳，默认关闭；局部覆盖优先且不向普通子组件继承；控件与浮层保持自身表面；不影响 surface / transparency / radius 与色卡。`]
+      [`容器表面 <code>data-ae-container</code> / ContainerMode`, `Web <code>data-ae-container="on|off"</code>（默认 <code>off</code>）；JVM <code>ContainerMode</code> OFF / ON；Go <code>ContainerOff</code> / <code>ContainerOn</code>；Python <code>ContainerMode</code> <code>OFF</code> / <code>ON</code>（默认 OFF；容器含布局外壳 <code>AetherTopbar</code> / <code>AetherBottombar</code> / <code>AetherSidebar</code>、<code>AetherContentPanel</code> 与 <code>AetherDrawer</code>，<code>AetherSkeleton</code> / <code>AetherSpinner</code> 为平面元素）；Unity <code>AetherContainerMode</code> <code>Off</code> / <code>On</code>（默认 Off；容器含 <code>AetherCard</code>、<code>AetherTabs</code> 标签栏、<code>AetherList</code>、<code>AetherDrawer</code>、布局外壳、<code>AetherTable</code>、<code>AetherCodeCard</code>、<code>AetherChart</code>、<code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code>、<code>AetherPathListEditor</code> 与 <code>AetherVideoPlayer</code>，<code>AetherDialog</code> / <code>AetherToast</code> / <code>AetherMenu</code> 浮层与控件保持自身表面，<code>AetherSkeleton</code> / <code>AetherSpinner</code> 为平面加载元素、<code>AetherMotion</code> 为纯辅助类不读取容器轴）。Qt 使用 AetherTheme.containers 和卡片的 container 属性。只控制容器型组件外壳，默认关闭；局部覆盖优先且不向普通子组件继承；控件与浮层保持自身表面；不影响 surface / transparency / radius 与色卡。`]
     ].map((axis, index) =>
       `<div class="axis-card"><h4><span class="axis-num" aria-hidden="true">${index + 1}</span>${axis[0]}</h4><p>${axis[1]}</p></div>`
     ).join('');
@@ -914,6 +932,7 @@
       ['Go / Go 1.27 标准库', '无事件循环、读屏或系统偏好自动探测；焦点、键盘与读屏由宿主应用负责；渲染断言覆盖对比度、禁用、焦点（非填充 primary / 非法 danger，填充控件按填充对比自适应）与非法状态', '默认 <code>BackdropBlurAvailable=false</code> → 实色填充、模糊 0，保留 wash / 高光 / 状态；<code>WithBackdropBlurAvailable(true)</code> 仅静态近似；<code>reduced</code> 强制实色且模糊 0；容器 OFF 不改变表面回退。'],
       ['Python / Python 3 标准库', '无事件循环、读屏或系统偏好自动探测；焦点、键盘与读屏由宿主应用负责；测试覆盖 260 色值与全部已实现组件（含布局外壳 / 内容面板 / 抽屉 / 骨架 / 加载指示器）像素 / 状态字段 / 局部覆盖 / 浮层表面 / reduced 回退 / 焦点高光对比自适应与 PNG 编码', '默认 <code>backdrop_blur_available=False</code> → 实色填充、模糊 0，保留面内 wash / 高光 / 状态；<code>with_backdrop_blur_available(True)</code> 仅静态近似；<code>reduced</code> 强制实色且模糊 0；容器 OFF 不改变表面回退。'],
       ['Unity / C#、UI Toolkit', '宿主设置 <code>ReducedTransparency</code> / <code>ReducedMotion</code> / <code>HighContrast</code> / <code>BackdropBlurAvailable</code>；组件提供键盘焦点（左下角 L 形高光；非填充控件 <code>primary</code> / 非法输入 <code>danger</code>，填充控件按填充对比自适应，媒体播放器舞台/中央按钮/控制栏同样支持）、<code>focusable</code> / <code>tabIndex</code> 与 <code>AccessibleName</code> / <code>AccessibleDescription</code> / <code>AccessibleRole</code> 字段（直播状态与禁用的 seek/倍速在可访问描述中说明）；<code>AetherMotion</code> 在 <code>AetherTheme.ReducedMotion</code> / 选项减少动效时立即完成；Unity 2022.3 UI Toolkit 未提供完整运行时读屏节点 API，读屏节点由宿主按平台接入', 'UI Toolkit 2022.3 无真实背景模糊 / 背景采样：半透明表面只绘制解析后的半透明填充、模糊半径 0，并显式标记 <code>BackdropBlurFallbackActive</code> 与 <code>FallbackReason</code>（媒体播放器舞台/玻璃控制栏/LIVE 徽标同样标记）；宿主未声明背景模糊、减少透明度或高对比 → 实色回退；高对比改为 3px <code>text</code> 实色轮廓并关闭洗色；减少动效 → 过渡 0ms、按压缩放 1.0、进入位移 0；容器 OFF 不改变表面回退；视频播放器不捆绑播放库，反射后端依赖宿主启用 <code>com.unity.modules.video</code>，直播无 DVR/直播边缘/字幕解析。'],
+      ['Qt / Qt Quick', '支持键盘焦点、减少动效和降低透明度。', '软件渲染时背景模糊回退为实色，视频仅播放音轨。'],
       ['Apple / SwiftUI', 'VoiceOver、动态字体（Dynamic Type）、Reduce Motion、Reduce Transparency、安全区与键盘焦点', 'Reduce Transparency → 实色系统颜色；Reduce Motion → 取消非必要位移 / 弹跳 / 循环；空间能力不足 → 平面版。'],
       ['Android / Compose', 'TalkBack、系统返回、触控热区（方向示例 48 dp）、系统字号缩放、低端设备降级', '模糊 / 透明不受支持 → 实色回退；减少透明 → 不透明；减少动效 → 直接呈现终态。'],
       ['Windows / WinUI', 'Narrator（讲述人）、高 DPI / 缩放、高对比、系统透明效果设置、键盘导航', '透明效果关闭或高对比 → 实色 / 系统画刷；减少动态效果 → 静态终态。'],
@@ -937,7 +956,7 @@
     return `<div class="view-stack">
       <header class="view-head">
         <h2>差异与边界</h2>
-        <p>说明共享语义契约与平台适配层的分工、容器表面开关五端语义、Web 属性与 CSS 变量映射、未实现平台边界、无障碍与降级差异，以及 Spatial 与透明折砖等实验轴。只读阶段不提供编辑 / 导出。</p>
+        <p>说明共享语义契约与平台适配层的分工、容器表面开关六端语义、Web 属性与 CSS 变量映射、未实现平台边界、无障碍与降级差异，以及 Spatial 与透明折砖等实验轴。只读阶段不提供编辑 / 导出。</p>
       </header>
 
       <section class="ae-card ae-tint-mist studio-section">
@@ -994,9 +1013,9 @@
       </section>
 
       <section class="ae-card ae-tint-peach studio-section">
-        <div class="section-heading"><h3>容器表面开关跨端语义</h3><span class="ae-badge">默认关闭 · 五端共享</span></div>
-        <p class="section-intro">容器表面开关在 Web、JVM、Go、Python 与 Unity 共享同一语义：默认关闭；开启后只让容器型组件绘制外壳（背景、渐变、模糊与阴影）；局部设置优先于全局且不向普通子组件继承；控件与浮层保持自身表面；开关不改变 surface / transparency / radius 与色卡，也不改变无障碍回退。</p>
-        <div class="table-wrap table-wrap--wide" role="region" aria-label="容器表面开关五端映射" tabindex="0">
+        <div class="section-heading"><h3>容器表面开关跨端语义</h3><span class="ae-badge">默认关闭 · 六端共享</span></div>
+        <p class="section-intro">容器表面开关在 Web、JVM、Go、Python、Unity 与 Qt 共享同一语义：默认关闭；开启后只让容器型组件绘制外壳（背景、渐变、模糊与阴影）；局部设置优先于全局且不向普通子组件继承；控件与浮层保持自身表面；开关不改变 surface / transparency / radius 与色卡，也不改变无障碍回退。</p>
+        <div class="table-wrap table-wrap--wide" role="region" aria-label="容器表面开关六端映射" tabindex="0">
           <table class="ae-table">
             <thead><tr><th scope="col">平台</th><th scope="col">全局开关与默认</th><th scope="col">局部覆盖与继承</th><th scope="col">容器范围</th><th scope="col">控件与浮层例外 / 差异</th></tr></thead>
             <tbody>
@@ -1035,16 +1054,23 @@
                 <td><code>AetherCard</code>、<code>AetherTabs</code> 标签栏、<code>AetherList</code>、<code>AetherDrawer</code>、<code>AetherTopbar</code> / <code>AetherBottombar</code> / <code>AetherSidebar</code>、<code>AetherTable</code>、<code>AetherCodeCard</code>、<code>AetherChart</code>、<code>AetherEmptyState</code>、<code>AetherStat</code>、<code>AetherSummary</code>、<code>AetherDetailHeader</code>（封面始终保留）、<code>AetherContentPanel</code>、<code>AetherPathListEditor</code> 与 <code>AetherVideoPlayer</code>（根表面遵循开关）；OFF 时不绘制背景、洗色 / 高光、模糊与阴影，保留布局、内边距、圆角、色卡与内部状态，选中页签保持自身表面与主色下划线；不改变表面 / 透明 / 圆角解析</td>
                 <td><code>AetherDialog</code>、<code>AetherToast</code> / <code>AetherToastRegion</code>、<code>AetherMenu</code> 浮层及按钮、徽标、提示条、开关、复选框、单选、滑块、进度条、输入框、文本域、选择器及其下拉菜单保持自身表面；<code>AetherSkeleton</code> / <code>AetherSpinner</code> 为平面加载元素、<code>AetherMotion</code> 为纯 opt-in 辅助类，均不读取容器轴；UI Toolkit 无真实背景模糊，半透明表面标记显式回退</td>
               </tr>
+              <tr>
+                <td>Qt <span class="muted small">v0.1.0</span></td>
+                <td><code>AetherTheme.containers</code> 默认为 <code>false</code>，画廊启动时开启。</td>
+                <td>通过 <code>AetherCard.container</code> 单独设置。</td>
+                <td>卡片、指标卡和内容面板等容器。</td>
+                <td>按钮、输入框和菜单等控件保留自身表面。</td>
+              </tr>
             </tbody>
           </table>
         </div>
-        ${alertBox('共同语义：默认关闭；全局启用后可局部覆盖且局部优先；不向普通子组件继承；只决定容器外壳是否绘制，不改变 surface / transparency / radius 与色卡取值和回退；控件与菜单 / 对话框 / Toast 浮层保持自身表面；reducedTransparency 与高对比回退不能绕过容器 OFF。五端差异：Web 由 CSS 属性与选择器实现，覆盖容器角色最广并含表格与脚本生成 Transport 开关；JVM 通过不可变主题与组件覆盖，容器集合纳入顶栏 / 底栏 / 侧栏布局外壳、表格、代码卡片、图表、路径列表编辑器、空状态 / 统计卡 / 摘要 / 详情头、内容面板与抽屉，骨架 / 加载指示器为平面元素不绘制容器外壳；Go 为即时绘制库，容器集合纳入 <code>GlassCard</code>、<code>AetherTabs</code> 标签栏、顶栏 / 底栏 / 侧栏布局外壳、<code>AetherTable</code>、<code>AetherCodeCard</code>、<code>AetherChart</code>、<code>AetherEmptyState</code>、<code>AetherStat</code>、<code>AetherSummary</code>、<code>AetherDetailHeader</code>、<code>AetherContentPanel</code>、<code>AetherDrawer</code> 与 <code>AetherPathListEditor</code>，骨架 / 加载指示器为平面加载元素不绘制容器外壳；Python 为纯标准库即时绘制库，容器集合纳入 <code>GlassCard</code>、<code>AetherTabs</code> 标签栏、布局外壳 <code>AetherTopbar</code> / <code>AetherBottombar</code> / <code>AetherSidebar</code>、<code>AetherDrawer</code>、<code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherPathListEditor</code> 与 <code>AetherTable</code> / <code>AetherCodeCard</code> / <code>AetherChart</code> 根容器，<code>AetherSkeleton</code> / <code>AetherSpinner</code> 为平面加载元素不绘制容器外壳，控件与 <code>AetherSelect</code> 下拉列表 / <code>AetherDialog</code> / <code>AetherToast</code> / <code>AetherMenu</code> 浮层保持自身表面；Unity 通过不可变 <code>AetherTheme</code> 与 <code>AetherElement</code> 局部覆盖，容器集合纳入 <code>AetherCard</code>、<code>AetherTabs</code> 标签栏、<code>AetherList</code>、<code>AetherDrawer</code>、布局外壳、<code>AetherTable</code>、<code>AetherCodeCard</code>、<code>AetherChart</code>、<code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code>（封面始终保留） / <code>AetherContentPanel</code>、<code>AetherPathListEditor</code> 与 <code>AetherVideoPlayer</code>，OFF 时保留布局 / 内边距 / 圆角与内容层，控件与 <code>AetherDialog</code> / <code>AetherToast</code> / <code>AetherMenu</code> 浮层保持自身表面，<code>AetherSkeleton</code> / <code>AetherSpinner</code> 为平面加载元素、<code>AetherMotion</code> 为纯辅助类，均不读取容器轴。')}
+        ${alertBox('共同语义：默认关闭；全局启用后可局部覆盖且局部优先；不向普通子组件继承；只决定容器外壳是否绘制，不改变 surface / transparency / radius 与色卡取值和回退；控件与菜单 / 对话框 / Toast 浮层保持自身表面；reducedTransparency 与高对比回退不能绕过容器 OFF。各端差异：Qt 可在卡片上覆盖全局容器开关。Web 由 CSS 属性与选择器实现，覆盖容器角色最广并含表格与脚本生成 Transport 开关；JVM 通过不可变主题与组件覆盖，容器集合纳入顶栏 / 底栏 / 侧栏布局外壳、表格、代码卡片、图表、路径列表编辑器、空状态 / 统计卡 / 摘要 / 详情头、内容面板与抽屉，骨架 / 加载指示器为平面元素不绘制容器外壳；Go 为即时绘制库，容器集合纳入 <code>GlassCard</code>、<code>AetherTabs</code> 标签栏、顶栏 / 底栏 / 侧栏布局外壳、<code>AetherTable</code>、<code>AetherCodeCard</code>、<code>AetherChart</code>、<code>AetherEmptyState</code>、<code>AetherStat</code>、<code>AetherSummary</code>、<code>AetherDetailHeader</code>、<code>AetherContentPanel</code>、<code>AetherDrawer</code> 与 <code>AetherPathListEditor</code>，骨架 / 加载指示器为平面加载元素不绘制容器外壳；Python 为纯标准库即时绘制库，容器集合纳入 <code>GlassCard</code>、<code>AetherTabs</code> 标签栏、布局外壳 <code>AetherTopbar</code> / <code>AetherBottombar</code> / <code>AetherSidebar</code>、<code>AetherDrawer</code>、<code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherPathListEditor</code> 与 <code>AetherTable</code> / <code>AetherCodeCard</code> / <code>AetherChart</code> 根容器，<code>AetherSkeleton</code> / <code>AetherSpinner</code> 为平面加载元素不绘制容器外壳，控件与 <code>AetherSelect</code> 下拉列表 / <code>AetherDialog</code> / <code>AetherToast</code> / <code>AetherMenu</code> 浮层保持自身表面；Unity 通过不可变 <code>AetherTheme</code> 与 <code>AetherElement</code> 局部覆盖，容器集合纳入 <code>AetherCard</code>、<code>AetherTabs</code> 标签栏、<code>AetherList</code>、<code>AetherDrawer</code>、布局外壳、<code>AetherTable</code>、<code>AetherCodeCard</code>、<code>AetherChart</code>、<code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code>（封面始终保留） / <code>AetherContentPanel</code>、<code>AetherPathListEditor</code> 与 <code>AetherVideoPlayer</code>，OFF 时保留布局 / 内边距 / 圆角与内容层，控件与 <code>AetherDialog</code> / <code>AetherToast</code> / <code>AetherMenu</code> 浮层保持自身表面，<code>AetherSkeleton</code> / <code>AetherSpinner</code> 为平面加载元素、<code>AetherMotion</code> 为纯辅助类，均不读取容器轴。')}
         <p class="section-intro small" style="margin:.75rem 0 0">本 Studio 页面自身在 <code>&lt;html&gt;</code> 上设置 <code>data-ae-container="on"</code>，用于保持结构卡片、表格与表面模式实时预览可见；Web 共享默认仍为 <code>off</code>，与 <code>showcase/</code> 展示页一致。</p>
       </section>
 
       <section class="ae-card studio-section">
         <div class="section-heading"><h3>未实现平台边界</h3><span class="ae-badge ae-warning">5 个规划中平台</span></div>
-        <p class="section-intro">当前已落地并实测的实现为 Web、JVM、Go、Python 与 Unity 五个平台包（5 / 10 已实现），以及只读令牌对齐工具 <code>tools/token-check</code>；以下五个平台（Apple、Android、Windows、Flutter、Unreal Engine 4/5）没有任何可导入的实现，设计方向示例不代表已开发或已选定交付顺序。</p>
+        <p class="section-intro">当前已落地并实测的实现为 Web、JVM、Go、Python、Unity 与 Qt 六个平台包（6 / 11 已实现），以及只读令牌对齐工具 <code>tools/token-check</code>；以下五个平台（Apple、Android、Windows、Flutter、Unreal Engine 4/5）没有任何可导入的实现，设计方向示例不代表已开发或已选定交付顺序。</p>
         <div class="table-wrap table-wrap--wide" role="region" aria-label="未实现平台清单" tabindex="0">
           <table class="ae-table">
             <thead><tr><th scope="col">平台 / 语言</th><th scope="col">状态</th><th scope="col">仓库与交付</th><th scope="col">现有资料</th></tr></thead>
@@ -1104,7 +1130,7 @@
 
       <section class="ae-card studio-section">
         <div class="section-heading"><h3>只读阶段范围与后续规划</h3><span class="ae-badge ae-success">只读</span></div>
-        ${alertBox('当前阶段只读：不提供编辑、导出、对比度编辑或 token 转换。Studio 与 Web 静态运行时、JVM / Go / Python 源码包、Unity UPM 包和 token-check 保持独立，不成为任何平台运行时依赖，也不替代各平台的发布与验证。')}
+        ${alertBox('当前阶段只读：不提供编辑、导出、对比度编辑或 token 转换。Studio 与 Web 静态运行时、JVM / Go / Python 源码包、Unity UPM 包、Qt Quick 源码包和 token-check 保持独立，不成为任何平台运行时依赖，也不替代各平台的发布与验证。')}
         <div class="stat-grid" style="margin-top:.85rem">
           <div class="tile">
             <h4 class="subheading" style="margin-top:0">当前可做</h4>

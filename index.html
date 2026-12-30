@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Aether UI · 柔彩磨砂玻璃设计语言</title>
-  <meta name="description" content="Aether UI：共享柔彩磨砂玻璃设计语言的跨平台组件库，已提供 Web、JVM（Java Swing）、Go、Python 与 Unity（C# UPM 包）五端实现，支持明暗主题、五套柔彩色卡、四档表面、三档圆角、页面切换编排、跨页保留 Keep-Alive 与排列方向；Web 端可离线直接使用。">
+  <meta name="description" content="Aether UI 跨平台组件库。在线试用 Web 组件，浏览 Qt Quick 桌面画廊，了解 JVM、Go、Python 和 Unity 的原生实现。">
   <link rel="icon" href="showcase/gallery/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="platforms/web/dist/aether.css">
   <link rel="stylesheet" href="platforms/web/dist/aether-navigation.css">
@@ -61,48 +61,26 @@
         </p>
         <h1 id="hero-title">
           <span class="hero-prefix">Aether UI</span>
-          <span class="hero-dot" aria-hidden="true">·</span>
           <span class="hero-title-text">柔彩磨砂玻璃设计语言</span>
         </h1>
-        <p class="hero-lead">雾蓝与浅粉透入玻璃，左上漫射光与柔和外投影勾勒层次；无实线边框、无内阴影，所有状态保持平整。Aether UI 是以同一套柔彩磨砂玻璃设计语言构建的跨平台组件库，已提供 Web、JVM（Java Swing）、Go、Python 与 Unity（C# UPM 包 0.1.1）五端实现；Web 端可经 <code>file://</code> 离线直接使用。</p>
+        <p class="hero-lead">雾蓝与浅粉透过磨砂玻璃，柔和的光影勾勒控件层次。在线试用 Web 组件，或在 Qt 原生画廊里对照同一套设计的明暗主题。</p>
         <div class="hero-badges" aria-label="版本与特性">
           <span class="ae-badge ae-tint-mist">设计语言 v0.1.0</span>
-          <span class="ae-badge ae-tint-mist">Web / JVM / Go / Python / Unity 五端</span>
-          <span class="ae-badge ae-tint-mist">原生实现 · 零依赖</span>
-          <span class="ae-badge ae-tint-iris">页面切换 · Keep-Alive · 排列方向</span>
+          <span class="ae-badge ae-tint-mist">Web / Qt / JVM / Go / Python / Unity</span>
         </div>
         <div class="actions">
-          <a class="ae-btn ae-btn-primary ae-btn-lg" href="showcase/index.html">浏览全部组件 <span aria-hidden="true">→</span></a>
-          <a class="ae-btn ae-btn-lg" href="showcase/quickstart.html">快速上手</a>
-          <a class="ae-btn ae-btn-lg ae-btn-soft" href="studio/index.html">Aether Studio 只读版</a>
+          <a class="ae-btn ae-btn-primary ae-btn-lg" href="showcase/index.html">浏览 Web 组件 <span aria-hidden="true">→</span></a>
+          <a class="ae-btn ae-btn-lg" href="showcase/qt/index.html">Qt 组件画廊</a>
+          <a class="ae-btn ae-btn-lg ae-btn-soft" href="showcase/quickstart.html">快速上手</a>
         </div>
       </div>
-      <div class="specimen" aria-hidden="true">
-        <div class="specimen-card ae-card ae-glass ae-tint-iris" data-ae-container="on">
-          <div class="specimen-head">
-            <img src="showcase/gallery/mark.svg" alt="" width="32" height="32">
-            <div>
-              <strong>Aether Mist</strong>
-              <span>默认磨砂玻璃表面</span>
-            </div>
-          </div>
-          <div class="specimen-swatches">
-            <i style="background:var(--ae-mist)"></i>
-            <i style="background:var(--ae-iris)"></i>
-            <i style="background:var(--ae-peach)"></i>
-            <i style="background:var(--ae-mint)"></i>
-          </div>
-          <div class="specimen-row">
-            <span class="ae-btn ae-btn-primary ae-btn-sm">主要操作</span>
-            <span class="ae-btn ae-btn-sm">次要操作</span>
-            <span class="ae-badge ae-success">已连接</span>
-          </div>
-        </div>
-        <div class="specimen-float ae-card ae-glass ae-tint-mist" data-ae-container="on">
-          <span class="ae-badge">设计语言 v0.1.0</span>
-          <small>4 表面 · 5 色卡 · 3 圆角</small>
-        </div>
-      </div>
+      <a class="specimen" href="showcase/qt/index.html" aria-label="查看 Qt 原生画廊的明暗主题截图">
+        <img class="specimen-card" src="showcase/qt/images/controls-light.webp" width="1451" height="1121" alt="Qt Quick 专注计时器和基础控件">
+        <span class="specimen-float ae-card ae-glass ae-tint-mist" data-ae-container="on">
+          <span class="ae-badge">Qt Quick v0.1.0</span>
+          <small>原生截图 <span aria-hidden="true">↗</span></small>
+        </span>
+      </a>
     </section>
 
     <section id="entries" class="section" aria-labelledby="entries-title">
@@ -116,10 +94,11 @@
       <div class="entry-grid">
         <article class="entry ae-card ae-glass ae-tint-mist" data-ae-container="on">
           <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-grid"/></svg></span>
-          <h3>浏览全部组件</h3>
+          <h3>浏览组件</h3>
           <p>按 12 个分类浏览 65 个组件，支持跨分类搜索、交互试用和复制示例代码。</p>
           <ul class="entry-links">
             <li><a href="showcase/index.html">进入展示中心 <span aria-hidden="true">→</span></a></li>
+            <li><a href="showcase/qt/index.html">Qt 原生画廊 <span aria-hidden="true">→</span></a></li>
             <li><a href="platforms/web/COMPONENTS.md">组件目录 <span aria-hidden="true">↗</span></a></li>
           </ul>
         </article>
@@ -135,7 +114,7 @@
         <article class="entry ae-card ae-glass ae-tint-mint" data-ae-container="on">
           <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-book"/></svg></span>
           <h3>快速上手</h3>
-          <p>Web 端快速入门：从复制静态文件开始，试用可操作卡片、查看完整示例代码，并调整整页圆角、表面与透明度；JVM、Go、Python 与 Unity 0.1.1（UPM 包）的接入说明见各端 README。</p>
+          <p>Web 端快速入门：从复制静态文件开始，试用可操作卡片、查看完整示例代码，并调整整页圆角、表面与透明度；JVM、Go、Python、Qt 与 Unity 的接入说明见各端 README。</p>
           <ul class="entry-links">
             <li><a href="showcase/quickstart.html">中文快速上手 <span aria-hidden="true">→</span></a></li>
             <li><a href="showcase/quickstart.en.html">English quickstart <span aria-hidden="true">→</span></a></li>
@@ -167,7 +146,7 @@
         <article class="entry ae-card ae-glass ae-tint-peach" data-ae-container="on">
           <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-corners"/></svg></span>
           <h3>排列方向与竖向控件组</h3>
-          <p>五端统一排列方向：Web <code>data-ae-orientation</code>、JVM / Go / Python <code>Orientation</code>、Unity <code>AetherOrientation</code>，支持竖向 Tabs、选择控件组与 <code>AetherFieldGroup</code>；默认横向，方向键、ARIA 与窄宽裁剪同步更新。</p>
+          <p>Web、JVM、Go、Python 和 Unity 支持统一排列方向。Web <code>data-ae-orientation</code>、JVM / Go / Python <code>Orientation</code>、Unity <code>AetherOrientation</code>，支持竖向 Tabs、选择控件组与 <code>AetherFieldGroup</code>；默认横向，方向键、ARIA 与窄宽裁剪同步更新。</p>
           <ul class="entry-links">
             <li><a href="docs/components.md">组件说明 · 排列方向 Orientation <span aria-hidden="true">↗</span></a></li>
             <li><a href="platforms/jvm/README.md">JVM 说明</a> · <a href="platforms/go/README.md">Go 说明</a> · <a href="platforms/python/README.md">Python 说明</a></li>
@@ -199,11 +178,12 @@
         <article class="entry ae-card ae-glass ae-tint-iris" data-ae-container="on">
           <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#i-repo"/></svg></span>
           <h3>GitHub 与 Release</h3>
-          <p>查看源码、发行说明与版本标签。设计语言 v0.1.0 对应 Web v0.2.0（标签 <code>web/v0.2.0</code>）与 JVM / Go / Python 0.1.0 源码包以及 Unity 0.1.1 UPM 包（标签 <code>unity/v0.1.1</code>，<code>com.askaeth.aether-ui</code>）。Unity 0.1.1 可在 Package Manager 中用 UPM Git URL <code>https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.1</code> 安装，或使用 Release 提供的 UPM tarball <code>com.askaeth.aether-ui-0.1.1.tgz</code>。</p>
+          <p>各平台独立发版。Qt 0.1.0 提供源码和原生画廊，Web 0.2.0 提供静态文件和 npm 包，Unity 0.1.1 提供 UPM 包。</p>
           <ul class="entry-links">
             <li><a href="https://github.com/AskaEth/AetherUI" target="_blank" rel="noopener noreferrer">GitHub 仓库 <span aria-hidden="true">↗</span></a></li>
             <li><a href="https://github.com/AskaEth/AetherUI/releases/tag/web/v0.2.0" target="_blank" rel="noopener noreferrer">Web v0.2.0 Release <span aria-hidden="true">↗</span></a></li>
             <li><a href="https://github.com/AskaEth/AetherUI/releases/tag/unity/v0.1.1" target="_blank" rel="noopener noreferrer">Unity 0.1.1 Release <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/AskaEth/AetherUI/releases/tag/qt/v0.1.0" target="_blank" rel="noopener noreferrer">Qt 0.1.0 Release <span aria-hidden="true">↗</span></a></li>
             <li><a href="docs/release-web-v0.2.0.md">Web 本地发布说明 <span aria-hidden="true">↗</span></a></li>
             <li><a href="docs/release-unity-v0.1.1.md">Unity 本地发布说明 <span aria-hidden="true">↗</span></a></li>
             <li><a href="platforms/unity/README.md">Unity 包说明 <span aria-hidden="true">↗</span></a></li>
@@ -271,6 +251,7 @@
           <p>共享设计语言与语义契约；各平台独立实现、验证与发版。</p>
           <ul class="platform-list">
             <li><span class="ae-badge ae-success">已交付</span><div><strong>Web v0.2.0</strong><span>原生 HTML / CSS / JS 组件库，提供 npm 与静态包，支持 <code>file://</code> 离线使用。本版新增页面/路由切换编排 <code>Aether.transition</code>、跨页保留 <code>data-ae-keep-alive</code> 与排列方向 <code>data-ae-orientation</code></span></div></li>
+            <li><span class="ae-badge ae-success">已交付</span><div><strong>Qt Quick 0.1.0</strong><span>68 个通用 QML 类型及两个可选播放器。可浏览<a class="inline-link" href="showcase/qt/index.html">原生截图</a>或下载源码，在本机运行画廊。</span></div></li>
             <li><span class="ae-badge ae-success">已交付</span><div><strong>JVM / Java Swing 0.1.0</strong><span>零外部依赖的 aether.ui 基础组件，无真实背景模糊，支持排列方向 <code>Orientation</code> 与字段分组 <code>AetherFieldGroup</code>；暂无页面切换编排原语</span></div></li>
             <li><span class="ae-badge ae-success">已交付</span><div><strong>Go 标准库 0.1.0</strong><span>零外部依赖的 aetherui 包，提供绘制核心、控件、表格、图表与 PNG 示例，支持 <code>Orientation</code> 与 <code>AetherFieldGroup</code>；暂无页面切换编排原语</span></div></li>
             <li><span class="ae-badge ae-success">已交付</span><div><strong>Python 标准库 0.1.0</strong><span>零第三方依赖的 aether_ui 包，提供绘制核心、控件、图表与 PNG 示例，支持 <code>Orientation</code>、<code>AetherFieldGroup</code> 与竖向 Tabs；暂无页面切换编排原语</span></div></li>
@@ -339,7 +320,7 @@
         <img src="showcase/gallery/mark.svg" alt="" width="34" height="34">
         <div>
           <strong>Aether UI</strong>
-          <span>设计语言 v0.1.0 · Web v0.2.0 · JVM 0.1.0 · Go 0.1.0 · Python 0.1.0 · Unity 0.1.1</span>
+          <span>设计语言 v0.1.0 · Web v0.2.0 · Qt 0.1.0 · JVM 0.1.0 · Go 0.1.0 · Python 0.1.0 · Unity 0.1.1</span>
         </div>
       </div>
       <nav class="footer-nav" aria-label="页脚链接">
@@ -365,6 +346,10 @@
       const sync = () => {
         const dark = root.dataset.aeTheme === 'dark';
         const label = dark ? '切换至浅色模式' : '切换至深色模式';
+        document.querySelector('.specimen-card').src = 'showcase/qt/images/controls-' + (dark ? 'dark' : 'light') + '.webp';
+        for (const link of document.querySelectorAll('a[href^="showcase/qt/"]')) {
+          link.setAttribute('href', 'showcase/qt/index.html' + (dark ? '?theme=dark' : ''));
+        }
         button.title = label;
         button.setAttribute('aria-label', label);
         button.setAttribute('aria-pressed', String(dark));

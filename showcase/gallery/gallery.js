@@ -1224,7 +1224,7 @@ ${content}
   });
   for (const nav of [$('body > header nav'), categories]) {
     nav.addEventListener('click', event => {
-      const link = event.target.closest('a');
+      const link = event.target.closest('a[href^="#"]');
       if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       go(link.hash);
@@ -1362,6 +1362,9 @@ ${content}
     if (aeRadius && aeRadius !== 'default') params.set('radius', aeRadius);
     for (const link of document.querySelectorAll('a[href]')) {
       const path = new URL(link.href, location.href).pathname;
+      if (path.endsWith('/qt/index.html')) {
+        link.setAttribute('href', 'qt/index.html' + (aeTheme === 'dark' ? '?theme=dark' : ''));
+      }
       if (/\/examples\/(?:dashboard|landing|settings|monitoring)\.html$/.test(path)) {
         link.search = params.toString();
       }

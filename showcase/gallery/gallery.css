@@ -534,3 +534,48 @@ main [aria-busy="true"].gallery-leaving { pointer-events: none; }
 .preview > .ae-split p { margin: .55rem 0; font-size: .875rem; color: var(--ae-muted); }
 .preview > .ae-split .ae-card { box-sizing: border-box; }
 .preview > .ae-tree svg { flex: none; color: var(--ae-primary); }
+
+/* The native gallery is a separate document. Keep the Web catalogue mounted on its own page. */
+.qt-invite {
+  position: absolute; width: 342px; height: 152px;
+  top: 50%; right: 5%; transform: translateY(-50%);
+  border-radius: var(--ae-page-panel-radius, 18px);
+}
+.qt-invite img {
+  position: absolute; height: auto; width: 192px;
+  border-radius: var(--ae-page-control-radius, 10px);
+  box-shadow: 0 8px 24px -6px rgb(27 39 70 / 32%);
+  transition: transform var(--ae-slow) var(--ae-ease);
+}
+.qt-invite img:first-child { left: 6px; transform: rotate(-6deg); }
+.qt-invite img:nth-child(2) { right: 6px; transform: rotate(5deg); }
+.qt-invite span {
+  position: absolute; right: 3px; bottom: -7px;
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 13px; font-size: 13px; font-weight: 650;
+  background: var(--ae-surface); color: var(--ae-primary);
+  border-radius: var(--ae-page-control-radius, 12px); box-shadow: var(--ae-shadow-float);
+}
+.qt-invite .icon { width: 15px; }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .qt-invite:hover img:first-child { transform: translateX(-9px) rotate(-8deg); }
+  .qt-invite:hover img:nth-child(2) { transform: translateY(-4px) rotate(3deg); }
+}
+@media (max-width: 1024px) {
+  header nav { margin-left: 0; gap: 2px; }
+  header nav a { padding-inline: 8px; white-space: nowrap; }
+  .qt-invite { width: 260px; height: 122px; }
+  .qt-invite img { width: 154px; }
+}
+@media (min-width: 741px) and (max-width: 855px) {
+  .bar { gap: 10px; }
+  .lookup { min-width: 0; flex: 1; }
+  header nav a { font-size: 14px; padding-inline: 6px; }
+}
+@media (max-width: 740px) {
+  .qt-invite { display: none; }
+  header nav a { padding-inline: 5px; }
+}
+@media (max-width: 355px) {
+  header nav a { font-size: 13px; padding-inline: 3px; }
+}

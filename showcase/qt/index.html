@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN" data-ae-theme="light" data-ae-radius="default" data-ae-palette="default" data-ae-density="comfortable" data-ae-surface="frosted">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Qt 组件画廊 · Aether UI</title>
+  <meta name="description" content="浏览 Aether UI for Qt 的原生桌面截图，对照浅色和深色主题，查看 Qt Quick 组件的接入说明。">
+  <link rel="icon" href="../gallery/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether.css">
+  <link rel="stylesheet" href="../../platforms/web/dist/aether-navigation.css">
+  <link rel="stylesheet" href="../gallery/atmosphere.css">
+  <link rel="stylesheet" href="preview.css">
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M12 17v4m-5 0h10"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14.2A9 9 0 1 1 9.8 3.2a7.6 7.6 0 0 0 11 11Z"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="../../index.html"><img src="../gallery/mark.svg" width="38" height="38" alt="">Aether UI</a>
+      <nav aria-label="组件平台">
+        <a data-sync href="../index.html#components">Web 组件</a>
+        <a href="index.html" aria-current="page">Qt 画廊</a>
+      </nav>
+      <div class="links">
+        <a class="docs" href="https://github.com/AskaEth/AetherUI/blob/qt/v0.1.0/platforms/qt/README.md">接入文档<svg aria-hidden="true"><use href="#external"/></svg></a>
+        <a class="ae-btn ae-btn-primary" href="https://github.com/AskaEth/AetherUI/releases/download/qt/v0.1.0/askaeth-aether-ui-qt-0.1.0.tar.gz"><svg aria-hidden="true"><use href="#download"/></svg>下载源码</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="stage" aria-labelledby="heading">
+      <div class="intro">
+        <p class="eyebrow"><svg aria-hidden="true"><use href="#monitor"/></svg>Qt Quick <span>v0.1.0</span></p>
+        <h1 id="heading"><span>Qt</span> 组件画廊</h1>
+        <div class="theme" role="group" aria-label="截图和网页主题">
+          <button data-mode="light" aria-pressed="true"><svg aria-hidden="true"><use href="#sun"/></svg>浅色</button>
+          <button data-mode="dark" aria-pressed="false"><svg aria-hidden="true"><use href="#moon"/></svg>深色</button>
+        </div>
+      </div>
+      <button class="hero" id="expand-shot" aria-haspopup="dialog">
+        <img id="photo" width="1451" height="1121" alt="Qt 基础控件" fetchpriority="high">
+        <span class="expand"><svg aria-hidden="true"><use href="#expand"/></svg></span>
+      </button>
+      <div class="caption" aria-live="polite" aria-atomic="true">
+        <h2 id="name">基础控件</h2>
+        <p id="description">专注计时器下方，按钮、开关、滑块和进度条共享同一套柔彩表面。</p>
+      </div>
+      <div class="steps">
+        <button data-step="-1" aria-label="上一张"><svg aria-hidden="true"><use href="#prev"/></svg></button>
+        <button data-step="1" aria-label="下一张"><svg aria-hidden="true"><use href="#next"/></svg></button>
+        <b id="number">01</b><span class="line"></span><span class="total">16</span>
+      </div>
+    </section>
+    <section class="collection" aria-labelledby="all">
+      <div class="collection-head">
+        <h2 id="all">全部截图</h2>
+        <p>Linux · Wayland <span> / </span> Qt 6.10.2</p>
+      </div>
+      <div id="grid"></div>
+    </section>
+    <noscript><p>启用 JavaScript 可切换截图。<a href="images/controls-light.webp">查看浅色原图</a> · <a href="images/controls-dark.webp">查看深色原图</a></p></noscript>
+  </main>
+  <footer class="wrap">
+    <span>Aether UI for Qt · 0.1.0</span>
+    <a href="https://github.com/AskaEth/AetherUI/blob/qt/v0.1.0/platforms/qt/COMPONENTS.md">组件清单 ↗</a>
+    <a href="https://github.com/AskaEth/AetherUI/releases/tag/qt/v0.1.0">发行说明 ↗</a>
+    <a data-sync href="../index.html">Web 组件</a>
+  </footer>
+  <dialog aria-labelledby="viewer-title">
+    <div class="viewer-bar">
+      <strong id="viewer-title"></strong>
+      <button data-step="-1" aria-label="上一张"><svg aria-hidden="true"><use href="#prev"/></svg></button>
+      <button data-step="1" aria-label="下一张"><svg aria-hidden="true"><use href="#next"/></svg></button>
+      <button id="zoom" aria-pressed="false">原图</button>
+      <button id="dismiss" autofocus aria-label="关闭大图"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div class="viewport" tabindex="0" aria-label="截图预览"><img id="detail" alt=""></div>
+  </dialog>
+</body>
+</html>
