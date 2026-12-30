@@ -179,6 +179,9 @@ func (c *AetherContentPanel) preferredContentWidth() int {
 }
 
 func (c *AetherContentPanel) blockHeight(contentW int) int {
+	if contentW <= 0 {
+		return 0
+	}
 	y := 0
 	placed := false
 	if len(c.Title) > 0 {
@@ -208,6 +211,12 @@ func (c *AetherContentPanel) blockHeight(contentW int) int {
 	return y
 }
 
+// HeightForWidth includes all wrapped text and action rows at the given outer width.
+func (c *AetherContentPanel) HeightForWidth(width int) int {
+	inset := CardChrome + c.theme().Density.CardPadding()
+	return inset*2 + c.blockHeight(width-inset*2)
+}
+
 func (c *AetherContentPanel) PreferredSize() (int, int) {
 	inset := CardChrome + c.theme().Density.CardPadding()
 	contentW := c.preferredContentWidth()
@@ -229,9 +238,23 @@ func (c *AetherContentPanel) computeLayout(width, height int) contentPanelLayout
 	x := layout.content.X
 	w := layout.content.W
 	y := layout.content.Y
+	// Reserve whole action rows before fitting text into a fixed-height panel.
+	textBottom := y + layout.content.H
+	layout.actionRows = c.actionRows(w)
+	actionH := c.actionHeight()
+	if len(layout.actionRows) > 0 {
+		step := actionH + contentPanelActionsGap
+		capacity := maxInt(0, (layout.content.H-contentPanelActionsExtraTop+contentPanelActionsGap)/step)
+		layout.actionRows = layout.actionRows[:minInt(len(layout.actionRows), capacity)]
+		if n := len(layout.actionRows); n > 0 {
+			textBottom -= contentPanelGap + contentPanelActionsExtraTop + n*step - contentPanelActionsGap
+		}
+	}
 	placed := false
 	if len(c.Title) > 0 {
 		layout.titleLines = wrapTextWidth(c.Title, contentPanelTitleFontSize, w, true)
+		limit := maxInt(0, (textBottom-y)/contentPanelTitleLineHeight)
+		layout.titleLines = layout.titleLines[:minInt(limit, len(layout.titleLines))]
 		if len(layout.titleLines) > 0 {
 			h := len(layout.titleLines) * contentPanelTitleLineHeight
 			layout.title = Rect{x, y, w, h}
@@ -241,6 +264,12 @@ func (c *AetherContentPanel) computeLayout(width, height int) contentPanelLayout
 	}
 	if len(c.Body) > 0 {
 		layout.bodyLines = wrapTextWidth(c.Body, contentPanelBodyFontSize, w, false)
+		remaining := textBottom - y
+		if placed {
+			remaining -= contentPanelGap
+		}
+		limit := maxInt(0, remaining/contentPanelBodyLineHeight)
+		layout.bodyLines = layout.bodyLines[:minInt(limit, len(layout.bodyLines))]
 		if len(layout.bodyLines) > 0 {
 			if placed {
 				y += contentPanelGap
@@ -251,13 +280,11 @@ func (c *AetherContentPanel) computeLayout(width, height int) contentPanelLayout
 			placed = true
 		}
 	}
-	layout.actionRows = c.actionRows(w)
 	if len(layout.actionRows) > 0 {
 		if placed {
 			y += contentPanelGap
 		}
 		y += contentPanelActionsExtraTop
-		actionH := c.actionHeight()
 		for _, row := range layout.actionRows {
 			rowW := 0
 			for i, index := range row {
@@ -275,7 +302,7 @@ func (c *AetherContentPanel) computeLayout(width, height int) contentPanelLayout
 			}
 			cursor := startX
 			for _, index := range row {
-				actionW := c.actionWidth(c.Actions[index])
+				actionW := minInt(w, c.actionWidth(c.Actions[index]))
 				layout.actions = append(layout.actions, Rect{cursor, y, actionW, actionH})
 				cursor += actionW + contentPanelActionsGap
 			}
@@ -286,8 +313,11 @@ func (c *AetherContentPanel) computeLayout(width, height int) contentPanelLayout
 }
 
 func (c *AetherContentPanel) effectiveSize() (int, int) {
-	if c.Rect.W <= 0 || c.Rect.H <= 0 {
+	if c.Rect.W <= 0 {
 		return c.PreferredSize()
+	}
+	if c.Rect.H <= 0 {
+		return c.Rect.W, c.HeightForWidth(c.Rect.W)
 	}
 	return c.Rect.W, c.Rect.H
 }
@@ -325,8 +355,7 @@ func (c *AetherContentPanel) Draw(dst *image.NRGBA) {
 		return
 	}
 	if c.Rect.W <= 0 || c.Rect.H <= 0 {
-		w, h := c.PreferredSize()
-		c.Rect.W, c.Rect.H = w, h
+		c.Rect.W, c.Rect.H = c.effectiveSize()
 	}
 	layer := image.NewNRGBA(image.Rect(0, 0, c.Rect.W, c.Rect.H))
 	c.paint(layer)

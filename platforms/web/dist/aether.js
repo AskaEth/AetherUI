@@ -859,26 +859,6 @@
       return 'auto:' + index;
     }
 
-    const transientProperties = [
-      'opacity', 'translate', 'scale', 'rotate', 'transform',
-      'visibility', 'pointer-events',
-      'animation', 'animation-name', 'animation-duration', 'animation-delay',
-      'animation-fill-mode', 'animation-iteration-count', 'animation-timing-function',
-      'animation-direction', 'animation-play-state',
-      'transition', 'transition-property', 'transition-duration', 'transition-delay',
-      'transition-timing-function', 'transition-behavior', 'will-change'
-    ];
-    const transientClasses = [
-      'ae-enter-fade', 'ae-enter-rise', 'ae-enter-scale',
-      'ae-exit-fade', 'ae-exit-rise', 'ae-exit-scale'
-    ];
-
-    function cleanupRetained(node) {
-      if (!(node instanceof Element)) return;
-      for (const property of transientProperties) node.style.removeProperty(property);
-      node.classList.remove(...transientClasses);
-    }
-
     function normalizeNode(rendered) {
       if (rendered == null) return { node: null, view: null };
       if (rendered instanceof Element) return { node: rendered, view: rendered };
@@ -1045,7 +1025,6 @@
         cache.delete(entry.key);
         if (!(node instanceof Element)) return;
         notifyRelease(node);
-        cleanupRetained(node);
         if (node.parentNode) node.parentNode.removeChild(node);
       }
 
@@ -1076,7 +1055,6 @@
             continue;
           }
           cache.delete(record.key);
-          cleanupRetained(record.node);
           if (record.placeholder && record.placeholder.isConnected) {
             record.placeholder.replaceWith(record.node);
           }
@@ -1087,7 +1065,6 @@
         const node = run.pendingKeepAlive;
         if (!(node instanceof Element)) return;
         restoreElement(node);
-        cleanupRetained(node);
       }
 
       async function captureKeepAlive(run, old, keepAlive, motionEnabled) {
@@ -1108,17 +1085,15 @@
           seen.add(key);
           const existing = cache.get(key);
           if (existing && existing.node !== node) releaseEntry(existing);
+          if (run.cancelled) return;
           if (exit) {
             run.pendingKeepAlive = node;
             await motion.exit(node, exit.variant, exit.options);
             if (run.pendingKeepAlive === node) run.pendingKeepAlive = null;
-            if (run.cancelled) {
-              restoreElement(node);
-              cleanupRetained(node);
-              return;
-            }
+            if (run.cancelled) return;
+            // Only undo the properties Aether.motion changed during this exit.
+            restoreElement(node);
           }
-          cleanupRetained(node);
           const placeholder = doc.createComment('ae-keep-alive:' + key);
           node.replaceWith(placeholder);
           const record = { key, node, placeholder };
@@ -1133,7 +1108,6 @@
         for (const [key, entry] of Array.from(cache)) {
           if (entry.node === view || view.contains(entry.node)) {
             cache.delete(key);
-            cleanupRetained(entry.node);
             restored.push(entry.node);
           }
         }
@@ -1150,7 +1124,6 @@
           const retained = entry.node;
           if (retained === view || view.contains(retained)) continue;
           cache.delete(key);
-          cleanupRetained(retained);
           let placed = false;
           for (const slot of elements) {
             if (!placed && slot.parentNode) {
@@ -1180,13 +1153,15 @@
         }
       }
 
-      function cancelActive(reason, superseded) {
+      function cancelActive(reason, replacement = null) {
         const run = active;
+        // Abort listeners can call go(), cancel() or destroy() synchronously.
+        // Publish the replacement first so those calls always see the latest run.
+        active = replacement;
         if (!run) return false;
-        active = null;
         run.cancelled = true;
-        run.abortHandle(reason || 'cancelled');
         cleanupRun(run);
+        run.abortHandle(reason || 'cancelled');
         if (run.cancelWait) run.cancelWait();
         if (!run.settled) {
           run.settled = true;
@@ -1197,7 +1172,7 @@
             view: current
           });
         }
-        if (!superseded) {
+        if (!active) {
           restoreBusy();
           settleWaiters();
         }
@@ -1250,7 +1225,7 @@
           run.scroll = runConfig.scroll === 'keep' ? captureScroll() : null;
           run.phase = 'before-leave';
           callCallback(run, 'onBeforeLeave', {
-            ...baseContext, previous: old, next: null, keepAliveKeys: getKeepAliveKeys()
+            ...baseContext, previous: old, next: null, keepAliveKeys: keepAlive ? getKeepAliveKeys() : []
           });
           if (run.cancelled) return;
           run.phase = 'leaving';
@@ -1266,6 +1241,7 @@
             if (run.cancelled) return;
             restoreElement(old);
             if (old.isConnected) old.remove();
+            if (run.cancelled) return;
           }
           for (const record of run.captured) {
             if (record.placeholder.isConnected) record.placeholder.remove();
@@ -1276,22 +1252,26 @@
           for (const child of Array.from(container.childNodes)) child.remove();
           run.phase = 'left';
           callCallback(run, 'onAfterLeave', {
-            ...baseContext, previous: old, next: null, keepAliveKeys: getKeepAliveKeys()
+            ...baseContext, previous: old, next: null, keepAliveKeys: keepAlive ? getKeepAliveKeys() : []
           });
           if (run.cancelled) return;
           run.phase = 'rendering';
-          const keepAliveNodes = new Map(Array.from(cache, ([key, entry]) => [key, entry.node]));
-          const keepAliveKeys = Array.from(cache.keys());
+          const keepAliveNodes = new Map();
+          if (keepAlive) {
+            for (const [key, entry] of cache) keepAliveNodes.set(key, entry.node);
+          }
+          const keepAliveKeys = Array.from(keepAliveNodes.keys());
           const renderContext = {
             ...baseContext,
             previous: old,
             keepAlive: keepAliveNodes,
             keepAliveKeys
           };
-          const renderPromise = Promise.resolve().then(() => render(renderContext));
+          const renderPromise = Promise.resolve().then(() =>
+            active === run ? render(renderContext) : CANCELLED);
           renderPromise.catch(() => { /* stale or reported via race */ });
           const rendered = await Promise.race([renderPromise, run.cancelPromise]);
-          if (run.cancelled || rendered === CANCELLED) return;
+          if (active !== run || rendered === CANCELLED) return;
           const normalized = normalizeNode(rendered);
           let node = normalized.node;
           let view = normalized.view;
@@ -1300,13 +1280,11 @@
             const key = keepAliveKey(view, 0, keepAlive.keyAttribute);
             const entry = cache.get(key);
             if (entry && entry.node !== view) {
-              cleanupRetained(entry.node);
               cache.delete(key);
               view = entry.node;
               node = entry.node;
               restoredRoot = view;
             } else if (entry && entry.node === view) {
-              cleanupRetained(view);
               cache.delete(key);
               restoredRoot = view;
             }
@@ -1318,9 +1296,11 @@
           }
           let restored = [];
           if (view) {
-            container.append(view);
+            // Connected callbacks may immediately start another transition or destroy us.
             current = view;
             run.view = view;
+            container.append(view);
+            if (active !== run) return;
             if (keepAlive) {
               restored = restoreKeepAlive(view, keepAlive);
               if (restoredRoot && !restored.includes(restoredRoot)) restored.push(restoredRoot);
@@ -1328,6 +1308,7 @@
           } else {
             current = null;
           }
+          if (active !== run) return;
           run.restored = restored;
           run.phase = 'entering';
           callCallback(run, 'onBeforeEnter', {
@@ -1351,6 +1332,7 @@
           if (runConfig.scroll === 'top') scrollToTop();
           else if (runConfig.scroll === 'keep' && run.scroll) restoreScroll(run.scroll);
           if (view) focusView(view, runConfig.focus);
+          if (active !== run) return;
           callCallback(run, 'onAfterEnter', {
             ...baseContext, previous: old, view, node,
             keepAlive: keepAliveNodes, keepAliveKeys, restored
@@ -1374,7 +1356,6 @@
           return Promise.reject(new TypeError('Aether.transition go expects a render function'));
         }
         const runConfig = resolveConfig(config, overrides);
-        if (active) cancelActive('superseded', true);
         const run = {
           config: runConfig,
           signal: null,
@@ -1399,30 +1380,29 @@
           run.resolve = resolve;
           run.reject = reject;
         });
-        active = run;
-        syncBusy();
-        execute(run, render);
+        cancelActive('superseded', run);
+        if (active === run) {
+          syncBusy();
+          execute(run, render);
+        }
         return promise;
       }
 
       function cancel(reason) {
         if (destroyed) return false;
-        return cancelActive(reason || 'cancelled', false);
+        return cancelActive(reason || 'cancelled');
       }
 
       function destroy() {
         if (destroyed) return;
-        cancelActive('destroyed', false);
         destroyed = true;
+        cancelActive('destroyed');
         const liveKeepAlive = normalizeKeepAlive(config.keepAlive);
         if (current && liveKeepAlive) {
           const nodes = [];
           if (current.matches(liveKeepAlive.selector)) nodes.push(current);
           for (const node of current.querySelectorAll(liveKeepAlive.selector)) nodes.push(node);
-          for (const node of nodes) {
-            cleanupRetained(node);
-            notifyRelease(node);
-          }
+          for (const node of nodes) notifyRelease(node);
         }
         releaseKeepAlive();
         if (current) restoreElement(current);

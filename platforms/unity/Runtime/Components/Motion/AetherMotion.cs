@@ -204,7 +204,10 @@ namespace Aether.UI
     /// host cleanup. Like Web, state notifications, focus movement and existing component animations
     /// never wait on or use AetherMotion unless the host explicitly opts in.
     /// </summary>
-    public static class AetherMotion
+#if UNITY_6000_7_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    public static partial class AetherMotion
     {
         public const int EnterDurationMs = 220;
         public const int ExitDurationMs = 140;

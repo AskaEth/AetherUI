@@ -4,7 +4,7 @@ Aether UI 的 Unity 包：UPM 包 `com.askaeth.aether-ui`（版本 `0.1.0`，Uni
 
 - 共享语义来自 `foundations/tokens.json` 与 `docs/cross-platform-design-foundation.md`；本包独立实现，不导入 Web / JVM / Go / Python 运行时。
 - 所有源文件保留 SPDX 版权头（`Aether UI · Unity 0.1.0` / `Copyright 2026 AskaEth` / `Apache-2.0`）。
-- 本机无 Unity；验证通过 `tools/verify-unity.sh` 将包、测试与 `foundations/tokens.json` 同步到 `ml` 的 `D:\tmp\aether-unity-<id>` 临时目录，用 Tuanjie 2022.3 批处理编译并运行 Editor 测试，结束后始终清理远端临时目录。
+- 远端验证通过 `tools/verify-unity.sh` 将包、测试与 `foundations/tokens.json` 同步到 `ml` 的 `D:\tmp\aether-unity-<id>` 临时目录，用 Tuanjie 2022.3 批处理编译并运行 Editor 测试，结束后始终清理远端临时目录。
 
 ## 目录结构
 
@@ -146,6 +146,8 @@ platforms/unity/
 
 ## 验证链路
 
+本地验证使用 `Aether.UI.Tests.AetherAllTestRunner.Run`。Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查。环境和运行参数见[本地 Unity Editor 验证说明](../README.md#本地-unity-editor)。下方脚本适用于远端验证。
+
 脚本把下列内容暂存到本地临时目录并整体 `scp` 到远端 `D:\tmp\aether-unity-<id>`（不写入 `C:\Users\...` 家目录）：
 
 - `project/Packages/com.askaeth.aether-ui/`：`package.json`、`Runtime/`、`Tests/`（embedded package）
@@ -165,7 +167,7 @@ D:\TuanjieEditor\Tuanjie.exe -batchmode -nographics -projectPath D:\tmp\aether-u
 ### 运行
 
 ```bash
-# 默认：host=ml、D:\TuanjieEditor\Tuanjie.exe、远端根 D:\tmp、全部 11 个套件（共 9865 checks）
+# 默认：host=ml、D:\TuanjieEditor\Tuanjie.exe、远端根 D:\tmp、全部 11 个套件
 platforms/unity/tools/verify-unity.sh
 
 # 只运行某个套件或中间组合入口
@@ -197,7 +199,7 @@ platforms/unity/tools/verify-unity.sh
 
 成功时日志逐个输出各套件的 `PASSED (N checks)`（共 11 行），失败时输出 `FAILED (...)` 与逐项 `FAIL:` 明细并以非零退出码结束。脚本要求 `ssh` / `scp` 可免密访问目标主机，且远端主机存在 Tuanjie/Unity 2022.3 与有效许可证。
 
-本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理导入并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 11 行 `PASSED (N checks)`：Core 4422、Components 1061、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352、Media 830、Motion 269、ViewTransition 697，共 9865 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
+此前的源码验证记录来自 `ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理导入并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 11 行 `PASSED (N checks)`：Core 4422、Components 1061、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352、Media 830、Motion 269、ViewTransition 697，共 9865 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
 
 ## 测试覆盖
 

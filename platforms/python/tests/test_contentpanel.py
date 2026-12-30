@@ -281,6 +281,28 @@ class ContentPanelLayoutTest(unittest.TestCase):
         only = actions_only.action_bounds(0)
         self.assertEqual(only.y, actions_only.content_bounds().y + CP.CONTENT_PANEL_ACTIONS_EXTRA_TOP)
 
+    def test_fixed_height_keeps_actions_visible_and_auto_height_fits_body(self):
+        panel = AetherContentPanel(
+            default_theme(), "SLEEVES", "LINER NOTES AND CREDITS STAY CENTERED IN THE PANEL."
+        )
+        panel.add_action("SAVE", ButtonVariant.PRIMARY)
+        panel.add_action("MORE", ButtonVariant.SECONDARY)
+        panel.rect = Rect(0, 0, 300, 200)
+        content = panel.content_bounds()
+        body = panel.body_bounds()
+        for i in range(2):
+            action = panel.action_bounds(i)
+            self.assertEqual(action.h, panel.action_height())
+            self.assertLessEqual(action.y + action.h, content.y + content.h)
+            self.assertLessEqual(body.y + body.h, action.y)
+        panel.rect = Rect(0, 0, 300, 0)
+        h = panel.height_for_width(300)
+        panel.draw(new_canvas(300, h))
+        self.assertEqual(panel.rect, Rect(0, 0, 300, h))
+        self.assertGreater(panel.body_bounds().h, body.h)
+        panel.rect = Rect(0, 0, 300, 100)
+        self.assertEqual(panel.action_bounds(0), Rect(0, 0, 0, 0))
+
     def test_title_and_body_wrap_and_preferred_size_grows(self):
         theme = default_theme()
         base = AetherContentPanel(theme, "TITLE", "SHORT")

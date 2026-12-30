@@ -139,6 +139,10 @@ namespace Aether.UI
             {
                 return;
             }
+            if (radio.Group != null)
+            {
+                radio.Group.Remove(radio);
+            }
             _radios.Add(radio);
             radio.AttachGroup(this);
             if (radio.IsSelected)

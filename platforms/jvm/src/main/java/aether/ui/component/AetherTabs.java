@@ -99,6 +99,7 @@ public class AetherTabs extends AetherComponent {
     }
 
     private final List<Tab> tabs = new ArrayList<>();
+    private final InputMap navigationKeys = new InputMap();
     private Orientation orientation = Orientation.HORIZONTAL;
     private int selectedIndex = -1;
     private int hoverIndex = -1;
@@ -217,17 +218,17 @@ public class AetherTabs extends AetherComponent {
             }
         });
 
+        // Keep application shortcuts in the component's local map, ahead of ours.
+        InputMap focused = getInputMap(JComponent.WHEN_FOCUSED);
+        navigationKeys.setParent(focused.getParent());
+        focused.setParent(navigationKeys);
         installKeyBindings();
     }
 
     private void installKeyBindings() {
-        InputMap inputMap = getInputMap(JComponent.WHEN_FOCUSED);
+        InputMap inputMap = navigationKeys;
         ActionMap actionMap = getActionMap();
-        if (inputMap != null && inputMap.allKeys() != null) {
-            for (KeyStroke stroke : inputMap.allKeys()) {
-                inputMap.remove(stroke);
-            }
-        }
+        inputMap.clear();
         int prevKey = isVertical() ? KeyEvent.VK_UP : KeyEvent.VK_LEFT;
         int nextKey = isVertical() ? KeyEvent.VK_DOWN : KeyEvent.VK_RIGHT;
         bindKey(inputMap, actionMap, prevKey, "aether-prev", () -> moveSelection(-1));
@@ -496,7 +497,9 @@ public class AetherTabs extends AetherComponent {
             return Math.min(tabListWidth(), maxList);
         }
         if (hasContent()) {
-            maxList = Math.max(0, maxList - CONTENT_GAP);
+            // Leave at least half the usable width for content on narrow panels.
+            int available = Math.max(0, maxList - CONTENT_GAP);
+            maxList = Math.max(available / 2, available - 2 * TAB_MIN_WIDTH);
         }
         return Math.min(tabListWidth(), maxList);
     }
@@ -771,7 +774,9 @@ public class AetherTabs extends AetherComponent {
         Graphics2D clipped = (Graphics2D) g2.create();
         AetherPainter.enableQuality(clipped);
         clipped.clip(bounds);
-        AetherPainter.drawCenteredText(clipped, text, font, color, bounds);
+        int labelWidth = Math.max(0, bounds.getBounds().width - 2 * TAB_PADDING);
+        String label = AetherContentSupport.ellipsize(getFontMetrics(font), text, labelWidth);
+        AetherPainter.drawCenteredText(clipped, label, font, color, bounds);
         clipped.dispose();
     }
 }

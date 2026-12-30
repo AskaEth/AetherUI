@@ -5520,6 +5520,73 @@ func TestDetailHeaderRendering(t *testing.T) {
 	}
 }
 
+func TestRadioGroupMove(t *testing.T) {
+	old, next := NewRadioGroup(), NewRadioGroup()
+	a := NewRadio(DefaultTheme(), "A", true)
+	b := NewRadio(DefaultTheme(), "B", false)
+	old.Add(a)
+	old.Add(b)
+	next.Add(a)
+	old.Select(b)
+	old.Select(a)
+	if len(old.Radios) != 1 || old.Selected() != b || next.Selected() != a {
+		t.Fatal("moving a radio must isolate group selection")
+	}
+	next.Remove(a)
+	if next.Selected() != nil || !a.Selected {
+		t.Fatal("removal must detach without changing the radio's value")
+	}
+}
+
+func TestNarrowHorizontalTabs(t *testing.T) {
+	tabs := NewTabs(DefaultTheme())
+	for _, label := range []string{"Overview", "Records", "Settings"} {
+		tabs.AddTab(label)
+	}
+	for _, width := range []int{200, 80} {
+		tabs.Rect = Rect{0, 0, width, 56}
+		for _, key := range []string{"End", "Home"} {
+			tabs.HandleKey(key)
+			tabs.Draw(newImage(width, 56))
+			hits := make(map[int]bool)
+			for x := 0; x < width; x++ {
+				hits[tabs.TabIndexAt(x, 25)] = true
+			}
+			if !hits[tabs.SelectedIndex] || (width == 200 && !(hits[0] && hits[1] && hits[2])) {
+				t.Fatalf("width %d after %s: tab hits %v", width, key, hits)
+			}
+		}
+	}
+}
+
+func TestConstrainedContentPanel(t *testing.T) {
+	p := NewContentPanel(DefaultTheme(), "SLEEVES", "LINER NOTES AND CREDITS STAY CENTERED IN THE PANEL.")
+	p.AddAction("SAVE", ButtonPrimary)
+	p.AddAction("MORE", ButtonSecondary)
+	p.Rect = Rect{0, 0, 300, 200}
+	content := p.ContentBounds()
+	for i := range p.Actions {
+		r := p.ActionBounds(i)
+		if r.H != p.actionHeight() || r.Y+r.H > content.Y+content.H {
+			t.Fatalf("clipped action %d: %+v within %+v", i, r, content)
+		}
+	}
+	body := p.BodyBounds()
+	if body.Y+body.H > p.ActionBounds(0).Y {
+		t.Fatal("text overlaps action row")
+	}
+	p.Rect.H = 0
+	h := p.HeightForWidth(300)
+	p.Draw(newImage(300, h))
+	if p.Rect.W != 300 || p.Rect.H != h || p.BodyBounds().H <= body.H {
+		t.Fatal("auto height must preserve width and show all text")
+	}
+	p.Rect.H = 100
+	if p.ActionBounds(0) != (Rect{}) {
+		t.Fatal("partial rows must not expose action bounds")
+	}
+}
+
 func TestContentPanelRendering(t *testing.T) {
 	theme := DefaultTheme()
 	p := NewContentPanel(theme, "TITLE", "BODY TEXT")

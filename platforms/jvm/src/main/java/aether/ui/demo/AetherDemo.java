@@ -188,6 +188,7 @@ public final class AetherDemo {
             for (int i = 0; i < modes.length; i++) {
                 SurfaceMode mode = modes[i];
                 GlassCard swatch = new GlassCard(theme);
+                swatch.setContainerModeOverride(ContainerMode.ON);
                 swatch.setSurfaceModeOverride(mode);
                 swatch.setBorder(BorderFactory.createEmptyBorder(
                         AetherPainter.CARD_CHROME + 2, AetherPainter.CARD_CHROME + 10,

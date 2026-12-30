@@ -251,6 +251,11 @@ class AetherContentPanel(Component):
             y += len(rows) * self.action_height() + (len(rows) - 1) * CONTENT_PANEL_ACTIONS_GAP
         return y
 
+    def height_for_width(self, width: int) -> int:
+        """Return the outer height including all wrapped text and action rows."""
+        inset = CARD_CHROME + self.theme.density.card_padding
+        return inset * 2 + self.block_height(width - inset * 2)
+
     def preferred_size(self):
         inset = CARD_CHROME + self.theme.density.card_padding
         content_w = self.preferred_content_width()
@@ -271,11 +276,22 @@ class AetherContentPanel(Component):
         x = layout.content.x
         w = layout.content.w
         y = layout.content.y
+        # Reserve whole action rows before fitting text into a fixed-height panel.
+        text_bottom = y + layout.content.h
+        action_h = self.action_height()
+        step = action_h + CONTENT_PANEL_ACTIONS_GAP
+        capacity = (layout.content.h - CONTENT_PANEL_ACTIONS_EXTRA_TOP + CONTENT_PANEL_ACTIONS_GAP) // step
+        layout.action_rows = self.action_rows(w)[:max(0, capacity)]
+        if layout.action_rows:
+            text_bottom -= CONTENT_PANEL_GAP + CONTENT_PANEL_ACTIONS_EXTRA_TOP
+            text_bottom -= len(layout.action_rows) * step - CONTENT_PANEL_ACTIONS_GAP
         placed = False
         if self.title != "":
             layout.title_lines = wrap_text_width(
                 self.title, CONTENT_PANEL_TITLE_FONT_SIZE, w, True
             )
+            limit = max(0, (text_bottom - y) // CONTENT_PANEL_TITLE_LINE_HEIGHT)
+            layout.title_lines = layout.title_lines[:limit]
             if layout.title_lines:
                 title_h = len(layout.title_lines) * CONTENT_PANEL_TITLE_LINE_HEIGHT
                 layout.title = Rect(x, y, w, title_h)
@@ -285,6 +301,9 @@ class AetherContentPanel(Component):
             layout.body_lines = wrap_text_width(
                 self.body, CONTENT_PANEL_BODY_FONT_SIZE, w, False
             )
+            remaining = text_bottom - y - (CONTENT_PANEL_GAP if placed else 0)
+            limit = max(0, remaining // CONTENT_PANEL_BODY_LINE_HEIGHT)
+            layout.body_lines = layout.body_lines[:limit]
             if layout.body_lines:
                 if placed:
                     y += CONTENT_PANEL_GAP
@@ -292,12 +311,10 @@ class AetherContentPanel(Component):
                 layout.body = Rect(x, y, w, body_h)
                 y += body_h
                 placed = True
-        layout.action_rows = self.action_rows(w)
         if layout.action_rows:
             if placed:
                 y += CONTENT_PANEL_GAP
             y += CONTENT_PANEL_ACTIONS_EXTRA_TOP
-            action_h = self.action_height()
             align = self.effective_align()
             for row in layout.action_rows:
                 row_w = 0
@@ -312,15 +329,17 @@ class AetherContentPanel(Component):
                     start_x = x + max(0, w - row_w)
                 cursor = start_x
                 for action_index in row:
-                    action_w = self.action_width(self.actions[action_index])
+                    action_w = min(w, self.action_width(self.actions[action_index]))
                     layout.actions.append(Rect(cursor, y, action_w, action_h))
                     cursor += action_w + CONTENT_PANEL_ACTIONS_GAP
                 y += action_h + CONTENT_PANEL_ACTIONS_GAP
         return layout
 
     def effective_size(self):
-        if self.rect.w <= 0 or self.rect.h <= 0:
+        if self.rect.w <= 0:
             return self.preferred_size()
+        if self.rect.h <= 0:
+            return self.rect.w, self.height_for_width(self.rect.w)
         return self.rect.w, self.rect.h
 
     def container_bounds(self) -> Rect:
@@ -355,7 +374,7 @@ class AetherContentPanel(Component):
         if dst is None:
             return
         if self.rect.w <= 0 or self.rect.h <= 0:
-            w, h = self.preferred_size()
+            w, h = self.effective_size()
             self.rect = Rect(self.rect.x, self.rect.y, w, h)
         layer = Canvas(self.rect.w, self.rect.h)
         self._paint_content(layer)

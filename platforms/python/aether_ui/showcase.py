@@ -875,7 +875,7 @@ def _draw_data_card(canvas: Canvas, theme: Theme) -> None:
     _label(
         canvas,
         theme,
-        "Menu, Table, CodeCard and Chart with ContainerMode OFF/ON local overrides.",
+        "Menu, Table, CodeCard and Chart with local container overrides.",
         TypographyRole.CAPTION,
         ColorRole.MUTED,
         x,
@@ -915,7 +915,7 @@ def _draw_layout_loading_card(canvas: Canvas, theme: Theme) -> None:
     _label(
         canvas,
         theme,
-        "Topbar, bottombar, sidebar, side drawer, skeletons and loading spinners.",
+        "Top and bottom bars, sidebar, drawer, skeletons and spinners.",
         TypographyRole.CAPTION,
         ColorRole.MUTED,
         x,
@@ -1028,7 +1028,7 @@ def _draw_content_panel_card(canvas: Canvas, theme: Theme) -> None:
     _label(
         canvas,
         theme,
-        "Title, wrapped body and aligned action rows with ContainerMode OFF/ON overrides.",
+        "Title, wrapped body and actions with local container overrides.",
         TypographyRole.CAPTION,
         ColorRole.MUTED,
         x,
@@ -1039,7 +1039,7 @@ def _draw_content_panel_card(canvas: Canvas, theme: Theme) -> None:
     panel_left = AetherContentPanel(
         theme,
         "CONTENT PANEL",
-        "TITLE, WRAPPED BODY AND ACTION ROWS ALIGNED LEFT, CENTER OR RIGHT.",
+        "THE TITLE, BODY AND ACTIONS SHARE A LEFT EDGE.",
     )
     panel_left.add_action("PRIMARY", ButtonVariant.PRIMARY)
     panel_left.add_action("SECOND", ButtonVariant.SECONDARY)
@@ -1050,7 +1050,7 @@ def _draw_content_panel_card(canvas: Canvas, theme: Theme) -> None:
     panel_center = AetherContentPanel(
         theme,
         "CENTERED",
-        "AUTO-WRAPPED COPY WITH CENTERED ACTIONS AND LOCAL OVERRIDES.",
+        "WRAPPED TEXT AND BUTTONS STAY CENTERED.",
     )
     panel_center.add_action("CANCEL", ButtonVariant.SECONDARY)
     panel_center.add_action("APPLY", ButtonVariant.PRIMARY)
@@ -1062,7 +1062,7 @@ def _draw_content_panel_card(canvas: Canvas, theme: Theme) -> None:
     panel_right = AetherContentPanel(
         theme,
         "RIGHT ALIGNED",
-        "BODY LINES AND ACTION ROWS SNAP TO THE RIGHT CONTENT EDGE.",
+        "TEXT AND BUTTONS ALIGN TO THE RIGHT EDGE.",
     )
     panel_right.add_action("DISMISS", ButtonVariant.SECONDARY)
     panel_right.add_action("CONFIRM", ButtonVariant.PRIMARY)
@@ -1073,7 +1073,7 @@ def _draw_content_panel_card(canvas: Canvas, theme: Theme) -> None:
     panel_off = AetherContentPanel(
         theme,
         "CONTAINER OFF",
-        "SHELL OFF: CONTENT STAYS VISIBLE WITHOUT THE CONTAINER SURFACE.",
+        "CONTENT STAYS VISIBLE WHEN THE SHELL IS OFF.",
     )
     panel_off.add_action("RESET", ButtonVariant.SECONDARY)
     panel_off.add_action("SAVE", ButtonVariant.PRIMARY)

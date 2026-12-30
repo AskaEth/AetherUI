@@ -4,7 +4,7 @@
 .bar { grid-template-columns: auto minmax(0, 1fr) auto; }
 .bar nav { justify-content: center; flex-wrap: wrap; }
 .bar nav a { padding-inline: 14px; white-space: nowrap; }
-.page-head { display: grid; gap: 8px; margin: 32px 0 22px; }
+.page-head { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; gap: 8px; margin: 32px 0 22px; }
 .page-head h1 { font-size: clamp(26px, 3vw, 34px); }
 .page-head p { max-width: 60rem; }
 

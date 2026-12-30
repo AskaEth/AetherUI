@@ -593,6 +593,10 @@ html[data-ae-radius="none"] .ae-video-player:not([data-ae-radius]) {
   min-width: 92px;
   max-width: min(160px, 70vw);
   max-height: min(240px, 40vh);
+  overflow-y: auto;
+  /* Keep the menu readable over video, even inside nested glass surfaces. */
+  --ae-surface-fill: color-mix(in srgb, var(--ae-surface) 96%, transparent) !important;
+  background-color: var(--ae-surface-fill, var(--ae-surface));
   border-radius: var(--ae-video-inner-radius);
   opacity: 0;
   visibility: hidden;

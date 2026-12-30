@@ -1,6 +1,8 @@
-# Aether UI · Unity 0.1.0（Core + 完整 UI Toolkit 组件、媒体组件、动态动效与页面切换编排）
+# Aether UI · Unity 源码与 UPM 包
 
-Aether UI 的 Unity 包：UPM 包 `com.askaeth.aether-ui`（版本 `0.1.0`，Unity `2022.3`，对应设计语言 `language/v0.1.0`），零外部依赖，命名空间 `Aether.UI`。包含两个运行时程序集：
+> **Unity 源码预览**　`AetherViewTransition`、跨页保留、`AetherOrientation` 和 `AetherFieldGroup` 在 `unity/v0.1.0` 之后加入。试用时请在 Package Manager 中从本地磁盘选择当前仓库的 `platforms/unity/package.json`。
+
+Aether UI 的 Unity 包：UPM 包 `com.askaeth.aether-ui`（版本 `0.1.0`，Unity `2022.3`，对应设计语言 `language/v0.1.0`），零外部依赖，命名空间 `Aether.UI`。当前源码包含两个运行时程序集：
 
 - `AetherUI.Core`（`Runtime/Core/`）：token、五套配对色卡、主题与局部覆盖、表面解析、圆角与动效。
 - `AetherUI.Components`（`Runtime/Components/`）：UI Toolkit 视觉基础与完整组件集（基础控件、浮层、布局外壳、加载、数据展示、内容表面、路径列表编辑器、媒体 `AetherVideoPlayer`、动态动效辅助 `AetherMotion` 与页面/视图切换编排 `AetherViewTransition`），仅依赖 `AetherUI.Core` 与 Unity 内置 `UnityEngine.UIElements`（播放通过 `UnityEngine.Video` 反射后端按需绑定，不捆绑播放库），不依赖 UXML/USS 资源或额外包。
@@ -670,14 +672,24 @@ public sealed class SettingsPanel : VisualElement
 
 ## 验证链路
 
+### 本地 Unity Editor
+
+Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查。本地环境为 Linux ARM64，通过 Box64 运行 x86-64 编辑器、`ApiUpdater.MovedFromExtractor` 和 `Unity.ILPP.Runner`，通过 FEX 运行 `bee_backend`（单线程）和 `Unity.ILPP.Trigger`，并用 ARM64 .NET 10.0.11 运行编辑器自带的 Roslyn 编译器。新增的 4 项检查覆盖单选项换组、取消切换时恢复多个保留节点的顺序，以及销毁回调重入。
+
+在独立测试项目中，将包的 `package.json`、`Runtime/`、`Tests/` 放在 `Packages/com.askaeth.aether-ui/` 下，将仓库中的 `foundations/tokens.json` 复制到 `Assets/AetherUITestData/tokens.json`。项目清单需包含 `com.unity.modules.uielements`。使用 `-batchmode -nographics -projectPath <项目目录> -executeMethod Aether.UI.Tests.AetherAllTestRunner.Run -quit -logFile <日志路径>` 运行，并核对编辑器退出码与各套件的检查数。本次批处理还使用了 `-disableManagedDebugger -job-worker-count 2 -noaudio --burst-disable-compilation`，未验证图形显示、音频输出或 Burst 编译。
+
+Unity 6.7 及以上版本在关闭域重载时，会在播放模式切换时重置动效状态和视频类型缓存，设计令牌表保持共享。视频后端查找可选模块时只枚举 Unity 当前加载的程序集。旧版 Unity 保留原有的程序集查找方式。
+
+### 测试套件与远端验证
+
 `tools/verify-unity.sh` 将包、测试与 `foundations/tokens.json` 暂存到本地临时目录并同步到 `ml` 的 `D:\tmp\aether-unity-<id>`（不写入 `C:\Users` 家目录），用 Tuanjie 2022.3 批处理编译并执行 Editor 测试，结束后始终清理远端临时目录。脚本默认 `AETHER_UNITY_METHOD` 为 `Aether.UI.Tests.AetherAllTestRunner.Run`，无需修改脚本即可一次跑完全部套件。
 
 默认入口 `Aether.UI.Tests.AetherAllTestRunner.Run` 依次运行 11 个套件，每个套件输出一行 `PASSED (N checks)`：
 
-| 顺序 | 套件入口 | 覆盖内容 | 实测 |
+| 顺序 | 套件入口 | 覆盖内容 | 本地 Unity 6000.7.1f1 |
 | --- | --- | --- | --- |
 | 1 | `Aether.UI.Tests.AetherCoreTestRunner.Run` | tokens / 主题 / 色卡 / 表面 / 圆角 / 动效 | `PASSED (4422 checks)` |
-| 2 | `Aether.UI.Tests.AetherComponentsTestRunner.Run` | UI Toolkit 基础、首批 14 个组件、焦点网格、降级与覆盖、排列方向（竖向 Tabs / 单选组 / 字段组） | `PASSED (1061 checks)` |
+| 2 | `Aether.UI.Tests.AetherComponentsTestRunner.Run` | UI Toolkit 基础、首批 14 个组件、焦点网格、降级与覆盖、排列方向（竖向 Tabs / 单选组 / 字段组） | `PASSED (1063 checks)` |
 | 3 | `Aether.UI.Tests.AetherOverlaysTestRunner.Run` | Dialog / Drawer / Toast / ToastRegion / Menu | `PASSED (714 checks)` |
 | 4 | `Aether.UI.Tests.AetherLayoutTestRunner.Run` | Topbar / Bottombar / Sidebar / 布局子项与响应式 | `PASSED (184 checks)` |
 | 5 | `Aether.UI.Tests.AetherLoadingTestRunner.Run` | Skeleton / Spinner | `PASSED (187 checks)` |
@@ -686,12 +698,12 @@ public sealed class SettingsPanel : VisualElement
 | 8 | `Aether.UI.Tests.AetherPathTestRunner.Run` | PathListEditor | `PASSED (352 checks)` |
 | 9 | `Aether.UI.Tests.AetherMediaTestRunner.Run` | VideoPlayer / 控制栏 / 直播 UI / 后端接缝与限制说明 | `PASSED (830 checks)` |
 | 10 | `Aether.UI.Tests.AetherMotionTestRunner.Run` | Motion 辅助（Enter/Exit/Remove、取消/反转、减少动效、子元素隔离） | `PASSED (269 checks)` |
-| 11 | `Aether.UI.Tests.AetherViewTransitionTestRunner.Run` | ViewTransition 编排（退出→render→进入、latest wins、取消/错误/减少动效、焦点/滚动、仅动画视图自身、keep-alive 保留与清理） | `PASSED (697 checks)` |
+| 11 | `Aether.UI.Tests.AetherViewTransitionTestRunner.Run` | ViewTransition 编排（退出→render→进入、latest wins、取消/错误/减少动效、焦点/滚动、仅动画视图自身、keep-alive 保留与清理） | `PASSED (699 checks)` |
 
-合计 `9865 checks` 全部通过。也可用 `AETHER_UNITY_METHOD` 单独指定入口，例如：
+远端脚本可用 `AETHER_UNITY_METHOD` 单独指定入口。
 
 ```bash
-# 默认：全部 11 个套件（共 9865 checks）
+# 默认：全部 11 个套件
 platforms/unity/tools/verify-unity.sh
 
 # 只跑某一套件或组合入口
@@ -712,7 +724,7 @@ AETHER_UNITY_METHOD=Aether.UI.Tests.AetherCoreTestRunner.Run platforms/unity/too
 AETHER_UNITY_KEEP_LOG=.tmp/unity-verify.log platforms/unity/tools/verify-unity.sh
 ```
 
-本次实测：`ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理编译并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 11 行 `PASSED (N checks)`：Core 4422、Components 1061、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352、Media 830、Motion 269、ViewTransition 697，共 9865 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
+此前的源码验证记录来自 `ml` 主机 Tuanjie `2022.3.62t20_cb1d03ff0a43`（`D:\TuanjieEditor\Tuanjie.exe`）批处理编译并运行 `Aether.UI.Tests.AetherAllTestRunner.Run`，日志依次输出 11 行 `PASSED (N checks)`：Core 4422、Components 1061、Overlays 714、Layout 184、Loading 187、Data 569、Content 580、Path 352、Media 830、Motion 269、ViewTransition 697，共 9865 checks；运行结束后远端 `D:\tmp\aether-unity-<id>` 已清理。
 
 ### 测试覆盖要点
 

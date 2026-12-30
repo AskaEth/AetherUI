@@ -1,4 +1,6 @@
-# Aether UI Web · 发行包使用说明
+# Aether UI Web · 源码与发行包使用说明
+
+> **源码预览**　本文说明仓库中的 `platforms/web/dist/`。`Aether.transition`、`data-ae-keep-alive`、排列方向和播放器的触屏控制、更多菜单及弹幕输入均在 `web/v0.1.5` 之后加入。试用这些功能时请整套使用仓库中的 CSS 与 JS。已发布的 npm 和静态包以 `web/v0.1.5` 标签为准。
 
 `@askaeth/aether-ui` 是 Aether UI Web 平台的发行包，版本 `0.1.5` 对应 `web/v0.1.5` 与设计语言 `v0.1.0`。发行包只包含组件运行时、使用说明、更新日志与许可证：Web 运行时文件与通用媒体组件、本说明（`README.md`）、组件目录（`COMPONENTS.md`）、更新日志（[`CHANGELOG.md`](CHANGELOG.md)）、`LICENSE` 与 `NOTICE`。每次发版都会更新 `CHANGELOG.md` 并随 npm 包与静态发行包一同分发（npm 包 19 项、静态发行包 18 个文件，含 13 个 CSS/JS 运行时文件）。所有 CSS/JS 文件顶部均带有统一的保留式 SPDX 版权头（`Aether UI · Web 0.1.5` / `Copyright 2026 AskaEth` / `SPDX-License-Identifier: Apache-2.0`），`NOTICE` 随 npm 包与静态发行包一同分发。可直接用于静态站点，不需要 Node.js 运行时、服务器、框架或构建步骤，无第三方依赖。
 
@@ -363,13 +365,15 @@ controller.go(context => {
 
 **恢复后的样式、布局与响应式**
 
-- 重新插入前会清理过渡/退出残留的内联样式与状态：`opacity`、`translate`、`scale`、`rotate`、`transform`、`visibility`、`pointer-events`、`animation*`、`transition*`、`will-change`，以及 `.ae-enter-*` / `.ae-exit-*` 工具类；host 原有的 hover/focus/过渡样式与组件内部状态不受影响。
+- 过渡结束或取消时只还原动效接管的属性，保留宿主原有的内联样式、类名和输入值。
+- 单次 `go` 传入 `keepAlive: false` 时，渲染上下文的 `keepAlive` 和各阶段的 `keepAliveKeys` 均为空。已有缓存仍可供后续启用保留的切换使用。
+- 音视频节点脱离文档后浏览器可能暂停播放。需要跨页连续播放时，请将播放器放在切换容器之外。
 - 控制器不会给保留实例写入固定 `width`/`height`、`position: absolute` 或 `transform`；实例插回插槽后由当前页面容器的 CSS 布局决定尺寸与定位，媒体查询、Grid/Flex 与容器查询（插槽祖先需自行设置 `container-type`）照常生效。切回缓存期间移出焦点，恢复后的焦点由新视图的 `focus` 选项决定，输入内容与组件内部状态保持不变。
 - 保留实例在页面切换中的动画策略：默认 `keepAlive.animate: false`，保留实例自身**不重新播放**进入/退出动效（不经过 `Aether.motion`），旧视图退出时已先取出，新视图挂载时在原位恢复；包含它的视图容器仍按 `enter`/`exit` 播放视图级过渡。若希望视图容器也不播放过渡以实现完全无位移的视觉连续，请把该组件放到过渡容器之外的常驻外壳，或为对应切换设置 `enter: false, exit: false` / `motion: false`；设为 `keepAlive: { animate: true }` 时保留实例自身会在缓存前播放退出、恢复后播放进入动画。
 
 **清理与释放**
 
-- `controller.releaseKeepAlive(key?)` 释放指定或全部缓存实例并返回数量/布尔；`controller.getKeepAliveKeys()` 查看缓存 key；`controller.destroy()` 会连同缓存一起释放。释放/销毁时会在被释放节点上派发 `aether:keep-alive:release`（`bubbles: false`）事件，宿主组件可监听它以清理内部计时器、监听器或播放器资源；随后节点从缓存移除并清理内联状态。销毁时当前视图中的 keep-alive 节点也会收到该事件并清理内联样式，但当前视图 DOM 仍保留（归宿主所有，可自行 `remove()`）。
+- `controller.releaseKeepAlive(key?)` 释放指定或全部缓存实例并返回数量/布尔；`controller.getKeepAliveKeys()` 查看缓存 key；`controller.destroy()` 会连同缓存一起释放。释放/销毁时会在被释放节点上派发 `aether:keep-alive:release`（`bubbles: false`）事件，宿主组件可监听它以清理内部计时器、监听器或播放器资源；随后节点从缓存移除。销毁时当前视图中的 keep-alive 节点也会收到该事件，但当前视图 DOM 仍保留（归宿主所有，可自行 `remove()`）。
 - 快速连续切换、取消、`render` 报错时缓存与节点保持一致：退出阶段取消会把已取出的保留实例放回旧视图原占位位置；`render` 报错时已捕获的实例保留在缓存中不丢失、不泄漏；`destroy()` 清理所有缓存引用。
 
 **限制与注意事项**
@@ -527,7 +531,7 @@ Web 组件统一使用 `data-ae-orientation` 控制排列方向，取值 `vertic
 
 - 源码仓库：<https://github.com/AskaEth/AetherUI>
 - GitHub Pages：产品首页 <https://askaeth.github.io/AetherUI/>，展示中心 <https://askaeth.github.io/AetherUI/showcase/>
-- npm 包 `@askaeth/aether-ui@0.1.5` 与静态发行包 `web/v0.1.5` 同步，文件内容取自同一 `platforms/web/dist/`；回退时请整套切换到上一已验证版本，避免混用不同版本的 CSS 与脚本。
+- npm 包 `@askaeth/aether-ui@0.1.5` 与静态发行包 `web/v0.1.5` 同步，文件内容取自该标签下的 `platforms/web/dist/`；回退时请整套切换到上一已验证版本，避免混用不同版本的 CSS 与脚本。
 - 各版本变更记录见 [CHANGELOG.md](CHANGELOG.md)；每次发版必须更新并随发行包携带该文件，历史发布说明保留于仓库 `docs/`。
 - 展示中心、组件画廊、快速上手页与产品示例仅保留在源码仓库的 `showcase/` 中，不随 npm 包或静态发行包分发。
 

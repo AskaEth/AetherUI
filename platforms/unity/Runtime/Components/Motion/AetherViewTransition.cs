@@ -753,11 +753,12 @@ namespace Aether.UI
             {
                 return;
             }
+            // A cancellation callback may synchronously try to start another transition.
+            _destroyed = true;
             if (_active != null && !_active.IsDone)
             {
                 CancelRun(_active, AetherViewTransitionCancelReason.Destroyed);
             }
-            _destroyed = true;
             CancelReplayMotions();
             ClearKeepAlive();
             VisualElement view = _current;
@@ -1478,8 +1479,9 @@ namespace Aether.UI
                     toRestore.Add(entry);
                 }
             }
-            toRestore.Sort((a, b) => a.OriginalIndex.CompareTo(b.OriginalIndex));
-            for (int i = 0; i < toRestore.Count; i++)
+            // Each index was measured after earlier siblings had been detached.
+            // Undo those removals in reverse to restore the original sibling order.
+            for (int i = toRestore.Count - 1; i >= 0; i--)
             {
                 KeepAliveEntry entry = toRestore[i];
                 RestoreKeepAliveStyle(entry.Element, entry.Snapshot);

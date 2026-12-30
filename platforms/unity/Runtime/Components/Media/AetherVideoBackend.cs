@@ -429,7 +429,10 @@ namespace Aether.UI
     /// Unity VideoPlayer exposes no DVR seekable window or live edge; live UI is handled by
     /// the component from source detection. Dispose detaches events and destroys the host.
     /// </summary>
-    public sealed class AetherUnityVideoBackend : IAetherVideoBackend
+#if UNITY_6000_7_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    public sealed partial class AetherUnityVideoBackend : IAetherVideoBackend
     {
         private static Type _playerType;
         private static Type _sourceType;
@@ -467,10 +470,14 @@ namespace Aether.UI
             Type player = Type.GetType("UnityEngine.Video.VideoPlayer, UnityEngine.VideoModule", false);
             if (player == null)
             {
-                Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
-                for (int i = 0; i < assemblies.Length; i++)
+#if UNITY_6000_7_OR_NEWER
+                var assemblies = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies();
+#else
+                var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+#endif
+                foreach (Assembly loaded in assemblies)
                 {
-                    Type candidate = assemblies[i].GetType("UnityEngine.Video.VideoPlayer", false);
+                    Type candidate = loaded.GetType("UnityEngine.Video.VideoPlayer", false);
                     if (candidate != null)
                     {
                         player = candidate;

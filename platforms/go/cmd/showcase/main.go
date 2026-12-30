@@ -145,11 +145,11 @@ func drawDetailLoadingCard(img *image.NRGBA, theme *aetherui.Theme) {
 	detail.Rect = aetherui.Rect{X: x, Y: y + 64, W: 836, H: 280}
 	detail.Draw(img)
 
-	panel := aetherui.NewContentPanel(theme, "SLEEVES", "LINER NOTES AND CREDITS STAY CENTERED IN THE PANEL.")
+	panel := aetherui.NewContentPanel(theme, "SLEEVES", "CENTERED LINER NOTES AND CREDITS.")
 	panel.Align = aetherui.ContentAlignCenter
 	panel.AddAction("SAVE", aetherui.ButtonPrimary)
 	panel.AddAction("MORE", aetherui.ButtonSecondary)
-	panel.Rect = aetherui.Rect{X: x, Y: y + 360, W: 300, H: 200}
+	panel.Rect = aetherui.Rect{X: x, Y: y + 360, W: 300, H: panel.HeightForWidth(300)}
 	panel.Draw(img)
 
 	label(img, theme, "SKELETON", aetherui.RoleCaption, aetherui.ColorMuted, x+330, y+360, true)

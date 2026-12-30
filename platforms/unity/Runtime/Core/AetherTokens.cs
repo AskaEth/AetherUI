@@ -242,6 +242,10 @@ namespace Aether.UI
     }
 
     /// <summary>Platform-neutral Aether Mist design values mirrored from foundations/tokens.json.</summary>
+#if UNITY_6000_7_OR_NEWER
+    // Design tables are shared across Play mode sessions and contain no scene state.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class AetherTokens
     {
         // tokens.name / tokens.version

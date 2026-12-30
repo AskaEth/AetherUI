@@ -107,10 +107,14 @@ public class AetherRadio extends AetherComponent {
     }
 
     void attachGroup(AetherRadioGroup group) {
-        this.group = group;
-        if (selected) {
-            group.ensureSingleSelection(this, false);
+        if (this.group != null && this.group != group) {
+            this.group.remove(this);
         }
+        this.group = group;
+    }
+
+    void detachGroup(AetherRadioGroup owner) {
+        if (group == owner) group = null;
     }
 
     void clearSelectedByGroup(boolean animate) {

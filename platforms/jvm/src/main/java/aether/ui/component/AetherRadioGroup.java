@@ -38,7 +38,7 @@ public final class AetherRadioGroup {
     }
 
     public void remove(AetherRadio radio) {
-        radios.remove(radio);
+        if (radios.remove(radio)) radio.detachGroup(this);
     }
 
     public List<AetherRadio> radios() {

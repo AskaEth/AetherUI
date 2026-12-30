@@ -1558,6 +1558,8 @@ namespace Aether.UI.Tests
             wrapper.Add(before);
             wrapper.Add(probe);
             wrapper.Add(after);
+            KeepAliveProbe extraSibling = CreateProbe("other", theme);
+            wrapper.Add(extraSibling);
             VisualElement view1 = new VisualElement();
             view1.style.opacity = 1f;
             view1.Add(wrapper);
@@ -1568,17 +1570,19 @@ namespace Aether.UI.Tests
             VisualElement next = new VisualElement();
             AetherViewTransitionHandle handle = controller.Go("next", () => { renderCalls++; return next; });
             controller.Advance(30f);
-            s.EqualBool("vt.kac.cancel.collected", probe.parent == null && controller.KeepAliveCount == 1);
+            s.EqualBool("vt.kac.cancel.collected", probe.parent == null && extraSibling.parent == null && controller.KeepAliveCount == 2);
             s.EqualBool("vt.kac.cancel.currentStillOld", controller.Current == view1 && view1.parent == container);
             bool cancelled = controller.Cancel();
             s.EqualBool("vt.kac.cancel.returned", cancelled);
             s.EqualBool("vt.kac.cancel.handleCancelled", handle.IsCancelled);
             s.EqualInt("vt.kac.cancel.noRender", renderCalls, 0);
             s.EqualBool("vt.kac.cancel.restoredParent", probe.parent == wrapper);
-            s.EqualInt("vt.kac.cancel.wrapperChildren", wrapper.childCount, 3);
+            s.EqualInt("vt.kac.cancel.wrapperChildren", wrapper.childCount, 4);
             s.EqualBool("vt.kac.cancel.orderBefore", wrapper[0] == before);
             s.EqualBool("vt.kac.cancel.orderProbe", wrapper[1] == probe);
             s.EqualBool("vt.kac.cancel.orderAfter", wrapper[2] == after);
+            s.EqualBool("vt.kac.cancel.orderExtra", wrapper[3] == extraSibling);
+            wrapper.Remove(extraSibling);
             s.EqualBool("vt.kac.cancel.cacheEmpty", controller.KeepAliveCount == 0);
             s.EqualInt("vt.kac.cancel.probeState", probe.Counter, 3);
             s.Close("vt.kac.cancel.oldOpacity", view1.style.opacity.value, 1f, 1e-4);
@@ -1908,7 +1912,20 @@ namespace Aether.UI.Tests
             enterDestroy.Advance(Step);
             s.EqualBool("vt.kad.enter.entering", handle3.Phase == AetherViewTransitionPhase.Entering && view32.parent == container3);
             enterDestroy.Advance(30f);
+            bool reentryRejected = false;
+            enterDestroy.TransitionCancelled += args =>
+            {
+                try
+                {
+                    enterDestroy.Go("reentry", () => new VisualElement());
+                }
+                catch (ObjectDisposedException)
+                {
+                    reentryRejected = true;
+                }
+            };
             enterDestroy.Destroy();
+            s.EqualBool("vt.kad.enter.reentryRejected", reentryRejected);
             s.EqualBool("vt.kad.enter.cancelled", handle3.IsCancelled);
             s.EqualBool("vt.kad.enter.reason", handle3.CancelReason == AetherViewTransitionCancelReason.Destroyed);
             s.EqualBool("vt.kad.enter.completionFalse", handle3.Completion.IsCompleted && !handle3.Completion.Result);

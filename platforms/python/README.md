@@ -152,7 +152,7 @@ cd platforms/python
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 ```
 
-测试要求工作树内存在 `../../foundations/tokens.json`（即仓库根目录的 `foundations/tokens.json`），并包含零第三方依赖 / SPDX 头检查。当前共 137 项测试（`tests/` 下 10 个文件，含 `test_contentpanel.py` 12 项、`test_render.py` 焦点高光几何/主题/色卡/ReducedMotion 与填充对比自适应校验 6 项，以及 `test_controls.py` 的 4 项排列方向/竖向 Tabs/分组测试）。
+测试要求工作树内存在 `../../foundations/tokens.json`（即仓库根目录的 `foundations/tokens.json`），并包含零第三方依赖 / SPDX 头检查。当前共 140 项测试（`tests/` 下 10 个文件，含 `test_contentpanel.py` 12 项、`test_render.py` 焦点高光几何/主题/色卡/ReducedMotion 与填充对比自适应校验 6 项，以及 `test_controls.py` 的 4 项排列方向/竖向 Tabs/分组测试）。
 
 ### 导出展示 PNG
 
@@ -217,6 +217,8 @@ python3 -m aether_ui.showcase --dark --palette ice --fallback build/showcase-dar
 - **焦点高光**：所有 `show_focus_ring` 组件统一使用 Aether 左下角 L 形焦点高光——沿左侧边下半段与底边左半段的两条约 2px 宽柔光线在左下圆角处相接，随组件圆角/形状绘制并向两边边缘中点渐隐；不含虚线、整圈环、四边阴影或光晕。非填充控件焦点色取色卡 `primary`（非法输入切 `danger`），`ReducedMotion` 下保持静态清晰可见，高对比/强制颜色由宿主保留系统实线轮廓。
 
 ### 交互控件（`controls.py`）
+
+横向标签栏空间不足时压缩标签，极窄时只显示选中项附近能容纳的标签。将单选项加入新组时会自动从原组移除。
 
 以下控件对齐 Go 参考实现（`platforms/go/controls.go`），全部内嵌 `Component`，状态字段由宿主驱动，辅助方法只做确定性状态切换，不包含事件循环或动画计时器。
 
@@ -294,6 +296,8 @@ fields.draw(canvas)
 - 新增 token 派生常量：`EMPTY_STATE_PREFERRED_WIDTH = SPACING[6] * 8`、`EMPTY_STATE_ICON_SIZE = SPACING[6]`、`EMPTY_STATE_GAP = SPACING[2]`、`EMPTY_STATE_ACTION_GAP = SPACING[1]`、`EMPTY_STATE_MIN_ACTION_WIDTH = SPACING[6]`、`EMPTY_STATE_ACTION_PADDING_H = SPACING[3]`、`STAT_PREFERRED_WIDTH = SPACING[6] * 5`、`STAT_TREND_HEIGHT = SPACING[4]`、`STAT_TREND_PADDING_H` / `STAT_HEADER_GAP = SPACING[1]`、`STAT_GAP = SPACING[0]`、`SUMMARY_PREFERRED_WIDTH = SPACING[6] * 7`、`SUMMARY_HEADER_GAP` / `SUMMARY_KEY_GAP` / `SUMMARY_ITEM_PADDING_H = SPACING[2]`、`SUMMARY_ITEM_GAP` / `SUMMARY_ITEM_PADDING_V = SPACING[1]`、`SUMMARY_META_GAP` / `SUMMARY_HEADER_WRAP_GAP = SPACING[0]`、`DETAIL_MIN_CONTENT_WIDTH = SPACING[6] * 5 + SPACING[3]`、`DETAIL_PREFERRED_INNER_WIDTH = SPACING[6] * 10`、`DETAIL_DESCRIPTION_MAX_WIDTH = SPACING[6] * 16`、`DETAIL_META_COLUMN_GAP = SPACING[2]`、`DETAIL_CONTENT_BLOCK_GAP` / `DETAIL_ACTIONS_GAP = SPACING[1]`、`DETAIL_ACTIONS_EXTRA_TOP = SPACING[0]`、`DETAIL_ACTION_PADDING_H = SPACING[3]`、`DETAIL_MIN_ACTION_WIDTH = SPACING[6]`，字体尺寸/行高取 `TypographyRole`（`DETAIL_EYEBROW_*` caption、`DETAIL_TITLE_*` pageTitle、`DETAIL_DESCRIPTION_*` body、`DETAIL_META_*` control，`DETAIL_COVER_SIZE = 160`、`DETAIL_COVER_SIZE_SMALL = 112`、`DETAIL_CONTENT_GAP = 20`、`DETAIL_META_ROW_GAP = 6`、`DETAIL_PLACEHOLDER_HALF = 0.28` 对齐 Web/JVM/Go）；`PATH_EDITOR_MIN_WIDTH = SPACING[6] * 10`、`PATH_EDITOR_SECTION_GAP`、`PATH_EDITOR_ROW_INLINE_GAP`、`PATH_EDITOR_INPUT_PADDING_H`、`PATH_EDITOR_ROW_BUTTON_PAD_H` 取 `SPACING[2]`，`PATH_EDITOR_ADDER_GAP`、`PATH_EDITOR_ROW_PADDING_RIGHT` 取 `SPACING[1]`，`PATH_EDITOR_ROW_GAP` / `PATH_EDITOR_ACTION_GAP` / `PATH_EDITOR_EMPTY_GAP` / `PATH_EDITOR_ROW_TRANSLATE` / `PATH_EDITOR_ERROR_TRANSLATE` 取 `SPACING[0]`，`PATH_EDITOR_HEADER_HEIGHT` / `PATH_EDITOR_INDEX_HEIGHT` / `PATH_EDITOR_INDEX_MIN_WIDTH` / `PATH_EDITOR_ROW_BUTTON_MIN_H` 取 `SPACING[4]`，`PATH_EDITOR_EMPTY_PADDING_H` 取 `SPACING[3]`，`PATH_EDITOR_MIN_BUTTON_WIDTH = SPACING[6]`，`PATH_EDITOR_BUTTON_FONT_SIZE` / `PATH_EDITOR_VALUE_FONT_SIZE = 13`，`PATH_EDITOR_DISABLED_OPACITY = DISABLED_ALPHA`（0.55）。
 
 ### 内容面板（`contentpanel.py`）
+
+用 `height_for_width(width)` 测量完整内容高度，或设置 `rect.w` 并将 `rect.h` 设为 0 自动测高。固定高度时优先保留完整操作行，再按整行显示标题和正文。隐藏操作的 `action_bounds` 返回空矩形。
 
 以下组件对齐 Go 参考实现（`platforms/go/contentpanel.go`）与 Web `.ae-content-panel` 规则，内嵌 `Component`，状态由宿主驱动，不包含事件循环或动画计时器。根容器外壳遵循 `ContainerMode`（默认 `OFF`：不绘制背景/洗色/模糊/阴影，但标题、正文与操作按钮仍绘制；`ON` 时恢复完整玻璃容器外壳并采用 PANEL 圆角与双层次单向柔影），局部 surface / transparency / radius / container 覆盖优先于主题，置 `None` 恢复跟随。无实线边框、无内阴影、单向柔影（右下偏移）。
 

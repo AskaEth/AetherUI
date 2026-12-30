@@ -455,10 +455,17 @@ class AetherRadioGroup:
     def add(self, radio: Optional[AetherRadio]) -> None:
         if radio is None or radio in self.radios:
             return
+        if radio._group is not None:
+            radio._group.remove(radio)
         radio._group = self
         self.radios.append(radio)
         if radio.selected:
             self.ensure_single(radio)
+
+    def remove(self, radio: Optional[AetherRadio]) -> None:
+        if radio is not None and radio._group is self:
+            self.radios.remove(radio)
+            radio._group = None
 
     def ensure_single(self, selected: Optional[AetherRadio]) -> None:
         for other in self.radios:
@@ -467,9 +474,8 @@ class AetherRadioGroup:
                 other.selection_progress = 0.0
 
     def select(self, radio: Optional[AetherRadio]) -> None:
-        if radio is None:
-            return
-        radio.set_selected(True)
+        if radio is not None and radio._group is self:
+            radio.set_selected(True)
 
     def selected(self) -> Optional[AetherRadio]:
         for radio in self.radios:
@@ -1220,6 +1226,15 @@ class AetherTabs(Component):
             widths = [min(w, inner) for w in widths]
             return widths, list_width, self.tab_list_height()
         list_width = min(list_width_full, avail)
+        if list_width < list_width_full and widths:
+            # Keep the selection visible even when the strip cannot fit all compact tabs.
+            inner = max(0, list_width - 2 * TABS_PADDING)
+            count = min(len(widths), max(1, (inner + TABS_GAP) // (TABS_MIN_WIDTH // 2 + TABS_GAP)))
+            first = max(0, min(self.selected_index - count // 2, len(widths) - count))
+            size, extra = divmod(inner - (count - 1) * TABS_GAP, count)
+            widths = [0] * len(widths)
+            for i in range(count):
+                widths[first + i] = size + (i < extra)
         return widths, list_width, self.tab_list_height()
 
     def tab_rect(self, index: int, widths) -> Rect:
@@ -1233,7 +1248,8 @@ class AetherTabs(Component):
         for i in range(index):
             if i >= len(widths):
                 break
-            x += widths[i] + TABS_GAP
+            if widths[i] > 0:
+                x += widths[i] + TABS_GAP
         return Rect(x, CONTROL_CHROME + TABS_PADDING, widths[index], tab_height)
 
     def tab_index_at(self, x: int, y: int) -> int:
@@ -1314,19 +1330,14 @@ class AetherTabs(Component):
         progress = clamp01(self.selection_progress)
         for i, label in enumerate(self.labels):
             rect = self.tab_rect(i, widths)
-            rect.h = tab_height
-            if self.orientation == Orientation.VERTICAL:
-                if rect.y > CONTROL_CHROME + list_height:
-                    break
-            elif rect.x > CONTROL_CHROME + list_width:
-                break
-            display_label = label
-            if self.orientation == Orientation.VERTICAL:
-                display_label = fit_text_width(
-                    label,
-                    TypographyRole.CONTROL.size,
-                    max(0, rect.w - TABS_HORIZONTAL_PADDING * 2),
-                )
+            if rect.w <= 0:
+                continue
+            padding = TABS_HORIZONTAL_PADDING
+            if self.orientation == Orientation.HORIZONTAL and rect.w < self.tab_width(i):
+                padding = TABS_PADDING
+            display_label = fit_text_width(
+                label, TypographyRole.CONTROL.size, max(0, rect.w - 2 * padding)
+            )
             selected = i == self.selected_index
             hovered = not self.disabled and i == self.hover_index and not selected
             pressed = not self.disabled and i == self.pressed_index

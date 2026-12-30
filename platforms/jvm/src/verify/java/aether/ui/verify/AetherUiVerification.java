@@ -6485,7 +6485,11 @@ public final class AetherUiVerification {
         AetherTabs setOrientationTabs = new AetherTabs(theme);
         setOrientationTabs.addTab("一");
         setOrientationTabs.addTab("二");
+        javax.swing.KeyStroke rename = javax.swing.KeyStroke.getKeyStroke(KeyEvent.VK_F2, 0);
+        setOrientationTabs.getInputMap().put(rename, "rename");
         setOrientationTabs.setOrientation("vertical");
+        check("rename".equals(setOrientationTabs.getInputMap().get(rename)),
+                "vertical rebind keeps application shortcuts");
         check(setOrientationTabs.orientation() == Orientation.VERTICAL,
                 "setOrientation(String) switches to vertical");
         check(setOrientationTabs.getPreferredSize().height
@@ -6506,7 +6510,14 @@ public final class AetherUiVerification {
         narrow.doLayout();
         BufferedImage narrowImg = render(narrow, narrowW, 120);
         check(nonEmpty(narrowImg), "narrow vertical tabs render without exception");
-        check(narrowW <= 70, "narrow vertical tabs stay within requested width");
+        AetherTabs withContent = new AetherTabs(reduced, Orientation.VERTICAL);
+        AetherLabel panel = new AetherLabel(reduced, "Panel content");
+        withContent.addTab("Overview and advanced settings", panel);
+        withContent.addTab("Activity");
+        withContent.setSize(240, 144);
+        withContent.doLayout();
+        check(panel.isVisible() && panel.getWidth() >= 96 && panel.getX() + panel.getWidth() <= 240,
+                "long vertical labels leave room for the selected panel");
 
         AetherTabs focusTabs = new AetherTabs(reduced, Orientation.VERTICAL);
         focusTabs.addTab("焦点");
@@ -6563,6 +6574,16 @@ public final class AetherUiVerification {
         radioGroup.layout(narrowHost);
         check(r0.getWidth() <= 60 && r1.getWidth() <= 60,
                 "narrow radio group clamps radio width to container");
+
+        AetherRadioGroup other = new AetherRadioGroup();
+        r0.setSelectedImmediate(true);
+        other.add(r1);
+        r1.setSelectedImmediate(true);
+        check(radioGroup.radios().size() == 2 && r0.isSelected() && other.selectedRadio() == r1,
+                "moving a radio detaches its old group");
+        radioGroup.remove(r2);
+        r2.setSelectedImmediate(true);
+        check(r0.isSelected(), "removed radio cannot change the old group");
 
         // Field group stacks checkbox/switch/radio vertically or flows horizontally.
         AetherFieldGroup fieldGroup = new AetherFieldGroup(theme);

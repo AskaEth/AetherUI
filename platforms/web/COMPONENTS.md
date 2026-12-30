@@ -1,6 +1,8 @@
 # Aether UI Web · 组件目录与 API
 
-本文件随 npm 包与静态发行包分发，对应 `@askaeth/aether-ui@0.1.5`（标签 `web/v0.1.5`，设计语言 `v0.1.0`），列出 `aether.css`、`aether.js` 与 `media/` 提供的全部通用组件、CSS 类和 JavaScript API，并给出最小用法与组合说明。组件行为、键盘操作和无障碍细节见源码仓库的 [组件说明](../../docs/components.md)；设计值见 [设计语言](../../docs/design-language.md)。
+> **源码预览**　本文说明仓库中的 `platforms/web/dist/`。`Aether.transition`、`data-ae-keep-alive`、排列方向和播放器的触屏控制、更多菜单及弹幕输入均在 `web/v0.1.5` 之后加入。试用这些功能时请整套使用仓库中的 CSS 与 JS。已发布的 npm 和静态包以 `web/v0.1.5` 标签为准。
+
+本目录基于设计语言 `v0.1.0`，列出当前源码中 `aether.css`、`aether.js` 与 `media/` 提供的全部通用组件、CSS 类和 JavaScript API，并给出最小用法与组合说明。组件行为、键盘操作和无障碍细节见源码仓库的 [组件说明](../../docs/components.md)；设计值见 [设计语言](../../docs/design-language.md)。
 
 ## 包内文件与加载顺序
 
@@ -265,9 +267,12 @@ controller.go(context => {
 ```
 
 - 上下文：`context.keepAlive` 为 `Map<key, Element>`（缓存实例快照），`context.keepAliveKeys` 为 key 数组，用于避免重复创建；`go()` 成功 outcome 的 `restored` 为本次恢复的保留节点数组。
-- 清理与布局：恢复前清理 `opacity`、`translate`、`scale`、`rotate`、`transform`、`visibility`、`pointer-events`、`animation*`、`transition*`、`will-change` 等过渡残留内联样式与 `.ae-enter-*` / `.ae-exit-*` 工具类；不写入固定宽高、绝对定位或 transform，恢复后由当前容器 CSS/媒体查询/Grid/容器查询正常决定尺寸与布局；缓存期间移出焦点，输入值与内部状态不变，恢复后的焦点由新视图 `focus` 选项决定。
+- 过渡结束或取消时只还原动效接管的属性，保留宿主原有的内联样式、类名和输入值。
+- 单次 `go` 传入 `keepAlive: false` 时，渲染上下文的 `keepAlive` 和各阶段的 `keepAliveKeys` 均为空。已有缓存仍可供后续启用保留的切换使用。
+- 音视频节点脱离文档后浏览器可能暂停播放。需要跨页连续播放时，请将播放器放在切换容器之外。
+- 不写入固定宽高、绝对定位或 transform，恢复后由当前容器 CSS/媒体查询/Grid/容器查询正常决定尺寸与布局；缓存期间移出焦点，输入值与内部状态不变，恢复后的焦点由新视图 `focus` 选项决定。
 - 动画策略：默认 `animate: false`，保留实例自身不重新播放进入/退出动效（不经过 `Aether.motion`），旧视图退出前即取出、新视图挂载时原位恢复；视图容器仍按 `enter`/`exit` 播放视图级过渡。需要视图级也无位移时，把组件放到过渡容器外的常驻外壳，或设置 `enter: false, exit: false` / `motion: false`；`animate: true` 时保留实例自身在缓存前播放退出、恢复后播放进入。
-- 释放与销毁：`releaseKeepAlive(key?)` 释放指定/全部缓存并返回布尔/数量；`destroy()` 释放全部缓存。释放缓存或销毁时会在被释放节点上派发 `aether:keep-alive:release`（`bubbles: false`）事件，供组件清理内部计时器/监听器/播放器资源；销毁时当前视图中的 keep-alive 节点也会收到该事件并清理内联样式（DOM 保留）。快速切换/取消在退出阶段会将已取出实例放回旧视图原占位；`render` 报错时已捕获实例保留缓存不泄漏。
+- 释放与销毁：`releaseKeepAlive(key?)` 释放指定/全部缓存并返回布尔/数量；`destroy()` 释放全部缓存。释放缓存或销毁时会在被释放节点上派发 `aether:keep-alive:release`（`bubbles: false`）事件，供组件清理内部计时器/监听器/播放器资源；销毁时当前视图中的 keep-alive 节点也会收到该事件（DOM 保留）。快速切换/取消在退出阶段会将已取出实例放回旧视图原占位；`render` 报错时已捕获实例保留缓存不泄漏。
 - 限制：仅同一文档/控制器内容容器内生效，不跨刷新持久化；缓存持有节点引用，不再需要时请 `releaseKeepAlive`/`destroy`；脱离文档的媒体保留 JS/实例状态，但不同浏览器对视频画面渲染/解码行为可能不同，需要持续可见播放的媒体请放常驻外壳；同视图重复 key 只捕获第一个，动态列表推荐显式稳定 key。
 
 ## 基础控件

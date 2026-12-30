@@ -274,6 +274,7 @@
     const rates = normalizeRates(options.playbackRates);
     const autoHideMs = options.autoHide === false ? 0
       : Number.isFinite(Number(options.autoHide)) ? Math.max(0, Number(options.autoHide)) : DEFAULT_AUTO_HIDE;
+    const minExpandedWidth = 420;
     const overflowMode = options.overflowMenu === false || options.overflowMenu === 'off' || options.overflowMenu === 'never' ? 'off'
       : options.overflowMenu === 'always' || options.overflowMenu === 'on' || options.overflowMenu === 'force' ? 'always'
         : 'auto';
@@ -777,6 +778,17 @@
       setIdle(!idle);
     }
 
+    function focusMenuItem(panel, item) {
+      if (!item) return;
+      item.focus({ preventScroll: true });
+      const viewport = panel.getBoundingClientRect();
+      const box = item.getBoundingClientRect();
+      const top = viewport.top + panel.clientTop;
+      const bottom = top + panel.clientHeight;
+      if (box.top < top) panel.scrollTop -= Math.ceil(top - box.top);
+      else if (box.bottom > bottom) panel.scrollTop += Math.ceil(box.bottom - bottom);
+    }
+
     function openMenu() {
       if (destroyed || rateMenuOpen()) return;
       if (moreMenuOpen()) closeMoreMenu(false);
@@ -787,7 +799,7 @@
       root.classList.add('is-menu-open');
       rateBtn.setAttribute('aria-expanded', 'true');
       const active = rateItems.find(item => item.getAttribute('aria-checked') === 'true') || rateItems[0];
-      if (active) active.focus({ preventScroll: true });
+      focusMenuItem(menu, active);
     }
 
     function closeMenu(returnFocus) {
@@ -834,7 +846,7 @@
       root.classList.add('is-more-menu-open');
       moreBtn.setAttribute('aria-expanded', 'true');
       const first = moreMenu.querySelector('button:not([hidden]):not(:disabled), input:not(:disabled)');
-      if (first) first.focus({ preventScroll: true });
+      focusMenuItem(moreMenu, first);
     }
 
     function closeMoreMenu(returnFocus) {
@@ -942,7 +954,7 @@
       const now = Date.now();
       if (!overflowCollapsed && now >= overflowSettlingUntil) {
         overflowSecondaryWidths.captions = captionsBtn.offsetWidth;
-        overflowSecondaryWidths.rate = rateGroup.offsetWidth;
+        overflowSecondaryWidths.rate = rateBtn.offsetWidth;
         overflowSecondaryWidths.pip = pipBtn.offsetWidth;
       }
       const gapStyle = window.getComputedStyle(buttons);
@@ -952,7 +964,6 @@
       const toggleW = toggleBtn.offsetWidth || 0;
       const volumeW = volumeGroup.offsetWidth || 0;
       const fullscreenW = fullscreenBtn.offsetWidth || 0;
-      const moreW = moreBtn.offsetWidth || toggleW;
       const leftW = toggleW + volumeW + leftGap;
       const secondaryWidths = [];
       if (!captionsBtn.hidden) secondaryWidths.push(overflowSecondaryWidths.captions || captionsBtn.offsetWidth);
@@ -967,7 +978,7 @@
         if (!overflowCollapsed) setOverflowCollapsed(true);
         return;
       }
-      const threshold = Math.max(expandedNeed, 420);
+      const threshold = Math.max(expandedNeed, minExpandedWidth);
       if (overflowCollapsed) {
         if (available >= threshold + 12) setOverflowCollapsed(false);
       } else if (available < threshold) {
@@ -1795,7 +1806,7 @@
         else if (event.key === 'ArrowUp') next = index < 0 ? items.length - 1 : (index - 1 + items.length) % items.length;
         else if (event.key === 'Home') next = 0;
         else next = items.length - 1;
-        if (items[next]) items[next].focus({ preventScroll: true });
+        focusMenuItem(moreMenu, items[next]);
       }
     }
 
@@ -1812,7 +1823,7 @@
         else if (event.key === 'ArrowUp') next = (index - 1 + items.length) % items.length;
         else if (event.key === 'Home') next = 0;
         else if (event.key === 'End') next = items.length - 1;
-        if (items[next]) items[next].focus({ preventScroll: true });
+        focusMenuItem(menu, items[next]);
       } else if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
@@ -2082,6 +2093,11 @@
     applyTracks();
     syncDanmakuInput();
     root.dataset.aeOverflow = 'expanded';
+    // Start narrow players collapsed so the first paint never shows a squeezed rate button.
+    const initialWidth = host.clientWidth;
+    if (overflowMode === 'always' || (overflowMode === 'auto' && initialWidth > 0 && initialWidth < minExpandedWidth)) {
+      setOverflowCollapsed(true);
+    }
     host.append(root);
     if (typeof ResizeObserver === 'function') {
       resizeObserver = new ResizeObserver(scheduleOverflowUpdate);

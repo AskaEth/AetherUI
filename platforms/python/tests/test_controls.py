@@ -295,6 +295,22 @@ class CheckboxTest(unittest.TestCase):
 
 
 class RadioTest(unittest.TestCase):
+    def test_move_between_groups(self):
+        old, new = AetherRadioGroup(), AetherRadioGroup()
+        a = AetherRadio(default_theme(), "A", True)
+        b = AetherRadio(default_theme(), "B", False)
+        old.add(a)
+        old.add(b)
+        new.add(a)
+        old.select(b)
+        old.select(a)
+        self.assertEqual(old.radios, [b])
+        self.assertIs(old.selected(), b)
+        self.assertIs(new.selected(), a)
+        new.remove(a)
+        self.assertIsNone(new.selected())
+        self.assertTrue(a.selected)
+
     def test_radio_rendering_and_group_exclusion(self):
         theme = default_theme()
         radio = AetherRadio(theme, "5 MIN", True)
@@ -824,6 +840,17 @@ class TabsTest(unittest.TestCase):
         for label in labels:
             tabs.add_tab(label)
         return tabs
+
+    def test_narrow_horizontal_selection_remains_visible(self):
+        tabs = self.make_tabs(default_theme())
+        for width in (200, 80):
+            for key in ("End", "Home"):
+                self.assertTrue(tabs.handle_key(key))
+                draw_component(tabs, width, 56)
+                hits = {tabs.tab_index_at(x, 25) for x in range(width)}
+                self.assertIn(tabs.selected_index, hits)
+                if width == 200:
+                    self.assertTrue({0, 1, 2}.issubset(hits))
 
     def test_tabs_helpers_selection_and_hit_testing(self):
         theme = default_theme()

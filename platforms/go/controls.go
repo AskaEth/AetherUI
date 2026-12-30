@@ -607,14 +607,33 @@ func (g *AetherRadioGroup) Layout(bounds Rect) {
 }
 
 func (g *AetherRadioGroup) Add(radio *AetherRadio) {
-	if g == nil || radio == nil {
+	if g == nil || radio == nil || radio.group == g {
 		return
+	}
+	if radio.group != nil {
+		radio.group.Remove(radio)
 	}
 	radio.group = g
 	g.Radios = append(g.Radios, radio)
 	if radio.Selected {
 		g.ensureSingle(radio)
 	}
+}
+
+// Remove detaches a radio without changing its own selection.
+func (g *AetherRadioGroup) Remove(radio *AetherRadio) {
+	if g == nil || radio == nil || radio.group != g {
+		return
+	}
+	for i, member := range g.Radios {
+		if member == radio {
+			copy(g.Radios[i:], g.Radios[i+1:])
+			g.Radios[len(g.Radios)-1] = nil
+			g.Radios = g.Radios[:len(g.Radios)-1]
+			break
+		}
+	}
+	radio.group = nil
 }
 
 func (g *AetherRadioGroup) ensureSingle(selected *AetherRadio) {
@@ -630,7 +649,7 @@ func (g *AetherRadioGroup) ensureSingle(selected *AetherRadio) {
 }
 
 func (g *AetherRadioGroup) Select(radio *AetherRadio) {
-	if g == nil || radio == nil {
+	if g == nil || radio == nil || radio.group != g {
 		return
 	}
 	radio.SetSelected(true)
@@ -1341,9 +1360,22 @@ func (t *AetherTabs) layoutGeometry(availWidth int) ([]int, int, int) {
 		}
 		return widths, listWidth, t.tabListHeight()
 	}
-	listWidth := listWidthFull
-	if listWidth > avail {
-		listWidth = avail
+	listWidth := minInt(listWidthFull, avail)
+	if listWidth < listWidthFull && len(widths) > 0 {
+		// Share narrow strips. If even compact tabs cannot fit, keep the selection in view.
+		inner := maxInt(0, listWidth-2*tabsPadding)
+		count := minInt(len(widths), maxInt(1, (inner+tabsGap)/(tabsMinWidth/2+tabsGap)))
+		first := maxInt(0, minInt(t.SelectedIndex-count/2, len(widths)-count))
+		space := inner - (count-1)*tabsGap
+		for i := range widths {
+			widths[i] = 0
+			if i >= first && i < first+count {
+				widths[i] = space / count
+				if i-first < space%count {
+					widths[i]++
+				}
+			}
+		}
 	}
 	return widths, listWidth, t.tabListHeight()
 }
@@ -1359,7 +1391,9 @@ func (t *AetherTabs) tabRect(index int, widths []int) Rect {
 	}
 	x := ControlChrome + tabsPadding
 	for i := 0; i < index && i < len(widths); i++ {
-		x += widths[i] + tabsGap
+		if widths[i] > 0 {
+			x += widths[i] + tabsGap
+		}
 	}
 	return Rect{x, ControlChrome + tabsPadding, widths[index], tabHeight}
 }
@@ -1442,19 +1476,14 @@ func (t *AetherTabs) paintContent(g *image.NRGBA) {
 	progress := clamp01(t.SelectionProgress)
 	for i, label := range t.Labels {
 		rect := t.tabRect(i, widths)
-		rect.H = tabHeight
-		if t.Orientation == OrientationVertical {
-			if rect.Y > ControlChrome+listHeight {
-				break
-			}
-		} else if rect.X > ControlChrome+listWidth {
-			break
+		if rect.W <= 0 {
+			continue
 		}
-		displayLabel := label
-		if t.Orientation == OrientationVertical {
-			displayLabel = fitTextWidth(label, RoleControl.Size(),
-				maxInt(0, rect.W-tabsHorizontalPadding*2))
+		padding := tabsHorizontalPadding
+		if t.Orientation == OrientationHorizontal && rect.W < t.tabWidth(i) {
+			padding = tabsPadding
 		}
+		displayLabel := fitTextWidth(label, RoleControl.Size(), maxInt(0, rect.W-2*padding))
 		selected := i == t.SelectedIndex
 		hovered := !t.Disabled && i == t.HoverIndex && !selected
 		pressed := !t.Disabled && i == t.PressedIndex

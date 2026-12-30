@@ -841,6 +841,11 @@ namespace Aether.UI.Tests
 
                 group.Remove(radio1);
                 EqualInt("radioGroup.remove", group.Radios.Count, 2);
+                AetherRadioGroup movedGroup = new AetherRadioGroup();
+                movedGroup.Add(radio0);
+                radio0.SetSelectedImmediate(true);
+                EqualInt("radioGroup.move.count", group.Radios.Count, 1);
+                EqualBool("radioGroup.move.selected", group.SelectedRadio == radio2 && movedGroup.SelectedRadio == radio0);
             }
 
             // -----------------------------------------------------------------
@@ -1982,11 +1987,6 @@ namespace Aether.UI.Tests
                     if (v.tint.a > 0) washAlphaPositive = true;
                     if (v.tint.r != firstWash.r || v.tint.g != firstWash.g || v.tint.b != firstWash.b
                         || v.tint.a != firstWash.a) washVaries = true;
-                    if (v.position.x < -0.01f || v.position.x > 100.01f
-                        || v.position.y < -0.01f || v.position.y > 40.01f)
-                    {
-                        washVaries = washVaries; // bounds checked below
-                    }
                 }
                 Check("wash.mesh.alphaPositive", washAlphaPositive);
                 Check("wash.mesh.gradientVaries", washVaries);
