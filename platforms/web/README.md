@@ -4,6 +4,10 @@
 
 npm 与静态 H5 发行包是同一 Web 平台的两种分发通道，共用同一份 `platforms/web/dist/` 运行时文件，版本同步，不单独引入新的平台版本。静态发行包采用扁平布局，归档根目录直接是 `aether.css`、`aether-navigation.css`、`aether-tokens.css`、`aether-palettes.css`、`aether.js`、`media/`、`README.md`、`COMPONENTS.md`、`CHANGELOG.md`、`LICENSE` 与 `NOTICE`；npm 包中同样的运行时文件位于 `dist/` 下，说明、更新日志与许可文件位于包根目录。展示页、组件画廊、产品示例与快速上手页只保留在源码仓库的 `showcase/` 中，不随 npm 包或静态发行包分发。
 
+## 当前源码预览
+
+[桌面操作与表单扩展](COMPONENTS.md#desktop-controls) 增加树形视图、分栏、菜单栏、工具栏、右键菜单、命令面板、快捷键录入、状态栏、面包屑、折叠面板、颜色选择和文件拖放。离线打开 `showcase/index.html#components/desktop` 可查看桌面控件，其他条目可按名称搜索。这些新增内容尚未发布到 0.2.0 包中。
+
 ## Web 0.2.0 新增内容
 
 本版新增 Tooltip、Popover、ComboBox、MultiSelect、InputNumber、DatePicker、TimePicker、Pagination，并为 Sidebar 提供标准导航项和窄屏折叠。接口与可复制示例见 [组件目录](COMPONENTS.md#web-controls)。动态插入组件后调用 `Aether.enhance(container)`。

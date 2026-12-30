@@ -525,3 +525,12 @@ main [aria-busy="true"].gallery-leaving { pointer-events: none; }
   #components .corners { flex-basis: 100%; }
   #count { margin-left: auto; margin-right: 4px; }
 }
+
+/* Desktop control previews */
+.preview > :is(.ae-tree, .ae-accordion, .ae-split, .ae-dropzone, .ae-statusbar) {
+  width: 100%; max-width: 100%; flex: 1 1 100%;
+}
+.preview > :is(.ae-menubar, .ae-toolbar) { max-width: 100%; justify-content: center; }
+.preview > .ae-split p { margin: .55rem 0; font-size: .875rem; color: var(--ae-muted); }
+.preview > .ae-split .ae-card { box-sizing: border-box; }
+.preview > .ae-tree svg { flex: none; color: var(--ae-primary); }

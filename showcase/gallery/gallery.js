@@ -388,6 +388,112 @@ document.addEventListener('DOMContentLoaded', () => {
     language: 'js', title: 'pulse.js', lineNumbers: true, wrap: true,
     code: `const delays = [122, 93, 72];\nconst peak = Math.max(...delays);\nif (peak < 150) {\n  console.log('响应正常');\n}`
   }, 'pulse.js · 检查请求是否在 150 ms 内响应');
+  const desktopIcon = path => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+  const folderIcon = desktopIcon('M3 5h7l2 3h9v11H3Z');
+  const pageIcon = desktopIcon('M5 3h9l5 5v13H5Z M14 3v6h5M9 13h6M9 17h4');
+
+  sample('树形视图', 'TreeView', '桌面控件', `<ul class="ae-tree" aria-label="项目文件">
+  <li aria-expanded="true" data-value="src"><span>${folderIcon}设计资源</span>
+    <ul>
+      <li data-value="palette" aria-selected="true"><span>${pageIcon}柔彩色卡</span></li>
+      <li data-value="icons"><span>${pageIcon}图标集</span></li>
+    </ul>
+  </li>
+  <li data-value="archive"><span>${folderIcon}归档</span>
+    <ul><li data-value="draft"><span>${pageIcon}初版草图</span></li></ul>
+  </li>
+</ul>`, '目录 文件树 树列表 tree view 展开 折叠');
+  sample('可拖动分栏', 'SplitView', '桌面控件', `<div class="ae-split" data-ae-position="40" data-ae-min="20" data-ae-max="80" style="width:100%;height:164px">
+  <div class="ae-card ae-tint-mist" data-ae-container="on" style="padding:14px">
+    <strong>文件</strong>
+    <p>色卡</p><p>图标</p>
+  </div>
+  <div class="ae-splitter" aria-label="文件栏宽度"></div>
+  <div class="ae-card ae-tint-iris" data-ae-container="on" style="padding:14px">
+    <strong>预览</strong>
+    <p>拖动中间的分隔条调整宽度，双击还原。</p>
+  </div>
+</div>`, '面板 分割线 分割器 splitter resize split pane');
+  sample('菜单栏', 'MenuBar', '桌面控件', `<div class="ae-menubar" aria-label="文档菜单">
+  <button type="button" class="ae-btn ae-btn-ghost" aria-controls="file-menu">文件</button>
+  <div class="ae-menu" id="file-menu" hidden>
+    <button type="button" onclick="Aether.toast('已新建文档')">新建文档</button>
+    <button type="button" onclick="Aether.toast('已保存草稿')">保存草稿</button>
+    <button type="button" disabled>打印</button>
+  </div>
+  <button type="button" class="ae-btn ae-btn-ghost" aria-controls="edit-menu">编辑</button>
+  <div class="ae-menu" id="edit-menu" hidden>
+    <button type="button" onclick="Aether.toast('已撤销')">撤销</button>
+    <button type="button" onclick="Aether.toast('已重做')">重做</button>
+  </div>
+  <button type="button" class="ae-btn ae-btn-ghost" aria-controls="view-menu">视图</button>
+  <div class="ae-menu" id="view-menu" hidden>
+    <button type="button" onclick="Aether.toast('已切换到列表')">列表</button>
+    <button type="button" onclick="Aether.toast('已切换到网格')">网格</button>
+  </div>
+</div>`, '顶部菜单 menu bar 文件 编辑 视图');
+  sample('工具栏', 'ToolBar', '桌面控件', `<div class="ae-toolbar" aria-label="文本格式">
+  <button type="button" class="ae-btn ae-btn-icon ae-btn-ghost" aria-label="加粗" aria-pressed="true">${desktopIcon('M6 4h7a4 4 0 0 1 0 8H6ZM6 12h8a4 4 0 0 1 0 8H6Z')}</button>
+  <button type="button" class="ae-btn ae-btn-icon ae-btn-ghost" aria-label="斜体" aria-pressed="false">${desktopIcon('M11 4h9M4 20h9M15 4 9 20')}</button>
+  <button type="button" class="ae-btn ae-btn-icon ae-btn-ghost" aria-label="下划线" aria-pressed="false">${desktopIcon('M6 4v7a6 6 0 0 0 12 0V4M5 21h14')}</button>
+  <span role="separator"></span>
+  <button type="button" class="ae-btn ae-btn-ghost" onclick="Aether.toast('格式已保存')">保存</button>
+</div>`, '编辑器 格式 toolbar 工具条');
+  sample('右键菜单', 'ContextMenu', '桌面控件', `<button class="ae-btn" type="button" data-ae-context-menu="item-menu" data-ae-context-click>
+  ${pageIcon}右键或点按文件
+</button>
+<div class="ae-menu" id="item-menu" hidden>
+  <button type="button" onclick="Aether.toast('打开预览')">预览</button>
+  <button type="button" onclick="Aether.toast('已创建副本')">创建副本</button>
+  <button type="button" disabled>移至废纸篓</button>
+</div>`, '上下文菜单 鼠标 context menu Shift F10');
+  sample('命令面板', 'CommandPalette', '桌面控件', `<button type="button" class="ae-btn ae-btn-primary" data-ae-open="commands" aria-keyshortcuts="Control+Shift+P Meta+Shift+P" title="Ctrl / ⌘ + Shift + P">
+  ${desktopIcon('M4 6l6 6-6 6M13 18h7')}搜索命令
+</button>
+<dialog class="ae-dialog ae-command-palette" id="commands" aria-label="命令面板" data-ae-command-shortcut>
+  <input type="search" class="ae-input" aria-label="搜索命令" placeholder="搜索命令…" autofocus>
+  <div class="ae-command-list" aria-label="可用命令">
+    <button type="button" data-ae-keywords="new create" onclick="Aether.toast('新建文档')">新建文档</button>
+    <button type="button" data-ae-keywords="open file" onclick="Aether.toast('打开文件')">打开文件</button>
+    <button type="button" data-ae-keywords="save" onclick="Aether.toast('已保存草稿')">保存草稿</button>
+    <button type="button" data-ae-keywords="export pdf" onclick="Aether.toast('导出预览')">导出为 PDF</button>
+  </div>
+  <div style="margin-top:12px;text-align:end">
+    <button type="button" class="ae-btn ae-btn-sm" data-ae-close>取消</button>
+  </div>
+</dialog>`, '命令搜索 快捷面板 搜索框 command palette');
+  sample('快捷键录入', 'KeySequenceEdit', '桌面控件', `<label class="ae-field">
+  <span class="ae-field-label">快速打开</span>
+  <input type="text" class="ae-input ae-key-sequence" name="shortcut" value="Ctrl+K"
+    aria-describedby="shortcut-tip" placeholder="按下快捷键…" readonly>
+  <span class="ae-field-hint" id="shortcut-tip">退格清空，Esc 还原，Tab 离开</span>
+</label>`, '快捷键录入框 按键绑定 键盘 组合键 hotkey shortcut');
+  sample('状态栏', 'StatusBar', '桌面控件', `<div class="ae-statusbar" style="width:100%">
+  <span role="status" class="ae-badge ae-success">已同步</span>
+  <span>行 24，列 8</span>
+  <span>UTF-8</span>
+</div>`, '编辑器 底部信息 状态 status bar');
+
+  sample('面包屑导航', 'Breadcrumb', '导航', `<nav class="ae-breadcrumb" aria-label="当前位置">
+  <a href="#components/basic">组件</a>
+  <a href="#components/navigation">导航</a>
+  <span aria-current="page">面包屑</span>
+</nav>`, '桌面 路径 层级 面包屑 breadcrumbs');
+  sample('折叠面板', 'Accordion', '布局', `<div class="ae-accordion" data-ae-single>
+  <details open><summary>项目概览</summary><p>整理图标、色卡与页面模板。</p></details>
+  <details><summary>协作设置</summary><p>邀请成员并管理访问权限。</p></details>
+  <details><summary>版本记录</summary><p>最近更新了三份设计稿。</p></details>
+</div>`, '桌面 手风琴 可折叠面板 展开 收起 disclosure');
+  sample('颜色选择器', 'ColorPicker', '表单输入', `<input type="color" class="ae-color-picker" name="accent" value="#417ca3" aria-label="强调色">`, '桌面 取色 色板 色值 十六进制 hex color picker');
+  sample('文件拖放区', 'DropZone', '表单输入', `<div class="ae-dropzone">
+  <label>
+    ${desktopIcon('M12 16V3M6 9l6-6 6 6M4 15v5h16v-5')}
+    将图片拖到这里，或点击选择
+    <input type="file" name="images" accept="image/*" multiple>
+  </label>
+</div>`, '桌面 文件选择 上传 拖拽 drop zone file upload');
+
+
   sample('进度条', 'Progress', '数据展示', `<div style="width:100%">
   已用空间 <strong style="float:right">72%</strong>
   <progress class="ae-progress" style="margin-top:16px" aria-label="已用空间" value="72" max="100">72%</progress>
@@ -912,6 +1018,7 @@ ${content}
     ['selection', '选择控件', 'M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11M8 4v4m9 2v4M6 16v4'],
     ['navigation', '导航', 'M3 4h18v16H3zM10 4v16M6 9h1m-1 4h1'],
     ['layout', '布局', 'M3 4h18v16H3zM3 10h18M12 10v10'],
+    ['desktop', '桌面控件', 'M3 4h18v13H3zM8 21h8m-4-4v4M8 4v13'],
     ['overlay', '浮层', 'M3 4h18v13h-6l-5 4v-4H3zM8 10h8'],
     ['data', '数据展示', 'M3 5h18v14H3zM3 10h18M3 15h18M9 5v14'],
     ['charts', '图表与代码', 'M4 4v16h16M9 15v-4m5 4V6m5 9V9'],

@@ -470,7 +470,16 @@
     ['select.ae-combobox, select.ae-multiselect', setupCombo],
     ['input.ae-input-number[type="number"]', setupNumber],
     ['input.ae-date-picker[type="date"], input.ae-time-picker[type="time"]', setupPicker],
-    ['.ae-pagination', setupPagination]
+    ['.ae-pagination', setupPagination],
+    ['.ae-tree', setupTree],
+    ['.ae-split', setupSplit],
+    ['.ae-accordion', setupAccordion],
+    ['.ae-menubar, .ae-toolbar', setupBar],
+    ['[data-ae-context-menu]', setupContextMenu],
+    ['dialog.ae-command-palette', setupCommandPalette],
+    ['input.ae-color-picker[type="color"]', setupColorPicker],
+    ['input.ae-key-sequence', setupKeySequence],
+    ['.ae-dropzone', setupDropZone]
   ].map(([selector, setup]) => ({selector, setup, seen: new WeakSet()}));
 
   function enhance(scope = document) {
@@ -489,6 +498,7 @@
     setupLiveControls();
     setupRangePressFeedback();
     setupScrollbarAutoHide();
+    document.addEventListener('keydown', commandShortcut);
   }
   window.Aether = window.Aether || {};
   let resolveReady;
@@ -1495,7 +1505,7 @@
     panel.hidden = true;
     const topLayer = typeof panel.showPopover === 'function';
     if (topLayer) panel.setAttribute('popover', 'manual');
-    let events, observer, marker, frame;
+    let events, observer, marker, frame, point;
     function position() {
       frame = 0;
       if (!events) return;
@@ -1508,6 +1518,12 @@
       if (!anchor.isConnected || !box.width || box.bottom < y || box.top > y + height ||
           box.right < x || box.left > x + width) return close();
       panel.style.maxWidth = Math.max(0, width - 16) + 'px';
+      if (point) {
+        panel.style.maxHeight = Math.max(0, Math.min(360, height - 16)) + 'px';
+        panel.style.left = Math.max(x + 8, Math.min(point.x, x + width - panel.offsetWidth - 8)) + 'px';
+        panel.style.top = Math.max(y + 8, Math.min(point.y, y + height - panel.offsetHeight - 8)) + 'px';
+        return;
+      }
       if (matchWidth) panel.style.width = box.width + 'px';
       const before = box.top - y - 16;
       const after = y + height - box.bottom - 16;
@@ -1520,6 +1536,7 @@
     }
     function schedule(event) {
       if (event.target instanceof Node && panel.contains(event.target)) return;
+      if (point && event.type === 'scroll') return close();
       if (!frame) frame = requestAnimationFrame(position);
     }
     function close(restore = false) {
@@ -1540,8 +1557,9 @@
     function outside(event) {
       if (!panel.contains(event.target) && !anchor.contains(event.target)) close();
     }
-    function open() {
+    function open(at) {
       if (events || !anchor.isConnected) return;
+      point = at;
       events = new AbortController();
       const {signal} = events;
       floatingStack.push(panel);
@@ -1665,6 +1683,541 @@
       }
     });
   }, true);
+
+  // Desktop controls. Keep the focus stop on a visible, enabled item.
+  function rove(items, current) {
+    const target = items.includes(current) ? current : items.find(item => item.tabIndex === 0) || items[0];
+    for (const item of items) item.tabIndex = item === target ? 0 : -1;
+    return target;
+  }
+
+  function setupTree(tree) {
+    const group = item => item.querySelector(':scope > ul');
+    const rows = () => Array.from(tree.querySelectorAll('li')).filter(item => item.closest('.ae-tree') === tree);
+    const visible = items => items.filter(item => enabled(item) && !item.closest('ul[hidden], li[hidden], li[aria-disabled="true"]'));
+    const rowAt = node => node.closest('li[role="treeitem"]');
+    let prefix = '', lastKey = 0;
+    tree.setAttribute('role', 'tree');
+    function refresh() {
+      const items = rows();
+      for (const item of items) {
+        item.setAttribute('role', 'treeitem');
+        const label = item.querySelector(':scope > span');
+        if (label && !item.hasAttribute('aria-label')) item.setAttribute('aria-labelledby', ensureId(label));
+        const children = group(item);
+        if (children) {
+          children.setAttribute('role', 'group');
+          if (!item.hasAttribute('aria-expanded')) item.setAttribute('aria-expanded', 'false');
+          const collapsed = item.getAttribute('aria-expanded') !== 'true';
+          if (children.hidden !== collapsed) children.hidden = collapsed;
+        } else item.removeAttribute('aria-expanded');
+        if (!item.hasAttribute('aria-selected')) item.setAttribute('aria-selected', 'false');
+      }
+      const active = visible(items);
+      const current = rove(active, active.find(item => item === document.activeElement)
+        || active.find(item => item.tabIndex === 0) || active.find(item => item.getAttribute('aria-selected') === 'true'));
+      for (const item of items) if (item !== current) item.tabIndex = -1;
+    }
+    function expand(item, open) {
+      item.setAttribute('aria-expanded', String(open));
+      group(item).hidden = !open;
+    }
+    function activate(item) {
+      if (group(item)) expand(item, group(item).hidden);
+      const items = rows();
+      const changed = item.getAttribute('aria-selected') !== 'true';
+      for (const row of items) row.setAttribute('aria-selected', String(row === item));
+      rove(items, item).focus({preventScroll: true});
+      if (changed) tree.dispatchEvent(new CustomEvent('change', {bubbles: true, detail: {item, value: item.dataset.value}}));
+    }
+    tree.addEventListener('click', event => {
+      const item = rowAt(event.target);
+      if (visible(rows()).includes(item) && !event.target.matches('ul')) activate(item);
+    });
+    tree.addEventListener('keydown', event => {
+      if (event.altKey || event.metaKey || event.ctrlKey || event.isComposing) return;
+      const items = visible(rows());
+      const item = event.target;
+      if (!items.includes(item)) return;
+      const index = items.indexOf(item);
+      const children = group(item);
+      let target;
+      switch (event.key) {
+        case 'ArrowDown': target = items[index + 1]; break;
+        case 'ArrowUp': target = items[index - 1]; break;
+        case 'Home': target = items[0]; break;
+        case 'End': target = items.at(-1); break;
+        case 'ArrowRight':
+          if (children?.hidden) expand(item, true);
+          else if (children) target = items.find(row => row.parentElement === children);
+          break;
+        case 'ArrowLeft':
+          if (children && !children.hidden) expand(item, false);
+          else target = rowAt(item.parentElement);
+          break;
+        case 'Enter': case ' ': activate(item); break;
+        default: {
+          if (event.key.length !== 1) return;
+          const key = event.key.toLocaleLowerCase();
+          prefix = event.timeStamp - lastKey < 650 && prefix !== key ? prefix + key : key;
+          lastKey = event.timeStamp;
+          const ordered = items.slice(index + 1).concat(items.slice(0, index + 1));
+          target = ordered.find(row => row.querySelector(':scope > span')?.textContent.trim()
+            .toLocaleLowerCase().startsWith(prefix));
+        }
+      }
+      event.preventDefault();
+      if (target && items.includes(target)) rove(items, target).focus();
+    });
+    refresh();
+    new MutationObserver(refresh).observe(tree, {childList: true, subtree: true,
+      attributes: true, attributeFilter: ['aria-expanded', 'aria-disabled', 'hidden']});
+  }
+
+  function setupSplit(view) {
+    const grip = view.querySelector(':scope > .ae-splitter');
+    if (!grip || !grip.previousElementSibling || !grip.nextElementSibling) return false;
+    const vertical = () => view.dataset.aeOrientation === 'vertical';
+    const reversed = () => !vertical() && getComputedStyle(view).direction === 'rtl';
+    const percent = (value, fallback) => Number.isFinite(parseFloat(value)) ? Math.round(parseFloat(value)) : fallback;
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+    const initial = percent(view.dataset.aePosition, 50);
+    let position, min, max, start, pointer, origin, span;
+    grip.tabIndex = 0;
+    grip.setAttribute('role', 'separator');
+    grip.setAttribute('aria-controls', ensureId(grip.previousElementSibling));
+    function set(value, input) {
+      const next = clamp(value, min, max);
+      const changed = next !== position;
+      position = next;
+      if (view.dataset.aePosition !== String(next)) view.dataset.aePosition = next;
+      grip.setAttribute('aria-valuenow', next);
+      grip.setAttribute('aria-valuetext', next + '%');
+      view.style.setProperty('--ae-split-ratio', next / 100);
+      if (changed && input) view.dispatchEvent(new Event('input', {bubbles: true}));
+    }
+    function sync() {
+      min = clamp(percent(view.dataset.aeMin, 15), 0, 100);
+      max = clamp(percent(view.dataset.aeMax, 85), min, 100);
+      grip.setAttribute('aria-valuemin', min);
+      grip.setAttribute('aria-valuemax', max);
+      grip.setAttribute('aria-orientation', vertical() ? 'horizontal' : 'vertical');
+      set(percent(view.dataset.aePosition, initial));
+    }
+    function finish(before) {
+      if (before !== position) view.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+    sync();
+    new MutationObserver(sync).observe(view, {attributes: true,
+      attributeFilter: ['data-ae-min', 'data-ae-max', 'data-ae-position', 'data-ae-orientation']});
+    grip.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0 || !enabled(grip)) return;
+      pointer = event.pointerId;
+      start = position;
+      origin = vertical() ? event.clientY : event.clientX;
+      const dimension = vertical() ? 'height' : 'width';
+      span = grip.previousElementSibling.getBoundingClientRect()[dimension]
+        + grip.nextElementSibling.getBoundingClientRect()[dimension];
+      grip.setPointerCapture(pointer);
+      grip.focus({preventScroll: true});
+    });
+    grip.addEventListener('pointermove', event => {
+      if (pointer !== event.pointerId || span <= 0) return;
+      const delta = (vertical() ? event.clientY : event.clientX) - origin;
+      set(start + Math.round(delta / span * (reversed() ? -100 : 100)), true);
+    });
+    grip.addEventListener('lostpointercapture', event => {
+      if (pointer === event.pointerId) {
+        pointer = null;
+        finish(start);
+      }
+    });
+    grip.addEventListener('keydown', event => {
+      if (!enabled(grip) || event.ctrlKey || event.metaKey || event.altKey) return;
+      const before = position;
+      const step = (event.shiftKey ? 10 : 1) * (reversed() ? -1 : 1);
+      if (event.key === 'Home') set(min, true);
+      else if (event.key === 'End') set(max, true);
+      else if (event.key === (vertical() ? 'ArrowDown' : 'ArrowRight')) set(position + step, true);
+      else if (event.key === (vertical() ? 'ArrowUp' : 'ArrowLeft')) set(position - step, true);
+      else return;
+      event.preventDefault();
+      finish(before);
+    });
+    grip.addEventListener('dblclick', () => {
+      if (!enabled(grip)) return;
+      const before = position;
+      set(initial, true);
+      finish(before);
+    });
+  }
+
+  function setupAccordion(root) {
+    const sections = () => Array.from(root.querySelectorAll(':scope > details'));
+    function exclusive(open) {
+      if (!open.open || !root.hasAttribute('data-ae-single')) return;
+      for (const other of sections()) if (other !== open) other.open = false;
+    }
+    const first = sections().find(section => section.open);
+    if (first) exclusive(first);
+    root.addEventListener('toggle', event => {
+      if (event.target.parentElement === root) exclusive(event.target);
+    }, true);
+    root.addEventListener('keydown', event => {
+      const items = sections().map(section => section.querySelector(':scope > summary')).filter(item => item && enabled(item));
+      if (!items.includes(event.target)) return;
+      const target = navigationTarget(event, items, true);
+      if (target) {
+        event.preventDefault();
+        target.focus();
+      }
+    });
+  }
+
+  function setupBar(bar) {
+    const menu = bar.classList.contains('ae-menubar');
+    const buttons = () => Array.from(bar.querySelectorAll(':scope > button'));
+    const vertical = () => !menu && bar.dataset.aeOrientation === 'vertical';
+    const available = () => buttons().filter(enabled);
+    const panels = new WeakMap();
+    bar.setAttribute('role', menu ? 'menubar' : 'toolbar');
+    function refresh() {
+      bar.setAttribute('aria-orientation', vertical() ? 'vertical' : 'horizontal');
+      for (const btn of buttons()) {
+        if (!enabled(btn)) btn.tabIndex = -1;
+        if (!menu) continue;
+        btn.setAttribute('role', 'menuitem');
+        const panel = document.getElementById(btn.getAttribute('aria-controls'));
+        if (!panels.has(btn) && panel?.matches('.ae-menu')) {
+          panels.set(btn, setupActionMenu(btn, panel, false, step => move(btn, step)));
+        }
+      }
+      rove(available(), document.activeElement);
+    }
+    function move(btn, step) {
+      const items = available();
+      const target = items[(items.indexOf(btn) + step + items.length) % items.length];
+      if (!target) return;
+      rove(items, target).focus();
+      panels.get(target)?.open();
+    }
+    bar.addEventListener('focusin', event => {
+      if (available().includes(event.target)) rove(available(), event.target);
+    });
+    bar.addEventListener('keydown', event => {
+      const items = available();
+      if (!items.includes(event.target)) return;
+      const target = navigationTarget(event, items, vertical());
+      if (target) {
+        event.preventDefault();
+        target.focus();
+      }
+    });
+    bar.addEventListener('click', event => {
+      const btn = event.target.closest('button');
+      if (!btn || btn.parentElement !== bar) return;
+      if (!enabled(btn)) event.preventDefault();
+      else if (!menu && btn.hasAttribute('aria-pressed')) {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true'));
+        bar.dispatchEvent(new CustomEvent('change', {bubbles: true, detail: {button: btn}}));
+      }
+    });
+    refresh();
+    new MutationObserver(refresh).observe(bar, {childList: true, subtree: true, attributes: true,
+      attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'data-ae-orientation', 'aria-controls']});
+  }
+
+  // Menu bars and context menus share the top layer, dismissal and keyboard handling.
+  function setupActionMenu(trigger, panel, context, adjacent) {
+    const items = () => Array.from(panel.querySelectorAll(':scope > button')).filter(enabled);
+    panel.setAttribute('role', 'menu');
+    panel.tabIndex = -1;
+    if (!panel.hasAttribute('aria-label')) panel.setAttribute('aria-labelledby', ensureId(trigger));
+    trigger.setAttribute('aria-haspopup', 'menu');
+    trigger.setAttribute('aria-expanded', 'false');
+    if (context) trigger.setAttribute('aria-controls', ensureId(panel));
+    const layer = floating(trigger, panel, {onClose: () => trigger.setAttribute('aria-expanded', 'false')});
+    function open(last = false, point) {
+      if (!enabled(trigger)) return;
+      if (layer.visible) layer.close();
+      for (const item of panel.querySelectorAll(':scope > button')) {
+        item.tabIndex = -1;
+        item.setAttribute('role', 'menuitem');
+      }
+      layer.open(point);
+      if (!layer.visible) return;
+      trigger.setAttribute('aria-expanded', 'true');
+      (items().at(last ? -1 : 0) || panel).focus({preventScroll: true});
+      panel.scrollTop = last ? panel.scrollHeight : 0;
+    }
+    trigger.addEventListener('click', event => {
+      if (panel.contains(event.target) || (context && !trigger.hasAttribute('data-ae-context-click'))) return;
+      if (layer.visible) layer.close(true);
+      else open();
+    });
+    if (context) {
+      if (trigger.tabIndex < 0 && !trigger.hasAttribute('tabindex')) trigger.tabIndex = 0;
+      trigger.addEventListener('contextmenu', event => {
+        if (!enabled(trigger) || event.target.closest('input,textarea,[contenteditable="true"]')) return;
+        event.preventDefault();
+        open(false, event.clientX || event.clientY ? {x: event.clientX, y: event.clientY} : null);
+      });
+    }
+    trigger.addEventListener('keydown', event => {
+      if (event.target !== trigger || !enabled(trigger)) return;
+      const match = context ? event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')
+        : ['ArrowDown', 'ArrowUp'].includes(event.key);
+      if (match) {
+        event.preventDefault();
+        open(event.key === 'ArrowUp');
+      }
+    });
+    panel.addEventListener('keydown', event => {
+      const target = navigationTarget(event, items(), true);
+      if (target) {
+        event.preventDefault();
+        target.focus();
+      } else if (adjacent && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+        event.preventDefault();
+        layer.close();
+        adjacent(event.key === 'ArrowLeft' ? -1 : 1);
+      } else if (event.key === 'Tab') layer.close(true);
+    });
+    panel.addEventListener('click', event => {
+      const item = event.target.closest('button');
+      if (item && enabled(item)) layer.close(panel.contains(document.activeElement));
+    });
+    return {open};
+  }
+
+  function setupContextMenu(trigger) {
+    const panel = document.getElementById(trigger.dataset.aeContextMenu);
+    if (!panel?.matches('.ae-menu')) return false;
+    setupActionMenu(trigger, panel, true);
+  }
+
+  function commandShortcut(event) {
+    if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || !event.shiftKey ||
+        !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'p' || document.querySelector('dialog[open]')) return;
+    const dialog = document.querySelector('dialog.ae-command-palette[data-ae-command-shortcut]');
+    if (!dialog || dialog.closest('[inert], [hidden]')) return;
+    event.preventDefault();
+    // The native dialog restores the previously focused control when opened from the keyboard.
+    dialog.showModal();
+  }
+
+  function setupCommandPalette(dialog) {
+    const search = dialog.querySelector('input[type="search"]');
+    const list = dialog.querySelector('.ae-command-list');
+    if (!search || !list) return false;
+    const empty = element('div', 'ae-command-empty', localText(dialog)('没有匹配的命令', 'No matching commands'));
+    empty.setAttribute('role', 'status');
+    list.after(empty);
+    list.setAttribute('role', 'listbox');
+    search.setAttribute('role', 'combobox');
+    search.setAttribute('aria-controls', ensureId(list));
+    search.setAttribute('aria-autocomplete', 'list');
+    search.setAttribute('aria-expanded', 'false');
+    let current;
+    function activate(option) {
+      current?.setAttribute('aria-selected', 'false');
+      current = option;
+      if (current) {
+        current.setAttribute('aria-selected', 'true');
+        search.setAttribute('aria-activedescendant', ensureId(current));
+        if (dialog.open) current.scrollIntoView({block: 'nearest'});
+      } else search.removeAttribute('aria-activedescendant');
+    }
+    function filter() {
+      const terms = search.value.toLowerCase().trim().split(/\s+/);
+      for (const item of list.querySelectorAll(':scope > button')) {
+        item.tabIndex = -1;
+        item.setAttribute('role', 'option');
+        const words = (item.textContent + ' ' + (item.dataset.aeKeywords || '')).toLowerCase();
+        item.hidden = !terms.every(term => words.includes(term));
+      }
+      const matches = Array.from(list.querySelectorAll(':scope > button:not([hidden])'));
+      empty.hidden = !!matches.length;
+      activate(matches.find(enabled));
+    }
+    function reset() {
+      search.value = '';
+      filter();
+    }
+    search.addEventListener('input', filter);
+    search.addEventListener('keydown', event => {
+      if (event.isComposing) return;
+      const items = Array.from(list.querySelectorAll(':scope > button')).filter(enabled);
+      const index = items.indexOf(current);
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (items.length) activate(items[(index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]);
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        if (current && enabled(current)) current.click();
+      }
+    });
+    list.addEventListener('click', event => {
+      const item = event.target.closest('button');
+      if (item && enabled(item)) animateDialogClose(dialog);
+    });
+    // An action must not run a second time during the dialog's exit animation.
+    list.addEventListener('click', event => {
+      if (dialog.dataset.aeClosing === 'true') {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, true);
+    dialog.addEventListener('close', () => {
+      search.setAttribute('aria-expanded', 'false');
+      reset();
+    });
+    new MutationObserver(() => {
+      if (!dialog.open) return;
+      search.setAttribute('aria-expanded', 'true');
+      reset();
+      search.focus();
+    }).observe(dialog, {attributes: true, attributeFilter: ['open']});
+    reset();
+  }
+
+  function setupColorPicker(input) {
+    const t = localText(input);
+    const wrapper = element('span', 'ae-color-field');
+    const hex = element('input', 'ae-input');
+    if (input.hasAttribute('form')) hex.setAttribute('form', input.getAttribute('form'));
+    hex.type = 'text';
+    hex.autocomplete = 'off';
+    hex.spellcheck = false;
+    hex.maxLength = 7;
+    hex.setAttribute('aria-label', t('十六进制颜色值', 'Hex color'));
+    input.before(wrapper);
+    wrapper.append(input, hex);
+    function sync() {
+      hex.disabled = input.disabled;
+      hex.value = input.value.toUpperCase();
+      hex.setCustomValidity('');
+      hex.removeAttribute('aria-invalid');
+    }
+    function apply() {
+      const raw = hex.value.trim().replace(/^#/, '');
+      if (!/^(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(raw)) {
+        hex.setCustomValidity(t('请输入三位或六位十六进制颜色值', 'Enter a three- or six-digit hex color'));
+        hex.setAttribute('aria-invalid', 'true');
+        return;
+      }
+      const color = '#' + (raw.length === 3 ? raw.replace(/./g, '$&$&') : raw).toLowerCase();
+      if (color === input.value) return sync();
+      input.value = color;
+      commit(input);
+    }
+    hex.addEventListener('input', event => {
+      event.stopPropagation();
+      hex.setCustomValidity('');
+      hex.removeAttribute('aria-invalid');
+    });
+    hex.addEventListener('change', event => { event.stopPropagation(); apply(); });
+    hex.addEventListener('keydown', event => {
+      if (event.isComposing) return;
+      if (event.key === 'Enter') { event.preventDefault(); apply(); }
+      if (event.key === 'Escape') { event.preventDefault(); sync(); }
+    });
+    syncControl(input, sync);
+  }
+
+  function setupKeySequence(input) {
+    input.readOnly = true;
+    let previous = input.value;
+    input.addEventListener('focus', () => { previous = input.value; });
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Tab' || event.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      if (event.repeat || ['Control', 'Shift', 'Alt', 'Meta', 'AltGraph', 'Process', 'Dead', 'Unidentified'].includes(event.key)) return;
+      let value;
+      if (event.key === 'Escape') value = previous;
+      else if (['Backspace', 'Delete'].includes(event.key)) value = '';
+      else {
+        const key = event.key === ' ' ? 'Space' : event.key === '+' ? 'Plus'
+          : event.key.length === 1 ? event.key.toUpperCase() : event.key;
+        value = [event.ctrlKey && 'Ctrl', event.altKey && 'Alt', event.shiftKey && 'Shift', event.metaKey && 'Meta', key]
+          .filter(Boolean).join('+');
+      }
+      if (value !== input.value) {
+        input.value = value;
+        commit(input);
+      }
+    });
+  }
+
+  function setupDropZone(zone) {
+    const input = zone.querySelector('input[type="file"]');
+    if (!input) return false;
+    const t = localText(zone);
+    const report = element('span', 'ae-drop-report');
+    report.setAttribute('role', 'status');
+    const clear = button(t('清除', 'Clear'));
+    clear.classList.add('ae-btn-sm', 'ae-btn-ghost');
+    zone.append(report, clear);
+    function sync() {
+      const files = Array.from(input.files);
+      report.textContent = files.map(file => file.name).join(' · ');
+      report.hidden = clear.hidden = !files.length;
+      report.removeAttribute('data-error');
+      clear.disabled = input.disabled;
+    }
+    function reject(message) {
+      report.hidden = false;
+      report.dataset.error = '';
+      report.textContent = message;
+      zone.dispatchEvent(new CustomEvent('ae-file-reject', {bubbles: true, detail: {message}}));
+    }
+    function accepts(file) {
+      const rules = input.accept.toLowerCase().split(',').map(rule => rule.trim()).filter(Boolean);
+      return !rules.length || rules.some(rule => {
+        if (rule.startsWith('.')) return file.name.toLowerCase().endsWith(rule);
+        if (rule.endsWith('/*')) return file.type.startsWith(rule.slice(0, -1));
+        return file.type === rule;
+      });
+    }
+    function validate(files) {
+      if (!input.multiple && files.length > 1) return t('请一次选择一个文件', 'Choose only one file');
+      if (!files.every(accepts)) return t('不支持该文件类型', 'Unsupported file type');
+    }
+    clear.addEventListener('click', () => {
+      input.value = '';
+      commit(input);
+      input.focus();
+    });
+    syncControl(input, sync);
+    input.addEventListener('change', () => {
+      const error = validate(Array.from(input.files));
+      if (error) {
+        input.value = '';
+        sync();
+        reject(error);
+      }
+    });
+    zone.addEventListener('dragover', event => {
+      if (!event.dataTransfer.types.includes('Files')) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = enabled(input) ? 'copy' : 'none';
+      zone.toggleAttribute('data-dragging', enabled(input));
+    });
+    zone.addEventListener('dragleave', event => {
+      if (!zone.contains(event.relatedTarget)) zone.removeAttribute('data-dragging');
+    });
+    zone.addEventListener('drop', event => {
+      event.preventDefault();
+      zone.removeAttribute('data-dragging');
+      if (!enabled(input)) return;
+      const files = Array.from(event.dataTransfer.files);
+      if (!files.length) return;
+      const error = validate(files);
+      if (error) return reject(error);
+      input.files = event.dataTransfer.files;
+      commit(input);
+    });
+  }
 
   function setupCombo(select) {
     const t = localText(select);

@@ -11,6 +11,7 @@
 下载并解压整个项目，双击根目录的 [index.html](index.html)（Aether UI 产品首页），或在现代 Chrome 中直接打开 [showcase/index.html](showcase/index.html)。页面通过 `file://` 工作，无需服务器、网络、Node.js、包管理器、框架或构建步骤。根首页展示品牌主视觉与核心能力概览，并汇总展示中心、Aether Studio、快速上手、柔彩色卡、示例场景与 GitHub 入口。
 
 - [组件展示](showcase/index.html#components)：搜索组件、试用交互、查看示例代码；[全局柔彩色卡](showcase/palettes/palettes.html)：离线切换五套色卡、主题、透明度和圆角。
+- [Web 桌面控件预览](showcase/index.html#components/desktop) 可试用树形视图、分栏、菜单和命令面板等控件。当前源码新增 12 项，完整列表见[组件接口与示例](platforms/web/COMPONENTS.md#desktop-controls)。
 - [设计基础](showcase/index.html#foundations)：对照明暗主题、材质与密度。
 - [Aether Pulse 服务监控](showcase/examples/monitoring.html)：用本地模拟数据对比三个接口的 P95 响应时间。选好时间范围后，从[接入示例](showcase/examples/monitoring.html#example)复制 `pulse.html`，与 `aether.css`、`aether.js` 放在同一目录，双击即可查看折线图。
 - [Aether Flow 示例](showcase/index.html#examples)：从[品牌落地页](showcase/examples/landing.html)进入[专注仪表盘](showcase/examples/dashboard.html)，再看[偏好设置](showcase/examples/settings.html)。

@@ -295,6 +295,122 @@ controller.go(context => {
 | 进度指示 ProgressIndicator | `.ae-progress`、`.ae-spinner`、`.ae-spinner-sm`、`.ae-spinner-lg`、`.ae-spinner-orbit`、`.ae-spinner-prism`、`.ae-spinner-fold`、`.ae-spinner-echo`、`.ae-sr-only` | `<progress class="ae-progress" max="100" value="68">68%</progress>`；未知进度用 `<span class="ae-spinner" role="status" aria-label="扫描中"></span>` 或省略 `value` 的进度条。`.ae-spinner-orbit`（轨道）、`.ae-spinner-prism`（棱镜折面）、`.ae-spinner-fold`（玻璃折板）与 `.ae-spinner-echo`（同心回声）为纯 CSS 几何变体，共享尺寸与颜色变量，尊重减少动效与强制颜色。 |
 | 加载骨架 Skeleton | `.ae-skeleton`、`.ae-skeleton-text`、`.ae-skeleton-block`、`.ae-skeleton-circle` | `<div class="ae-skeleton ae-skeleton-block" aria-hidden="true"></div>`；容器设 `aria-busy="true"`，结束后替换为真实内容。 |
 
+<a id="desktop-controls"></a>
+
+## 桌面操作与表单扩展（源码预览）
+
+本节的 12 项组件随当前仓库源码提供，尚未收入 `web/v0.2.0` 的发行包。使用同一份源码中的 `aether.css` 和 `aether.js`。脚本自动初始化静态页面，动态插入节点后调用 `Aether.enhance(container)`，可以重复调用。每组菜单和对话框请使用独立的 ID。
+
+### 树形视图 TreeView 与可拖动分栏 SplitView
+
+```html
+<div class="ae-split" data-ae-position="38" data-ae-min="20" data-ae-max="80" style="height:240px">
+  <ul class="ae-tree" aria-label="工作区">
+    <li aria-expanded="true" data-value="assets"><span>设计资源</span>
+      <ul>
+        <li data-value="palette" aria-selected="true"><span>色卡</span></li>
+        <li data-value="icons"><span>图标</span></li>
+      </ul>
+    </li>
+    <li data-value="draft"><span>草稿</span></li>
+  </ul>
+  <div class="ae-splitter" aria-label="工作区宽度"></div>
+  <section>预览区</section>
+</div>
+```
+
+- 树节点采用 `li > span` 作为标签，分支增加同级的 `ul`。分支默认收起。点击、Enter 或空格选中节点并切换分支。上下键移动焦点，右键展开或进入子级，左键收起或返回父级。Home、End 和输入名称前缀可定位节点。禁用分支使用 `aria-disabled="true"`。监听树根的 `change` 读取 `event.detail.item` 和 `event.detail.value`。
+- 分栏依次放两个面板和中间的分隔条。`data-ae-position` 为首个面板占可用空间的百分比，默认 50，`data-ae-min` 和 `data-ae-max` 默认为 15 和 85。设 `data-ae-orientation="vertical"` 时上下排列，需给出可用高度。
+- 拖动时分栏派发 `input`，结束后派发 `change`，读取 `view.dataset.aePosition`。方向键每次调节 1 个百分点，按住 Shift 调节 10 个百分点。Home 和 End 到达两端限制，双击还原初值。监听时用 `event.target === view` 区分子控件的冒泡事件。
+
+### 菜单栏 MenuBar、右键菜单 ContextMenu 与工具栏 ToolBar
+
+```html
+<div class="ae-menubar" aria-label="文档菜单">
+  <button type="button" class="ae-btn ae-btn-ghost" aria-controls="file-actions">文件</button>
+  <div id="file-actions" class="ae-menu" hidden>
+    <button type="button">新建文档</button>
+    <button type="button" disabled>打印</button>
+  </div>
+  <button type="button" class="ae-btn ae-btn-ghost" aria-controls="edit-actions">编辑</button>
+  <div id="edit-actions" class="ae-menu" hidden>
+    <button type="button">撤销</button>
+    <button type="button">重做</button>
+  </div>
+</div>
+<button type="button" class="ae-btn" data-ae-context-menu="asset-actions" data-ae-context-click>素材操作</button>
+<div class="ae-menu" id="asset-actions" hidden>
+  <button type="button">创建副本</button>
+  <button type="button">重命名</button>
+</div>
+<div class="ae-toolbar" aria-label="文字格式">
+  <button type="button" class="ae-btn ae-btn-ghost" aria-pressed="false">加粗</button>
+  <button type="button" class="ae-btn ae-btn-ghost" aria-pressed="false">斜体</button>
+  <span role="separator"></span>
+  <button type="button" class="ae-btn">保存</button>
+</div>
+```
+
+- 菜单栏的直接子按钮通过 `aria-controls` 控制对应的 `.ae-menu`。左右键切换菜单，上下键打开或移动到可用命令。用原生 `disabled` 禁用按钮。按 Esc 返回触发器，点外部关闭。应用负责监听命令按钮的 `click`。
+- 右键菜单支持指针定位、菜单键和 Shift+F10。`data-ae-context-click` 让按钮也响应普通点击与触屏点按，省略它可保留原来的主操作。
+- 工具栏支持左右键、Home、End，设置 `data-ae-orientation="vertical"` 后改用上下键。声明 `aria-pressed` 的按钮会自动切换状态，工具栏派发的 `change` 可通过 `event.detail.button` 取得该按钮。
+
+### 命令面板 CommandPalette 与快捷键录入 KeySequenceEdit
+
+```html
+<button type="button" class="ae-btn" data-ae-open="actions"
+  aria-keyshortcuts="Control+Shift+P Meta+Shift+P">搜索命令</button>
+<dialog class="ae-dialog ae-command-palette" id="actions" aria-label="命令面板" data-ae-command-shortcut>
+  <input type="search" class="ae-input" aria-label="搜索命令" autofocus>
+  <div class="ae-command-list" aria-label="可用命令">
+    <button type="button" data-ae-keywords="save draft">保存草稿</button>
+    <button type="button" data-ae-keywords="export pdf">导出 PDF</button>
+  </div>
+  <button type="button" class="ae-btn" data-ae-close>取消</button>
+</dialog>
+<label>快速打开
+  <input type="text" class="ae-input ae-key-sequence" name="shortcut" value="Ctrl+K" readonly>
+</label>
+```
+
+- 命令面板按文本和 `data-ae-keywords` 过滤，支持空格分隔的多个关键词。上下键切换候选，Enter 激活命令按钮，Esc 关闭。打开时清空上一次搜索。页面最多为一个面板设置 `data-ae-command-shortcut`，启用 Ctrl / ⌘ + Shift + P。省略该属性时由宿主决定打开方式。系统或浏览器保留的按键可能无法传给页面。
+- 快捷键字段只在聚焦时记录一次组合，更新原生文本值并派发 `input` 和 `change`。Backspace 或 Delete 清空，Esc 恢复聚焦时的值，Tab 离开。应用负责冲突检查、持久化和快捷键注册。
+
+### 颜色选择器 ColorPicker 与文件拖放区 DropZone
+
+```html
+<form>
+  <input type="color" class="ae-color-picker" aria-label="强调色" name="accent" value="#417ca3">
+  <div class="ae-dropzone">
+    <label>拖入图片，或点击选择
+      <input type="file" accept="image/*" name="images" multiple>
+    </label>
+  </div>
+  <button type="reset" class="ae-btn">重置</button>
+</form>
+```
+
+- 颜色字段保留原生取色器。旁边的文本框接受带或不带 `#` 的三位或六位十六进制值，回车或失焦时应用。无效值保留上次颜色并标记错误，按 Esc 还原。监听原始 `input[type=color]` 读取颜色值。
+- 拖放区沿用文件字段的 `accept`、`multiple` 和 `disabled`。支持选择、拖入和清除，在原始字段的 `change` 事件中读取 `input.files`。拒绝的拖放批次保留原选择，监听 `ae-file-reject` 读取 `event.detail.message`。组件只更新本地表单，不发起上传。
+
+### 面包屑 Breadcrumb、折叠面板 Accordion 与状态栏 StatusBar
+
+```html
+<nav class="ae-breadcrumb" aria-label="当前位置">
+  <a href="./">工作区</a><span aria-current="page">项目设置</span>
+</nav>
+<div class="ae-accordion" data-ae-single>
+  <details open><summary>基本信息</summary><p>项目名称和说明</p></details>
+  <details><summary>版本记录</summary><p>查看最近修改</p></details>
+</div>
+<div class="ae-statusbar">
+  <span role="status">已保存</span><span>行 12，列 3</span><span>UTF-8</span>
+</div>
+```
+
+面包屑与状态栏只需 CSS。实际链接由应用提供，变化的状态文字可用 `role="status"` 播报。折叠面板沿用原生 `details` 的 `open` 和 `toggle`，上下键、Home、End 移动标题焦点，`data-ae-single` 限制同层最多展开一项。
+
+
 <a id="web-controls"></a>
 
 ## 侧栏、浮层、输入与分页

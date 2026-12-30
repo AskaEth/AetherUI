@@ -7,6 +7,11 @@
 - **发行包携带规则**：自本更新日志纳入发行包起，每次发版的 npm 包与静态发行包都必须包含本文件，不得遗漏。已发布的 `0.1.2_b` 历史资产不重打。
 - 历史发布说明见 [Web 0.1.6 发布说明](https://github.com/AskaEth/AetherUI/releases/tag/web/v0.1.6)、[Web 0.1.5 发布说明](../../docs/release-web-v0.1.5.md)、[Web 0.1.4 发布说明](../../docs/release-web-v0.1.4.md)、[Web 0.1.3 发布说明](../../docs/release-web-v0.1.3.md)、[Web 0.1.2_b 发布说明](../../docs/release-web-v0.1.2_b.md)、[Web 0.1.2 发布说明](../../docs/release-web-v0.1.2.md)、[Web 0.1.1 发布说明](../../docs/release-web-v0.1.1.md) 与 [Web 0.1.0 首版确认验证记录](../../docs/verification-web-v0.1.0.md)。
 
+## 未发布
+
+- 新增 12 项[桌面操作与表单扩展](COMPONENTS.md#desktop-controls)，沿用 `aether.css`、`aether.js` 和 `Aether.enhance(scope)`。
+- 画廊新增桌面控件分类。面包屑、折叠面板、颜色选择器和文件拖放区分别归入导航、布局和表单输入，合计 12 类、65 项。
+
 ## 0.2.0 — web/v0.2.0
 
 2026-12-30 · 设计语言 `language/v0.1.0` · [发布说明与下载](https://github.com/AskaEth/AetherUI/releases/tag/web/v0.2.0)

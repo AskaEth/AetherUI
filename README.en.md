@@ -12,6 +12,7 @@ Download and extract the project. Double-click [index.html](index.html) at the r
 
 - [Component gallery](showcase/index.html#components): search components, try interactions and inspect example code.
 - [Soft palette preview](showcase/palettes/palettes.html): switch between five palettes, themes, transparency and radius modes offline.
+- Try the [desktop controls preview](showcase/index.html#components/desktop) for a tree view, split panes, menus and a command palette. The [component guide](platforms/web/COMPONENTS.md#desktop-controls) covers all 12 additions to the source tree.
 - [Design foundations](showcase/index.html#foundations): compare light and dark themes, materials and densities.
 - [Aether Pulse monitoring](showcase/examples/monitoring.html): compare P95 response times across three endpoints using simulated local data. Select a time range, copy the [integration example](showcase/examples/monitoring.html#example) into `pulse.html` beside `aether.css` and `aether.js`, then double-click the HTML file to view the line chart.
 - [Aether Flow examples](showcase/index.html#examples): explore the [landing page](showcase/examples/landing.html), [focus dashboard](showcase/examples/dashboard.html) and [preferences](showcase/examples/settings.html).
