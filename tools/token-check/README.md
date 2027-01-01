@@ -24,7 +24,7 @@ python3 tools/token-check/check.py
 
 脚本会动态发现 `platforms/` 下的所有子目录：
 
-- 已有校验器实现的平台（当前为 `web`、`jvm`、`go`、`python`）会执行逐项校验。`apple`、`android`、`windows`、`flutter` 各有一项整文件校验。
+- 已有校验器实现的平台（当前为 `web`、`jvm`、`go`、`python`）会执行逐项校验。`apple`、`android`、`windows`、`flutter`、`rust` 各有一项整文件校验。
 - 目录存在但尚未实现校验器的平台（当前为 `qt` 和 `unity`）会在报告中输出“平台目录存在，但尚未实现校验器，跳过”。
 - 已知平台目录缺失时，会输出“未发现平台目录 platforms/<name>，跳过”。
 
@@ -99,11 +99,11 @@ Go 校验仅读取上述两个文件，零第三方依赖、只读、无网络�
 
 Python 校验仅读取上述两个文件，零第三方依赖、只读、无网络。
 
-### SwiftUI、Compose、WinUI 和 Flutter
+### SwiftUI、Compose、WinUI、Flutter 和 Rust / Iced
 
 [生成器](native_tokens.py) 将源令牌中的五套色卡、明暗颜色、圆角、密度、表面透明度和动效时长写成各端的常量。`check.py` 只在内存中重建预期内容，每个平台比对一个文件，首次不一致时给出行号。`--root` 只提供输入文件。运行时无需 Python。
 
-在仓库根目录运行 `python3 tools/token-check/native_tokens.py` 可以单独检查这四个文件。需要同步已评审的令牌变更时，添加 `--write` 显式重新生成，可用 `--platform apple` 限定单端。生成后检查差异并运行各端测试。
+在仓库根目录运行 `python3 tools/token-check/native_tokens.py` 可以单独检查这五个文件。需要同步已评审的令牌变更时，添加 `--write` 显式重新生成，可用 `--platform rust` 限定只生成 `platforms/rust/src/tokens.rs`。生成后检查差异并运行各端测试。
 
 ## 报告
 
@@ -118,7 +118,7 @@ Python 校验仅读取上述两个文件，零第三方依赖、只读、无网�
   "tokensFile": "foundations/tokens.json",
   "tokensVersion": "0.1.0",
   "ok": true,
-  "summary": {"checks": 1818, "passed": 1818, "failed": 0, "skippedPlatforms": 2},
+  "summary": {"checks": 1819, "passed": 1819, "failed": 0, "skippedPlatforms": 2},
   "platforms": [
     {
       "name": "jvm",
@@ -139,4 +139,4 @@ Python 校验仅读取上述两个文件，零第三方依赖、只读、无网�
 
 ## 验证
 
-在仓库根运行 `python3 tools/token-check/check.py` 应返回退出码 `0`（当前为 Web 474 项、JVM 323 项、Go 471 项、Python 546 项、四个开发预览各 1 项，共 1818 项全部通过，跳过 `qt` 和 `unity` 两个平台）。可将仓库复制到独立的临时目录并修改某个色值、CSS 变量、Go 常量/色卡色值或 Python 常量/`PALETTE_HEX` 色值，使用 `--root` 指向临时副本验证返回退出码 `1` 且报告定位到具体项。
+在仓库根运行 `python3 tools/token-check/check.py` 应返回退出码 `0`（当前为 Web 474 项、JVM 323 项、Go 471 项、Python 546 项、五个开发预览各 1 项，共 1819 项全部通过，跳过 `qt` 和 `unity` 两个平台）。可将仓库复制到独立的临时目录并修改某个色值、CSS 变量、Go 常量/色卡色值或 Python 常量/`PALETTE_HEX` 色值，使用 `--root` 指向临时副本验证返回退出码 `1` 且报告定位到具体项。

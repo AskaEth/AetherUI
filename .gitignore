@@ -30,3 +30,4 @@ platforms/flutter/**/.dart_tool/
 platforms/flutter/**/build/
 platforms/flutter/**/pubspec.lock
 platforms/flutter/**/.flutter-plugins-dependencies
+platforms/rust/target/

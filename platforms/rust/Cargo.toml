@@ -1,0 +1,21 @@
+[package]
+name = "aether-iced"
+version = "0.1.0-dev.1"
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0"
+description = "Aether UI widgets, themes and transitions for Iced desktop applications"
+publish = false
+
+[features]
+default = ["gpu"]
+gpu = ["iced/wgpu"]
+
+[dependencies]
+iced = { version = "0.14.0", default-features = false, features = ["tiny-skia", "canvas", "image-without-codecs", "tokio", "advanced-shaping", "crisp", "x11", "wayland"] }
+
+[dev-dependencies]
+iced_runtime = "0.14.0"
+iced = { version = "0.14.0", default-features = false, features = ["sysinfo"] }
+tokio = { version = "1", features = ["time"] }
+png = "0.18"
