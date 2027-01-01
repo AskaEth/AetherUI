@@ -1,6 +1,6 @@
 # Aether UI · Flutter 开发预览
 
-当前提供 22 个组件。[查看专注安排的宽屏与窄屏截图](https://askaeth.github.io/AetherUI/studio/#flutter)。
+当前提供 28 个组件。查看「专注计划」的宽窄屏截图，包括[浮层](https://askaeth.github.io/AetherUI/studio/#flutter)、[反馈](https://askaeth.github.io/AetherUI/studio/#flutter-feedback)和[表单](https://askaeth.github.io/AetherUI/studio/#flutter-schedule)。
 
 Flutter 3.47+、Dart 3.13+ 和官方 [material_ui](https://pub.dev/packages/material_ui) 组件库。未发布到 pub.dev。应用的 `pubspec.yaml` 中添加本地依赖并执行 `flutter pub get`。
 
@@ -78,8 +78,58 @@ Widget build(BuildContext context) => AetherFormField(
 
 多选条目需要稳定且唯一的 ID。回调传回新的只读集合，保留原有的禁用选项。未出现在当前列表中的 ID 会保留在集合中，恢复对应条目后可重新显示标签。
 
+## 浮层与反馈
+
+在 `MaterialApp` 和 `AetherProvider` 下用 `AetherToast` 包住页面。调用 `show` 和 `clear` 需要使用其子树中的 `BuildContext`。下面的示例用 `Builder` 取得这个上下文。
+
+```dart
+import 'package:aether_ui/aether_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+Widget examplePage() => AetherProvider(
+  child: AetherToast(
+    child: Scaffold(
+      body: Builder(builder: (context) => AetherButton(
+        '查看明细',
+        onPressed: () async {
+          final saved = await showAetherDrawer<bool>(
+            context, '计划明细',
+            builder: (_) => const Text('晨间阅读 · 25 分钟'),
+            footerBuilder: (panel) => AetherButton(
+              '保存', onPressed: () => Navigator.pop(panel, true),
+            ),
+          );
+          if (context.mounted && saved == true) {
+            AetherToast.show(context, '计划已保存', tone: AetherTone.success);
+          }
+        },
+      )),
+    ),
+  ),
+);
+```
+
+- 抽屉默认从阅读方向的末端打开，`fromStart: true` 改为从起始端打开。默认宽 384 逻辑像素，最多占可用宽度的 90%。正文可滚动。软键盘压缩高度时，标题和底部操作也可随正文滚动。点遮罩、按 Esc 或系统返回会得到 `null`。
+- 每个 `AetherToast` 最多同时展示三条消息，超过时移除最早的一条。默认 3.6 秒后关闭，悬停或聚焦时暂停，离开后重新计时。`duration: Duration.zero` 取消自动关闭。`AetherToast.clear(context)` 清空最近的宿主。
+- `AetherTooltip('刷新概览', child: button)` 适用于短说明，支持鼠标悬停、键盘聚焦和长按。需要交互时用 `AetherPopover`，触发器应能获得焦点。气泡会跟随滚动并根据空间选择展开方向。按 Esc、系统返回或调用 `close` 会把焦点还给触发器。点击外部控件会收起气泡并响应点击。触发器滚出可见区域时，气泡自动关闭。
+
+```dart
+final help = AetherPopover(
+  trigger: (_, toggle) => AetherButton('进度说明', onPressed: toggle),
+  builder: (_, close) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const Text('用计划页的滑块设置进度。'),
+      AetherButton('知道了', onPressed: close),
+    ],
+  ),
+);
+```
+
+`AetherSkeleton(width: 160, height: 14)` 用于内容占位，`circle: true` 可模拟头像。骨架不会被读屏逐项播报。用 `AetherSpinner(label: '正在刷新概览')` 说明当前操作。两者在 `running: false`、系统或主题开启减少动效时保留静态图形。示例用本地计时器模拟刷新，切页时取消。
+
 ## 示例与验证
 
 [示例](example/lib/main.dart) 提供完整入口，可复制到已配置本地依赖的 Flutter 应用。仓库中只提供 Dart 示例，不包含系统宿主工程。运行 `flutter pub get`、`flutter analyze` 和 `flutter test` 可验证源码与示例。
 
-本轮使用 Flutter 3.50.4、Dart 3.14.4 和 `material_ui` 1.14.0，通过静态分析与 21 项测试。覆盖 320 逻辑像素窄屏、1.6 倍字体、模拟软键盘、键盘选项切换及表单重置。另将示例接入临时 Linux ARM64 宿主，Release 构建通过，在 Wayland 下观察到 1280 × 720 窗口和首帧提交。日志提示 AT-SPI 总线不可用、Mesa 驱动参数异常及光标主题加载问题。移动端输入法、读屏和 GPU 表现需另测。参见[跨端进度](../../docs/native-preview.md)。
+本轮使用 Flutter 3.50.4、Dart 3.14.4 和 `material_ui` 1.14.0，通过静态分析与 35 项测试。覆盖 320 逻辑像素窄屏、1.6 倍字体、模拟软键盘、键盘选项切换、表单重置、浮层焦点恢复、系统返回、提示计时和减少动效。另将示例接入临时 Linux ARM64 宿主，Release 构建通过，在 Wayland 下观察到 1280 × 720 窗口和首帧提交。日志提示 AT-SPI 总线不可用、Mesa 驱动参数异常及光标主题加载问题。移动端输入法、读屏和 GPU 表现需另测。参见[跨端进度](../../docs/native-preview.md)。

@@ -287,7 +287,9 @@ void main() {
   testWidgets(
     'results scroll into view above the keyboard without moving the form',
     (tester) async {
-      tester.view.viewInsets = const FakeViewPadding(bottom: 190);
+      tester.view.viewInsets = FakeViewPadding(
+        bottom: 190 * tester.view.devicePixelRatio,
+      );
       addTearDown(tester.view.resetViewInsets);
       Set<String> selected = {};
       await tester.pumpWidget(
@@ -436,7 +438,9 @@ void main() {
     await tester.ensureVisible(field);
     await tester.tap(field);
     await tester.pumpAndSettle();
-    tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: 280 * tester.view.devicePixelRatio,
+    );
     addTearDown(tester.view.resetViewInsets);
     await tester.enterText(field, '二');
     await tester.pumpAndSettle();

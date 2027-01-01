@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'anchored_panel.dart';
 import 'input_style.dart';
 import 'interaction.dart';
 import 'theme.dart';
@@ -148,69 +149,30 @@ class _AetherMultiSelectState extends State<AetherMultiSelect> {
     if (!_enabled) return const SizedBox.shrink();
     final t = AetherTheme.of(context);
     final matches = _matches;
-    final field = MatrixUtils.transformRect(
-      info.childPaintTransform,
-      Offset.zero & info.childSize,
-    );
-    final media = MediaQueryData.fromView(View.of(context));
-    final above = field.top - media.padding.top - 8;
-    final below =
-        info.overlaySize.height -
-        field.bottom -
-        media.viewInsets.bottom -
-        media.padding.bottom -
-        8;
-    final up = below < 200 && above > below;
-    final available = up ? above : below;
-    if (available <= 0 ||
-        field.bottom <= 0 ||
-        field.top >= info.overlaySize.height) {
-      return const SizedBox.shrink();
-    }
-    return Stack(
-      children: [
-        Positioned(
-          left: field.left,
-          width: field.width,
-          top: up ? null : field.bottom + 4,
-          bottom: up ? info.overlaySize.height - field.top + 4 : null,
-          child: TextFieldTapRegion(
-            groupId: _focus,
-            child: ExcludeFocus(
-              child: Material(
-                color: t.color(AetherRole.surface),
-                elevation: 4,
-                clipBehavior: Clip.antiAlias,
-                shape: RoundedRectangleBorder(
-                  side: BorderSide(color: t.color(AetherRole.border)),
-                  borderRadius: BorderRadius.circular(t.controlRadius),
-                ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: math.min(248, available),
+    return anchoredPanel(
+      context,
+      info,
+      child: TextFieldTapRegion(
+        groupId: _focus,
+        child: ExcludeFocus(
+          child: matches.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Text(
+                    widget.emptyText,
+                    style: TextStyle(color: t.color(AetherRole.muted)),
                   ),
-                  child: matches.isEmpty
-                      ? Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Text(
-                            widget.emptyText,
-                            style: TextStyle(color: t.color(AetherRole.muted)),
-                          ),
-                        )
-                      : ListView.builder(
-                          padding: EdgeInsets.zero,
-                          controller: _scroll,
-                          shrinkWrap: true,
-                          itemCount: matches.length,
-                          itemExtent: _height(context),
-                          itemBuilder: (_, i) => _option(t, matches[i]),
-                        ),
+                )
+              : ListView.builder(
+                  padding: EdgeInsets.zero,
+                  controller: _scroll,
+                  shrinkWrap: true,
+                  itemCount: matches.length,
+                  itemExtent: _height(context),
+                  itemBuilder: (_, i) => _option(t, matches[i]),
                 ),
-              ),
-            ),
-          ),
         ),
-      ],
+      ),
     );
   }
 
