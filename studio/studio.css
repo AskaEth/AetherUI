@@ -786,7 +786,7 @@ h1 {
 }
 .flutter-preview h4 { margin: 0; font-size: 1.1rem; }
 .flutter-preview .ae-tabs [role="tablist"] { display: flex; width: fit-content; }
-.flutter-preview .ae-tab { min-width: clamp(3.25rem, 9vw, 6rem); }
+.flutter-preview .ae-tab { min-width: clamp(3.25rem, 9vw, 6rem); padding-inline: clamp(.5rem, 2vw, .875rem); }
 .flutter-shots {
   display: grid;
   grid-template-columns: minmax(0, 856fr) minmax(0, 320fr);

@@ -697,7 +697,7 @@
     {
       id: 'flutter', name: 'Flutter', stack: 'Dart · material_ui',
       theme: '用 ThemeExtension 传递主题，卡片可按需启用背景采样。',
-      checks: '静态分析和 35 项测试通过。Linux ARM64 Release 示例已在 Wayland 显示首帧。',
+      checks: '静态分析和 50 项测试通过。Linux ARM64 Release 示例已在 Wayland 显示首帧。',
       pending: '移动端输入法、读屏和不同 GPU 的背景滤镜效果'
     }
   ];
@@ -889,6 +889,12 @@
 
   const FLUTTER_EXAMPLES = [
     {
+      id: 'data', label: '数据',
+      note: '在「更多」里打开组件画廊。点表头排序，切到列表后仍保留当前页和选中的记录。',
+      light: '浅色组件画廊，数据展示分类中按开始时间降序排列专注记录，选中设计评审',
+      dark: '深色窄屏画廊用列表展示相同记录，分页切换为上一页和下一页按钮'
+    },
+    {
       id: 'overlays', label: '浮层',
       note: '点「查看明细」展开计划抽屉。点问号查看进度说明，气泡会根据剩余空间调整位置。',
       light: '计划明细抽屉从右侧展开，显示已保存的任务、时长和重复日期，底部可编辑安排',
@@ -927,7 +933,7 @@
       </div>`).join('');
     return `<figure class="flutter-preview" id="flutter">
       <figcaption>
-        <div class="section-heading"><h4>Flutter · 专注计划</h4><span class="ae-badge">28 个组件</span></div>
+        <div class="section-heading"><h4>Flutter · 示例</h4><span class="ae-badge">33 个组件</span></div>
         <p class="section-intro">以下截图由 Flutter 组件测试渲染，点击可查看原图。</p>
       </figcaption>
       <div class="ae-tabs">
@@ -950,7 +956,7 @@
     </article>`).join('');
     return `<section class="ae-card ae-tint-mist studio-section" aria-label="组件库开发预览">
       <div class="section-heading"><h3>开发预览</h3><span class="ae-badge">尚未发版</span></div>
-      <p class="section-intro">四端共用 16 个组件。Flutter 还提供 6 个表单组件和 6 个浮层与反馈组件。<a href="../docs/native-preview.md">查看组件对照与测试范围</a></p>
+      <p class="section-intro">四端共用 16 个组件。Flutter 另有 17 个组件，涵盖表单、浮层、反馈和数据展示。<a href="../docs/native-preview.md">查看组件对照与测试范围</a></p>
       <div class="platform-status-list">${cards}</div>
       ${renderFlutterPreview()}
     </section>`;

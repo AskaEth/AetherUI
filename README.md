@@ -175,7 +175,7 @@ Web 首版明确用户确认待完成。Aether Studio 的编辑、导出与平�
 | 后续规划 | 4 | GTK 4、Godot、Avalonia、JavaFX |
 | 后期规划 | 1 | Rust / Iced |
 
-[四端开发预览](docs/native-preview.md)中，SwiftUI、Compose、WinUI 3 各提供 16 个组件。Flutter 提供 28 个组件，可查看[浮层、反馈与表单的宽窄屏截图](https://askaeth.github.io/AetherUI/studio/#flutter)。预览尚未发版，验证范围因平台而异。详见[各平台的设计映射与验证方向](docs/cross-platform-design-foundation.md#22-平台适配层)。
+[四端开发预览](docs/native-preview.md)中，SwiftUI、Compose、WinUI 3 各提供 16 个组件。Flutter 提供 33 个组件，可从「专注计划」的「更多」菜单打开[分类画廊](platforms/flutter/example/lib/gallery.dart)。查看[数据展示、浮层、反馈与表单的宽窄屏截图](https://askaeth.github.io/AetherUI/studio/#flutter)。预览尚未发版，验证范围因平台而异。详见[各平台的设计映射与验证方向](docs/cross-platform-design-foundation.md#22-平台适配层)。
 
 ## 许可
 

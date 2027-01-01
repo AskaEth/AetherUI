@@ -1,13 +1,13 @@
 # 四端开发预览
 
-SwiftUI、Jetpack Compose、WinUI 3 和 Flutter 已进入开发，前三端各有 16 个组件，Flutter 有 28 个组件。四端都提供「专注计划」示例。代码位于仓库主分支，未打发行标签，也没有向包管理器发布。已有 6 套正式交付的组件库不受影响。
+SwiftUI、Jetpack Compose、WinUI 3 和 Flutter 已进入开发，前三端各有 16 个组件，Flutter 有 33 个组件。四端都提供「专注计划」示例。代码位于仓库主分支，未打发行标签，也没有向包管理器发布。已有 6 套正式交付的组件库不受影响。
 
 | 接入与示例 | 本次验证（ARM64 Linux） | 仍需验证 |
 | --- | --- | --- |
 | [SwiftUI](../platforms/apple/README.md) · [StudioView](../platforms/apple/Examples/StudioView.swift) | Swift 6.1.2，Swift Package 主题与导航测试 6 组通过，SwiftUI 源码及示例通过语法解析 | 使用 Apple SDK 编译视图，iOS 和 macOS 实机、动态字体、VoiceOver |
 | [Android Compose](../platforms/android/README.md) · [AetherStudio](../platforms/android/src/debug/kotlin/dev/askaeth/aetherui/Studio.kt) | Gradle 9.9.3，Debug 和 Release AAR 编译通过，6 组 JVM 测试通过 | Android 设备上的输入法、TalkBack、触摸及字体缩放 |
 | [WinUI 3](../platforms/windows/README.md) · [StudioView](../platforms/windows/Examples/StudioView.cs) | .NET SDK 8.0.428，控件与示例通过 C# 编译，324 项主题与导航断言通过。跳过 Windows 专用的 PRI 生成 | Windows 完整构建和窗口运行，讲述人、高对比度、跨屏缩放 |
-| [Flutter](../platforms/flutter/README.md) · [main.dart](../platforms/flutter/example/lib/main.dart) | Flutter 3.50.4，静态分析和 35 项测试通过，覆盖 320 逻辑像素窄屏、放大字体、模拟软键盘、切页、表单、浮层和加载反馈。Linux ARM64 Release 示例已在 Wayland 显示首帧 | 移动端宿主、真机输入法、读屏及 GPU 效果。Linux 出现 AT-SPI、Mesa 与光标主题日志，详见接入文档 |
+| [Flutter](../platforms/flutter/README.md) · [main.dart](../platforms/flutter/example/lib/main.dart) | Flutter 3.50.4，静态分析和 50 项测试通过，覆盖 320 逻辑像素窄屏、放大字体、模拟软键盘、切页、表单、浮层、加载反馈、万行表格和分类画廊。Linux ARM64 Release 示例已在 Wayland 显示首帧 | 移动端宿主、真机输入法、读屏及 GPU 效果。Linux 出现 AT-SPI、Mesa 与光标主题日志，详见接入文档 |
 
 ## 组件对照
 
@@ -54,7 +54,7 @@ Flutter 提供以下 6 个表单组件。参见[表单 API 与示例](../platfor
 
 ## Flutter 浮层与反馈
 
-参见[接入示例](../platforms/flutter/README.md#浮层与反馈)、[浮层截图](https://askaeth.github.io/AetherUI/studio/#flutter)与[反馈截图](https://askaeth.github.io/AetherUI/studio/#flutter-feedback)。
+参见[接入示例](../platforms/flutter/README.md#浮层与反馈)、[浮层截图](https://askaeth.github.io/AetherUI/studio/#flutter-overlays)与[反馈截图](https://askaeth.github.io/AetherUI/studio/#flutter-feedback)。
 
 | 用途 | 组件 | 「专注计划」中的交互 |
 | --- | --- | --- |
@@ -64,6 +64,18 @@ Flutter 提供以下 6 个表单组件。参见[表单 API 与示例](../platfor
 | 气泡卡片 | `AetherPopover` | 点问号查看进度说明，按 Esc 收起或点「调整进度」返回计划 |
 | 骨架屏 | `AetherSkeleton` | 刷新时为任务和进度留出位置 |
 | 加载指示器 | `AetherSpinner` | 刷新时显示加载状态，减少动效时保持静止 |
+
+## Flutter 数据展示与内容状态
+
+从「专注计划」的「更多」菜单打开[组件画廊](../platforms/flutter/example/lib/gallery.dart)。宽屏使用可折叠侧栏，窄屏在顶部选择分类。画廊只构建当前分类，切换时保留数据页码、选中记录、表单草稿和外观。查看[表格与列表对照截图](https://askaeth.github.io/AetherUI/studio/#flutter-data)及[数据组件用法](../platforms/flutter/README.md#数据展示与内容状态)。
+
+| 用途 | 组件 | 画廊中的交互 |
+| --- | --- | --- |
+| 列表 | `AetherList` | 切到列表，选择一行查看专注时长和完成比例 |
+| 数据表格 | `AetherTable<T>` | 点表头排序。窄屏可横向滚动，表头和正文列保持对齐 |
+| 分页 | `AetherPagination` | 切换页码，每页最多五条记录。空间不足时显示当前页和总页数 |
+| 空态 | `AetherEmptyState` | 在「内容状态」点「查看全部」回到记录页 |
+| 错误态 | `AetherErrorState` | 切到「错误」，点「重试」恢复示例数据并显示轻提示 |
 
 ## 试用专注计划
 
@@ -77,7 +89,7 @@ Flutter 提供以下 6 个表单组件。参见[表单 API 与示例](../platfor
 
 四端都提供 `AetherTheme`，包含五套色卡、浅色和深色、三档圆角、三档密度和四档表面。默认色卡 `default` 在原生 API 中命名为 `standard` 或 `Standard`。容器外壳默认关闭，卡片可单独覆盖。圆角只作用于库绘制的外壳，系统开关和选择器等保留各端原生交互。滑块与进度使用 0 到 1 的数值。
 
-SwiftUI 使用系统材质。Flutter 可为卡片显式开启背景滤镜。Compose 与 WinUI 先使用不透明混色，未实现实时背景采样。四端均未覆盖 Web 画廊的完整清单，数据表格、图表和播放器仍待实现。后续优先完善 Flutter 的组件、示例与宿主验证，其他三端保留开发预览。
+SwiftUI 使用系统材质。Flutter 可为卡片显式开启背景滤镜。Compose 与 WinUI 先使用不透明混色，未实现实时背景采样。四端均未覆盖 Web 画廊的完整清单。Flutter 已支持文本数据表，其他三端仍待实现表格。四端均未实现图表和播放器。后续优先完善 Flutter 的组件、示例与宿主验证，其他三端保留开发预览。
 
 ## 同步令牌
 
