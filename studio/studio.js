@@ -679,25 +679,25 @@
     {
       id: 'apple', name: 'SwiftUI', stack: 'Apple · Swift Package',
       theme: '通过 .aetherTheme 设置环境主题，卡片用系统材质。',
-      checks: '3 组 Swift 主题测试通过。视图和示例已做语法检查。',
+      checks: '6 组 Swift 主题与导航测试通过。视图和示例已做语法检查。',
       pending: 'Apple SDK 编译、iOS 和 macOS 实机、动态字体与 VoiceOver'
     },
     {
       id: 'android', name: 'Jetpack Compose', stack: 'Android · Kotlin',
       theme: 'AetherProvider 提供 Material 3 主题，卡片采用不透明混色。',
-      checks: 'Debug、Release AAR 构建通过，3 组 JVM 测试通过。',
+      checks: 'Debug、Release AAR 构建通过，6 组 JVM 测试通过。',
       pending: 'Android 真机触控、输入法、字体缩放与 TalkBack'
     },
     {
       id: 'windows', name: 'WinUI 3', stack: 'Windows · C#',
       theme: '每个视图由 AetherControls 管理主题，卡片采用不透明混色。',
-      checks: '控件与示例通过 C# 编译，317 项主题断言通过。',
+      checks: '控件与示例通过 C# 编译，324 项主题与导航断言通过。',
       pending: 'Windows PRI 资源生成、窗口运行、缩放和讲述人'
     },
     {
       id: 'flutter', name: 'Flutter', stack: 'Dart · material_ui',
       theme: '用 ThemeExtension 传递主题，卡片可按需启用背景采样。',
-      checks: '静态分析和 6 项测试通过，覆盖窄屏输入、深色覆盖、切换与保存。',
+      checks: '静态分析和 11 项测试通过，覆盖窄屏切页、折叠侧栏与重置确认。',
       pending: '真机软键盘、读屏和不同 GPU 的背景滤镜效果'
     }
   ];
@@ -900,7 +900,7 @@
     </article>`).join('');
     return `<section class="ae-card ae-tint-mist studio-section" aria-label="组件库开发预览">
       <div class="section-heading"><h3>开发预览</h3><span class="ae-badge">尚未发版</span></div>
-      <p class="section-intro">每套提供 10 个基础组件与专注计划示例。<a href="../docs/native-preview.md">查看组件对照与测试范围</a></p>
+      <p class="section-intro">每套提供 16 个组件。专注计划示例演示侧栏导航、下拉选择、弹窗与页面过渡。<a href="../docs/native-preview.md">查看组件对照与测试范围</a></p>
       <div class="platform-status-list">${cards}</div>
     </section>`;
   }
@@ -1031,9 +1031,9 @@
       ['Unity / C#、UI Toolkit', '宿主设置 <code>ReducedTransparency</code> / <code>ReducedMotion</code> / <code>HighContrast</code> / <code>BackdropBlurAvailable</code>；组件提供键盘焦点（左下角 L 形高光；非填充控件 <code>primary</code> / 非法输入 <code>danger</code>，填充控件按填充对比自适应，媒体播放器舞台/中央按钮/控制栏同样支持）、<code>focusable</code> / <code>tabIndex</code> 与 <code>AccessibleName</code> / <code>AccessibleDescription</code> / <code>AccessibleRole</code> 字段（直播状态与禁用的 seek/倍速在可访问描述中说明）；<code>AetherMotion</code> 在 <code>AetherTheme.ReducedMotion</code> / 选项减少动效时立即完成；Unity 2022.3 UI Toolkit 未提供完整运行时读屏节点 API，读屏节点由宿主按平台接入', 'UI Toolkit 2022.3 无真实背景模糊 / 背景采样：半透明表面只绘制解析后的半透明填充、模糊半径 0，并显式标记 <code>BackdropBlurFallbackActive</code> 与 <code>FallbackReason</code>（媒体播放器舞台/玻璃控制栏/LIVE 徽标同样标记）；宿主未声明背景模糊、减少透明度或高对比 → 实色回退；高对比改为 3px <code>text</code> 实色轮廓并关闭洗色；减少动效 → 过渡 0ms、按压缩放 1.0、进入位移 0；容器 OFF 不改变表面回退；视频播放器不捆绑播放库，反射后端依赖宿主启用 <code>com.unity.modules.video</code>，直播无 DVR/直播边缘/字幕解析。'],
       ['Qt / Qt Quick', '支持键盘焦点、减少动效和降低透明度。', '软件渲染时背景模糊回退为实色，视频仅播放音轨。'],
       ['SwiftUI · 开发预览', '待验证 VoiceOver、动态字体和安全区', '读取系统减少透明度与减少动效设置，卡片可回退为实色。'],
-      ['Compose · 开发预览', '待验证 TalkBack、系统字体、触控热区与输入法', '卡片使用实色预混，可关闭自定义进度过渡。'],
-      ['WinUI 3 · 开发预览', '待验证讲述人、高 DPI、系统高对比度与键盘导航', '卡片使用实色预混，可关闭背景过渡。'],
-      ['Flutter · 开发预览', '组件测试覆盖高对比度、减少动效与局部深色，待读屏实测', '高对比度下关闭背景滤镜，减少动效时进度直接呈现终态。'],
+      ['Compose · 开发预览', '待验证 TalkBack、系统字体、触控热区与输入法', '卡片使用实色预混，可关闭自定义进度与页面过渡。'],
+      ['WinUI 3 · 开发预览', '待验证讲述人、高 DPI、系统高对比度与键盘导航', '卡片使用实色预混，可关闭背景与页面过渡。'],
+      ['Flutter · 开发预览', '组件测试覆盖高对比度、减少动效与局部深色，待读屏实测', '高对比度下关闭背景滤镜，减少动效时直接显示进度和目标页。'],
       ['Unreal Engine 4/5 / C++、Blueprint、UMG / Slate', 'UIAccessibility / 屏幕阅读器、键盘与手柄焦点导航、DPI 与文本缩放、高对比、减少动效', '材质 HLSL 模糊近似不可用或低性能 → 实色回退；减少透明 → 不透明；减少动效 → 直接呈现终态。'],
       ['GTK 4（后续规划）', '拟检查键盘遍历、读屏、文本缩放和高对比度主题', '关闭动效时直接完成切换，高对比度下使用实色。'],
       ['Godot（后续规划）', '拟检查手柄、键盘和指针切换时的焦点顺序与可见性', '保留选中项，低性能设备使用实色菜单。'],

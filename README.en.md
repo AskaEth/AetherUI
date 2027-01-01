@@ -176,7 +176,7 @@ Six of the sixteen component libraries have shipped. Four are in development pre
 | Future plans | 4 | GTK 4, Godot, Avalonia, JavaFX |
 | Longer-term plans | 1 | Rust / Iced |
 
-Each [development preview](docs/native-preview.md) includes ten components and a focus planner example. These packages have not been released. Test coverage varies by platform. See the [proposed mappings and checks](docs/cross-platform-design-foundation.md#22-平台适配层).
+Each [development preview](docs/native-preview.md) includes 16 components. The focus planner demonstrates sidebar navigation, draft retention across pages and reset confirmation. These packages have not been released. Test coverage varies by platform. See the [proposed mappings and checks](docs/cross-platform-design-foundation.md#22-平台适配层).
 
 ## License
 
