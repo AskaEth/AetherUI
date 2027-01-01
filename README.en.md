@@ -176,7 +176,7 @@ Six of the sixteen component libraries have shipped. Four are in development pre
 | Future plans | 4 | GTK 4, Godot, Avalonia, JavaFX |
 | Longer-term plans | 1 | Rust / Iced |
 
-The [development previews](docs/native-preview.md) include 16 shared components. Flutter also includes six form controls, for 22 in total. See the [focus planner at two screen sizes](https://askaeth.github.io/AetherUI/studio/#flutter). These packages have not been released. Test coverage varies by platform. See the [proposed mappings and checks](docs/cross-platform-design-foundation.md#22-平台适配层).
+The [development previews](docs/native-preview.md) include 16 shared components. Flutter adds six form controls and six overlay and feedback components for a total of 28. See [overlays, feedback and forms at two screen sizes](https://askaeth.github.io/AetherUI/studio/#flutter). These packages have not been released. Test coverage varies by platform. See the [proposed mappings and checks](docs/cross-platform-design-foundation.md#22-平台适配层).
 
 ## License
 

@@ -697,7 +697,7 @@
     {
       id: 'flutter', name: 'Flutter', stack: 'Dart · material_ui',
       theme: '用 ThemeExtension 传递主题，卡片可按需启用背景采样。',
-      checks: '静态分析和 21 项测试通过。Linux ARM64 Release 示例已在 Wayland 显示首帧。',
+      checks: '静态分析和 35 项测试通过。Linux ARM64 Release 示例已在 Wayland 显示首帧。',
       pending: '移动端输入法、读屏和不同 GPU 的背景滤镜效果'
     }
   ];
@@ -887,6 +887,56 @@
     </section>`;
   }
 
+  const FLUTTER_EXAMPLES = [
+    {
+      id: 'overlays', label: '浮层',
+      note: '点「查看明细」展开计划抽屉。点问号查看进度说明，气泡会根据剩余空间调整位置。',
+      light: '计划明细抽屉从右侧展开，显示已保存的任务、时长和重复日期，底部可编辑安排',
+      dark: '窄屏下的进度说明气泡，提供调整进度的入口'
+    },
+    {
+      id: 'feedback', label: '反馈',
+      note: '保存计划后，右下角会出现轻提示。刷新概览时，骨架屏和加载指示器会暂时代替原内容。',
+      light: '专注计划保存成功，右下角的轻提示带有关闭按钮',
+      dark: '概览正在刷新，加载指示器下方是三块骨架占位'
+    },
+    {
+      id: 'schedule', label: '表单',
+      note: '用单选按钮设置重复方式，在多选框里搜索星期。切换到窄屏时，字段名移到控件上方。',
+      light: '浅色专注安排，侧栏展开，周一、周三和周五已选中，全选工作日为半选状态',
+      dark: '深色窄屏下展开的星期多选菜单，勾选的日期与宽屏同步'
+    }
+  ];
+
+  function renderFlutterPreview() {
+    const tabs = FLUTTER_EXAMPLES.map(({id, label}, i) => `
+      <button class="ae-tab" id="flutter-tab-${id}" role="tab" aria-selected="${i === 0}" aria-controls="flutter-panel-${id}">${label}</button>`).join('');
+    const panels = FLUTTER_EXAMPLES.map(({id, note, light, dark}, i) => `
+      <div id="flutter-panel-${id}" role="tabpanel" aria-labelledby="flutter-tab-${id}"${i ? ' hidden' : ''}>
+        <p class="section-intro">${esc(note)}</p>
+        <div class="flutter-shots">
+          <a href="./images/flutter-${id}-light.png">
+            <img src="./images/flutter-${id}-light.png" alt="${esc(light)}" width="1284" height="1230" loading="lazy">
+            宽屏 · 856 × 820
+          </a>
+          <a href="./images/flutter-${id}-dark.png">
+            <img src="./images/flutter-${id}-dark.png" alt="${esc(dark)}" width="480" height="1230" loading="lazy">
+            窄屏 · 320 × 820
+          </a>
+        </div>
+      </div>`).join('');
+    return `<figure class="flutter-preview" id="flutter">
+      <figcaption>
+        <div class="section-heading"><h4>Flutter · 专注计划</h4><span class="ae-badge">28 个组件</span></div>
+        <p class="section-intro">以下截图由 Flutter 组件测试渲染，点击可查看原图。</p>
+      </figcaption>
+      <div class="ae-tabs">
+        <div role="tablist" aria-label="Flutter 示例">${tabs}</div>
+        ${panels}
+      </div>
+    </figure>`;
+  }
+
   function renderPreviews() {
     const cards = PREVIEWS.map(p => `<article class="tile platform-status-item">
       <div class="platform-status-main">
@@ -900,24 +950,9 @@
     </article>`).join('');
     return `<section class="ae-card ae-tint-mist studio-section" aria-label="组件库开发预览">
       <div class="section-heading"><h3>开发预览</h3><span class="ae-badge">尚未发版</span></div>
-      <p class="section-intro">四端各有 16 个共用组件，Flutter 另有 6 个表单组件。<a href="../docs/native-preview.md">查看组件对照与测试范围</a></p>
+      <p class="section-intro">四端共用 16 个组件。Flutter 还提供 6 个表单组件和 6 个浮层与反馈组件。<a href="../docs/native-preview.md">查看组件对照与测试范围</a></p>
       <div class="platform-status-list">${cards}</div>
-      <figure class="flutter-preview" id="flutter">
-        <figcaption>
-          <div class="section-heading"><h4>Flutter · 专注安排</h4><span class="ae-badge">22 个组件</span></div>
-          <p class="section-intro">用单选按钮设置重复方式，在多选框里搜索星期。切换到窄屏时，字段名移到控件上方。下图由 Flutter 组件测试渲染，点击可查看原图。</p>
-        </figcaption>
-        <div class="flutter-shots">
-          <a href="./images/flutter-schedule-light.png">
-            <img src="./images/flutter-schedule-light.png" alt="浅色专注安排，侧栏展开，周一、周三和周五已选中，全选工作日为半选状态" width="1284" height="1230" loading="lazy">
-            宽屏 · 856 × 820
-          </a>
-          <a href="./images/flutter-schedule-dark.png">
-            <img src="./images/flutter-schedule-dark.png" alt="深色窄屏下展开的星期多选菜单，勾选的日期与宽屏同步" width="480" height="1230" loading="lazy">
-            窄屏 · 320 × 820
-          </a>
-        </div>
-      </figure>
+      ${renderFlutterPreview()}
     </section>`;
   }
 
@@ -1392,16 +1427,20 @@
   $('#view-overview').innerHTML = renderOverview();
   $('#view-tokens').innerHTML = renderTokens();
   $('#view-platforms').innerHTML = renderPlatforms();
+  window.Aether.enhance($('#flutter'));
   $('#view-boundaries').innerHTML = renderBoundaries();
   initControls();
   applyState();
 
   function showFlutterPreview() {
-    if (location.hash !== '#flutter') return;
+    const example = location.hash === '#flutter' ? FLUTTER_EXAMPLES[0]
+      : FLUTTER_EXAMPLES.find(({id}) => location.hash === `#flutter-${id}`);
+    if (!example) return;
     // A direct link needs the full panel height before the browser can scroll.
     const tabs = $('.studio-tabs');
     tabs.style.setProperty('--ae-slow', '0ms');
     $('#tab-platforms').click();
+    $(`#flutter-tab-${example.id}`).click();
     tabs.style.removeProperty('--ae-slow');
     requestAnimationFrame(() => $('#flutter').scrollIntoView({ block: 'start' }));
   }
