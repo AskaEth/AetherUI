@@ -161,9 +161,20 @@ Unity 0.1.1（标签 `unity/v0.1.1`）以 UPM 包 `com.askaeth.aether-ui@0.1.1` 
 
 单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web v0.2.0（标签 `web/v0.2.0`）、JVM / Java Swing 包 v0.1.0、Go 标准库零依赖包 v0.1.0、Python 3 标准库零依赖包 v0.1.0、Unity / C# UPM 包 v0.1.1（标签 `unity/v0.1.1`，`com.askaeth.aether-ui`，UI Toolkit 组件集、媒体播放器与动态动效辅助）、Qt Quick 源码包 v0.1.0（标签 `qt/v0.1.0`）、Aether Studio 只读版与 token-check 工具（Web / JVM / Go / Python 共 1814 项校验通过）。
 
-按独立组件库统计，12 个方向中已有 6 个交付。SwiftUI（Apple）、Compose（Android）、WinUI（Windows）、Flutter 和 Unreal Engine 4/5 在规划中。**Rust / Iced** 已列入[后期规划](docs/cross-platform-design-foundation.md#10-当前实现状态)，尚未开发，暂无发行时间。
-
 Web 首版明确用户确认待完成。Aether Studio 的编辑、导出与平台预览属于后续规划。
+
+### 平台规划
+
+按独立组件库统计，共 16 套，已交付 6 套。JavaFX 和已交付的 Java Swing 分开统计。Qt Quick 的三个桌面目标共用一套组件库。
+
+| 状态 | 数量 | 组件库 |
+| --- | ---: | --- |
+| 已交付 | 6 | Web、Qt Quick、Java Swing、Go、Python、Unity |
+| 规划中 | 5 | Apple SwiftUI、Android Jetpack Compose、Windows WinUI、Flutter、Unreal Engine 4/5 |
+| 后续规划 | 4 | GTK 4、Godot、Avalonia、JavaFX |
+| 后期规划 | 1 | Rust / Iced |
+
+这 10 个规划方向均未开始开发，暂无发行日期。详见[各平台的设计映射与验证方向](docs/cross-platform-design-foundation.md#22-平台适配层)。
 
 ## 许可
 

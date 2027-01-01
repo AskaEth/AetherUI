@@ -162,9 +162,20 @@ See the component guide [docs/components.md](docs/components.md) (sections on pa
 
 The gallery, examples and detailed specifications are in Chinese. One monorepo holds the shared design language. Each platform implements, tests and releases its own library and declares the design language version it targets. Current deliveries are Web v0.2.0 (tag `web/v0.2.0`), the JVM / Java Swing package v0.1.0, the Go standard-library zero-dependency package v0.1.0, the Python 3 standard-library zero-dependency package v0.1.0, the Unity / C# UPM package v0.1.1 (tag `unity/v0.1.1`, `com.askaeth.aether-ui`, UI Toolkit components, video player and dynamic motion helper), the Qt Quick source package v0.1.0 (tag `qt/v0.1.0`), the Aether Studio read-only version and the token-check alignment tool (1814 checks passing across Web / JVM / Go / Python).
 
-Six of the twelve component libraries have shipped. The roadmap includes SwiftUI (Apple), Compose (Android), WinUI (Windows), Flutter and Unreal Engine 4/5. **Rust / Iced** is on the [longer-term roadmap](docs/cross-platform-design-foundation.md#10-当前实现状态). Development has not started and no release date has been set.
-
 Explicit user approval of the first Web version is still pending. Studio editing, export and platform previews are future work.
+
+### Platform roadmap
+
+Six of the sixteen component libraries have shipped. JavaFX and Java Swing count separately. Qt Quick counts once across all three desktop targets.
+
+| Status | Count | Component libraries |
+| --- | ---: | --- |
+| Released | 6 | Web, Qt Quick, Java Swing, Go, Python, Unity |
+| Planned | 5 | Apple SwiftUI, Android Jetpack Compose, Windows WinUI, Flutter, Unreal Engine 4/5 |
+| Future plans | 4 | GTK 4, Godot, Avalonia, JavaFX |
+| Longer-term plans | 1 | Rust / Iced |
+
+Development has not started on the ten planned libraries. No release dates have been set. See the [proposed mappings and checks](docs/cross-platform-design-foundation.md#22-平台适配层).
 
 ## License
 

@@ -194,7 +194,7 @@
         ${alertBox('只读阶段不提供编辑、导出或 token 转换。顶部的主题、色卡、表面、透明度、圆角与密度只切换本页查看状态（写入根级 <code>data-ae-*</code> 属性），不会修改嵌入快照、共享 token 或任何平台实现。')}
         <ul class="plain-list" style="margin-top:.8rem">
           <li><span>令牌</span><span>浏览颜色、五套色卡、材质与光照、表面模式、透明度档位、圆角、密度、字体排版与动效；点击色卡可立即预览。</span></li>
-          <li><span>平台映射</span><span>查看已交付组件库的版本、覆盖范围和验证结果，以及 Rust / Iced 等规划方向的设计示例。</span></li>
+          <li><span>平台映射</span><span>查看已交付组件库的版本、覆盖范围和验证结果，以及 GTK 4、Godot、Avalonia、JavaFX 和 Rust / Iced 等规划方向的设计示例。</span></li>
           <li><span>差异与边界</span><span>查看共享语义契约与平台适配层边界、容器表面开关六端语义、Web 属性与 CSS 变量映射、无障碍与降级差异、Spatial 与透明折砖实验轴，以及只读阶段范围。</span></li>
         </ul>
       </section>
@@ -764,6 +764,86 @@
       ]
     },
     {
+      id: 'gtk4',
+      label: 'GTK 4 / Linux',
+      name: 'GTK 4',
+      stack: 'Linux 桌面',
+      stage: '后续规划',
+      summary: '拟以 GTK 控件和 CSS 样式类适配 Linux 桌面。',
+      meta: '计划以 GTK 4 控件为基础，保留桌面应用的键盘和输入法交互。',
+      delivery: '源码目录暂定为 platforms/gtk4/，语言绑定与分发方式待定。',
+      checks: 'Wayland 与 X11 下的输入法、焦点、缩放及高对比度',
+      rows: [
+        ['颜色语义角色', '将明暗色卡映射到 GTK CSS 样式类和控件状态', '切换主题时核对选中、禁用与焦点提示'],
+        ['长度与排版', '遵循系统字体和控件尺寸请求', '放大字体后检查中文标签与按钮高度'],
+        ['圆角与间距', '用样式类区分圆角档位，布局保留控件间距', '检查紧凑布局中的焦点提示是否完整'],
+        ['表面与透明度', '分别设计普通容器与菜单浮层的背景', '无背景采样或高对比度时使用实色'],
+        ['动效', '评估侧栏展开与收起的布局过渡', '系统关闭动画时直接显示终态'],
+        ['组件与弹层', '从按钮、文本框和弹出菜单验证输入与焦点管理', '比较 Wayland 和 X11 下的中文候选定位'],
+        ['无障碍与验证', '检查键盘遍历、读屏标签与高对比度主题', '确认弹层关闭后焦点返回触发控件']
+      ]
+    },
+    {
+      id: 'godot',
+      label: 'Godot / Control',
+      name: 'Godot',
+      stack: 'Control · Theme',
+      stage: '后续规划',
+      summary: '拟为游戏菜单和 HUD 提供可复用的界面主题与控件。',
+      meta: '计划用 Theme 资源为 Control 节点提供共享外观。',
+      delivery: '源码目录暂定为 platforms/godot/，引擎版本和交付形式待定。',
+      checks: '多分辨率布局、手柄与键盘导航、输入设备切换和焦点恢复',
+      rows: [
+        ['颜色语义角色', '将各状态的文字和背景颜色映射到 Theme 资源', '比较明暗场景下的文字对比度'],
+        ['长度与排版', '按视口和界面缩放调整字体与最小尺寸', '检查宽屏、窄屏与长文本'],
+        ['圆角与间距', '使用 StyleBox 表达控件外壳与内容边距', '缩放后检查圆角和焦点标记'],
+        ['表面与透明度', '分开控制 HUD 面板与暂停菜单的背景', '采样成本过高时使用实色'],
+        ['动效', '验证菜单进出及快速返回时的过渡', '减少动效时立即完成切换'],
+        ['组件与弹层', '组合按钮、设置滑块和确认弹窗', '模态弹窗打开时避免输入落到游戏场景'],
+        ['无障碍与验证', '为手柄和键盘规划焦点顺序', '切换输入设备时保留当前选中项']
+      ]
+    },
+    {
+      id: 'avalonia',
+      label: 'Avalonia / .NET',
+      name: 'Avalonia',
+      stack: 'C# · XAML',
+      stage: '后续规划',
+      summary: '拟提供独立的跨平台 .NET 桌面组件库。',
+      meta: '计划用 XAML 样式与控件主题映射 Aether 的外观和交互状态。',
+      delivery: '源码目录暂定为 platforms/avalonia/，与 Windows 的 WinUI 方向分开适配。',
+      checks: '跨屏缩放、明暗主题切换、输入法、键盘与读屏操作',
+      rows: [
+        ['颜色语义角色', '将语义色映射为主题资源，控件样式引用资源', '切换深浅主题时检查已打开的弹层'],
+        ['长度与排版', '以逻辑尺寸表达字号和间距', '窗口跨屏后检查混合缩放与文本裁切'],
+        ['圆角与间距', '在控件主题中提供默认圆角和紧凑布局', '保留单个控件的局部覆盖'],
+        ['表面与透明度', '区分普通容器、窗口和弹层的背景资源', '无法采样时回退到高对比度实色'],
+        ['动效', '用状态变化驱动按钮反馈和侧栏开合', '连续切换时检查终态尺寸与焦点'],
+        ['组件与弹层', '从表单、下拉菜单与对话框验证数据绑定', '检查输入法候选和跨屏弹层定位'],
+        ['无障碍与验证', '评估读屏名称、键盘导航和系统缩放', '确保验证错误可通过文字识别']
+      ]
+    },
+    {
+      id: 'javafx',
+      label: 'JavaFX / Java',
+      name: 'JavaFX',
+      stack: 'Java · OpenJFX',
+      stage: '后续规划',
+      summary: '独立于已交付的 Java Swing 组件库，尚未开发。',
+      meta: '计划以 JavaFX 控件与 CSS 样式实现共享视觉规范。',
+      delivery: '源码目录暂定为 platforms/javafx/，与现有 platforms/jvm/ 下的 Swing 包分别交付。',
+      checks: '字体与窗口缩放、中文输入法、弹层定位和键盘焦点',
+      rows: [
+        ['颜色语义角色', '通过 JavaFX CSS 样式类和伪类表达交互状态', '对照禁用、悬停、聚焦和选中状态'],
+        ['长度与排版', '按场景和字体尺寸调整布局', '检查大字号输入框和多行标签'],
+        ['圆角与间距', '用样式表设置背景圆角与内边距', '验证全局档位和局部样式优先级'],
+        ['表面与透明度', '按容器和弹层分别设置背景填充', '减少透明度时保留实色背景'],
+        ['动效', '评估标签页和侧栏切换时的进出动画', '关闭动效后检查布局与交互终态'],
+        ['组件与弹层', '以文本框、选项列表和菜单验证事件处理', '检查输入法组合文本、候选窗口及菜单位置'],
+        ['无障碍与验证', '验证焦点遍历、快捷键和读屏名称', '与 Swing 分别运行交互测试']
+      ]
+    },
+    {
       id: 'rust',
       label: 'Rust / Iced',
       name: 'Iced',
@@ -886,7 +966,7 @@
       <section class="ae-card ae-tint-mist studio-section">
         <div class="section-heading"><h3>平台状态总览</h3><span class="ae-badge ae-success">已实现 ${IMPLEMENTED_PLATFORMS.length} / ${PLATFORM_TOTAL_COUNT} 平台 · 工具 1</span></div>
         <div class="platform-status-list" aria-label="平台实现状态">${summaryRows}</div>
-        ${alertBox('Qt Quick <code>qt/v0.1.0</code> 提供桌面源码包。其他已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.2.0</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2361 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）、Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））、Python 3 标准库 <code>v0.1.0</code>（零第三方依赖 <code>aether_ui</code>，<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> 140 tests 通过（含 <code>test_contentpanel.py</code> 12 项与焦点高光对比自适应校验），含 260 色值、输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件像素与状态字段 / 局部覆盖 / 浮层表面 / reduced 回退 / showcase 参数断言）以及 Unity / C#（UPM 包 <code>com.askaeth.aether-ui</code> <code>v0.1.1</code>，Unity 2022.3，零外部依赖，<code>Runtime/Core</code> 令牌 / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效 + <code>Runtime/Components</code> 完整 UI Toolkit 组件集（首批控件 Card / Button / Badge / Alert / Switch / Checkbox / Radio / Slider / Progress / TextField / TextArea / Select / Tabs / List；浮层 Dialog / Drawer / Toast / Menu；布局外壳 Topbar / Bottombar / Sidebar；加载 Skeleton / Spinner；数据 Table / CodeCard / Chart；内容 EmptyState / Stat / Summary / DetailHeader / ContentPanel；路径 PathListEditor；媒体 VideoPlayer（含直播 UI）；动态动效 Motion），Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查，无真实 backdrop blur / 阴影 / UXML·USS 资源，无代码语法高亮与图表指针 tooltip；VideoPlayer 反射后端需宿主启用 com.unity.modules.video（不捆绑播放库）、直播无 DVR/直播边缘/无字幕轨道解析）；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过（Unity 与 Qt 目录暂无校验器，动态跳过并报告）。以下规划中的组件库仅提供设计示例，包含后期规划的 Rust / Iced。')}
+        ${alertBox('Qt Quick <code>qt/v0.1.0</code> 提供桌面源码包。其他已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.2.0</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2361 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）、Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））、Python 3 标准库 <code>v0.1.0</code>（零第三方依赖 <code>aether_ui</code>，<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> 140 tests 通过（含 <code>test_contentpanel.py</code> 12 项与焦点高光对比自适应校验），含 260 色值、输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件像素与状态字段 / 局部覆盖 / 浮层表面 / reduced 回退 / showcase 参数断言）以及 Unity / C#（UPM 包 <code>com.askaeth.aether-ui</code> <code>v0.1.1</code>，Unity 2022.3，零外部依赖，<code>Runtime/Core</code> 令牌 / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效 + <code>Runtime/Components</code> 完整 UI Toolkit 组件集（首批控件 Card / Button / Badge / Alert / Switch / Checkbox / Radio / Slider / Progress / TextField / TextArea / Select / Tabs / List；浮层 Dialog / Drawer / Toast / Menu；布局外壳 Topbar / Bottombar / Sidebar；加载 Skeleton / Spinner；数据 Table / CodeCard / Chart；内容 EmptyState / Stat / Summary / DetailHeader / ContentPanel；路径 PathListEditor；媒体 VideoPlayer（含直播 UI）；动态动效 Motion），Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查，无真实 backdrop blur / 阴影 / UXML·USS 资源，无代码语法高亮与图表指针 tooltip；VideoPlayer 反射后端需宿主启用 com.unity.modules.video（不捆绑播放库）、直播无 DVR/直播边缘/无字幕轨道解析）；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过（Unity 与 Qt 目录暂无校验器，动态跳过并报告）。以下规划中的组件库仅提供设计示例。JavaFX 与已交付的 Java Swing 包分别统计。')}
       </section>
       <section class="ae-card studio-section platform-section">
         <div class="platform-top">
@@ -972,6 +1052,10 @@
       ['Windows / WinUI', 'Narrator（讲述人）、高 DPI / 缩放、高对比、系统透明效果设置、键盘导航', '透明效果关闭或高对比 → 实色 / 系统画刷；减少动态效果 → 静态终态。'],
       ['Flutter / Dart', '文本缩放、<code>Semantics</code> 语义树、系统返回、像素密度与 golden / 快照差异', '宿主渲染差异记录到发行说明；模糊 / 玻璃不可用 → 实色；语义树与返回行为保持一致。'],
       ['Unreal Engine 4/5 / C++、Blueprint、UMG / Slate', 'UIAccessibility / 屏幕阅读器、键盘与手柄焦点导航、DPI 与文本缩放、高对比、减少动效', '材质 HLSL 模糊近似不可用或低性能 → 实色回退；减少透明 → 不透明；减少动效 → 直接呈现终态。'],
+      ['GTK 4（后续规划）', '拟检查键盘遍历、读屏、文本缩放和高对比度主题', '关闭动效时直接完成切换，高对比度下使用实色。'],
+      ['Godot（后续规划）', '拟检查手柄、键盘和指针切换时的焦点顺序与可见性', '保留选中项，低性能设备使用实色菜单。'],
+      ['Avalonia（后续规划）', '拟检查跨屏缩放、读屏名称和键盘操作', '保留可见焦点和文字错误提示，必要时使用实色。'],
+      ['JavaFX（后续规划）', '拟检查读屏、快捷键、中文输入法和大字号布局', '减少动效时直接完成布局，保持焦点可见。'],
       ['Rust / Iced（后期规划）', '拟验证中文输入法、键盘导航、跨屏缩放和读屏支持', '计划在磨砂效果不可用时使用实色，减少动效时直接显示最终布局。']
     ].map(row => `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${esc(row[2])}</td></tr>`).join('');
 
