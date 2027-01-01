@@ -697,7 +697,7 @@
     {
       id: 'flutter', name: 'Flutter', stack: 'Dart · material_ui',
       theme: '用 ThemeExtension 传递主题，卡片可按需启用背景采样。',
-      checks: '静态分析和 74 项测试通过。Linux ARM64 Release 示例已在 Wayland 显示首帧。',
+      checks: '静态分析和 98 项测试通过。Linux ARM64 Release 示例已在 Wayland 显示首帧。',
       pending: '移动端输入法、读屏和不同 GPU 的背景滤镜效果'
     }
   ];
@@ -919,9 +919,33 @@
       dark: '深色窄屏画廊用列表展示相同记录，分页切换为上一页和下一页按钮'
     },
     {
+      id: 'layout', label: '布局',
+      note: '拖动分隔条调整任务区和笔记区，双击均分。用视图菜单、右键或长按切换到上下分栏。',
+      light: '桌面工作区显示菜单栏、阅读计划和左右分栏，任务区占四成，底部显示同步状态',
+      dark: '窄屏下打开视图菜单，可以隐藏笔记、上下分栏或还原布局'
+    },
+    {
+      id: 'pickers', label: '选取',
+      note: '选择日期和时间，搜索专注环境，调整任务标记颜色。点击快捷键后可录入组合键，按 Esc 取消。',
+      light: '计划设置中显示生效日期、开始时间、环境、任务标记颜色和 Ctrl 加 J 快捷键',
+      dark: '深色取色面板包含十六进制输入框和红、绿、蓝、透明度四个滑块'
+    },
+    {
+      id: 'utilities', label: '导入',
+      note: '将示例文件拖入导入区，或从列表中选择文件名。下方可添加、编辑和移除搜索路径，示例不会读写磁盘。',
+      light: '资料库中提供三个拖放示例、文件选择区和两条可编辑的搜索路径',
+      dark: '深色窄屏下示例文件名自动换行，已选中读书笔记，下方可输入路径'
+    },
+    {
+      id: 'controls', label: '控件',
+      note: '拖动滑块查看完成率，滚动下方列表查看往期记录。关闭目标时，历史记录会收起，开启减少动效后立即切换。',
+      light: '目标进度页选择日目标，滑块和进度条同步显示百分之六十，下方列出每日完成率',
+      dark: '深色窄屏下的目标开关、重置按钮和可以单独滚动的往期记录'
+    },
+    {
       id: 'overlays', label: '浮层',
       note: '点「查看明细」展开计划抽屉。点问号查看进度说明，气泡会根据剩余空间调整位置。',
-      light: '计划明细抽屉从右侧展开，显示已保存的任务、时长和重复日期，底部可编辑安排',
+      light: '计划明细抽屉从右侧展开，显示当前任务、时长和重复日期，底部可编辑安排',
       dark: '窄屏下的进度说明气泡，提供调整进度的入口'
     },
     {
@@ -957,7 +981,7 @@
       </div>`).join('');
     return `<figure class="flutter-preview" id="flutter">
       <figcaption>
-        <div class="section-heading"><h4>Flutter · 组件画廊</h4><span class="ae-badge">47 个组件</span></div>
+        <div class="section-heading"><h4>Flutter · 组件画廊</h4><span class="ae-badge">66 个组件</span></div>
         <p class="section-intro">以下截图由 Flutter 组件测试渲染，点击可查看原图。</p>
       </figcaption>
       <div class="ae-tabs">
@@ -980,7 +1004,7 @@
     </article>`).join('');
     return `<section class="ae-card ae-tint-mist studio-section" aria-label="组件库开发预览">
       <div class="section-heading"><h3>开发预览</h3><span class="ae-badge">尚未发版</span></div>
-      <p class="section-intro">四端共用 16 个组件。Flutter 共提供 47 个组件，包含交互图表、结构导航和媒体控件。<a href="../docs/native-preview.md">查看组件对照与测试范围</a></p>
+      <p class="section-intro">四端共用 16 个组件。Flutter 共提供 66 个组件，涵盖桌面分栏、交互图表、高级输入和媒体控制等场景。<a href="../docs/native-preview.md">查看组件对照与测试范围</a></p>
       <div class="platform-status-list">${cards}</div>
       ${renderFlutterPreview()}
     </section>`;

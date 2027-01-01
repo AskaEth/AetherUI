@@ -1,13 +1,13 @@
 # 四端开发预览
 
-SwiftUI、Jetpack Compose、WinUI 3 和 Flutter 已进入开发，前三端各有 16 个组件，Flutter 有 47 个组件。四端都提供「专注计划」示例。代码位于仓库主分支，未打发行标签，也没有向包管理器发布。已有 6 套正式交付的组件库不受影响。
+SwiftUI、Jetpack Compose、WinUI 3 和 Flutter 已进入开发，前三端各有 16 个组件，Flutter 有 66 个组件。四端都提供「专注计划」示例。代码位于仓库主分支，未打发行标签，也没有向包管理器发布。已有 6 套正式交付的组件库不受影响。
 
 | 接入与示例 | 本次验证（ARM64 Linux） | 仍需验证 |
 | --- | --- | --- |
 | [SwiftUI](../platforms/apple/README.md) · [StudioView](../platforms/apple/Examples/StudioView.swift) | Swift 6.1.2，Swift Package 主题与导航测试 6 组通过，SwiftUI 源码及示例通过语法解析 | 使用 Apple SDK 编译视图，iOS 和 macOS 实机、动态字体、VoiceOver |
 | [Android Compose](../platforms/android/README.md) · [AetherStudio](../platforms/android/src/debug/kotlin/dev/askaeth/aetherui/Studio.kt) | Gradle 9.9.3，Debug 和 Release AAR 编译通过，6 组 JVM 测试通过 | Android 设备上的输入法、TalkBack、触摸及字体缩放 |
 | [WinUI 3](../platforms/windows/README.md) · [StudioView](../platforms/windows/Examples/StudioView.cs) | .NET SDK 8.0.428，控件与示例通过 C# 编译，324 项主题与导航断言通过。跳过 Windows 专用的 PRI 生成 | Windows 完整构建和窗口运行，讲述人、高对比度、跨屏缩放 |
-| [Flutter](../platforms/flutter/README.md) · [main.dart](../platforms/flutter/example/lib/main.dart) | Flutter 3.50.4，静态分析和 74 项测试通过，覆盖 320 逻辑像素窄屏、放大字体、模拟软键盘、切页、表单、浮层、加载反馈、万行表格、目录键盘操作、图表缺值、媒体控制和分类画廊。Linux ARM64 Release 示例已在 Wayland 显示首帧 | 移动端宿主、真机输入法、读屏及 GPU 效果。Linux 出现 AT-SPI、Mesa 与光标主题日志，详见接入文档 |
+| [Flutter](../platforms/flutter/README.md) · [main.dart](../platforms/flutter/example/lib/main.dart) | Flutter 3.50.4，静态分析和 98 项测试通过，覆盖 320 逻辑像素窄屏、放大字体、模拟软键盘、切页、表单、浮层、加载反馈、万行表格、目录键盘操作、图表缺值、媒体控制、分栏、文件选择、进退场动效和分类画廊。Linux ARM64 Release 示例已在 Wayland 显示首帧 | 移动端宿主、真机输入法、读屏及 GPU 效果。Linux 出现 AT-SPI、Mesa 与光标主题日志，详见接入文档 |
 
 ## 组件对照
 
@@ -104,6 +104,39 @@ Flutter 提供以下 6 个表单组件。参见[表单 API 与示例](../platfor
 | 迷你趋势图 | `AetherSparkline` | 适合放在统计卡中，提供最小值、最大值和末值语义 |
 | 播放器控件 | `AetherVideoPlayer` | 播放、拖动、缓冲、错误重试、音量、字幕和直播回看 |
 | 播放队列 | `AetherMediaQueue` | 搜索标题与说明，保留当前项，跳过禁用项 |
+
+## Flutter 高级输入与文件
+
+查看[高级输入](https://askaeth.github.io/AetherUI/studio/#flutter-pickers)和[资料导入](https://askaeth.github.io/AetherUI/studio/#flutter-utilities)的宽窄屏截图。文件示例只处理名称和路径。
+
+| 用途 | 组件 | 交互或布局 |
+| --- | --- | --- |
+| 可搜索单选 | `AetherComboBox` | 按多个词筛选可用项，回车确认，Esc 取消 |
+| 日期 | `AetherDatePicker` | 按日限定可选范围，忽略时分秒 |
+| 时间 | `AetherTimePicker` | 以秒为单位限制范围和步长，支持键盘调整 |
+| 颜色 | `AetherColorPicker` | 十六进制输入与颜色、透明度滑块同步 |
+| 快捷键 | `AetherKeySequenceEdit` | 记录组合键，注册和冲突处理由宿主完成 |
+| 路径编辑 | `AetherPathListEditor` | 新增、编辑、移除，检查空值和重复路径 |
+| 文件导入 | `AetherDropZone` | 应用内拖放与宿主选取回调，按数量和扩展名校验 |
+
+## Flutter 桌面布局与动效
+
+[工作空间](https://askaeth.github.io/AetherUI/studio/#flutter-layout)示例保留分栏和视图设置。在[基础控件](https://askaeth.github.io/AetherUI/studio/#flutter-controls)里关闭或开启目标，可以查看历史记录的退场和入场过程。
+
+| 用途 | 组件 | 交互或布局 |
+| --- | --- | --- |
+| 操作组 | `AetherActionGroup` | 水平换行或垂直排列 |
+| 开关组 | `AetherSwitchGroup` | 按最小列宽计算每行开关数量 |
+| 顶栏 | `AetherTopBar` | 标题、可滚动的标签和操作区 |
+| 底栏 | `AetherBottomBar` | 底部导航与操作区 |
+| 状态栏 | `AetherStatusBar` | 状态徽标、详情和读屏通知 |
+| 菜单栏 | `AetherMenuBar` | 支持方向键、禁用项与勾选状态 |
+| 上下文菜单 | `AetherContextMenu` | 右键、长按、菜单键或 Shift+F10 |
+| 分栏 | `AetherSplitView` | 横向或纵向拖动、双击均分、方向键调整 |
+| 独立表面 | `AetherSurfaceBox` | 无内边距，可选阴影与背景采样 |
+| 滚动条 | `AetherScrollBar` | 共用滚动控制器，支持拖动与常显 |
+| 焦点提示 | `AetherFocus` | 子控件聚焦时描绘边角，保留原有 Tab 顺序 |
+| 组件动效 | `AetherMotion` | 淡入淡出、上移、缩放，可中断和减少动效 |
 
 ## 试用专注计划
 

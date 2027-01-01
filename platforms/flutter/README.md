@@ -1,6 +1,6 @@
 # Aether UI · Flutter 开发预览
 
-当前提供 47 个组件。查看「专注计划」和组件画廊的宽窄屏截图，包括[图表](https://askaeth.github.io/AetherUI/studio/#flutter-charts)、[媒体](https://askaeth.github.io/AetherUI/studio/#flutter-media)、[内容](https://askaeth.github.io/AetherUI/studio/#flutter-content)、[导航](https://askaeth.github.io/AetherUI/studio/#flutter-structure)、[数据](https://askaeth.github.io/AetherUI/studio/#flutter-data)、[浮层](https://askaeth.github.io/AetherUI/studio/#flutter-overlays)、[反馈](https://askaeth.github.io/AetherUI/studio/#flutter-feedback)和[表单](https://askaeth.github.io/AetherUI/studio/#flutter-schedule)。
+当前提供 66 个组件。查看「专注计划」和组件画廊的宽窄屏截图，包括[图表](https://askaeth.github.io/AetherUI/studio/#flutter-charts)、[媒体](https://askaeth.github.io/AetherUI/studio/#flutter-media)、[内容](https://askaeth.github.io/AetherUI/studio/#flutter-content)、[导航](https://askaeth.github.io/AetherUI/studio/#flutter-structure)、[数据](https://askaeth.github.io/AetherUI/studio/#flutter-data)、[布局](https://askaeth.github.io/AetherUI/studio/#flutter-layout)、[高级输入](https://askaeth.github.io/AetherUI/studio/#flutter-pickers)、[导入](https://askaeth.github.io/AetherUI/studio/#flutter-utilities)、[基础控件](https://askaeth.github.io/AetherUI/studio/#flutter-controls)、[浮层](https://askaeth.github.io/AetherUI/studio/#flutter-overlays)、[反馈](https://askaeth.github.io/AetherUI/studio/#flutter-feedback)和[表单](https://askaeth.github.io/AetherUI/studio/#flutter-schedule)。
 
 Flutter 3.47+、Dart 3.13+ 和官方 [material_ui](https://pub.dev/packages/material_ui) 组件库。未发布到 pub.dev。应用的 `pubspec.yaml` 中添加本地依赖并执行 `flutter pub get`。
 
@@ -213,9 +213,61 @@ const chart = AetherChart(
 - `live: true` 且 `duration: Duration.zero` 表示无回看窗口的直播。支持回看时提供窗口总长和相对窗口起点的播放位置，并接入 `onSeek`。落后超过两秒时可通过 `onGoLive` 返回直播位置。
 - `AetherMediaQueue` 接受带有稳定 ID 的 `AetherItem` 列表，筛选标题和说明时保留原始选中项。[离线示例](example/lib/gallery_media.dart)用 Flutter 绘制三段无声动画。切页停止播放并保留时间，开启减少动效时显示静态画面。
 
+## 高级输入
+
+[计划设置示例](example/lib/gallery_pickers.dart)由上层保存已确认的值。取消时不写入，切回分类时沿用上一次选择。
+
+- `AetherComboBox` 接收 `AetherItem` 列表。以空格分隔的搜索词可匹配标题、说明和 ID，禁用项不参与筛选。
+- `AetherDatePicker` 只比较日历日期。`firstDate`、`lastDate` 包含端点。日历沿用宿主提供的 Material 本地化配置。
+- `AetherTimePicker` 的时间和步长都用秒数表示，范围在 0 至 86399 之间。步长以 `minimum` 为起点。
+- `AetherColorPicker` 支持 `#RRGGBB` 和 `#AARRGGBB`，可分别调节四个通道。
+- `AetherKeySequenceEdit` 返回 `SingleActivator?`。Esc 取消录入，退格键或 Delete 清空，Tab 切换焦点。宿主负责绑定和处理冲突。
+
+```dart
+AetherTimePicker(
+  '开始时间',
+  value: startSeconds,
+  minimum: 6 * 3600,
+  maximum: 22 * 3600,
+  step: 300,
+  onChanged: (value) => setState(() => startSeconds = value),
+)
+```
+
+## 桌面布局
+
+[工作空间示例](example/lib/gallery_layout.dart)用 `AetherMenuBar` 和 `AetherContextMenu` 复用菜单项。按菜单键、Shift+F10、右键或长按打开上下文菜单。`AetherTopBar`、`AetherBottomBar` 和 `AetherStatusBar` 分别承载导航、常用操作与状态。按钮可用 `AetherActionGroup` 换行或纵排，`AetherSwitchGroup` 根据可用宽度调整列数。
+
+`AetherSplitView` 需要有界的宽高。在纵向滚动页内可用 `SizedBox` 限高。`fraction` 表示扣除分隔条后第一栏占用的比例。空间不足时，两栏按最小尺寸的比例缩小。拖动或方向键可调整尺寸，双击均分，Home 和 End 到达边界。
+
+```dart
+SizedBox(
+  height: 240,
+  child: AetherSplitView(
+    fraction: fraction,
+    onChanged: (v) => setState(() => fraction = v),
+    first: const Text('任务'),
+    second: const Text('笔记'),
+  ),
+)
+```
+
+## 路径与导入
+
+[资料库示例](example/lib/gallery_utilities.dart)只使用内存中的示例名称。`AetherPathListEditor` 编辑字符串列表，去除首尾空白并拒绝空值和重复项。回车提交，Esc 取消。宿主收到新的只读列表后替换原值。
+
+`AetherDropZone` 接收应用内 `Draggable<List<String>>` 的数据。也可用 `onPick` 对接返回 `Future<List<String>>` 的宿主文件选择器，空列表表示取消。`extensions` 忽略大小写，`multiple: false` 限制为单选。整批文件通过检查后调用 `onChanged`，否则保留旧值并通知 `onRejected`。文件名过滤只适用于界面提示。操作系统拖放、文件权限、类型和内容校验、读写均由宿主处理。
+
+## 表面、滚动与动效
+
+- `AetherSurfaceBox` 提供无内边距的表面。`AetherCard` 用它叠加阴影和主题内边距。`AetherSurface` 仍是材质枚举。背景采样需显式开启 `backdrop`，减少透明度时关闭。
+- [往期完成率](example/lib/gallery_goals.dart)中的 `AetherScrollBar` 和列表使用同一个 `ScrollController`。让每个滚动区域独占一个控制器，宿主在 `dispose` 释放它。`alwaysVisible` 控制滑块常显。
+- `AetherFocus` 绘制子控件的焦点标记，不增加 Tab 停靠点。`AetherView` 在页面退场时停止接收焦点与点击。
+- `AetherMotion` 保留子树，切换 `shown` 时按 `effect` 淡入淡出、上移或缩放。`appear` 控制首次入场，`collapse: false` 保留高度。反向切换会取消前次完成回调，开启减少动效后直接到达目标状态。跨页面草稿仍由上层保存。
+
 ## 组件画廊
 
-在「专注计划」打开「更多 → 组件画廊」。[画廊源码](example/lib/gallery.dart) 中的九个分类使用 `AetherView` 按需切换，宽屏用可折叠侧栏，窄屏用顶部分类菜单。
+在「专注计划」打开「更多 → 组件画廊」。[画廊源码](example/lib/gallery.dart) 中的十二个分类使用 `AetherView` 按需切换，宽屏用可折叠侧栏，窄屏用顶部分类菜单。
 
 1. 在「数据展示」按时长排序，翻到第二页并选中一条记录。切换表格和列表，核对页码与底部明细。
 2. 「内容状态」可切换空态、错误和加载占位。重试使用本地示例数据，不发起网络请求。
@@ -226,4 +278,15 @@ const chart = AetherChart(
 
 将 [example/lib](example/lib) 下的所有 Dart 文件一起复制到已配置本地依赖的 Flutter 应用。仓库中只提供 Dart 示例，不包含系统宿主工程。运行 `flutter pub get`、`flutter analyze` 和 `flutter test` 可验证源码与示例。
 
-本轮使用 Flutter 3.50.4、Dart 3.14.4 和 `material_ui` 1.14.0，通过静态分析与 74 项测试。覆盖 320 逻辑像素窄屏、1.6 倍字体、模拟软键盘、键盘选项切换、表单重置、浮层焦点恢复、系统返回、提示计时、减少动效、万行表格按需构建、分页边界、跨分类状态保留、剪贴板失败、树状键盘操作、图表缺值与媒体时间轴。另将示例接入临时 Linux ARM64 宿主，Release 构建通过，在 Wayland 下观察到 1280 × 720 窗口和首帧提交。日志提示 AT-SPI 总线不可用、Mesa 驱动参数异常及光标主题加载问题。移动端输入法、读屏和 GPU 表现需另测。参见[跨端进度](../../docs/native-preview.md)。
+本轮使用 Flutter 3.50.4、Dart 3.14.4 和 `material_ui` 1.14.0，通过静态分析与 98 项测试。覆盖 320 逻辑像素窄屏、1.6 倍字体、模拟软键盘、键盘选项切换、表单重置、浮层焦点恢复、系统返回、提示计时、减少动效、万行表格按需构建、分页边界、跨分类状态保留、剪贴板失败、树状键盘操作、图表缺值、媒体时间轴、日期与时间边界、快捷键、分栏、文件选择和动画中断。另将示例接入临时 Linux ARM64 宿主，Release 构建通过，在 Wayland 下观察到 1280 × 720 窗口与 Mesa EGL 缓冲区提交。该环境的 EGL 渲染器为 freedreno / Adreno 840。日志提示 AT-SPI 总线不可用、Mesa 驱动参数异常及光标主题加载问题。移动端输入法、读屏和 GPU 表现需另测。参见[跨端进度](../../docs/native-preview.md)。
+
+### 重新生成 Studio 截图
+
+在 `platforms/flutter` 目录执行以下命令。`FLUTTER_ROOT` 应指向正在使用的 Flutter SDK。脚本默认读取 Linux 上的 Noto Sans CJK、DejaVu Sans 和 DejaVu Sans Mono。其他安装位置可用 `AETHER_CJK_FONT`、`AETHER_SYMBOL_FONT`、`AETHER_MONO_FONT` 指定字体文件。
+
+```sh
+export AETHER_PREVIEW_DIR="$PWD/../../.tmp/flutter-preview"
+flutter test tool/studio_test.dart
+```
+
+[截图工具](tool/studio_test.dart)单独运行，输出 12 组共 24 张 PNG。浅色和深色分别采用 856 × 820、320 × 820 逻辑像素，按 1.5 倍导出。核对后将同名文件更新到 `studio/images`。分类的链接、文字说明与替代文本在 `studio/studio.js` 的 `FLUTTER_EXAMPLES` 中。

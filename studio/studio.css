@@ -787,10 +787,13 @@ h1 {
 .flutter-preview h4 { margin: 0; font-size: 1.1rem; }
 .flutter-preview .ae-tabs [role="tablist"] {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  width: min(100%, 48rem);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  width: 100%;
 }
 .flutter-preview .ae-tab { min-width: 0; padding-inline: .3rem; }
+@media (max-width: 57rem) {
+  .flutter-preview .ae-tabs [role="tablist"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
 @media (max-width: 38rem) {
   .flutter-preview .ae-tabs [role="tablist"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
