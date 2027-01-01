@@ -270,7 +270,7 @@ Surface 只控制填充/背景滤镜等表面处理，不控制业务状态、�
   - **Qt Quick v0.1.0** 提供 68 个公开 QML 类型和两个可选播放器。源码包可供 Linux、Windows 和 macOS 分别构建，目前仅在 ARM64 Linux 上实测。详见[平台与构建](../platforms/qt/README.md#平台与构建)、[原生画廊截图](../showcase/qt/index.html)和[发布说明](release-qt-v0.1.0.md)。
   - **token-check 工具 v0.1.0**：位于 [tools/token-check/](../tools/token-check/README.md)，仅 Python 3 标准库、只读、无网络、不在仓库生成临时文件。读取 `foundations/tokens.json` 校验 Web（`aether-tokens.css` / `aether-palettes.css`，474 项）、JVM（`Tokens.java` / `PaletteValues.java`，323 项）、Go（`tokens.go` / `palette_data.go`，471 项）与 Python（`tokens.py` / `theme.py`，546 项）及四个开发预览的生成文件各 1 项，共 1818 项全部通过（退出码 0）；动态发现 `platforms/` 子目录，缺少校验器的平台（当前为 Qt 和 Unity）跳过并报告。
   - **[Aether Studio 只读版](../studio/README.md)** 使用 `studio/studio-tokens.js` 的只读快照，提供概览、令牌、平台映射、差异与边界四个视图。可离线查看已交付的 6 套组件库、4 套开发预览、6 个规划方向、跨端容器表面设置和令牌校验范围。Studio 不执行校验脚本，也不改写源文件。
-- **[开发预览](native-preview.md)** 包括 Apple SwiftUI、Android Jetpack Compose、Windows WinUI 3 与 Flutter，各提供 16 个组件、示例与测试。
+- **[开发预览](native-preview.md)** 包括 Apple SwiftUI、Android Jetpack Compose、Windows WinUI 3 与 Flutter，前三端各提供 16 个组件，Flutter 包含 22 个组件。四端均提供示例与测试。
 - **规划中** 的 Unreal Engine 4/5（C++、Blueprint、UMG / Slate）尚未开发。
 - **后续规划** 包括 GTK 4、Godot、Avalonia 和 JavaFX。JavaFX 与 Java Swing 分别适配，尚未开发的 JavaFX 不计入已交付的 JVM 包。
 - **后期规划 · Rust / Iced** 拟作为独立的 Rust 桌面组件库交付，尚未开发，暂无发行时间。建议先在同一示例中验证 GPU 渲染、磨砂背景及其回退、中文输入法、侧栏折叠和页面过渡，再评估组件覆盖范围。

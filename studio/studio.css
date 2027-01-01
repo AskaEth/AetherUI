@@ -778,3 +778,39 @@ h1 {
 }
 .platform-status-main strong { font-size: .86rem; }
 .platform-status-item p { margin: 0; }
+
+.flutter-preview {
+  margin: 1.25rem auto 0;
+  max-width: 62rem;
+  scroll-margin-block-start: 1.25rem;
+}
+.flutter-preview h4 { margin: 0; font-size: 1.1rem; }
+.flutter-shots {
+  display: grid;
+  grid-template-columns: minmax(0, 856fr) minmax(0, 320fr);
+  gap: .9rem;
+  align-items: start;
+}
+.flutter-shots a {
+  display: grid;
+  min-width: 0;
+  gap: .45rem;
+  justify-items: center;
+  color: var(--ae-accent);
+  font-size: .83rem;
+  text-underline-offset: .2em;
+  border-radius: var(--ae-radius-md);
+}
+.flutter-shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--ae-radius-md);
+  outline: 1px solid var(--ae-border);
+  cursor: zoom-in;
+}
+.flutter-shots a:focus-visible { outline: 2px solid var(--ae-accent); outline-offset: 4px; }
+@media (max-width: 44rem) {
+  .flutter-shots { grid-template-columns: minmax(0, 1fr); }
+  .flutter-shots a:last-child { width: min(100%, 20rem); justify-self: center; }
+}

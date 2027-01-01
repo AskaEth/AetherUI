@@ -1,13 +1,13 @@
 # 四端开发预览
 
-SwiftUI、Jetpack Compose、WinUI 3 和 Flutter 已进入开发，各有 16 个组件与一个「专注计划」示例。代码位于仓库主分支，未打发行标签，也没有向包管理器发布。已有 6 套正式交付的组件库不受影响。
+SwiftUI、Jetpack Compose、WinUI 3 和 Flutter 已进入开发，前三端各有 16 个组件，Flutter 有 22 个组件。四端都提供「专注计划」示例。代码位于仓库主分支，未打发行标签，也没有向包管理器发布。已有 6 套正式交付的组件库不受影响。
 
 | 接入与示例 | 本次验证（ARM64 Linux） | 仍需验证 |
 | --- | --- | --- |
 | [SwiftUI](../platforms/apple/README.md) · [StudioView](../platforms/apple/Examples/StudioView.swift) | Swift 6.1.2，Swift Package 主题与导航测试 6 组通过，SwiftUI 源码及示例通过语法解析 | 使用 Apple SDK 编译视图，iOS 和 macOS 实机、动态字体、VoiceOver |
 | [Android Compose](../platforms/android/README.md) · [AetherStudio](../platforms/android/src/debug/kotlin/dev/askaeth/aetherui/Studio.kt) | Gradle 9.9.3，Debug 和 Release AAR 编译通过，6 组 JVM 测试通过 | Android 设备上的输入法、TalkBack、触摸及字体缩放 |
 | [WinUI 3](../platforms/windows/README.md) · [StudioView](../platforms/windows/Examples/StudioView.cs) | .NET SDK 8.0.428，控件与示例通过 C# 编译，324 项主题与导航断言通过。跳过 Windows 专用的 PRI 生成 | Windows 完整构建和窗口运行，讲述人、高对比度、跨屏缩放 |
-| [Flutter](../platforms/flutter/README.md) · [main.dart](../platforms/flutter/example/lib/main.dart) | Flutter 3.50.4，静态分析和 11 项测试通过，覆盖 320 逻辑像素窄屏、深色主题、侧栏折叠、连续切页和重置确认 | 真机软键盘、读屏、GPU 背景滤镜和平台宿主集成 |
+| [Flutter](../platforms/flutter/README.md) · [main.dart](../platforms/flutter/example/lib/main.dart) | Flutter 3.50.4，静态分析和 21 项测试通过，覆盖 320 逻辑像素窄屏、放大字体、模拟软键盘、切页和表单。Linux ARM64 Release 示例已在 Wayland 显示首帧 | 移动端宿主、真机输入法、读屏及 GPU 效果。Linux 出现 AT-SPI、Mesa 与光标主题日志，详见接入文档 |
 
 ## 组件对照
 
@@ -39,11 +39,25 @@ SwiftUI、Jetpack Compose、WinUI 3 和 Flutter 已进入开发，各有 16 个�
 
 页面切换时，旧页用 140 毫秒淡出，新页从下方 8 个逻辑单位处上移并用 220 毫秒淡入。退场期间再次选择只更新目标页，选回原页则取消切换。开启减少动效后直接显示目标页。过渡容器只负责当前页面的显示，草稿和主题由宿主持有。
 
+## Flutter 表单
+
+Flutter 在上述 16 个组件之外提供 6 个表单组件。参见[表单 API 与示例](../platforms/flutter/README.md#表单)和[宽窄屏对照](https://askaeth.github.io/AetherUI/studio/#flutter)。
+
+| 用途 | 组件 | 「安排」页中的交互 |
+| --- | --- | --- |
+| 三态复选框 | `AetherCheckBox` | 只选部分工作日时显示半选，全选与取消均保留已选周末 |
+| 单选按钮 | `AetherRadioButton` | 在单次和每周之间切换 |
+| 多行输入 | `AetherTextArea` | 编辑带换行的专注备注，最多 180 个字符 |
+| 数字输入 | `AetherInputNumber` | 输入 0 到 30 分钟，按钮每次调整半分钟 |
+| 多选下拉框 | `AetherMultiSelect` | 搜索星期，通过键盘或点击选择日期 |
+| 表单字段 | `AetherFormField` | 按宽度调整标签位置，未选日期时显示错误 |
+
 ## 试用专注计划
 
 1. 修改任务和时长，切换圆角与容器表面，拖动进度滑块。清空任务时保存按钮禁用，保存只改变示例状态。
 2. 切到「概览」核对任务、时长与进度，返回「计划」检查草稿和外观。宽屏可以折叠侧栏，窄屏通过顶部选择器或 WinUI 导航按钮换页。
-3. 在「更多」中打开使用说明，再尝试重置计划。取消应保留草稿，确认应清空任务、归零进度、恢复 25 分钟并保留外观。「导出」是禁用项示例。
+3. 在 Flutter 的「安排」页选择每周，清空日期检查保存按钮，再选择日期、调整休息时长、填写备注并切到概览核对。
+4. 在「更多」中打开使用说明，再尝试重置计划。取消应保留草稿，确认应清空任务、归零进度、恢复 25 分钟并保留外观。Flutter 还会清空备注并恢复默认安排。「导出」是禁用项示例。
 
 ## 主题与边界
 

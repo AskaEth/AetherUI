@@ -697,8 +697,8 @@
     {
       id: 'flutter', name: 'Flutter', stack: 'Dart · material_ui',
       theme: '用 ThemeExtension 传递主题，卡片可按需启用背景采样。',
-      checks: '静态分析和 11 项测试通过，覆盖窄屏切页、折叠侧栏与重置确认。',
-      pending: '真机软键盘、读屏和不同 GPU 的背景滤镜效果'
+      checks: '静态分析和 21 项测试通过。Linux ARM64 Release 示例已在 Wayland 显示首帧。',
+      pending: '移动端输入法、读屏和不同 GPU 的背景滤镜效果'
     }
   ];
 
@@ -900,8 +900,24 @@
     </article>`).join('');
     return `<section class="ae-card ae-tint-mist studio-section" aria-label="组件库开发预览">
       <div class="section-heading"><h3>开发预览</h3><span class="ae-badge">尚未发版</span></div>
-      <p class="section-intro">每套提供 16 个组件。专注计划示例演示侧栏导航、下拉选择、弹窗与页面过渡。<a href="../docs/native-preview.md">查看组件对照与测试范围</a></p>
+      <p class="section-intro">四端各有 16 个共用组件，Flutter 另有 6 个表单组件。<a href="../docs/native-preview.md">查看组件对照与测试范围</a></p>
       <div class="platform-status-list">${cards}</div>
+      <figure class="flutter-preview" id="flutter">
+        <figcaption>
+          <div class="section-heading"><h4>Flutter · 专注安排</h4><span class="ae-badge">22 个组件</span></div>
+          <p class="section-intro">用单选按钮设置重复方式，在多选框里搜索星期。切换到窄屏时，字段名移到控件上方。下图由 Flutter 组件测试渲染，点击可查看原图。</p>
+        </figcaption>
+        <div class="flutter-shots">
+          <a href="./images/flutter-schedule-light.png">
+            <img src="./images/flutter-schedule-light.png" alt="浅色专注安排，侧栏展开，周一、周三和周五已选中，全选工作日为半选状态" width="1284" height="1230" loading="lazy">
+            宽屏 · 856 × 820
+          </a>
+          <a href="./images/flutter-schedule-dark.png">
+            <img src="./images/flutter-schedule-dark.png" alt="深色窄屏下展开的星期多选菜单，勾选的日期与宽屏同步" width="480" height="1230" loading="lazy">
+            窄屏 · 320 × 820
+          </a>
+        </div>
+      </figure>
     </section>`;
   }
 
@@ -1379,4 +1395,16 @@
   $('#view-boundaries').innerHTML = renderBoundaries();
   initControls();
   applyState();
+
+  function showFlutterPreview() {
+    if (location.hash !== '#flutter') return;
+    // A direct link needs the full panel height before the browser can scroll.
+    const tabs = $('.studio-tabs');
+    tabs.style.setProperty('--ae-slow', '0ms');
+    $('#tab-platforms').click();
+    tabs.style.removeProperty('--ae-slow');
+    requestAnimationFrame(() => $('#flutter').scrollIntoView({ block: 'start' }));
+  }
+  window.addEventListener('load', showFlutterPreview);
+  window.addEventListener('hashchange', showFlutterPreview);
 }());
