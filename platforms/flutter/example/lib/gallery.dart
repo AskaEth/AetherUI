@@ -15,6 +15,8 @@ part 'gallery_media.dart';
 
 part 'gallery_pickers.dart';
 
+part 'gallery_layout.dart';
+
 /// Only the active category is mounted. Drafts and appearance live above it.
 class ComponentGallery extends StatefulWidget {
   const ComponentGallery({super.key, required this.theme});
@@ -32,6 +34,7 @@ class _GalleryState extends State<ComponentGallery> {
     AetherItem('charts', '图表趋势', icon: '↗'),
     AetherItem('media', '媒体播放', icon: '▷'),
     AetherItem('pickers', '高级输入', icon: '✧'),
+    AetherItem('layout', '桌面布局', icon: '▦'),
     AetherItem('states', '内容状态', icon: '◎'),
     AetherItem('controls', '基础控件', icon: '◈'),
     AetherItem('forms', '表单输入', icon: '✎'),
@@ -48,6 +51,7 @@ class _GalleryState extends State<ComponentGallery> {
   final title = TextEditingController(text: '晨间阅读');
   final notes = TextEditingController();
   final records = _Records();
+  final workspace = _Workspace();
   final settings = _Settings();
   final playback = _Playback();
   int chartKind = 0, day = 4;
@@ -181,6 +185,7 @@ class _GalleryState extends State<ComponentGallery> {
       'charts' => '每周专注',
       'media' => '动态练习',
       'pickers' => '计划设置',
+      'layout' => '工作空间',
       'states' => '记录加载状态',
       'controls' => '目标进度',
       'forms' => '编辑任务',
@@ -219,6 +224,7 @@ class _GalleryState extends State<ComponentGallery> {
             ),
             'media' => _MediaSample(playback),
             'pickers' => _PickerSample(settings, (fn) => setState(fn)),
+            'layout' => _LayoutSample(workspace, (fn) => setState(fn)),
             'states' => _states(context),
             'controls' => _controls(),
             'forms' => _forms(),
