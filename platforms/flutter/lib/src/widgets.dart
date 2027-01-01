@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
+
+import 'input_style.dart';
 import 'theme.dart';
 import 'tokens.dart';
 
@@ -157,28 +160,13 @@ class AetherTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AetherTheme.of(context);
-    final shape = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(t.controlRadius),
-      borderSide: BorderSide.none,
-    );
     return TextFormField(
       controller: controller,
       initialValue: initialValue,
       onChanged: onChanged,
       enabled: enabled,
       style: TextStyle(color: t.color(AetherRole.text)),
-      decoration: InputDecoration(
-        labelText: title,
-        errorText: error,
-        filled: true,
-        fillColor: t.color(
-          error == null ? AetherRole.soft : AetherRole.dangerSoft,
-        ),
-        border: shape,
-        focusedBorder: shape.copyWith(
-          borderSide: BorderSide(color: t.color(AetherRole.primary), width: 2),
-        ),
-      ),
+      decoration: inputDecoration(t, title, error: error),
     );
   }
 }

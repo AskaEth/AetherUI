@@ -23,8 +23,26 @@ class _StudioState extends State<Studio> {
   String page = 'plan', duration = '25';
   bool collapsed = false;
   final task = TextEditingController(text: '晨间阅读');
+  final notes = TextEditingController();
+  String repeat = 'weekly';
+  double rest = 5;
+  static const initialDays = {'mon', 'wed', 'fri'};
+  Set<String> days = initialDays;
+  static const weekdays = {'mon', 'tue', 'wed', 'thu', 'fri'};
+  static const week = [
+    AetherItem('mon', '周一'),
+    AetherItem('tue', '周二'),
+    AetherItem('wed', '周三'),
+    AetherItem('thu', '周四'),
+    AetherItem('fri', '周五'),
+    AetherItem('sat', '周六'),
+    AetherItem('sun', '周日'),
+  ];
+  bool get missingDays => repeat == 'weekly' && days.isEmpty;
+  bool get canSave => task.text.trim().isNotEmpty && !missingDays;
   static const pages = [
     AetherItem('plan', '计划', icon: '✎'),
+    AetherItem('schedule', '安排', icon: '◷'),
     AetherItem('summary', '概览', icon: '◎'),
   ];
   static const durations = [
@@ -36,6 +54,7 @@ class _StudioState extends State<Studio> {
   @override
   void dispose() {
     task.dispose();
+    notes.dispose();
     super.dispose();
   }
 
@@ -44,19 +63,23 @@ class _StudioState extends State<Studio> {
       await showAetherDialog(
         context,
         '使用说明',
-        content: const Text('编辑任务和时长，切换到概览查看进度。'),
+        content: const Text('在计划中编辑任务，前往安排设置重复日期和休息时长，在概览中查看进度。'),
       );
     } else if (id == 'reset') {
       final reset = await showAetherConfirmDialog(
         context,
         '重置计划？',
-        message: '清空任务和进度，保留外观。',
+        message: '清空任务、进度和备注，恢复默认安排。外观设置会保留。',
         confirm: '重置',
         danger: true,
       );
       if (!mounted || !reset) return;
       setState(() {
         task.clear();
+        notes.clear();
+        repeat = 'weekly';
+        days = initialDays;
+        rest = 5;
         duration = '25';
         progress = 0;
         saved = false;
@@ -159,7 +182,11 @@ class _StudioState extends State<Studio> {
             children: [
               Expanded(
                 child: Text(
-                  active == 'plan' ? '专注计划' : '专注概览',
+                  switch (active) {
+                    'plan' => '专注计划',
+                    'schedule' => '专注安排',
+                    _ => '专注概览',
+                  },
                   style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -219,21 +246,113 @@ class _StudioState extends State<Studio> {
                 saved = false;
               }),
             ),
-          ] else ...[
+          ] else if (active == 'schedule')
+            ..._schedule()
+          else ...[
             Text(task.text.trim().isEmpty ? '未命名' : task.text),
-            Text('$duration 分钟'),
-          ],
-          AetherProgress('完成比例', value: progress),
-          AetherNotice('已完成 ${(progress * 100).round()}%'),
-          if (active == 'plan')
-            AetherButton(
-              '保存计划',
-              onPressed: task.text.trim().isEmpty
-                  ? null
-                  : () => setState(() => saved = true),
+            Text('$duration 分钟 · 休息 $rest 分钟'),
+            Text(
+              repeat == 'once'
+                  ? '仅本次'
+                  : missingDays
+                  ? '未选重复日期'
+                  : week
+                        .where((d) => days.contains(d.id))
+                        .map((d) => d.title)
+                        .join('、'),
             ),
+            if (notes.text.trim().isNotEmpty) Text(notes.text),
+          ],
+          if (active != 'schedule') ...[
+            AetherProgress('完成比例', value: progress),
+            AetherNotice('已完成 ${(progress * 100).round()}%'),
+          ],
+          if (active != 'summary') ...[
+            if (active == 'plan' && missingDays)
+              const AetherNotice('请先在「安排」中选择重复日期', tone: AetherTone.warning),
+            if (active == 'schedule' && task.text.trim().isEmpty)
+              const AetherNotice('请先在「计划」中输入任务', tone: AetherTone.warning),
+            AetherButton(
+              active == 'plan' ? '保存计划' : '保存安排',
+              onPressed: canSave ? () => setState(() => saved = true) : null,
+            ),
+          ],
         ],
       ),
     ),
   );
+
+  void _setDays(Set<String> value) => setState(() {
+    days = value;
+    saved = false;
+  });
+
+  List<Widget> _schedule() {
+    final selected = days.intersection(weekdays);
+    final all = selected.length == weekdays.length;
+    return [
+      AetherFormField(
+        '重复方式',
+        direction: Axis.horizontal,
+        child: RadioGroup<String>(
+          groupValue: repeat,
+          onChanged: (v) => setState(() {
+            repeat = v!;
+            saved = false;
+          }),
+          child: const Row(
+            children: [
+              Expanded(child: AetherRadioButton('单次', value: 'once')),
+              Expanded(child: AetherRadioButton('每周', value: 'weekly')),
+            ],
+          ),
+        ),
+      ),
+      if (repeat == 'weekly') ...[
+        AetherFormField(
+          '重复日期',
+          mandatory: true,
+          error: missingDays ? '请至少选择一天' : null,
+          hint: '可以搜索星期，点击日期标签移除',
+          child: AetherMultiSelect(
+            '选择星期',
+            items: week,
+            selected: days,
+            onChanged: _setDays,
+          ),
+        ),
+        AetherCheckBox(
+          '全选工作日',
+          tristate: true,
+          value: all
+              ? true
+              : selected.isEmpty
+              ? false
+              : null,
+          onChanged: (_) =>
+              _setDays(all ? days.difference(weekdays) : days.union(weekdays)),
+        ),
+      ],
+      const AetherDivider(),
+      AetherInputNumber(
+        '休息时长（分钟）',
+        value: rest,
+        min: 0,
+        max: 30,
+        step: .5,
+        onChanged: (v) => setState(() {
+          rest = v;
+          saved = false;
+        }),
+      ),
+      AetherTextArea(
+        '专注备注',
+        controller: notes,
+        minLines: 2,
+        maxLength: 180,
+        hint: '记下这次想完成的事',
+        onChanged: (_) => setState(() => saved = false),
+      ),
+    ];
+  }
 }
