@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../AetherUI/AetherTheme.cs" />
+    <Compile Include="../AetherUI/Navigation.cs" />
     <Compile Include="../AetherUI/Tokens.g.cs" />
   </ItemGroup>
 </Project>

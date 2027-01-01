@@ -26,4 +26,15 @@ Check(!(theme with { Containers = true }).ShowsContainer(false), "local override
 Check((theme with { Radius = AetherRadius.Subtle }).ControlRadius == 6, "radius");
 Check((theme with { Density = AetherDensity.Compact }).Padding == 16, "density");
 Check((theme with { ReducedMotion = true }).FastMs == 0, "motion");
+
+var route = new PageState("a");
+Check(route.Request("b", false) == PageAction.Exit && route.Active == "a", "defer construction");
+Check(route.Request("c", false) == PageAction.None && route.Active == "a", "reuse exit");
+Check(route.FinishExit() && route.Active == "c", "only show latest");
+Check(!route.FinishExit(), "ignore duplicate completion");
+route.Request("a", false);
+Check(route.Request("c", false) == PageAction.Show && !route.FinishExit(), "cancel exit");
+route.Request("b", false);
+Check(route.Request("b", true) == PageAction.Show && route.Active == "b", "reduce mid-flight");
+Check(new AetherItem("id", "👩🏽‍💻 编程").Glyph == "👩🏽‍💻", "grapheme fallback");
 Console.WriteLine($"{checks} checks passed");

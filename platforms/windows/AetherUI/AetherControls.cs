@@ -10,7 +10,7 @@ using Windows.UI;
 namespace AetherUI;
 
 /// One scope per view. Replace Theme on the UI thread to restyle existing controls.
-public sealed class AetherControls
+public sealed partial class AetherControls
 {
     private readonly ConditionalWeakTable<FrameworkElement, Action<FrameworkElement, AetherTheme>> styles = new();
     private AetherTheme theme;
