@@ -1,6 +1,6 @@
 # Aether UI · Flutter 开发预览
 
-当前提供 28 个组件。查看「专注计划」的宽窄屏截图，包括[浮层](https://askaeth.github.io/AetherUI/studio/#flutter)、[反馈](https://askaeth.github.io/AetherUI/studio/#flutter-feedback)和[表单](https://askaeth.github.io/AetherUI/studio/#flutter-schedule)。
+当前提供 33 个组件。查看「专注计划」和组件画廊的宽窄屏截图，包括[数据](https://askaeth.github.io/AetherUI/studio/#flutter-data)、[浮层](https://askaeth.github.io/AetherUI/studio/#flutter-overlays)、[反馈](https://askaeth.github.io/AetherUI/studio/#flutter-feedback)和[表单](https://askaeth.github.io/AetherUI/studio/#flutter-schedule)。
 
 Flutter 3.47+、Dart 3.13+ 和官方 [material_ui](https://pub.dev/packages/material_ui) 组件库。未发布到 pub.dev。应用的 `pubspec.yaml` 中添加本地依赖并执行 `flutter pub get`。
 
@@ -128,8 +128,50 @@ final help = AetherPopover(
 
 `AetherSkeleton(width: 160, height: 14)` 用于内容占位，`circle: true` 可模拟头像。骨架不会被读屏逐项播报。用 `AetherSpinner(label: '正在刷新概览')` 说明当前操作。两者在 `running: false`、系统或主题开启减少动效时保留静态图形。示例用本地计时器模拟刷新，切页时取消。
 
+## 数据展示与内容状态
+
+`AetherList` 和 `AetherTable<T>` 按可见范围构建行。两者默认将数据区高度限制在 320 逻辑像素，可用 `maxHeight` 调整。按 Tab 聚焦，↑ / ↓ 移动，Home / End 定位到首尾，Enter 或空格激活。省略 `onSelected` 时只展示内容。两者都接受 `empty` 插槽和局部 `container` 设置。
+
+- `AetherList` 复用 `AetherItem`，用稳定且唯一的 `id` 标识选中项。可选 `icon`、`description` 与 `badge`，禁用项会被跳过。
+- `AetherTable<T>` 的每一列用 `AetherColumn<T>` 描述。`text` 返回单行文本，`width` 是最小列宽，`numeric: true` 在行末对齐。长文本超出时显示省略号。窄屏可滚动或用 ← / → 查看其余列。选中行由当前页的 `selectedIndex` 指定，回调返回行对象。
+- `onSort` 传回列 ID 和降序标志。调用方负责排序并更新 `sortKey`、`descending` 和 `rows`。示例先对全部记录排序，再从第一页开始分页，换列时从升序开始。单列可设 `sortable: false`。
+- `AetherPagination` 从第 1 页计数，宽屏最多展示五个页码，窄屏显示当前页和总页数。← / → 翻页，Home / End 跳到首尾。总页数为 0 时禁用翻页。筛选后应同步更新页码和行数据，组件只修正显示范围，不会主动触发回调。
+- `AetherEmptyState` 可放入自定义 `action`。`AetherErrorState` 设置 `onRetry` 后显示重试按钮，可通过 `retryLabel` 更改文案。
+
+```dart
+// 放在 StatefulWidget 的 State 中。需要导入 aether_ui 和 material_ui。
+final tasks = ['晨间阅读', '设计评审', '整理笔记'];
+int page = 1;
+
+@override
+Widget build(BuildContext context) => Column(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    AetherTable<String>(
+      columns: [AetherColumn('name', '任务', text: (item) => item)],
+      rows: tasks.skip((page - 1) * 2).take(2).toList(),
+      empty: const AetherEmptyState('暂无任务'),
+    ),
+    AetherPagination(
+      currentPage: page,
+      pageCount: (tasks.length / 2).ceil(),
+      onSelected: (next) => setState(() => page = next),
+    ),
+  ],
+);
+```
+
+## 组件画廊
+
+在「专注计划」打开「更多 → 组件画廊」。[画廊源码](example/lib/gallery.dart) 中的五个分类使用 `AetherView` 按需切换，宽屏用可折叠侧栏，窄屏用顶部分类菜单。
+
+1. 在「数据展示」按时长排序，翻到第二页并选中一条记录。切换表格和列表，核对页码与底部明细。
+2. 「内容状态」可切换空态、错误和加载占位。重试使用本地示例数据，不发起网络请求。
+3. 在「基础控件」调整进度，在「表单输入」修改草稿。切换分类后返回，输入仍保留。
+4. 「导航与浮层」可以试用抽屉、弹窗、轻提示和气泡卡片。右上角「外观」可设置深色模式、圆角、容器表面与减少动效。返回专注计划时保留原来的计划与外观。
+
 ## 示例与验证
 
-[示例](example/lib/main.dart) 提供完整入口，可复制到已配置本地依赖的 Flutter 应用。仓库中只提供 Dart 示例，不包含系统宿主工程。运行 `flutter pub get`、`flutter analyze` 和 `flutter test` 可验证源码与示例。
+将 [example/lib](example/lib) 下的 `main.dart` 和 `gallery.dart` 一起复制到已配置本地依赖的 Flutter 应用。仓库中只提供 Dart 示例，不包含系统宿主工程。运行 `flutter pub get`、`flutter analyze` 和 `flutter test` 可验证源码与示例。
 
-本轮使用 Flutter 3.50.4、Dart 3.14.4 和 `material_ui` 1.14.0，通过静态分析与 35 项测试。覆盖 320 逻辑像素窄屏、1.6 倍字体、模拟软键盘、键盘选项切换、表单重置、浮层焦点恢复、系统返回、提示计时和减少动效。另将示例接入临时 Linux ARM64 宿主，Release 构建通过，在 Wayland 下观察到 1280 × 720 窗口和首帧提交。日志提示 AT-SPI 总线不可用、Mesa 驱动参数异常及光标主题加载问题。移动端输入法、读屏和 GPU 表现需另测。参见[跨端进度](../../docs/native-preview.md)。
+本轮使用 Flutter 3.50.4、Dart 3.14.4 和 `material_ui` 1.14.0，通过静态分析与 50 项测试。覆盖 320 逻辑像素窄屏、1.6 倍字体、模拟软键盘、键盘选项切换、表单重置、浮层焦点恢复、系统返回、提示计时、减少动效、万行表格按需构建、分页边界与跨分类状态保留。另将示例接入临时 Linux ARM64 宿主，Release 构建通过，在 Wayland 下观察到 1280 × 720 窗口和首帧提交。日志提示 AT-SPI 总线不可用、Mesa 驱动参数异常及光标主题加载问题。移动端输入法、读屏和 GPU 表现需另测。参见[跨端进度](../../docs/native-preview.md)。

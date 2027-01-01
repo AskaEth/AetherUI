@@ -12,12 +12,13 @@ class AetherItem {
     this.id,
     this.title, {
     this.icon,
+    this.description,
     this.enabled = true,
     this.checked = false,
     this.badge,
   });
   final String id, title;
-  final String? icon, badge;
+  final String? icon, badge, description;
   final bool enabled, checked;
 
   String get glyph =>

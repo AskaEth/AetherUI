@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:aether_ui/aether_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'gallery.dart';
+
 void main() => runApp(
   MaterialApp(
     debugShowCheckedModeBanner: false,
@@ -70,7 +72,11 @@ class _StudioState extends State<Studio> {
   }
 
   Future<void> _menu(BuildContext context, String id) async {
-    if (id == 'details') {
+    if (id == 'gallery') {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(builder: (_) => ComponentGallery(theme: theme)),
+      );
+    } else if (id == 'details') {
       await _details(context);
     } else if (id == 'help') {
       await showAetherDialog(
@@ -286,6 +292,7 @@ class _StudioState extends State<Studio> {
                                     '更多',
                                     items: const [
                                       AetherItem('details', '计划明细'),
+                                      AetherItem('gallery', '组件画廊'),
                                       AetherItem('help', '使用说明'),
                                       AetherItem('reset', '重置计划'),
                                       AetherItem(
