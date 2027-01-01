@@ -20,3 +20,4 @@ export 'src/tree.dart';
 export 'src/command_palette.dart';
 export 'src/charts.dart';
 export 'src/media.dart';
+export 'src/pickers.dart';
