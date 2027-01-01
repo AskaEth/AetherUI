@@ -12,7 +12,7 @@
 
 [下载 Qt 源码包](https://github.com/AskaEth/AetherUI/releases/tag/qt/v0.1.0) · [接入说明](platforms/qt/README.md) · [组件清单](platforms/qt/COMPONENTS.md)
 
-同一套 QML 和 C++ 源码可面向 **Linux、Windows 和 macOS** 分别构建。0.1.0 已在 ARM64 Linux 上验证，Windows 和 macOS 尚待实测。仓库中规划的 WinUI 和 SwiftUI 组件库独立于 Qt Quick。
+同一套 QML 和 C++ 源码可面向 **Linux、Windows 和 macOS** 分别构建。0.1.0 已在 ARM64 Linux 上验证，Windows 和 macOS 尚待实测。开发预览中的 WinUI 和 SwiftUI 组件库独立于 Qt Quick。
 
 需要 Qt 6.5 及以上版本、CMake 3.21 及以上版本和 C++20 编译器。Linux 下可在仓库或发行包根目录运行 `./platforms/qt/run.sh`。Windows 和 macOS 可在 Qt Creator 中打开 `platforms/qt/CMakeLists.txt`，选择桌面套件并运行 `aether-gallery`。各系统的命令和图形后端见[平台与构建](platforms/qt/README.md#平台与构建)。可选的 `Aether.Media` 模块提供音视频播放。
 
@@ -155,26 +155,27 @@ Unity 0.1.1（标签 `unity/v0.1.1`）以 UPM 包 `com.askaeth.aether-ui@0.1.1` 
 | [platforms/python/README.md](platforms/python/README.md) | Python 3 标准库零依赖包说明（0.1.0）：包 `aether_ui`，token/色卡/主题、表面解析、`ContainerMode` 容器表面开关（`GlassCard`、`AetherTabs` 标签栏、布局外壳 `AetherTopbar` / `AetherBottombar` / `AetherSidebar`、`AetherDrawer`、内容组件 `AetherEmptyState` / `AetherStat` / `AetherSummary` / `AetherDetailHeader`、`AetherContentPanel`、`AetherPathListEditor`、`AetherTable`、`AetherCodeCard` 与 `AetherChart` 的根/容器外壳；默认 `OFF`，局部覆盖优先；`AetherSkeleton` / `AetherSpinner` 为平面加载元素、不绘制容器外壳；`AetherMenu`、`AetherSelect` 下拉、`AetherDialog` 与 `AetherToast` 浮层及按钮/输入/开关/滑块/徽标/提示条等控件保持自身表面）、纯标准库 RGBA Canvas 绘制核心与内置 5×7 位图字体、基础组件（`GlassCard`、`AetherButton`、`AetherBadge`、`AetherSwitch`、`AetherLabel`）、交互控件（`AetherCheckbox`、`AetherRadio` / `AetherRadioGroup`、`AetherFieldGroup`、`AetherSlider`、`AetherProgress`、`AetherAlert`、`AetherTabs`）、高级输入与浮层（`AetherTextField`、`AetherTextArea`、`AetherSelect`、`AetherDialog`、`AetherToast`）、内容与路径（`AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`（含 `ContentAlign`）、`AetherPathListEditor`）、数据展示（`AetherMenu`、`AetherTable`、`AetherCodeCard`、`AetherChart`）与布局/加载（`AetherTopbar`、`AetherBottombar`、`AetherSidebar`、`AetherDrawer`、`AetherSkeleton`、`AetherSpinner`），`unittest` 验证 140 项（tokens.json 对齐、渲染像素、各组件状态与局部覆盖、`ContainerMode`、浮层表面、排列方向/竖向 Tabs/分组与零第三方依赖检查）、支持共享排列方向 `Orientation`（`AetherTabs` / `AetherRadioGroup` / `AetherFieldGroup`，默认横向；暂无页面/路由切换编排与 keep-alive 原语）、`showcase` PNG 导出示例（含内容、数据展示、布局、抽屉与加载卡片）与已知限制（无事件循环与动画计时器、交互状态与过渡/定时进度由宿主驱动、位图字体仅 ASCII、无真实背景模糊与背景采样、`AetherContentPanel` 为即时绘制（不内嵌子组件树或点击事件，宿主通过 `action_bounds()` 命中操作按钮）、布局外壳与抽屉为轻量即时绘制（子项为轻量标签、抽屉正文为折行文本）、骨架与加载指示器为静态即时绘制、`Canvas` 不提供撤销/图层/文本选择/滚动/命中测试） |
 | [platforms/qt/](platforms/qt/README.md) | Qt Quick 源码、原生画廊和测试，见 [Qt 0.1.0 发布说明](docs/release-qt-v0.1.0.md) |
 | [platforms/unity/README.md](platforms/unity/README.md) | Unity 源码与 UPM 包说明（发行版 0.1.1，标签 `unity/v0.1.1`，UPM Git URL `https://github.com/AskaEth/AetherUI.git?path=/platforms/unity#unity/v0.1.1` 或 Release 提供的 `com.askaeth.aether-ui-0.1.1.tgz`；发行包含 `Runtime/`、`README.md`、`CHANGELOG.md`、`LICENSE.md`、`NOTICE.md`）：UPM 包 `com.askaeth.aether-ui`（Unity 2022.3，命名空间 `Aether.UI`，对应 `language/v0.1.0`），零外部依赖；`Runtime/Core/` 提供 token、五套配对色卡、主题与局部覆盖、表面解析、圆角与动效，`Runtime/Components/` 提供 UI Toolkit 视觉基础与完整组件集（首批控件 `AetherCard`、`AetherButton`、`AetherBadge`、`AetherAlert`、`AetherSwitch`、`AetherCheckbox`、`AetherRadio` / `AetherRadioGroup`、`AetherFieldGroup`、`AetherOrientation`、`AetherSlider`、`AetherProgress`、`AetherTextField`、`AetherTextArea`、`AetherSelect`、`AetherTabs`、`AetherList` / `AetherListItem`；浮层 `AetherDialog`、`AetherDrawer`、`AetherToast` / `AetherToastRegion`、`AetherMenu`；布局外壳 `AetherTopbar` / `AetherBottombar` / `AetherSidebar`；加载 `AetherSkeleton`、`AetherSpinner`；数据展示 `AetherTable`、`AetherCodeCard`、`AetherChart`；内容表面 `AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`；路径 `AetherPathListEditor`、媒体 `AetherVideoPlayer`（含直播 UI 模式）、动态动效辅助 `AetherMotion`、页面/视图切换编排与 keep-alive `AetherViewTransition`（含 `AetherKeepAliveSlot` 与 `AetherElement.KeepAlive` / `KeepAliveKey`），含焦点 L 形高光、`ContainerMode` 与无障碍字段）；`Tests/Editor/` 在 Unity Editor 6000.7.1f1 上通过 11 个套件共 9869 项检查。已知限制（UI Toolkit 无真实 backdrop blur/背景采样、无 CSS 阴影与内阴影、无 UXML/USS 资源与 SVG 渲染器、无内置等宽字体与代码语法高亮、Chart 无指针 tooltip、无障碍读屏节点与系统偏好需宿主接入、`AetherVideoPlayer` 的 Unity 反射后端依赖宿主启用内置 `com.unity.modules.video`（不捆绑播放库）、直播无 DVR/直播边缘/无字幕轨道解析、Spatial 2D 与其余通用媒体组件（媒体列表等）尚未实现） |
-| [tools/token-check/README.md](tools/token-check/README.md) | 跨平台令牌对齐校验工具（0.1.0）：Python 3 标准库只读脚本，读取 `foundations/tokens.json` 校验 Web / JVM / Go / Python，当前 1814 项全部通过（Web 474、JVM 323、Go 471、Python 546）；动态发现 `platforms/` 目录，Unity 和 Qt 目录暂无校验器，跳过并报告 |
+| [tools/token-check/README.md](tools/token-check/README.md) | 跨平台令牌对齐校验工具（0.1.0）：Python 3 标准库只读脚本，读取 `foundations/tokens.json` 校验 Web / JVM / Go / Python 及四个开发预览的令牌文件，当前 1818 项全部通过（Web 474、JVM 323、Go 471、Python 546、预览端 4）；动态发现 `platforms/` 目录，Unity 和 Qt 目录暂无校验器，跳过并报告 |
 | [studio/README.md](studio/README.md) | [Aether Studio 只读版](studio/index.html)说明：打开方式、四个视图、查看控制与只读边界 |
 | [showcase/](showcase/) | 离线展示中心、组件总览、色卡预览、产品示例与[中英文快速上手页](showcase/quickstart.html)；用于 GitHub Pages 展示和组合验证，不进入发行包 |
 
-单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web v0.2.0（标签 `web/v0.2.0`）、JVM / Java Swing 包 v0.1.0、Go 标准库零依赖包 v0.1.0、Python 3 标准库零依赖包 v0.1.0、Unity / C# UPM 包 v0.1.1（标签 `unity/v0.1.1`，`com.askaeth.aether-ui`，UI Toolkit 组件集、媒体播放器与动态动效辅助）、Qt Quick 源码包 v0.1.0（标签 `qt/v0.1.0`）、Aether Studio 只读版与 token-check 工具（Web / JVM / Go / Python 共 1814 项校验通过）。
+单一仓库共享设计规范，各端独立实现、测试、发版，并声明对应的设计语言版本。当前交付 Web v0.2.0（标签 `web/v0.2.0`）、JVM / Java Swing 包 v0.1.0、Go 标准库零依赖包 v0.1.0、Python 3 标准库零依赖包 v0.1.0、Unity / C# UPM 包 v0.1.1（标签 `unity/v0.1.1`，`com.askaeth.aether-ui`，UI Toolkit 组件集、媒体播放器与动态动效辅助）、Qt Quick 源码包 v0.1.0（标签 `qt/v0.1.0`）、Aether Studio 只读版与 token-check 工具（8 个平台共 1818 项校验通过）。
 
 Web 首版明确用户确认待完成。Aether Studio 的编辑、导出与平台预览属于后续规划。
 
 ### 平台规划
 
-按独立组件库统计，共 16 套，已交付 6 套。JavaFX 和已交付的 Java Swing 分开统计。Qt Quick 的三个桌面目标共用一套组件库。
+按独立组件库统计，共 16 套，已交付 6 套，4 套进入开发预览，6 套待开发。JavaFX 和已交付的 Java Swing 分开统计。Qt Quick 的三个桌面目标共用一套组件库。
 
 | 状态 | 数量 | 组件库 |
 | --- | ---: | --- |
 | 已交付 | 6 | Web、Qt Quick、Java Swing、Go、Python、Unity |
-| 规划中 | 5 | Apple SwiftUI、Android Jetpack Compose、Windows WinUI、Flutter、Unreal Engine 4/5 |
+| 开发预览 | 4 | [SwiftUI](platforms/apple/README.md)、[Jetpack Compose](platforms/android/README.md)、[WinUI 3](platforms/windows/README.md)、[Flutter](platforms/flutter/README.md) |
+| 规划中 | 1 | Unreal Engine 4/5 |
 | 后续规划 | 4 | GTK 4、Godot、Avalonia、JavaFX |
 | 后期规划 | 1 | Rust / Iced |
 
-这 10 个规划方向均未开始开发，暂无发行日期。详见[各平台的设计映射与验证方向](docs/cross-platform-design-foundation.md#22-平台适配层)。
+[四端开发预览](docs/native-preview.md) 各提供 10 个组件和一个专注计划示例。预览尚未发版，验证范围因平台而异。详见[各平台的设计映射与验证方向](docs/cross-platform-design-foundation.md#22-平台适配层)。
 
 ## 许可
 

@@ -16,3 +16,17 @@ chrome-profile/
 Thumbs.db
 *.swp
 *~
+
+# Native package development
+platforms/apple/.build/
+platforms/apple/.swiftpm/
+platforms/android/.gradle/
+platforms/android/.kotlin/
+platforms/android/build/
+platforms/android/local.properties
+platforms/windows/**/bin/
+platforms/windows/**/obj/
+platforms/flutter/**/.dart_tool/
+platforms/flutter/**/build/
+platforms/flutter/**/pubspec.lock
+platforms/flutter/**/.flutter-plugins-dependencies

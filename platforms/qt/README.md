@@ -8,7 +8,7 @@
 
 下载并解压 `askaeth-aether-ui-qt-0.1.0.tar.gz`，或使用仓库标签 `qt/v0.1.0` 的源码。以下命令均在解压后的 `askaeth-aether-ui-qt-0.1.0/` 或仓库根目录执行。
 
-Linux、Windows 和 macOS 可以共用同一套 QML 和 C++ 源码。每个目标系统和处理器架构都需要单独构建并部署匹配的 Qt 库、QML 模块和插件。仓库中规划的 SwiftUI 和 WinUI 组件库是独立的原生实现，使用 Qt Quick 无需等待它们发布。
+Linux、Windows 和 macOS 可以共用同一套 QML 和 C++ 源码。每个目标系统和处理器架构都需要单独构建并部署匹配的 Qt 库、QML 模块和插件。SwiftUI 和 WinUI 组件库各自提供独立的开发预览。
 
 | 目标系统 | 构建工具示例 | Qt Quick 图形后端示例 | Aether UI 0.1.0 验证情况 |
 | --- | --- | --- | --- |

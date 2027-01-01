@@ -11,6 +11,7 @@ import argparse
 import ast
 import json
 import re
+import runpy
 import sys
 from pathlib import Path
 
@@ -4098,7 +4099,31 @@ def check_python(root, tokens, platform):
 # 主流程与报告
 # ---------------------------------------------------------------------------
 
+# Only run the generator shipped alongside this tool, never code from --root.
+_NATIVE = runpy.run_path(str(Path(__file__).with_name("native_tokens.py")))
+
+
+def check_native(root, tokens, platform):
+    name = platform["name"]
+    rel_path = _NATIVE["FILES"][name]
+    platform["files"] = [rel_path]
+    try:
+        expected = _NATIVE["render"](name, tokens)
+        actual = (root / rel_path).read_text(encoding="utf-8")
+    except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
+        add_check(platform, "generated/tokens", False, "可生成且可读取", str(exc), rel_path)
+        return
+    if expected == actual:
+        add_check(platform, "generated/tokens", True, "匹配", "匹配", rel_path)
+        return
+    line = next((i for i, (a, b) in enumerate(zip(expected.splitlines(True), actual.splitlines(True)), 1)
+                 if a != b), min(len(expected.splitlines()), len(actual.splitlines())) + 1)
+    add_check(platform, "generated/tokens", False, "与生成内容一致",
+              "第 %d 行起不一致" % line, rel_path, "核对共享令牌后重新生成")
+
+
 PLATFORM_HANDLERS = {
+    **{name: check_native for name in _NATIVE["FILES"]},
     "web": check_web,
     "jvm": check_jvm,
     "go": check_go,
