@@ -22,3 +22,4 @@ export 'src/charts.dart';
 export 'src/media.dart';
 export 'src/pickers.dart';
 export 'src/layout.dart';
+export 'src/utilities.dart';
