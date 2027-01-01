@@ -60,7 +60,7 @@
 
 [Qt Quick 0.1.0](../platforms/qt/README.md) 的[原生画廊截图](../showcase/qt/index.html)与[源码包](release-qt-v0.1.0.md)分别交付。`Aether.UI` 通过 CMake 直接嵌入共享令牌，使用 Qt Quick Templates 和 QML 实现控件。画廊与运行时分开构建。Linux、Windows 和 macOS 共用 QML 和 C++ 源码，需要分别[构建并部署](../platforms/qt/README.md#平台与构建)匹配的 Qt 库和插件。当前仅在 ARM64 Linux 上实测。Qt Test 负责检验实际组件状态、输入法事件、缩放和渲染回退。
 
-各端从同一版规范实现，源码、示例、测试和包描述由各自的 `platforms/<平台>/` 目录管理。按独立组件库统计，11 项中已交付 6 项。Qt 的三个桌面目标合计一项。另行规划的 SwiftUI、Compose、WinUI、Flutter 和 Unreal Engine 4/5 仅列出映射方向，交付顺序待定。
+各端从同一版规范实现，源码、示例、测试和包描述由各自的 `platforms/<平台>/` 目录管理。按独立组件库统计，12 项中已交付 6 项。Qt 的三个桌面目标合计一项。SwiftUI、Compose、WinUI、Flutter 和 Unreal Engine 4/5 在规划中。Rust / Iced 列入后期规划。以下未开发平台仅列出设计与验证方向，交付时间待定。
 
 | 平台 / 语言 | 原生映射与交付示例 | 平台专项验证 |
 | --- | --- | --- |
@@ -74,6 +74,7 @@
 | Windows / WinUI | WinUI 主题资源、有效像素、`Button` / `ContentDialog`，NuGet 包 | 键盘导航、讲述人、DPI 变化、系统高对比与透明效果开关 |
 | 跨端客户端 / Dart | Flutter `ThemeExtension`、逻辑像素、`Semantics`、`showDialog`，Dart 包 | 平台文本缩放、语义树、路由返回、不同像素密度的视觉快照 |
 | Unity / C# | UPM 包 `com.askaeth.aether-ui` 0.1.1（`platforms/unity/`，Unity 2022.3，对应 `language/v0.1.0`，零外部依赖，命名空间 `Aether.UI`）：`Runtime/Core/` 提供 token、五套配对色卡、主题与局部覆盖、表面解析、圆角与动效；`Runtime/Components/` 提供 UI Toolkit 视觉基础与完整组件集（首批控件 `AetherCard`、`AetherButton`、`AetherBadge`、`AetherAlert`、`AetherSwitch`、`AetherCheckbox`、`AetherRadio` / `AetherRadioGroup`、`AetherFieldGroup`、`AetherOrientation`、`AetherSlider`、`AetherProgress`、`AetherTextField`、`AetherTextArea`、`AetherSelect`、`AetherTabs`、`AetherList` / `AetherListItem`；浮层 `AetherDialog`、`AetherDrawer`、`AetherToast` / `AetherToastRegion`、`AetherMenu`；布局外壳 `AetherTopbar` / `AetherBottombar` / `AetherSidebar`；加载 `AetherSkeleton`、`AetherSpinner`；数据展示 `AetherTable`、`AetherCodeCard`、`AetherChart`；内容表面 `AetherEmptyState`、`AetherStat`、`AetherSummary`、`AetherDetailHeader`、`AetherContentPanel`；路径 `AetherPathListEditor`、媒体 `AetherVideoPlayer`（含直播 UI 模式）、动态动效辅助 `AetherMotion` 与页面/视图切换编排 `AetherViewTransition`（含 `AetherKeepAliveSlot` 与 `AetherElement.KeepAlive` / `KeepAliveKey`），含焦点 L 形高光与 `ContainerMode` | Unity Editor 6000.7.1f1 批处理通过 11 个套件共 9869 项检查；无真实 backdrop blur/背景采样、无 CSS 阴影与内阴影、无 UXML/USS 资源与 SVG 渲染器、无内置等宽字体与代码语法高亮、Chart 无指针 tooltip/缩放平移、无障碍读屏节点与系统偏好需宿主接入、`AetherViewTransition` 无 Web View Transitions 快照层（帧由 UI Toolkit 调度器约 16ms 或 `Advance` 驱动）、keep-alive 不写入固定宽高或冻结布局尺寸、`AetherVideoPlayer` 反射依赖宿主启用内置 `com.unity.modules.video`（不捆绑播放库）、直播无 DVR/直播边缘/无字幕轨道解析、Spatial 2D 与其余通用媒体组件（媒体列表等）尚未实现，详见 [platforms/unity/README.md](../platforms/unity/README.md) |
+| Rust / Iced（后期规划） | 共享令牌映射到 Iced 主题与控件样式，拟通过 Cargo 提供独立组件库 | 计划验证 GPU 渲染、磨砂玻璃与实色回退、中文输入法、侧栏折叠和页面过渡 |
 | Unreal Engine 4/5 / C++、Blueprint、UMG / Slate | UMG 与 Slate 主题资产（`UDataAsset` / `FLinearColor` / `FSlateColor`）、DPI 缩放逻辑单位、`UButton` / `UUserWidget` / `SButton` / `SOverlay` 与材质 HLSL 柔彩 / 模糊近似，Unreal 插件 / 模块（`platforms/unreal/`，未来目录） | UIAccessibility / 屏幕阅读器、键盘与手柄焦点导航、DPI 与文本缩放、高对比与减少动效回退 |
 
 跨端令牌对齐由 [tools/token-check/check.py](../tools/token-check/check.py) 统一检查：在仓库根运行 `python3 tools/token-check/check.py`（仅 Python 3 标准库、只读、无网络、不生成临时文件），读取 `foundations/tokens.json` 比对 Web CSS 变量与色卡色值、JVM `Tokens.java` / `PaletteValues.java`、Go `tokens.go` / `palette_data.go`、Python `tokens.py` / `theme.py`；当前 Web 474 项、JVM 323 项、Go 471 项、Python 546 项，共 1814 项全部通过（退出码 0）。新增尚未实现校验器的平台目录会在报告中跳过，不阻断退出码；Unity 和 Qt 目录暂无校验器，动态跳过并报告。详见 [token-check 说明](../tools/token-check/README.md)。
@@ -104,6 +105,6 @@
 
 已交付[只读版 Aether Studio](../studio/index.html)（[使用说明](../studio/README.md)）：纯静态文件，可直接用浏览器通过 `file://` 打开，无需服务器、Node.js、构建步骤或网络，也没有 CDN、模块加载或 `fetch` 依赖。Studio 是独立的查看器，不进入任何平台运行时依赖，也不随各平台的组件包分发。
 
-- **四个视图**。概览列出版本、已交付组件库（6 / 11）和默认外观。令牌视图展示颜色、材质、排版、间距和动效。平台映射列出各实现的组件覆盖、测试与限制，区分 Qt 桌面目标和规划中的 SwiftUI、WinUI 等独立组件库。差异与边界对照六端容器表面设置、局部覆盖、无障碍与降级行为，并说明实验功能的范围。
+- **四个视图**。概览列出版本、已交付组件库（6 / 12）和默认外观。令牌视图展示颜色、材质、排版、间距和动效。平台映射列出各实现的组件覆盖、测试与限制，区分 Qt 桌面目标和规划中的 SwiftUI、WinUI 等独立组件库。差异与边界对照六端容器表面设置、局部覆盖、无障碍与降级行为，并说明实验功能的范围。
 - **查看状态**：顶部预览控制与色卡预览只改变根级 `data-ae-*` 查看状态，映射到 Aether Web 支持的属性；数据来自 `studio/studio-tokens.js` 的只读快照，不修改 `foundations/tokens.json`。页面根级另设置 `data-ae-container="on"`，仅用于保持 Studio 自身结构卡片、表格与表面预览可见，不改变 Web 容器表面开关默认 `off` 的共享语义，也不写入快照或共享 token。
 - **只读边界**：不提供编辑、对比度编辑、导出或 token 转换。编辑、导出与平台预览仍属后续规划，需在 Web 首版明确用户确认后按共享规范评审推进；变更通过评审后进入共享层，各端仍走各自发布流程。Studio 与各平台运行时保持独立。

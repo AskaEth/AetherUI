@@ -115,11 +115,9 @@
       ['Unity / C#、UI Toolkit', '<code>v0.1.1</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/unity/</code> UPM 包 <code>com.askaeth.aether-ui</code>（Unity 2022.3，零外部依赖，命名空间 <code>Aether.UI</code>）；<code>Runtime/Core</code> 令牌 / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效与 <code>Runtime/Components</code> 完整 UI Toolkit 组件集（首批控件 <code>AetherCard</code> / <code>AetherButton</code> / <code>AetherBadge</code> / <code>AetherAlert</code> / <code>AetherSwitch</code> / <code>AetherCheckbox</code> / <code>AetherRadio</code> / <code>AetherSlider</code> / <code>AetherProgress</code> / <code>AetherTextField</code> / <code>AetherTextArea</code> / <code>AetherSelect</code> / <code>AetherTabs</code> / <code>AetherList</code>；浮层 <code>AetherDialog</code> / <code>AetherDrawer</code> / <code>AetherToast</code> / <code>AetherMenu</code>；布局外壳 <code>AetherTopbar</code> / <code>AetherBottombar</code> / <code>AetherSidebar</code>；加载 <code>AetherSkeleton</code> / <code>AetherSpinner</code>；数据展示 <code>AetherTable</code> / <code>AetherCodeCard</code> / <code>AetherChart</code>；内容表面 <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code>；路径 <code>AetherPathListEditor</code>、媒体 <code>AetherVideoPlayer</code>（含直播 UI）与动态动效辅助 <code>AetherMotion</code>），Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查；<code>AetherVideoPlayer</code> 需宿主启用 <code>com.unity.modules.video</code>（不捆绑播放库，直播无 DVR）'],
       ['Qt / Qt Quick、QML', '<code>qt/v0.1.0</code>', '<span class="ae-badge ae-success">已实现</span>', '<a href="../showcase/qt/index.html">Qt 原生画廊截图</a> · <code>Aether.UI</code> 组件库与可选的 <code>Aether.Media</code> 播放器模块'],
       ['tools / token-check', '<code>v0.1.0</code>', '<span class="ae-badge ae-tint-mist">工具 · 已实现</span>', 'Python 3 标准库只读令牌对齐校验；Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过；Unity 与 Qt 目录暂无校验器，动态跳过并报告'],
-      ['Apple / Swift、SwiftUI', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
-      ['Android / Kotlin、Compose', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
-      ['Windows / C#、WinUI', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
-      ['Flutter / Dart', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例，无源码 / 包 / 版本 / 测试'],
-      ['Unreal Engine 4/5 / C++、Blueprint、UMG / Slate', '—', '<span class="ae-badge ae-warning">规划中 · 未开发</span>', '仅有设计方向映射示例（含材质 HLSL 方向），无源码 / 包 / 版本 / 测试']
+      ...PLANNED_SUMMARY.map(platform => [
+        platform.name, '—', `<span class="ae-badge ae-warning">${esc(platform.badge)}</span>`, esc(platform.note)
+      ])
     ].map(row => `<div class="tile platform-status-item">
       <div class="platform-status-main"><strong>${esc(row[0])}</strong>${row[1]}${row[2]}</div>
       <p class="small muted">${row[3]}</p>
@@ -149,7 +147,7 @@
         </div>
         <div class="tile">
           <p class="stat-label">已实现平台</p>
-          <p class="stat-value">6 / 11</p>
+          <p class="stat-value">${IMPLEMENTED_PLATFORMS.length} / ${PLATFORM_TOTAL_COUNT}</p>
           <p class="stat-note">按组件库统计。Qt Quick 覆盖 Linux、Windows 和 macOS 三个构建目标，计为一套实现。SwiftUI 和 WinUI 独立组件库仍在规划中。</p>
         </div>
         <div class="tile">
@@ -196,7 +194,7 @@
         ${alertBox('只读阶段不提供编辑、导出或 token 转换。顶部的主题、色卡、表面、透明度、圆角与密度只切换本页查看状态（写入根级 <code>data-ae-*</code> 属性），不会修改嵌入快照、共享 token 或任何平台实现。')}
         <ul class="plain-list" style="margin-top:.8rem">
           <li><span>令牌</span><span>浏览颜色、五套色卡、材质与光照、表面模式、透明度档位、圆角、密度、字体排版与动效；点击色卡可立即预览。</span></li>
-          <li><span>平台映射</span><span>查看已交付组件库的版本、覆盖范围和验证结果，以及 SwiftUI、Compose、WinUI、Flutter 与 Unreal Engine 4/5 的规划示例。</span></li>
+          <li><span>平台映射</span><span>查看已交付组件库的版本、覆盖范围和验证结果，以及 Rust / Iced 等规划方向的设计示例。</span></li>
           <li><span>差异与边界</span><span>查看共享语义契约与平台适配层边界、容器表面开关六端语义、Web 属性与 CSS 变量映射、无障碍与降级差异、Spatial 与透明折砖实验轴，以及只读阶段范围。</span></li>
         </ul>
       </section>
@@ -519,23 +517,14 @@
 
   /* ---------- Platform mappings ---------- */
 
-  const PLATFORM_SUMMARY = [
+  const IMPLEMENTED_PLATFORMS = [
     { name: 'Web / HTML、CSS、JavaScript', version: 'web/v0.2.0', status: 'implemented', note: 'platforms/web/dist/ 静态分发与 npm 包 @askaeth/aether-ui@0.2.0，可直接 file:// 打开' },
     { name: 'JVM / Java 17、Swing', version: 'v0.1.0', status: 'implemented', note: 'platforms/jvm/ 零外部依赖源码包（aether.ui）；ContainerMode、布局外壳、Menu / Table / CodeCard / Chart / PathListEditor、EmptyState / Stat / Summary / DetailHeader、ContentPanel / Drawer、Skeleton / Spinner 与高级控件；headless 验证 2361 项通过' },
     { name: 'Go / Go 1.27 标准库', version: 'v0.1.0', status: 'implemented', note: 'platforms/go/ 零外部依赖源码包（aetherui）；ContainerMode、布局外壳、Menu、Table、CodeCard / Chart、EmptyState / Stat / Summary / DetailHeader / ContentPanel / Drawer / PathListEditor、Skeleton / Spinner 与基础/高级绘制控件；go vet / go test 通过' },
     { name: 'Python / Python 3 标准库', version: 'v0.1.0', status: 'implemented', note: 'platforms/python/aether_ui/ 零外部依赖源码包（aether_ui）；ContainerMode、tokens / theme / palette / surface / render / font / inputs / overlays / content / contentpanel / patheditor / menu / table / codecard / chart / layout / drawer / skeleton / spinner、GlassCard / Button / Badge / Switch / Label / Checkbox / Radio / RadioGroup / Slider / Progress / Alert / Tabs / TextField / TextArea / Select / Dialog / Toast / EmptyState / Stat / Summary / DetailHeader / ContentPanel / PathListEditor / Menu / Table / CodeCard / Chart / Topbar / Bottombar / Sidebar / Drawer / Skeleton / Spinner、showcase PNG 导出；140 tests 通过' },
     { name: 'Unity / C#、UI Toolkit', version: 'v0.1.1', status: 'implemented', note: 'platforms/unity/ UPM 包 com.askaeth.aether-ui（Unity 2022.3，零外部依赖，命名空间 Aether.UI）；Runtime/Core token / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效 + Runtime/Components 完整 UI Toolkit 组件集（首批控件 Card / Button / Badge / Alert / Switch / Checkbox / Radio / Slider / Progress / TextField / TextArea / Select / Tabs / List；浮层 Dialog / Drawer / Toast / Menu；布局外壳 Topbar / Bottombar / Sidebar；加载 Skeleton / Spinner；数据 Table / CodeCard / Chart；内容 EmptyState / Stat / Summary / DetailHeader / ContentPanel；路径 PathListEditor；媒体 VideoPlayer（含直播 UI）；动态动效 Motion）；Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查；无真实 backdrop blur/阴影/UXML·USS 资源，无语法高亮与图表指针 tooltip，无障碍读屏节点与系统偏好需宿主接入；VideoPlayer 反射后端需宿主启用 com.unity.modules.video（不捆绑播放库）、直播无 DVR/直播边缘/无字幕轨道解析；Spatial 2D 与其余通用媒体组件（媒体列表等）未实现' },
     { name: 'Qt / Qt Quick、QML', version: 'qt/v0.1.0', status: 'implemented', note: '同一套 QML 和 C++ 源码可在 Linux、Windows 和 macOS 上分别构建，目前仅在 ARM64 Linux 上实测。' },
-    { name: 'Apple / Swift、SwiftUI', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
-    { name: 'Android / Kotlin、Compose', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
-    { name: 'Windows / C#、WinUI', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
-    { name: 'Flutter / Dart', version: '—', status: 'planned', note: '仅设计方向映射示例；未开发、未发布' },
-    { name: 'Unreal Engine 4/5 / C++、Blueprint、UMG / Slate', version: '—', status: 'planned', note: '仅设计方向映射示例（含材质 HLSL 方向）；未开发、未发布' },
-    { name: 'tools/token-check / Python 3', version: 'v0.1.0', status: 'tool', note: '只读令牌对齐校验工具；Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过；Unity 与 Qt 目录暂无校验器，动态跳过并报告' }
   ];
-
-  const IMPLEMENTED_PLATFORM_COUNT = PLATFORM_SUMMARY.filter(item => item.status === 'implemented').length;
-  const PLATFORM_TOTAL_COUNT = PLATFORM_SUMMARY.filter(item => item.status !== 'tool').length;
 
   const WEB_MAPPINGS = [
     ['颜色 <code>themes.*.color</code>', '<code>--ae-&lt;role&gt;</code> CSS 自定义属性，驼峰转短横线（<code>onPrimary</code> → <code>--ae-on-primary</code>）', '<code>aether.css</code> 与 <code>aether-palettes.css</code> 提供 light / dark 与五套色卡'],
@@ -685,6 +674,7 @@
   const PLANNED_PLATFORMS = [
     {
       id: 'apple',
+      label: 'Apple / Swift、SwiftUI',
       name: 'SwiftUI',
       stack: 'Apple · Swift',
       meta: '方向示例来自《Aether 跨平台设计基础》；尚未选定交付顺序，当前没有源码、包、版本或测试。',
@@ -702,6 +692,7 @@
     },
     {
       id: 'android',
+      label: 'Android / Kotlin、Compose',
       name: 'Android',
       stack: 'Kotlin · Jetpack Compose',
       meta: '方向示例来自《Aether 跨平台设计基础》与架构文档；尚未选定交付顺序，当前没有源码、包、版本或测试。',
@@ -719,6 +710,7 @@
     },
     {
       id: 'windows',
+      label: 'Windows / C#、WinUI',
       name: 'WinUI',
       stack: 'Windows · C#',
       meta: '方向示例来自《Aether 跨平台设计基础》与架构文档；尚未选定交付顺序，当前没有源码、包、版本或测试。',
@@ -736,6 +728,7 @@
     },
     {
       id: 'flutter',
+      label: 'Flutter / Dart',
       name: 'Flutter',
       stack: 'Dart',
       meta: '方向示例来自《Aether 跨平台设计基础》与架构文档；尚未选定交付顺序，当前没有源码、包、版本或测试。',
@@ -753,7 +746,9 @@
     },
     {
       id: 'unreal',
+      label: 'Unreal Engine 4/5 / C++、Blueprint、UMG / Slate',
       name: 'Unreal Engine 4/5',
+      summary: '仅有设计映射示例，含材质 HLSL 方向，尚未开发或发布。',
       stack: 'C++ · Blueprint · UMG / Slate',
       meta: '方向示例来自《Aether 跨平台设计基础》与架构文档；尚未选定交付顺序，当前没有源码、包、版本或测试。',
       delivery: '未来方向：Unreal 插件 / 模块（platforms/unreal/，目录尚不存在）。',
@@ -767,7 +762,45 @@
         ['组件与弹层', 'UMG <code>UButton</code> / <code>UUserWidget</code> 与 Slate <code>SButton</code> / <code>STextBlock</code> / <code>SOverlay</code>；模态与浮层由 <code>UUserWidget</code> / Slate 窗口承载', '组件族按语义映射；示例未实现'],
         ['无障碍与验证', 'UIAccessibility / 屏幕阅读器、路标、键盘与手柄焦点导航、DPI 与文本缩放、高对比与减少动效回退', '需 UE 4 / UE 5 目标平台（桌面 / 移动）验证；尚未执行']
       ]
+    },
+    {
+      id: 'rust',
+      label: 'Rust / Iced',
+      name: 'Iced',
+      stack: 'Rust',
+      stage: '后期规划',
+      summary: '拟提供独立的 Rust 桌面组件库，暂无发行时间。',
+      meta: '后期计划采用 Iced 构建桌面组件，沿用 Aether 的设计令牌与交互规范。',
+      delivery: '计划通过 Cargo 分发，源码目录暂定为 platforms/rust/。',
+      checks: 'GPU 渲染与磨砂背景回退、中文输入法、侧栏折叠和页面过渡',
+      rows: [
+        ['颜色语义角色', '将共享色卡映射为 Iced 主题和控件状态样式', '对照明暗主题下的文字与控件对比度'],
+        ['长度与排版', '使用逻辑像素，按系统缩放调整字号与行高', '检查中文字体、长文本换行和跨屏缩放'],
+        ['圆角与间距', '组件默认跟随全局圆角，允许局部覆盖', '切换分类后保留外观设置'],
+        ['表面与透明度', '评估 GPU 背景采样与磨砂效果', '无法采样或要求减少透明度时回退到实色'],
+        ['动效', '按共享时长编排侧栏展开、折叠及页面进出', '检查连续切换和减少动效时的最终布局'],
+        ['组件与弹层', '以按钮、文本框和下拉菜单验证事件与焦点管理', '检查中文输入法候选、键盘选择和关闭后的焦点恢复'],
+        ['无障碍与验证', '评估键盘导航、焦点提示和读屏支持', '待原型验证']
+      ]
     }
+  ];
+
+  function plannedBadge(platform) {
+    return `${platform.stage || '规划中'} · 未开发`;
+  }
+
+  const PLANNED_SUMMARY = PLANNED_PLATFORMS.map(platform => ({
+    name: platform.label,
+    version: '—',
+    status: 'planned',
+    badge: plannedBadge(platform),
+    note: platform.summary || '仅有设计映射示例，尚未开发或发布。'
+  }));
+  const PLATFORM_TOTAL_COUNT = IMPLEMENTED_PLATFORMS.length + PLANNED_PLATFORMS.length;
+  const PLATFORM_SUMMARY = [
+    ...IMPLEMENTED_PLATFORMS,
+    ...PLANNED_SUMMARY,
+    { name: 'tools/token-check / Python 3', version: 'v0.1.0', status: 'tool', note: '只读令牌对齐校验工具；Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过；Unity 与 Qt 目录暂无校验器，动态跳过并报告' }
   ];
 
   function renderPlannedPlatform(platform) {
@@ -777,7 +810,7 @@
     return `<section class="ae-card ae-tint-peach studio-section platform-section">
       <div class="platform-top">
         <h3>${esc(platform.name)} <span class="muted small">${esc(platform.stack)}</span></h3>
-        <span class="ae-badge ae-warning">规划中 · 未开发</span>
+        <span class="ae-badge ae-warning">${esc(plannedBadge(platform))}</span>
       </div>
       <p class="platform-meta">${esc(platform.meta)} ${esc(platform.delivery)}</p>
       <div class="table-wrap table-wrap--wide" role="region" aria-label="${esc(platform.name)} 规划映射示例" tabindex="0">
@@ -834,7 +867,7 @@
   function renderPlatforms() {
     const summaryRows = PLATFORM_SUMMARY.map(platform => {
       const badgeClass = platform.status === 'implemented' ? 'ae-success' : platform.status === 'tool' ? 'ae-tint-mist' : 'ae-warning';
-      const badgeText = platform.status === 'implemented' ? '已实现' : platform.status === 'tool' ? '工具 · 已实现' : '规划中 · 未开发';
+      const badgeText = platform.status === 'implemented' ? '已实现' : platform.status === 'tool' ? '工具 · 已实现' : esc(platform.badge);
       return `<div class="tile platform-status-item">
         <div class="platform-status-main">
           <strong>${esc(platform.name)}</strong>
@@ -851,9 +884,9 @@
         <p>Web、JVM、Go、Python、Unity 与 Qt 已交付。Qt Quick 可面向 Linux、Windows 和 macOS 分别构建，目前仅在 ARM64 Linux 上实测。Apple 的 SwiftUI 与 Windows 的 WinUI 是另行规划的独立实现。</p>
       </header>
       <section class="ae-card ae-tint-mist studio-section">
-        <div class="section-heading"><h3>平台状态总览</h3><span class="ae-badge ae-success">已实现 ${IMPLEMENTED_PLATFORM_COUNT} / ${PLATFORM_TOTAL_COUNT} 平台 · 工具 1</span></div>
+        <div class="section-heading"><h3>平台状态总览</h3><span class="ae-badge ae-success">已实现 ${IMPLEMENTED_PLATFORMS.length} / ${PLATFORM_TOTAL_COUNT} 平台 · 工具 1</span></div>
         <div class="platform-status-list" aria-label="平台实现状态">${summaryRows}</div>
-        ${alertBox('Qt Quick <code>qt/v0.1.0</code> 提供桌面源码包。其他已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.2.0</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2361 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）、Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））、Python 3 标准库 <code>v0.1.0</code>（零第三方依赖 <code>aether_ui</code>，<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> 140 tests 通过（含 <code>test_contentpanel.py</code> 12 项与焦点高光对比自适应校验），含 260 色值、输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件像素与状态字段 / 局部覆盖 / 浮层表面 / reduced 回退 / showcase 参数断言）以及 Unity / C#（UPM 包 <code>com.askaeth.aether-ui</code> <code>v0.1.1</code>，Unity 2022.3，零外部依赖，<code>Runtime/Core</code> 令牌 / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效 + <code>Runtime/Components</code> 完整 UI Toolkit 组件集（首批控件 Card / Button / Badge / Alert / Switch / Checkbox / Radio / Slider / Progress / TextField / TextArea / Select / Tabs / List；浮层 Dialog / Drawer / Toast / Menu；布局外壳 Topbar / Bottombar / Sidebar；加载 Skeleton / Spinner；数据 Table / CodeCard / Chart；内容 EmptyState / Stat / Summary / DetailHeader / ContentPanel；路径 PathListEditor；媒体 VideoPlayer（含直播 UI）；动态动效 Motion），Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查，无真实 backdrop blur / 阴影 / UXML·USS 资源，无代码语法高亮与图表指针 tooltip；VideoPlayer 反射后端需宿主启用 com.unity.modules.video（不捆绑播放库）、直播无 DVR/直播边缘/无字幕轨道解析）；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过（Unity 与 Qt 目录暂无校验器，动态跳过并报告）。SwiftUI、Compose、WinUI、Flutter 与 Unreal Engine 4/5 目前仅提供规划示例。')}
+        ${alertBox('Qt Quick <code>qt/v0.1.0</code> 提供桌面源码包。其他已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.2.0</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2361 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）、Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））、Python 3 标准库 <code>v0.1.0</code>（零第三方依赖 <code>aether_ui</code>，<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> 140 tests 通过（含 <code>test_contentpanel.py</code> 12 项与焦点高光对比自适应校验），含 260 色值、输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件像素与状态字段 / 局部覆盖 / 浮层表面 / reduced 回退 / showcase 参数断言）以及 Unity / C#（UPM 包 <code>com.askaeth.aether-ui</code> <code>v0.1.1</code>，Unity 2022.3，零外部依赖，<code>Runtime/Core</code> 令牌 / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效 + <code>Runtime/Components</code> 完整 UI Toolkit 组件集（首批控件 Card / Button / Badge / Alert / Switch / Checkbox / Radio / Slider / Progress / TextField / TextArea / Select / Tabs / List；浮层 Dialog / Drawer / Toast / Menu；布局外壳 Topbar / Bottombar / Sidebar；加载 Skeleton / Spinner；数据 Table / CodeCard / Chart；内容 EmptyState / Stat / Summary / DetailHeader / ContentPanel；路径 PathListEditor；媒体 VideoPlayer（含直播 UI）；动态动效 Motion），Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查，无真实 backdrop blur / 阴影 / UXML·USS 资源，无代码语法高亮与图表指针 tooltip；VideoPlayer 反射后端需宿主启用 com.unity.modules.video（不捆绑播放库）、直播无 DVR/直播边缘/无字幕轨道解析）；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 + Python 546 = 1814 项全部通过（Unity 与 Qt 目录暂无校验器，动态跳过并报告）。以下规划中的组件库仅提供设计示例，包含后期规划的 Rust / Iced。')}
       </section>
       <section class="ae-card studio-section platform-section">
         <div class="platform-top">
@@ -938,13 +971,14 @@
       ['Android / Compose', 'TalkBack、系统返回、触控热区（方向示例 48 dp）、系统字号缩放、低端设备降级', '模糊 / 透明不受支持 → 实色回退；减少透明 → 不透明；减少动效 → 直接呈现终态。'],
       ['Windows / WinUI', 'Narrator（讲述人）、高 DPI / 缩放、高对比、系统透明效果设置、键盘导航', '透明效果关闭或高对比 → 实色 / 系统画刷；减少动态效果 → 静态终态。'],
       ['Flutter / Dart', '文本缩放、<code>Semantics</code> 语义树、系统返回、像素密度与 golden / 快照差异', '宿主渲染差异记录到发行说明；模糊 / 玻璃不可用 → 实色；语义树与返回行为保持一致。'],
-      ['Unreal Engine 4/5 / C++、Blueprint、UMG / Slate', 'UIAccessibility / 屏幕阅读器、键盘与手柄焦点导航、DPI 与文本缩放、高对比、减少动效', '材质 HLSL 模糊近似不可用或低性能 → 实色回退；减少透明 → 不透明；减少动效 → 直接呈现终态。']
+      ['Unreal Engine 4/5 / C++、Blueprint、UMG / Slate', 'UIAccessibility / 屏幕阅读器、键盘与手柄焦点导航、DPI 与文本缩放、高对比、减少动效', '材质 HLSL 模糊近似不可用或低性能 → 实色回退；减少透明 → 不透明；减少动效 → 直接呈现终态。'],
+      ['Rust / Iced（后期规划）', '拟验证中文输入法、键盘导航、跨屏缩放和读屏支持', '计划在磨砂效果不可用时使用实色，减少动效时直接显示最终布局。']
     ].map(row => `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${esc(row[2])}</td></tr>`).join('');
 
     const plannedRows = PLANNED_PLATFORMS.map(platform =>
       `<tr>
         <td>${esc(platform.name)} <span class="muted small">${esc(platform.stack)}</span></td>
-        <td><span class="ae-badge ae-warning">未开发</span></td>
+        <td><span class="ae-badge ae-warning">${esc(plannedBadge(platform))}</span></td>
         <td>无 <code>platforms/${esc(platform.id)}/</code> 源码 / 包 / 版本 / 测试</td>
         <td>${platform.rows.map(row => row[0]).slice(0, 3).join('、')} 等映射方向示例</td>
       </tr>`
@@ -1070,8 +1104,8 @@
       </section>
 
       <section class="ae-card studio-section">
-        <div class="section-heading"><h3>未实现平台边界</h3><span class="ae-badge ae-warning">5 个规划中平台</span></div>
-        <p class="section-intro">以下五套独立组件库仍在规划中。macOS 和 Windows 应用可使用已发布的 Qt Quick 源码分别构建，两个系统均待实机验证。</p>
+        <div class="section-heading"><h3>未实现平台边界</h3><span class="ae-badge ae-warning">${PLANNED_PLATFORMS.length} 个规划中平台</span></div>
+        <p class="section-intro">以下组件库仍在规划中。macOS 和 Windows 应用可使用已发布的 Qt Quick 源码分别构建，两个系统均待实机验证。</p>
         <div class="table-wrap table-wrap--wide" role="region" aria-label="未实现平台清单" tabindex="0">
           <table class="ae-table">
             <thead><tr><th scope="col">平台 / 语言</th><th scope="col">状态</th><th scope="col">仓库与交付</th><th scope="col">现有资料</th></tr></thead>
