@@ -125,8 +125,13 @@ class _CodeState extends State<AetherCodeCard> {
   Widget build(BuildContext context) {
     final t = AetherTheme.of(context);
     final lines = widget.code.split(RegExp(r'\r\n?|\n'));
+    final body = Theme.of(context).textTheme.bodyMedium;
     final style = TextStyle(
       fontFamily: 'monospace',
+      fontFamilyFallback: [
+        if (body?.fontFamily != null) body!.fontFamily!,
+        ...?body?.fontFamilyFallback,
+      ],
       fontSize: 13,
       height: 1.6,
       color: t.color(AetherRole.text),

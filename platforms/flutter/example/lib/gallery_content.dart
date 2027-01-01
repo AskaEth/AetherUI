@@ -67,18 +67,14 @@ class _ContentSample extends StatelessWidget {
             );
           },
         ),
-        AetherContentPanel(
-          '配置示例',
-          caption: 'Dart',
-          child: AetherCodeCard(
-            "AetherProgress(\n  '完成比例',\n  value: ${record.percent} / 100,\n);",
-            title: '进度条',
-            language: 'dart',
-            container: false,
-            initialWrap: wrap,
-            onWrapChanged: onWrap,
-          ),
+        AetherCodeCard(
+          "AetherProgress(\n  '完成比例',\n  value: ${record.percent} / 100,\n);",
+          title: '进度条 · Dart',
+          language: 'dart',
+          initialWrap: wrap,
+          onWrapChanged: onWrap,
         ),
+        AetherContentPanel('记录说明', child: Text('专注时长按完成比例换算并四舍五入到分钟，不包含休息时间。')),
       ],
     );
   }

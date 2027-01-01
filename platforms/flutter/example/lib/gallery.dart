@@ -7,6 +7,8 @@ part 'gallery_content.dart';
 
 part 'gallery_structure.dart';
 
+part 'gallery_charts.dart';
+
 /// Only the active category is mounted. Drafts and appearance live above it.
 class ComponentGallery extends StatefulWidget {
   const ComponentGallery({super.key, required this.theme});
@@ -21,6 +23,7 @@ class _GalleryState extends State<ComponentGallery> {
     AetherItem('records', '数据展示', icon: '▤'),
     AetherItem('content', '内容展示', icon: '▥'),
     AetherItem('structure', '结构导航', icon: '⌘'),
+    AetherItem('charts', '图表趋势', icon: '↗'),
     AetherItem('states', '内容状态', icon: '◎'),
     AetherItem('controls', '基础控件', icon: '◈'),
     AetherItem('forms', '表单输入', icon: '✎'),
@@ -37,6 +40,7 @@ class _GalleryState extends State<ComponentGallery> {
   final title = TextEditingController(text: '晨间阅读');
   final notes = TextEditingController();
   final records = _Records();
+  int chartKind = 0, day = 4;
   final directory = _Directory();
   bool wrapCode = true;
 
@@ -164,6 +168,7 @@ class _GalleryState extends State<ComponentGallery> {
       'records' => '专注记录',
       'content' => '记录详情',
       'structure' => '任务目录',
+      'charts' => '每周专注',
       'states' => '记录加载状态',
       'controls' => '目标进度',
       'forms' => '编辑任务',
@@ -193,6 +198,12 @@ class _GalleryState extends State<ComponentGallery> {
               directory,
               (fn) => setState(fn),
               _navigate,
+            ),
+            'charts' => _ChartsSample(
+              chartKind,
+              day,
+              (i) => setState(() => chartKind = i),
+              (i) => setState(() => day = i),
             ),
             'states' => _states(context),
             'controls' => _controls(),
