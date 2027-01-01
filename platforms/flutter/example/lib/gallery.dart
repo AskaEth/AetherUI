@@ -2,6 +2,8 @@
 import 'package:aether_ui/aether_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+part 'gallery_content.dart';
+
 /// Only the active category is mounted. Drafts and appearance live above it.
 class ComponentGallery extends StatefulWidget {
   const ComponentGallery({super.key, required this.theme});
@@ -14,6 +16,7 @@ class ComponentGallery extends StatefulWidget {
 class _GalleryState extends State<ComponentGallery> {
   static const categories = [
     AetherItem('records', '数据展示', icon: '▤'),
+    AetherItem('content', '内容展示', icon: '▥'),
     AetherItem('states', '内容状态', icon: '◎'),
     AetherItem('controls', '基础控件', icon: '◈'),
     AetherItem('forms', '表单输入', icon: '✎'),
@@ -30,6 +33,7 @@ class _GalleryState extends State<ComponentGallery> {
   final title = TextEditingController(text: '晨间阅读');
   final notes = TextEditingController();
   final records = _Records();
+  bool wrapCode = true;
 
   @override
   void dispose() {
@@ -153,6 +157,7 @@ class _GalleryState extends State<ComponentGallery> {
   Widget _page(BuildContext context, String id) {
     final heading = switch (id) {
       'records' => '专注记录',
+      'content' => '记录详情',
       'states' => '记录加载状态',
       'controls' => '目标进度',
       'forms' => '编辑任务',
@@ -172,6 +177,12 @@ class _GalleryState extends State<ComponentGallery> {
           ),
           switch (id) {
             'records' => _records(context),
+            'content' => _ContentSample(
+              records.selected,
+              wrapCode,
+              (v) => setState(() => wrapCode = v),
+              () => _navigate('records'),
+            ),
             'states' => _states(context),
             'controls' => _controls(),
             'forms' => _forms(),
