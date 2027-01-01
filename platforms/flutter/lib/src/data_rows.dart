@@ -17,6 +17,8 @@ class DataRows extends StatefulWidget {
     required this.onActivate,
     required this.builder,
     this.enabled,
+    this.onHorizontal,
+    this.rowId,
     this.striped = false,
   });
 
@@ -26,6 +28,8 @@ class DataRows extends StatefulWidget {
   final IndexedWidgetBuilder builder;
   final bool Function(int)? enabled;
   final bool striped;
+  final String Function(int index)? rowId;
+  final int Function(int cursor, bool forward)? onHorizontal;
 
   @override
   State<DataRows> createState() => _DataRowsState();
@@ -59,6 +63,27 @@ class _DataRowsState extends State<DataRows> {
   @override
   void didUpdateWidget(DataRows oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // A tree can hide a selected descendant without moving keyboard focus.
+    // Follow the focused node across insertions and removals in the flat list.
+    if (_focus.hasFocus &&
+        widget.rowId != null &&
+        oldWidget.rowId != null &&
+        _cursor >= 0 &&
+        _cursor < oldWidget.count &&
+        oldWidget.count != widget.count) {
+      final id = oldWidget.rowId!(_cursor);
+      for (var i = 0; i < widget.count; i++) {
+        if (_valid(i) && widget.rowId!(i) == id) {
+          _cursor = i;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _focus.hasFocus) _reveal();
+          });
+          return;
+        }
+      }
+      _syncCursor();
+      return;
+    }
     if (oldWidget.selected != widget.selected ||
         !_valid(_cursor) ||
         oldWidget.extent != widget.extent) {
@@ -93,6 +118,19 @@ class _DataRowsState extends State<DataRows> {
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     final key = event.logicalKey;
+    final horizontal = widget.onHorizontal;
+    if (horizontal != null &&
+        _valid(_cursor) &&
+        (key == LogicalKeyboardKey.arrowLeft ||
+            key == LogicalKeyboardKey.arrowRight)) {
+      final forward =
+          (key == LogicalKeyboardKey.arrowRight) ==
+          (Directionality.of(context) == TextDirection.ltr);
+      final target = horizontal(_cursor, forward);
+      if (_valid(target)) setState(() => _cursor = target);
+      _reveal();
+      return KeyEventResult.handled;
+    }
     final index = switch (key) {
       LogicalKeyboardKey.arrowDown => _next(_cursor + 1, 1),
       LogicalKeyboardKey.arrowUp => _next(_cursor - 1, -1),

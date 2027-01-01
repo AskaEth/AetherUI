@@ -15,3 +15,6 @@ export 'src/content_state.dart';
 export 'src/pagination.dart';
 export 'src/content.dart';
 export 'src/code_card.dart';
+export 'src/structure.dart';
+export 'src/tree.dart';
+export 'src/command_palette.dart';
