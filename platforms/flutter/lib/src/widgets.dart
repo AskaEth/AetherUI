@@ -19,6 +19,31 @@ class AetherCard extends StatelessWidget {
   final Widget child;
 
   @override
+  Widget build(BuildContext context) => AetherSurfaceBox(
+    container: container,
+    backdrop: backdrop,
+    shadow: true,
+    child: Padding(
+      padding: EdgeInsets.all(AetherTheme.of(context).padding),
+      child: child,
+    ),
+  );
+}
+
+/// Unpadded glass or opaque shell. Backdrop sampling is opt-in and clipped.
+class AetherSurfaceBox extends StatelessWidget {
+  const AetherSurfaceBox({
+    super.key,
+    this.container,
+    this.backdrop = false,
+    this.shadow = false,
+    required this.child,
+  });
+  final bool? container;
+  final bool backdrop, shadow;
+  final Widget child;
+
+  @override
   Widget build(BuildContext context) {
     final t = AetherTheme.of(context);
     final radius = BorderRadius.circular(t.panelRadius);
@@ -32,7 +57,7 @@ class AetherCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
-        boxShadow: visible
+        boxShadow: visible && shadow
             ? [
                 BoxShadow(
                   color: t.color(AetherRole.text).withValues(alpha: .08),
@@ -51,7 +76,7 @@ class AetherCard extends StatelessWidget {
           child: Material(
             color: visible ? fill : Colors.transparent,
             animationDuration: t.fast,
-            child: Padding(padding: EdgeInsets.all(t.padding), child: child),
+            child: child,
           ),
         ),
       ),

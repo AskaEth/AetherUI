@@ -417,9 +417,15 @@ class _AetherViewState<K extends Object> extends State<AetherView<K>>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: controller,
-    child: KeyedSubtree(
-      key: ValueKey(active),
-      child: widget.builder(context, active),
+    child: ExcludeFocus(
+      excluding: leaving,
+      child: ExcludeSemantics(
+        excluding: leaving,
+        child: KeyedSubtree(
+          key: ValueKey(active),
+          child: widget.builder(context, active),
+        ),
+      ),
     ),
     builder: (context, child) => IgnorePointer(
       ignoring: leaving,

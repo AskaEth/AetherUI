@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 part 'gallery_content.dart';
+part 'gallery_goals.dart';
 
 part 'gallery_structure.dart';
 
@@ -376,39 +377,51 @@ class _GalleryState extends State<ComponentGallery> {
     ],
   );
 
-  Widget _controls() => AetherCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        AetherTabs(
-          const ['日目标', '周目标'],
-          selected: group,
-          onSelected: (i) => setState(() => group = i),
+  Widget _controls() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 16,
+    children: [
+      AetherCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            AetherTabs(
+              const ['日目标', '周目标'],
+              selected: group,
+              onSelected: (i) => setState(() => group = i),
+            ),
+            AetherSwitch(
+              '启用目标',
+              value: enabled,
+              onChanged: (v) => setState(() => enabled = v),
+            ),
+            const AetherDivider(),
+            AetherFocus(
+              child: AetherSlider(
+                '目标进度',
+                value: progress,
+                onChanged: enabled ? (v) => setState(() => progress = v) : null,
+              ),
+            ),
+            AetherProgress('完成比例', value: progress),
+            AetherNotice(
+              enabled
+                  ? '${group == 0 ? '今日' : '本周'}已完成 ${(progress * 100).round()}%'
+                  : '目标已暂停',
+            ),
+            AetherButton(
+              '重置进度',
+              onPressed: enabled ? () => setState(() => progress = 0) : null,
+            ),
+          ],
         ),
-        AetherSwitch(
-          '启用目标',
-          value: enabled,
-          onChanged: (v) => setState(() => enabled = v),
-        ),
-        const AetherDivider(),
-        AetherSlider(
-          '目标进度',
-          value: progress,
-          onChanged: enabled ? (v) => setState(() => progress = v) : null,
-        ),
-        AetherProgress('完成比例', value: progress),
-        AetherNotice(
-          enabled
-              ? '${group == 0 ? '今日' : '本周'}已完成 ${(progress * 100).round()}%'
-              : '目标已暂停',
-        ),
-        AetherButton(
-          '重置进度',
-          onPressed: enabled ? () => setState(() => progress = 0) : null,
-        ),
-      ],
-    ),
+      ),
+      AetherMotion(
+        shown: enabled,
+        child: _GoalHistory(weekly: group == 1),
+      ),
+    ],
   );
 
   Widget _forms() => AetherCard(
