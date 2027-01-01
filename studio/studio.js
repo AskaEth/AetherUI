@@ -697,7 +697,7 @@
     {
       id: 'flutter', name: 'Flutter', stack: 'Dart · material_ui',
       theme: '用 ThemeExtension 传递主题，卡片可按需启用背景采样。',
-      checks: '静态分析和 50 项测试通过。Linux ARM64 Release 示例已在 Wayland 显示首帧。',
+      checks: '静态分析和 74 项测试通过。Linux ARM64 Release 示例已在 Wayland 显示首帧。',
       pending: '移动端输入法、读屏和不同 GPU 的背景滤镜效果'
     }
   ];
@@ -889,6 +889,30 @@
 
   const FLUTTER_EXAMPLES = [
     {
+      id: 'charts', label: '图表',
+      note: '切换折线、面积和柱状图可对比两周的专注时长。用鼠标、触摸或方向键选中一天，下方的统计卡会同步更新。',
+      light: '浅色宽屏下的双系列折线图，周五的两个数据点突出显示，下方是本周的迷你趋势图',
+      dark: '深色窄屏下的分组柱状图，选中周五，本周比上周多专注 45 分钟'
+    },
+    {
+      id: 'media', label: '媒体',
+      note: '拖动时间轴预览画面，在播放队列中搜索和切换条目。示例用 Flutter 绘制无声动画，接入视频时由宿主提供播放画面。',
+      light: '桌面画廊中的环行轨迹动画和播放控制条，进度停在 24 秒片段的开头',
+      dark: '窄屏播放器下方是可搜索的三项队列，当前选中环行轨迹'
+    },
+    {
+      id: 'content', label: '内容',
+      note: '记录详情沿用数据页的选中项，展示时长、完成比例和进度条代码。代码可以换行，复制时保留原文。',
+      light: '设计评审的详情头、专注时长统计、摘要和带行号的 Dart 代码卡片',
+      dark: '窄屏下封面和标题上下排列，统计卡与摘要依次展示'
+    },
+    {
+      id: 'structure', label: '导航',
+      note: '用面包屑返回上级目录，或在树状视图中展开任务。命令面板支持按多个关键词筛选画廊分类。',
+      light: '任务目录的操作栏、面包屑、树状视图和键盘导航折叠面板',
+      dark: '窄屏命令面板，搜索框下方列出可前往的画廊分类'
+    },
+    {
       id: 'data', label: '数据',
       note: '在「更多」里打开组件画廊。点表头排序，切到列表后仍保留当前页和选中的记录。',
       light: '浅色组件画廊，数据展示分类中按开始时间降序排列专注记录，选中设计评审',
@@ -933,7 +957,7 @@
       </div>`).join('');
     return `<figure class="flutter-preview" id="flutter">
       <figcaption>
-        <div class="section-heading"><h4>Flutter · 示例</h4><span class="ae-badge">33 个组件</span></div>
+        <div class="section-heading"><h4>Flutter · 组件画廊</h4><span class="ae-badge">47 个组件</span></div>
         <p class="section-intro">以下截图由 Flutter 组件测试渲染，点击可查看原图。</p>
       </figcaption>
       <div class="ae-tabs">
@@ -956,7 +980,7 @@
     </article>`).join('');
     return `<section class="ae-card ae-tint-mist studio-section" aria-label="组件库开发预览">
       <div class="section-heading"><h3>开发预览</h3><span class="ae-badge">尚未发版</span></div>
-      <p class="section-intro">四端共用 16 个组件。Flutter 另有 17 个组件，涵盖表单、浮层、反馈和数据展示。<a href="../docs/native-preview.md">查看组件对照与测试范围</a></p>
+      <p class="section-intro">四端共用 16 个组件。Flutter 共提供 47 个组件，包含交互图表、结构导航和媒体控件。<a href="../docs/native-preview.md">查看组件对照与测试范围</a></p>
       <div class="platform-status-list">${cards}</div>
       ${renderFlutterPreview()}
     </section>`;

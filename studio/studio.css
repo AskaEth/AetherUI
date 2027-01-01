@@ -785,8 +785,15 @@ h1 {
   scroll-margin-block-start: 1.25rem;
 }
 .flutter-preview h4 { margin: 0; font-size: 1.1rem; }
-.flutter-preview .ae-tabs [role="tablist"] { display: flex; width: fit-content; }
-.flutter-preview .ae-tab { min-width: clamp(3.25rem, 9vw, 6rem); padding-inline: clamp(.5rem, 2vw, .875rem); }
+.flutter-preview .ae-tabs [role="tablist"] {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  width: min(100%, 48rem);
+}
+.flutter-preview .ae-tab { min-width: 0; padding-inline: .3rem; }
+@media (max-width: 38rem) {
+  .flutter-preview .ae-tabs [role="tablist"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .flutter-shots {
   display: grid;
   grid-template-columns: minmax(0, 856fr) minmax(0, 320fr);
