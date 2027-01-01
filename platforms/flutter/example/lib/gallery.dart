@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import 'dart:math' as math;
+
 import 'package:aether_ui/aether_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,8 @@ part 'gallery_content.dart';
 part 'gallery_structure.dart';
 
 part 'gallery_charts.dart';
+
+part 'gallery_media.dart';
 
 /// Only the active category is mounted. Drafts and appearance live above it.
 class ComponentGallery extends StatefulWidget {
@@ -24,6 +28,7 @@ class _GalleryState extends State<ComponentGallery> {
     AetherItem('content', '内容展示', icon: '▥'),
     AetherItem('structure', '结构导航', icon: '⌘'),
     AetherItem('charts', '图表趋势', icon: '↗'),
+    AetherItem('media', '媒体播放', icon: '▷'),
     AetherItem('states', '内容状态', icon: '◎'),
     AetherItem('controls', '基础控件', icon: '◈'),
     AetherItem('forms', '表单输入', icon: '✎'),
@@ -40,6 +45,7 @@ class _GalleryState extends State<ComponentGallery> {
   final title = TextEditingController(text: '晨间阅读');
   final notes = TextEditingController();
   final records = _Records();
+  final playback = _Playback();
   int chartKind = 0, day = 4;
   final directory = _Directory();
   bool wrapCode = true;
@@ -169,6 +175,7 @@ class _GalleryState extends State<ComponentGallery> {
       'content' => '记录详情',
       'structure' => '任务目录',
       'charts' => '每周专注',
+      'media' => '动态练习',
       'states' => '记录加载状态',
       'controls' => '目标进度',
       'forms' => '编辑任务',
@@ -205,6 +212,7 @@ class _GalleryState extends State<ComponentGallery> {
               (i) => setState(() => chartKind = i),
               (i) => setState(() => day = i),
             ),
+            'media' => _MediaSample(playback),
             'states' => _states(context),
             'controls' => _controls(),
             'forms' => _forms(),
