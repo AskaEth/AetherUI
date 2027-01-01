@@ -114,7 +114,7 @@
       ['Python / Python 3 标准库', '<code>v0.1.0</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/python/aether_ui/</code> 零外部依赖源码包（包名 <code>aether_ui</code>，标准库即时绘制），含 <code>GlassCard</code> / <code>AetherButton</code> / <code>AetherBadge</code> / <code>AetherSwitch</code> / <code>AetherLabel</code> / <code>AetherCheckbox</code> / <code>AetherRadio</code> / <code>AetherRadioGroup</code> / <code>AetherSlider</code> / <code>AetherProgress</code> / <code>AetherAlert</code> / <code>AetherTabs</code> / <code>AetherTextField</code> / <code>AetherTextArea</code> / <code>AetherSelect</code> / <code>AetherDialog</code> / <code>AetherToast</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherPathListEditor</code> / <code>AetherMenu</code> / <code>AetherTable</code> / <code>AetherCodeCard</code> / <code>AetherChart</code> / <code>AetherTopbar</code> / <code>AetherBottombar</code> / <code>AetherSidebar</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>，140 tests 通过'],
       ['Unity / C#、UI Toolkit', '<code>v0.1.1</code>', '<span class="ae-badge ae-success">已实现</span>', '<code>platforms/unity/</code> UPM 包 <code>com.askaeth.aether-ui</code>（Unity 2022.3，零外部依赖，命名空间 <code>Aether.UI</code>）；<code>Runtime/Core</code> 令牌 / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效与 <code>Runtime/Components</code> 完整 UI Toolkit 组件集（首批控件 <code>AetherCard</code> / <code>AetherButton</code> / <code>AetherBadge</code> / <code>AetherAlert</code> / <code>AetherSwitch</code> / <code>AetherCheckbox</code> / <code>AetherRadio</code> / <code>AetherSlider</code> / <code>AetherProgress</code> / <code>AetherTextField</code> / <code>AetherTextArea</code> / <code>AetherSelect</code> / <code>AetherTabs</code> / <code>AetherList</code>；浮层 <code>AetherDialog</code> / <code>AetherDrawer</code> / <code>AetherToast</code> / <code>AetherMenu</code>；布局外壳 <code>AetherTopbar</code> / <code>AetherBottombar</code> / <code>AetherSidebar</code>；加载 <code>AetherSkeleton</code> / <code>AetherSpinner</code>；数据展示 <code>AetherTable</code> / <code>AetherCodeCard</code> / <code>AetherChart</code>；内容表面 <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code>；路径 <code>AetherPathListEditor</code>、媒体 <code>AetherVideoPlayer</code>（含直播 UI）与动态动效辅助 <code>AetherMotion</code>），Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查；<code>AetherVideoPlayer</code> 需宿主启用 <code>com.unity.modules.video</code>（不捆绑播放库，直播无 DVR）'],
       ['Qt / Qt Quick、QML', '<code>qt/v0.1.0</code>', '<span class="ae-badge ae-success">已实现</span>', '<a href="../showcase/qt/index.html">Qt 原生画廊截图</a> · <code>Aether.UI</code> 组件库与可选的 <code>Aether.Media</code> 播放器模块'],
-      ['tools / token-check', '<code>v0.1.0</code>', '<span class="ae-badge ae-tint-mist">工具 · 已实现</span>', 'Python 3 标准库只读令牌对齐校验；Web 474 + JVM 323 + Go 471 + Python 546 + 预览端 4 = 1818 项全部通过；Unity 与 Qt 目录暂无校验器，动态跳过并报告'],
+      ['tools / token-check', '<code>v0.1.0</code>', '<span class="ae-badge ae-tint-mist">工具 · 已实现</span>', 'Python 3 标准库只读令牌对齐校验；Web 474 + JVM 323 + Go 471 + Python 546 + 预览端 5 = 1819 项全部通过；Unity 与 Qt 目录暂无校验器，动态跳过并报告'],
       ...PREVIEW_SUMMARY.map(platform => [
         platform.name, '—', '<span class="ae-badge ae-tint-mist">开发预览</span>', esc(platform.note)
       ]),
@@ -188,7 +188,7 @@
 
       <section class="ae-card ae-tint-peach studio-section">
         <div class="section-heading"><h3>独立外观控制轴与容器表面开关</h3><span class="ae-badge">不得互为别名</span></div>
-        <p class="section-intro">这些控制轴相互独立，一个轴的值变化不应意外改变其他轴；显式局部设置优先于对应全局视觉设置，系统/应用级无障碍回退优先于两者。已交付平台及四个开发预览的容器表面默认关闭；Studio 本页为保持结构卡片、表格与表面预览可见，在根级设置 <code>data-ae-container="on"</code>，不属于共享默认值。</p>
+        <p class="section-intro">这些控制轴相互独立，一个轴的值变化不应意外改变其他轴；显式局部设置优先于对应全局视觉设置，系统/应用级无障碍回退优先于两者。已交付平台及五个开发预览的容器表面默认关闭；Studio 本页为保持结构卡片、表格与表面预览可见，在根级设置 <code>data-ae-container="on"</code>，不属于共享默认值。</p>
         <div class="axis-grid">${axes}</div>
       </section>
 
@@ -669,8 +669,8 @@
       ['JVM', '<code>Tokens.java</code>、<code>PaletteValues.java</code>', '323 项', '名称/版本/默认常量、圆角、间距、高光、光照、环境染色、控制玻璃、减少透明度、嵌套层、明暗/浮起/定向阴影、角色顺序与 260 色值'],
       ['Go', '<code>tokens.go</code>、<code>palette_data.go</code>', '471 项', '版本、默认回退值、枚举顺序、圆角/间距/高光/光照/环境染色/控制玻璃/减少透明度/嵌套层、表面四档、密度、排版、动效、阴影、透明度三档与 <code>reduced</code>、260 色值'],
       ['Python', '<code>platforms/python/aether_ui/tokens.py</code>、<code>theme.py</code>', '546 项', '基于标准库 <code>ast</code> 静态解析（不导入执行）；版本与 <code>tokens.json</code> 对齐、枚举顺序、回退值、圆角/间距/高光/光照/环境染色/控制玻璃/减少透明度/嵌套层、表面四档、密度、排版、动效、阴影、透明度三档与 <code>reduced</code>、<code>ContainerMode</code>（<code>off</code> / <code>on</code>）与 <code>Theme</code> 默认字段、260 色值'],
-      ['四端开发预览', 'Tokens.swift、Tokens.kt、Tokens.g.cs、tokens.dart', '4 项', '从共享令牌在内存中生成预期源码，逐文件比较。'],
-      ['汇总', '<code>python3 tools/token-check/check.py</code>', '1818 项', 'Web 474 + JVM 323 + Go 471 + Python 546 + 预览端 4 = 1818 项全部通过，失败 0 项。跳过 2 个平台（Qt、Unity），退出码 0。']
+      ['五端开发预览', 'Tokens.swift、Tokens.kt、Tokens.g.cs、tokens.dart、tokens.rs', '5 项', '从共享令牌在内存中生成预期源码，逐文件比较。'],
+      ['汇总', '<code>python3 tools/token-check/check.py</code>', '1819 项', 'Web 474 + JVM 323 + Go 471 + Python 546 + 预览端 5 = 1819 项全部通过，失败 0 项。跳过 2 个平台（Qt、Unity），退出码 0。']
     ],
     note: '支持 <code>--json</code> 输出完整 JSON 报告、<code>--root PATH</code> 指定仓库根；发现不一致或目标文件缺失时退出码为 1。Unity 与 Qt 目录暂无校验器，工具动态跳过并报告；Unity 自身由 <code>AetherAllTestRunner</code> 的 11 个套件单独校验。Studio 只读展示该工具的检查项与结果，不执行脚本、不写文件。'
   };
@@ -699,6 +699,12 @@
       theme: '用 ThemeExtension 传递主题，卡片可按需启用背景采样。',
       checks: '静态分析和 98 项测试通过。Linux ARM64 Release 示例已在 Wayland 显示首帧。',
       pending: '移动端输入法、读屏和不同 GPU 的背景滤镜效果'
+    },
+    {
+      id: 'rust', name: 'Rust / Iced', stack: 'Rust 2024 · Iced 0.14',
+      theme: 'Aether 管理主题与控件样式，可用应用内背景生成磨砂卡片。',
+      checks: '32 项测试通过。ARM64 Linux 的 Wayland 会话已验证 Vulkan 和 tiny-skia 首帧。',
+      pending: 'X11、Windows、macOS、系统输入法候选窗口与读屏'
     }
   ];
 
@@ -805,26 +811,6 @@
         ['组件与弹层', '以文本框、选项列表和菜单验证事件处理', '检查输入法组合文本、候选窗口及菜单位置'],
         ['无障碍与验证', '验证焦点遍历、快捷键和读屏名称', '与 Swing 分别运行交互测试']
       ]
-    },
-    {
-      id: 'rust',
-      label: 'Rust / Iced',
-      name: 'Iced',
-      stack: 'Rust',
-      stage: '后期规划',
-      summary: '拟提供独立的 Rust 桌面组件库，暂无发行时间。',
-      meta: '后期计划采用 Iced 构建桌面组件，沿用 Aether 的设计令牌与交互规范。',
-      delivery: '计划通过 Cargo 分发，源码目录暂定为 platforms/rust/。',
-      checks: 'GPU 渲染与磨砂背景回退、中文输入法、侧栏折叠和页面过渡',
-      rows: [
-        ['颜色语义角色', '将共享色卡映射为 Iced 主题和控件状态样式', '对照明暗主题下的文字与控件对比度'],
-        ['长度与排版', '使用逻辑像素，按系统缩放调整字号与行高', '检查中文字体、长文本换行和跨屏缩放'],
-        ['圆角与间距', '组件默认跟随全局圆角，允许局部覆盖', '切换分类后保留外观设置'],
-        ['表面与透明度', '评估 GPU 背景采样与磨砂效果', '无法采样或要求减少透明度时回退到实色'],
-        ['动效', '按共享时长编排侧栏展开、折叠及页面进出', '检查连续切换和减少动效时的最终布局'],
-        ['组件与弹层', '以按钮、文本框和下拉菜单验证事件与焦点管理', '检查中文输入法候选、键盘选择和关闭后的焦点恢复'],
-        ['无障碍与验证', '评估键盘导航、焦点提示和读屏支持', '待原型验证']
-      ]
     }
   ];
 
@@ -844,7 +830,7 @@
     ...IMPLEMENTED_PLATFORMS,
     ...PREVIEW_SUMMARY,
     ...PLANNED_SUMMARY,
-    { name: 'tools/token-check / Python 3', version: 'v0.1.0', status: 'tool', note: '只读令牌对齐校验工具；Web 474 + JVM 323 + Go 471 + Python 546 + 预览端 4 = 1818 项全部通过；Unity 与 Qt 目录暂无校验器，动态跳过并报告' }
+    { name: 'tools/token-check / Python 3', version: 'v0.1.0', status: 'tool', note: '只读令牌对齐校验工具；Web 474 + JVM 323 + Go 471 + Python 546 + 预览端 5 = 1819 项全部通过；Unity 与 Qt 目录暂无校验器，动态跳过并报告' }
   ];
 
   function renderPlannedPlatform(platform) {
@@ -962,30 +948,98 @@
     }
   ];
 
-  function renderFlutterPreview() {
-    const tabs = FLUTTER_EXAMPLES.map(({id, label}, i) => `
-      <button class="ae-tab" id="flutter-tab-${id}" role="tab" aria-selected="${i === 0}" aria-controls="flutter-panel-${id}">${label}</button>`).join('');
-    const panels = FLUTTER_EXAMPLES.map(({id, note, light, dark}, i) => `
-      <div id="flutter-panel-${id}" role="tabpanel" aria-labelledby="flutter-tab-${id}"${i ? ' hidden' : ''}>
+  const RUST_EXAMPLES = [
+    {
+      id: 'charts', label: '图表', note: '切换折线、面积与柱状图，选中一天，对照两周的专注时长。',
+      light: '浅色面积图选中周五，本周 120 分钟，比上周多 45 分钟，下方有两张趋势卡',
+      dark: '深色窄屏柱状图将两周的时长按天并排，周五的两根柱子高亮'
+    },
+    {
+      id: 'controls', label: '控件', note: '拖动滑块调整目标进度，进度条与百分比同步更新。日目标和周目标分别保留进度。',
+      light: '已启用日目标，进度为 65%，下方并列四种状态徽标',
+      dark: '窄屏下的日目标、进度滑块和保存、重置与禁用按钮'
+    },
+    {
+      id: 'forms', label: '表单', note: '设置专注与休息时长，选择每周的重复日期，记下阅读计划。',
+      light: '晨间阅读计划中专注与休息时长并排显示，选择了周一、周三和周五',
+      dark: '窄屏下两个时长输入框纵向排列，星期选择随宽度换行'
+    },
+    {
+      id: 'pickers', label: '选择', note: '在日历里选日期，用滑块或十六进制色值设置标记，也可以录入快捷键。',
+      light: '浅色日历选中 2027 年 1 月 6 日，右侧是颜色、地点和快捷键输入',
+      dark: '深色窄屏日历下面依次显示开始时间和任务标记'
+    },
+    {
+      id: 'data', label: '数据', note: '按专注分钟数排序，翻页查看记录，或切换到列表后打开详情。',
+      light: '表格按分钟降序排列，选中 65 分钟的设计评审记录',
+      dark: '深色三列表格，下方显示分页按钮和所选记录摘要'
+    },
+    {
+      id: 'content', label: '内容', note: '查看任务时长、地点和日期，复制下方的 Rust 进度条示例。',
+      light: '设计评审详情及进度条，下方是带行号的 Rust 代码卡',
+      dark: '深色详情面板和可横向滚动的代码区'
+    },
+    {
+      id: 'structure', label: '导航', note: '展开任务树，选中任务后查看下方路径。命令面板可以搜索分类。',
+      light: '工作与学习两组任务已展开，面包屑显示工作下的设计评审',
+      dark: '窄屏导航下的任务树、路径和键盘操作提示'
+    },
+    {
+      id: 'layout', label: '布局', note: '拖动分隔条分配任务和笔记的空间，也可以切成上下分栏。',
+      light: '浅色工作区的任务和笔记左右排列，底部显示同步状态',
+      dark: '深色窄屏保留双栏，笔记文字随分栏宽度换行'
+    },
+    {
+      id: 'overlays', label: '浮层', note: '从计划操作打开详情、确认框或抽屉，按 Esc 关闭浮层。',
+      light: '浅色页面覆盖遮罩，中央弹窗显示晨间阅读计划与编辑按钮',
+      dark: '深色详情弹窗在窄屏中保留两侧边距和关闭按钮'
+    },
+    {
+      id: 'media', label: '媒体', note: '拖动时间轴或搜索播放队列。示例用 Iced 画布绘制无声动画，视频解码由宿主接入。',
+      light: '行星轨迹停在第 6 秒，下面排列播放、字幕、全屏和队列控件',
+      dark: '深色小窗中的轨迹画面与换行后的媒体控件，下方为三条队列记录'
+    },
+    {
+      id: 'files', label: '路径', note: '拖入 Markdown 或文本文件查看文件名，也可以增删和编辑搜索路径。示例不读取文件内容。',
+      light: '导入区域已选读书笔记文件，下面有两条搜索路径',
+      dark: '深色拖放区下方是路径输入框、编辑和删除操作'
+    },
+    {
+      id: 'appearance', label: '外观', note: '调整色卡、圆角、密度与表面，切换分类后保留选择。磨砂示例使用应用自己的背景。',
+      light: '浅色渐变背景卡片，容器表面已开启，下方是主题与动效选项',
+      dark: '深色磨砂背景卡片和随窄屏自动换行的外观选项'
+    }
+  ];
+
+  const GALLERIES = [
+    { key: 'rust', name: 'Rust / Iced', renderer: 'Iced 的 tiny-skia 后端', examples: RUST_EXAMPLES, wide: 1000, narrow: 392, height: 800 },
+    { key: 'flutter', name: 'Flutter', renderer: 'Flutter 组件测试', examples: FLUTTER_EXAMPLES, wide: 856, narrow: 320, height: 820 }
+  ];
+
+  function renderGalleryPreview({ key, name, renderer, examples, wide, narrow, height }) {
+    const tabs = examples.map(({id, label}, i) => `
+      <button class="ae-tab" id="${key}-tab-${id}" role="tab" aria-selected="${i === 0}" aria-controls="${key}-panel-${id}">${label}</button>`).join('');
+    const panels = examples.map(({id, note, light, dark}, i) => `
+      <div id="${key}-panel-${id}" role="tabpanel" aria-labelledby="${key}-tab-${id}"${i ? ' hidden' : ''}>
         <p class="section-intro">${esc(note)}</p>
-        <div class="flutter-shots">
-          <a href="./images/flutter-${id}-light.png">
-            <img src="./images/flutter-${id}-light.png" alt="${esc(light)}" width="1284" height="1230" loading="lazy">
-            宽屏 · 856 × 820
+        <div class="native-shots">
+          <a href="./images/${key}-${id}-light.png">
+            <img src="./images/${key}-${id}-light.png" alt="${esc(light)}" width="${wide * 1.5}" height="${height * 1.5}" loading="lazy">
+            宽屏 · ${wide} × ${height}
           </a>
-          <a href="./images/flutter-${id}-dark.png">
-            <img src="./images/flutter-${id}-dark.png" alt="${esc(dark)}" width="480" height="1230" loading="lazy">
-            窄屏 · 320 × 820
+          <a href="./images/${key}-${id}-dark.png">
+            <img src="./images/${key}-${id}-dark.png" alt="${esc(dark)}" width="${narrow * 1.5}" height="${height * 1.5}" loading="lazy">
+            窄屏 · ${narrow} × ${height}
           </a>
         </div>
       </div>`).join('');
-    return `<figure class="flutter-preview" id="flutter">
+    return `<figure class="native-preview" style="--wide: ${wide}fr; --narrow: ${narrow}fr" id="${key}">
       <figcaption>
-        <div class="section-heading"><h4>Flutter · 组件画廊</h4><span class="ae-badge">66 个组件</span></div>
-        <p class="section-intro">以下截图由 Flutter 组件测试渲染，点击可查看原图。</p>
+        <div class="section-heading"><h4>${name} · 组件画廊</h4><span class="ae-badge">66 个组件</span></div>
+        <p class="section-intro">以下截图由 ${renderer}渲染，点击可查看原图。</p>
       </figcaption>
       <div class="ae-tabs">
-        <div role="tablist" aria-label="Flutter 示例">${tabs}</div>
+        <div role="tablist" aria-label="${name} 示例">${tabs}</div>
         ${panels}
       </div>
     </figure>`;
@@ -1004,9 +1058,9 @@
     </article>`).join('');
     return `<section class="ae-card ae-tint-mist studio-section" aria-label="组件库开发预览">
       <div class="section-heading"><h3>开发预览</h3><span class="ae-badge">尚未发版</span></div>
-      <p class="section-intro">四端共用 16 个组件。Flutter 共提供 66 个组件，涵盖桌面分栏、交互图表、高级输入和媒体控制等场景。<a href="../docs/native-preview.md">查看组件对照与测试范围</a></p>
+      <p class="section-intro">SwiftUI、Compose 与 WinUI 3 各提供 16 个组件。<a href="#rust">Rust / Iced</a> 和 <a href="#flutter">Flutter</a> 各提供 66 个组件，可在下方对照宽屏与窄屏效果。<a href="../docs/native-preview.md">查看组件对照与测试范围</a></p>
       <div class="platform-status-list">${cards}</div>
-      ${renderFlutterPreview()}
+      ${GALLERIES.map(renderGalleryPreview).join('')}
     </section>`;
   }
 
@@ -1048,12 +1102,12 @@
     return `<div class="view-stack">
       <header class="view-head">
         <h2>平台映射</h2>
-        <p>Web、JVM、Go、Python、Unity 与 Qt 已交付。Qt Quick 可面向 Linux、Windows 和 macOS 分别构建，目前仅在 ARM64 Linux 上实测。SwiftUI、Jetpack Compose、WinUI 3 和 Flutter 已进入开发预览。</p>
+        <p>Web、JVM、Go、Python、Unity 与 Qt 已交付。Qt Quick 可面向 Linux、Windows 和 macOS 分别构建，目前仅在 ARM64 Linux 上实测。SwiftUI、Jetpack Compose、WinUI 3、Flutter 和 Rust / Iced 已进入开发预览。</p>
       </header>
       <section class="ae-card ae-tint-mist studio-section">
         <div class="section-heading"><h3>平台状态总览</h3><span class="ae-badge ae-success">已交付 ${IMPLEMENTED_PLATFORMS.length} / ${PLATFORM_TOTAL_COUNT} · 预览 ${PREVIEWS.length}</span></div>
         <div class="platform-status-list" aria-label="平台实现状态">${summaryRows}</div>
-        ${alertBox('Qt Quick <code>qt/v0.1.0</code> 提供桌面源码包。其他已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.2.0</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2361 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）、Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））、Python 3 标准库 <code>v0.1.0</code>（零第三方依赖 <code>aether_ui</code>，<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> 140 tests 通过（含 <code>test_contentpanel.py</code> 12 项与焦点高光对比自适应校验），含 260 色值、输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件像素与状态字段 / 局部覆盖 / 浮层表面 / reduced 回退 / showcase 参数断言）以及 Unity / C#（UPM 包 <code>com.askaeth.aether-ui</code> <code>v0.1.1</code>，Unity 2022.3，零外部依赖，<code>Runtime/Core</code> 令牌 / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效 + <code>Runtime/Components</code> 完整 UI Toolkit 组件集（首批控件 Card / Button / Badge / Alert / Switch / Checkbox / Radio / Slider / Progress / TextField / TextArea / Select / Tabs / List；浮层 Dialog / Drawer / Toast / Menu；布局外壳 Topbar / Bottombar / Sidebar；加载 Skeleton / Spinner；数据 Table / CodeCard / Chart；内容 EmptyState / Stat / Summary / DetailHeader / ContentPanel；路径 PathListEditor；媒体 VideoPlayer（含直播 UI）；动态动效 Motion），Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查，无真实 backdrop blur / 阴影 / UXML·USS 资源，无代码语法高亮与图表指针 tooltip；VideoPlayer 反射后端需宿主启用 com.unity.modules.video（不捆绑播放库）、直播无 DVR/直播边缘/无字幕轨道解析）；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 + Python 546 + 预览端 4 = 1818 项全部通过（Unity 与 Qt 目录暂无校验器，动态跳过并报告）。未开发的组件库仅提供设计示例。JavaFX 与已交付的 Java Swing 包分别统计。')}
+        ${alertBox('Qt Quick <code>qt/v0.1.0</code> 提供桌面源码包。其他已实现平台为 Web（HTML、CSS、JavaScript）<code>web/v0.2.0</code>、JVM / Java 17 Swing <code>v0.1.0</code>（headless 验证 <code>PASSED (2361 checks)</code>，含 <code>AetherChart</code> / <code>AetherPathListEditor</code> / <code>AetherEmptyState</code> / <code>AetherStat</code> / <code>AetherSummary</code> / <code>AetherDetailHeader</code> / <code>AetherContentPanel</code> / <code>AetherDrawer</code> / <code>AetherSkeleton</code> / <code>AetherSpinner</code>）、Go 1.27 标准库 <code>v0.1.0</code>（<code>go vet ./...</code> 与 <code>go test ./...</code> 通过（含布局外壳 / Menu / Table / CodeCard / Chart / 内容组件 / 详情头 / 内容面板 / 抽屉 / 骨架 / 加载指示器 / PathListEditor 渲染与状态断言））、Python 3 标准库 <code>v0.1.0</code>（零第三方依赖 <code>aether_ui</code>，<code>PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v</code> 140 tests 通过（含 <code>test_contentpanel.py</code> 12 项与焦点高光对比自适应校验），含 260 色值、输入 / 浮层 / 内容 / 内容面板 / 路径 / 数据展示 / 布局外壳 / 抽屉 / 骨架 / 加载指示器组件像素与状态字段 / 局部覆盖 / 浮层表面 / reduced 回退 / showcase 参数断言）以及 Unity / C#（UPM 包 <code>com.askaeth.aether-ui</code> <code>v0.1.1</code>，Unity 2022.3，零外部依赖，<code>Runtime/Core</code> 令牌 / 五套色卡 / 主题与覆盖 / 表面解析 / 圆角 / 动效 + <code>Runtime/Components</code> 完整 UI Toolkit 组件集（首批控件 Card / Button / Badge / Alert / Switch / Checkbox / Radio / Slider / Progress / TextField / TextArea / Select / Tabs / List；浮层 Dialog / Drawer / Toast / Menu；布局外壳 Topbar / Bottombar / Sidebar；加载 Skeleton / Spinner；数据 Table / CodeCard / Chart；内容 EmptyState / Stat / Summary / DetailHeader / ContentPanel；路径 PathListEditor；媒体 VideoPlayer（含直播 UI）；动态动效 Motion），Unity Editor 6000.7.1f1 本地批处理通过 11 个套件共 9869 项检查，无真实 backdrop blur / 阴影 / UXML·USS 资源，无代码语法高亮与图表指针 tooltip；VideoPlayer 反射后端需宿主启用 com.unity.modules.video（不捆绑播放库）、直播无 DVR/直播边缘/无字幕轨道解析）；<code>tools/token-check</code> 只读核对 Web 474 + JVM 323 + Go 471 + Python 546 + 预览端 5 = 1819 项全部通过（Unity 与 Qt 目录暂无校验器，动态跳过并报告）。未开发的组件库仅提供设计示例。JavaFX 与已交付的 Java Swing 包分别统计。')}
       </section>
       <section class="ae-card studio-section platform-section">
         <div class="platform-top">
@@ -1138,13 +1192,13 @@
       ['SwiftUI · 开发预览', '待验证 VoiceOver、动态字体和安全区', '读取系统减少透明度与减少动效设置，卡片可回退为实色。'],
       ['Compose · 开发预览', '待验证 TalkBack、系统字体、触控热区与输入法', '卡片使用实色预混，可关闭自定义进度与页面过渡。'],
       ['WinUI 3 · 开发预览', '待验证讲述人、高 DPI、系统高对比度与键盘导航', '卡片使用实色预混，可关闭背景与页面过渡。'],
+      ['Rust / Iced · 开发预览', '已测试中文预编辑与提交事件，待验证系统输入法和读屏', '减少透明度时用实色，减少动效时侧栏与页面直接完成切换。'],
       ['Flutter · 开发预览', '组件测试覆盖高对比度、减少动效与局部深色，待读屏实测', '高对比度下关闭背景滤镜，减少动效时直接显示进度和目标页。'],
       ['Unreal Engine 4/5 / C++、Blueprint、UMG / Slate', 'UIAccessibility / 屏幕阅读器、键盘与手柄焦点导航、DPI 与文本缩放、高对比、减少动效', '材质 HLSL 模糊近似不可用或低性能 → 实色回退；减少透明 → 不透明；减少动效 → 直接呈现终态。'],
       ['GTK 4（后续规划）', '拟检查键盘遍历、读屏、文本缩放和高对比度主题', '关闭动效时直接完成切换，高对比度下使用实色。'],
       ['Godot（后续规划）', '拟检查手柄、键盘和指针切换时的焦点顺序与可见性', '保留选中项，低性能设备使用实色菜单。'],
       ['Avalonia（后续规划）', '拟检查跨屏缩放、读屏名称和键盘操作', '保留可见焦点和文字错误提示，必要时使用实色。'],
       ['JavaFX（后续规划）', '拟检查读屏、快捷键、中文输入法和大字号布局', '减少动效时直接完成布局，保持焦点可见。'],
-      ['Rust / Iced（后期规划）', '拟验证中文输入法、键盘导航、跨屏缩放和读屏支持', '计划在磨砂效果不可用时使用实色，减少动效时直接显示最终布局。']
     ].map(row => `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${esc(row[2])}</td></tr>`).join('');
 
     const plannedRows = PLANNED_PLATFORMS.map(platform =>
@@ -1270,9 +1324,9 @@
               </tr>
               ${PREVIEWS.map(p => `<tr>
                 <td>${esc(p.name)} <span class="muted small">开发预览</span></td>
-                <td><code>AetherTheme.${p.id === 'windows' ? 'Containers' : 'containers'}</code> 默认为 <code>false</code>。</td>
-                <td>卡片的 <code>container</code> 参数可局部覆盖，省略时跟随主题。</td>
-                <td><code>${p.id === 'windows' ? 'AetherControls.Card' : 'AetherCard'}</code></td>
+                <td><code>${p.id === 'rust' ? 'Aether' : 'AetherTheme'}.${p.id === 'windows' ? 'Containers' : 'containers'}</code> 默认为 <code>false</code>。</td>
+                <td>${p.id === 'rust' ? '<code>surface</code> 接受可选的可见性参数。' : '卡片的 <code>container</code> 参数可局部覆盖，省略时跟随主题。'}</td>
+                <td><code>${p.id === 'windows' ? 'AetherControls.Card' : p.id === 'rust' ? 'Aether::card' : 'AetherCard'}</code></td>
                 <td>按钮、输入框、徽标和提示条保留各自的表面。</td>
               </tr>`).join('')}
             </tbody>
@@ -1284,7 +1338,7 @@
 
       <section class="ae-card studio-section">
         <div class="section-heading"><h3>未实现平台边界</h3><span class="ae-badge ae-warning">${PLANNED_PLATFORMS.length} 个规划中平台</span></div>
-        <p class="section-intro">下表只列待开发的方向。<a href="../docs/native-preview.md">四端开发预览</a>另列。macOS 和 Windows 应用可使用已发布的 Qt Quick 源码分别构建，两个系统均待实机验证。</p>
+        <p class="section-intro">下表只列待开发的方向。<a href="../docs/native-preview.md">五端开发预览</a>另列。macOS 和 Windows 应用可使用已发布的 Qt Quick 源码分别构建，两个系统均待实机验证。</p>
         <div class="table-wrap table-wrap--wide" role="region" aria-label="未实现平台清单" tabindex="0">
           <table class="ae-table">
             <thead><tr><th scope="col">平台 / 语言</th><th scope="col">状态</th><th scope="col">仓库与交付</th><th scope="col">现有资料</th></tr></thead>
@@ -1481,23 +1535,26 @@
   $('#view-overview').innerHTML = renderOverview();
   $('#view-tokens').innerHTML = renderTokens();
   $('#view-platforms').innerHTML = renderPlatforms();
-  window.Aether.enhance($('#flutter'));
+  GALLERIES.forEach(({ key }) => window.Aether.enhance($(`#${key}`)));
   $('#view-boundaries').innerHTML = renderBoundaries();
   initControls();
   applyState();
 
-  function showFlutterPreview() {
-    const example = location.hash === '#flutter' ? FLUTTER_EXAMPLES[0]
-      : FLUTTER_EXAMPLES.find(({id}) => location.hash === `#flutter-${id}`);
+  function showGalleryPreview() {
+    const gallery = GALLERIES.find(({ key }) => location.hash === `#${key}` || location.hash.startsWith(`#${key}-`));
+    if (!gallery) return;
+    const { key, examples } = gallery;
+    const example = location.hash === `#${key}` ? examples[0]
+      : examples.find(({ id }) => location.hash === `#${key}-${id}`);
     if (!example) return;
     // A direct link needs the full panel height before the browser can scroll.
     const tabs = $('.studio-tabs');
     tabs.style.setProperty('--ae-slow', '0ms');
     $('#tab-platforms').click();
-    $(`#flutter-tab-${example.id}`).click();
+    $(`#${key}-tab-${example.id}`).click();
     tabs.style.removeProperty('--ae-slow');
-    requestAnimationFrame(() => $('#flutter').scrollIntoView({ block: 'start' }));
+    requestAnimationFrame(() => $(`#${key}`).scrollIntoView({ block: 'start' }));
   }
-  window.addEventListener('load', showFlutterPreview);
-  window.addEventListener('hashchange', showFlutterPreview);
+  window.addEventListener('load', showGalleryPreview);
+  window.addEventListener('hashchange', showGalleryPreview);
 }());

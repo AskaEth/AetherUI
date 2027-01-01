@@ -1,6 +1,6 @@
-# 四端开发预览
+# 五端开发预览
 
-SwiftUI、Jetpack Compose、WinUI 3 和 Flutter 已进入开发，前三端各有 16 个组件，Flutter 有 66 个组件。四端都提供「专注计划」示例。代码位于仓库主分支，未打发行标签，也没有向包管理器发布。已有 6 套正式交付的组件库不受影响。
+SwiftUI、Jetpack Compose、WinUI 3 各有 16 个组件。Flutter 和 Rust / Iced 各有 66 个组件。前四端提供「专注计划」示例，Rust 提供独立桌面画廊。代码位于仓库主分支，未打发行标签，也没有向包管理器发布。已有 6 套正式交付的组件库不受影响。
 
 | 接入与示例 | 本次验证（ARM64 Linux） | 仍需验证 |
 | --- | --- | --- |
@@ -8,34 +8,41 @@ SwiftUI、Jetpack Compose、WinUI 3 和 Flutter 已进入开发，前三端各�
 | [Android Compose](../platforms/android/README.md) · [AetherStudio](../platforms/android/src/debug/kotlin/dev/askaeth/aetherui/Studio.kt) | Gradle 9.9.3，Debug 和 Release AAR 编译通过，6 组 JVM 测试通过 | Android 设备上的输入法、TalkBack、触摸及字体缩放 |
 | [WinUI 3](../platforms/windows/README.md) · [StudioView](../platforms/windows/Examples/StudioView.cs) | .NET SDK 8.0.428，控件与示例通过 C# 编译，324 项主题与导航断言通过。跳过 Windows 专用的 PRI 生成 | Windows 完整构建和窗口运行，讲述人、高对比度、跨屏缩放 |
 | [Flutter](../platforms/flutter/README.md) · [main.dart](../platforms/flutter/example/lib/main.dart) | Flutter 3.50.4，静态分析和 98 项测试通过，覆盖 320 逻辑像素窄屏、放大字体、模拟软键盘、切页、表单、浮层、加载反馈、万行表格、目录键盘操作、图表缺值、媒体控制、分栏、文件选择、进退场动效和分类画廊。Linux ARM64 Release 示例已在 Wayland 显示首帧 | 移动端宿主、真机输入法、读屏及 GPU 效果。Linux 出现 AT-SPI、Mesa 与光标主题日志，详见接入文档 |
+| [Rust / Iced](../platforms/rust/README.md) · [gallery](../platforms/rust/examples/gallery/main.rs) | Rust 1.101.0、Iced 0.14。默认与纯软件构建各通过 32 项测试。Release 画廊在 Wayland 下分别通过 Vulkan 和 tiny-skia 显示首帧 | X11、Windows、macOS、系统输入法和文件拖放、读屏、跨屏缩放 |
+
+## Rust / Iced 桌面画廊
+
+[组件清单](../platforms/rust/README.md#组件清单)将 66 个方法按下文的用途分组。[12 组宽窄屏截图](https://askaeth.github.io/AetherUI/studio/#rust)由画廊使用 Iced 的软件后端渲染。各端按用途对照，具体交互以各自的接入说明为准。
+
+在 `platforms/rust` 运行 `cargo run --locked --example gallery`。切到「外观与动效」调整圆角、密度与容器表面，再到「表单输入」编辑计划。切换分类会保留草稿。侧栏支持可选折叠按钮和可滚动的自定义内容。Ctrl/Cmd + K 打开分类搜索，Esc 关闭浮层。
 
 ## 组件对照
 
-| 用途 | SwiftUI、Compose、Flutter | WinUI 的 `AetherControls` 实例方法 |
-| --- | --- | --- |
-| 容器卡片 | `AetherCard` | `Card` |
-| 操作按钮 | `AetherButton` | `Button` |
-| 状态徽标 | `AetherBadge` | `Badge` |
-| 行内提示 | `AetherNotice` | `Notice` |
-| 单行输入 | `AetherTextField` | `TextField` |
-| 开关 | `AetherSwitch` | `Switch` |
-| 滑块 | `AetherSlider` | `Slider` |
-| 确定进度 | `AetherProgress` | `Progress` |
-| 分隔线 | `AetherDivider` | `Divider` |
-| 分段选择 | `AetherTabs` | `Tabs` |
+| 用途 | SwiftUI、Compose、Flutter | WinUI 的 `AetherControls` 实例方法 | Rust 的 `Aether` 方法 |
+| --- | --- | --- | --- |
+| 容器卡片 | `AetherCard` | `Card` | `card` |
+| 操作按钮 | `AetherButton` | `Button` | `button` |
+| 状态徽标 | `AetherBadge` | `Badge` | `badge` |
+| 行内提示 | `AetherNotice` | `Notice` | `notice` |
+| 单行输入 | `AetherTextField` | `TextField` | `text_field` |
+| 开关 | `AetherSwitch` | `Switch` | `switch` |
+| 滑块 | `AetherSlider` | `Slider` | `slider` |
+| 确定进度 | `AetherProgress` | `Progress` | `progress` |
+| 分隔线 | `AetherDivider` | `Divider` | `divider` |
+| 分段选择 | `AetherTabs` | `Tabs` | `tabs` |
 
 ## 导航与浮层
 
-| 用途 | SwiftUI | Jetpack Compose | WinUI 3 | Flutter |
-| --- | --- | --- | --- | --- |
-| 可折叠侧栏 | `AetherSidebar` | `AetherSidebar` | `Sidebar` | `AetherSidebar` |
-| 操作菜单 | `AetherMenu` | `AetherMenu` | `Menu` | `AetherMenu` |
-| 单选下拉框 | `AetherSelect` | `AetherSelect` | `Select` | `AetherSelect` |
-| 内容弹窗 | `AetherDialog` | `AetherDialog` | `DialogAsync` | `showAetherDialog` |
-| 确认弹窗 | `.aetherConfirmDialog` | `AetherConfirmDialog` | `ConfirmDialogAsync` | `showAetherConfirmDialog` |
-| 页面过渡 | `AetherView` | `AetherView` | `View` / `Show` | `AetherView` |
+| 用途 | SwiftUI | Jetpack Compose | WinUI 3 | Flutter | Rust / Iced |
+| --- | --- | --- | --- | --- | --- |
+| 可折叠侧栏 | `AetherSidebar` | `AetherSidebar` | `Sidebar` | `AetherSidebar` | `sidebar` |
+| 操作菜单 | `AetherMenu` | `AetherMenu` | `Menu` | `AetherMenu` | `menu` |
+| 单选下拉框 | `AetherSelect` | `AetherSelect` | `Select` | `AetherSelect` | `select` |
+| 内容弹窗 | `AetherDialog` | `AetherDialog` | `DialogAsync` | `showAetherDialog` | `dialog` |
+| 确认弹窗 | `.aetherConfirmDialog` | `AetherConfirmDialog` | `ConfirmDialogAsync` | `showAetherConfirmDialog` | `confirm_dialog` |
+| 页面过渡 | `AetherView` | `AetherView` | `View` / `Show` | `AetherView` | `view` |
 
-侧栏、操作菜单和单选下拉框共用 `AetherItem`。每项使用稳定且唯一的字符串 ID。侧栏可以隐藏折叠按钮，也可以放入开关、滑块等自定义内容。
+SwiftUI、Compose、WinUI 3 与 Flutter 的侧栏、操作菜单和单选下拉框共用 `AetherItem`。每项使用稳定且唯一的字符串 ID。Rust 用 `Item` 和 `NavItem` 携带消息与选中状态。侧栏可以隐藏折叠按钮，也可以放入开关、滑块等自定义内容。
 
 页面切换时，旧页用 140 毫秒淡出，新页从下方 8 个逻辑单位处上移并用 220 毫秒淡入。退场期间再次选择只更新目标页，选回原页则取消切换。开启减少动效后直接显示目标页。过渡容器只负责当前页面的显示，草稿和主题由宿主持有。
 
@@ -148,9 +155,9 @@ Flutter 提供以下 6 个表单组件。参见[表单 API 与示例](../platfor
 
 ## 主题与边界
 
-四端都提供 `AetherTheme`，包含五套色卡、浅色和深色、三档圆角、三档密度和四档表面。默认色卡 `default` 在原生 API 中命名为 `standard` 或 `Standard`。容器外壳默认关闭，卡片可单独覆盖。圆角只作用于库绘制的外壳，系统开关和选择器等保留各端原生交互。滑块与进度使用 0 到 1 的数值。
+SwiftUI、Compose、WinUI 与 Flutter 使用 `AetherTheme`，Rust 使用 `Aether`。五端均包含五套色卡、浅色和深色、三档圆角、三档密度和四档表面。默认色卡 `default` 在原生 API 中命名为 `standard` 或 `Standard`。容器外壳默认关闭，卡片可单独覆盖。圆角只作用于库绘制的外壳，系统开关和选择器等保留各端原生交互。滑块与进度使用 0 到 1 的数值。
 
-SwiftUI 使用系统材质。Flutter 可为卡片显式开启背景滤镜。Compose 与 WinUI 先使用不透明混色，未实现实时背景采样。四端均未覆盖 Web 画廊的完整清单。Flutter 已支持文本数据表，其他三端仍待实现表格。Flutter 提供图表与媒体播放控件，播放后端由宿主负责。其他三端尚未实现图表和播放器。后续优先完善 Flutter 的组件、示例与宿主验证，其他三端保留开发预览。
+SwiftUI 使用系统材质。Flutter 可为卡片显式开启背景滤镜。Compose 与 WinUI 先使用不透明混色，未实现实时背景采样。Rust 可对应用提供的背景做模糊，缺少缓存时回退到预混色。Flutter 与 Rust 提供表格、图表和媒体播放控件，播放后端由宿主负责。其他三端尚未实现表格、图表和播放器。
 
 ## 同步令牌
 

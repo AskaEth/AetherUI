@@ -779,31 +779,31 @@ h1 {
 .platform-status-main strong { font-size: .86rem; }
 .platform-status-item p { margin: 0; }
 
-.flutter-preview {
+.native-preview {
   margin: 1.25rem auto 0;
   max-width: 62rem;
   scroll-margin-block-start: 1.25rem;
 }
-.flutter-preview h4 { margin: 0; font-size: 1.1rem; }
-.flutter-preview .ae-tabs [role="tablist"] {
+.native-preview h4 { margin: 0; font-size: 1.1rem; }
+.native-preview .ae-tabs [role="tablist"] {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   width: 100%;
 }
-.flutter-preview .ae-tab { min-width: 0; padding-inline: .3rem; }
+.native-preview .ae-tab { min-width: 0; padding-inline: .3rem; }
 @media (max-width: 57rem) {
-  .flutter-preview .ae-tabs [role="tablist"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .native-preview .ae-tabs [role="tablist"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 @media (max-width: 38rem) {
-  .flutter-preview .ae-tabs [role="tablist"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .native-preview .ae-tabs [role="tablist"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-.flutter-shots {
+.native-shots {
   display: grid;
-  grid-template-columns: minmax(0, 856fr) minmax(0, 320fr);
+  grid-template-columns: minmax(0, var(--wide)) minmax(0, var(--narrow));
   gap: .9rem;
   align-items: start;
 }
-.flutter-shots a {
+.native-shots a {
   display: grid;
   min-width: 0;
   gap: .45rem;
@@ -813,7 +813,7 @@ h1 {
   text-underline-offset: .2em;
   border-radius: var(--ae-radius-md);
 }
-.flutter-shots img {
+.native-shots img {
   display: block;
   width: 100%;
   height: auto;
@@ -821,8 +821,8 @@ h1 {
   outline: 1px solid var(--ae-border);
   cursor: zoom-in;
 }
-.flutter-shots a:focus-visible { outline: 2px solid var(--ae-accent); outline-offset: 4px; }
+.native-shots a:focus-visible { outline: 2px solid var(--ae-accent); outline-offset: 4px; }
 @media (max-width: 44rem) {
-  .flutter-shots { grid-template-columns: minmax(0, 1fr); }
-  .flutter-shots a:last-child { width: min(100%, 20rem); justify-self: center; }
+  .native-shots { grid-template-columns: minmax(0, 1fr); }
+  .native-shots a:last-child { width: min(100%, 20rem); justify-self: center; }
 }
