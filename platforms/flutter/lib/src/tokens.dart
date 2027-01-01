@@ -11,6 +11,9 @@ enum AetherSurface { solid, mica, frosted, ultra }
 abstract final class AetherTokens {
     static const fast = 140;
     static const slow = 220;
+    static const enter = 220;
+    static const exit = 140;
+    static const rise = 8;
     // Palette pairs (light, dark), radius (panel, control, micro), size (height, padding), opacity (%).
     static const blur = [0, 10, 20, 28];
     static const colors = [

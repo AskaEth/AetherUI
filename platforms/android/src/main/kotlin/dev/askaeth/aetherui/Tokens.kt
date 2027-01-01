@@ -11,6 +11,9 @@ enum class AetherSurface { Solid, Mica, Frosted, Ultra }
 internal object AetherTokens {
     const val fast = 140
     const val slow = 220
+    const val enter = 220
+    const val exit = 140
+    const val rise = 8
     // Palette pairs (light, dark), radius (panel, control, micro), size (height, padding), opacity (%).
     val colors = arrayOf(
         intArrayOf(0xF8FBFD, 0xFFFFFF, 0x202B3B, 0x334256, 0xDCE6EF, 0x43556A, 0x20577F, 0xFFFFFF, 0xEDF5FA, 0x77324E, 0x07553D, 0xEAF6F0, 0x693900, 0xFFF4DF, 0x891939, 0xFFF0F2, 0xFFFFFF, 0xCBE7F5, 0xE5DFF0, 0xF3D5DE, 0xD6EAF2, 0x042A53, 0x245F91, 0x98425E, 0x1E6A62, 0x53506F),

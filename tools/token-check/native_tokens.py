@@ -69,8 +69,11 @@ def render(platform, tokens):
             keys = map(upper, keys)
         out.append(enum.format(name, ", ".join(keys)))
     out.extend(["", declaration])
-    for key in ("fast", "slow"):
-        out.append("    " + constant.format(upper(key) if platform == "windows" else key, tokens["motion"][key]))
+    motion = tokens["motion"]
+    timings = {key: motion[key] for key in ("fast", "slow")}
+    timings.update({key: motion["dynamic"][key] for key in ("enter", "exit", "rise")})
+    for key, value in timings.items():
+        out.append("    " + constant.format(upper(key) if platform == "windows" else key, value))
     out.append("    // Palette pairs (light, dark), radius (panel, control, micro), size (height, padding), opacity (%).")
     if platform == "flutter":
         blur = [mode["blur"] for mode in tokens["surfaceModes"]["modes"].values()]

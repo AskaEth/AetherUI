@@ -12,6 +12,9 @@ internal static class AetherTokens
 {
     internal const int Fast = 140;
     internal const int Slow = 220;
+    internal const int Enter = 220;
+    internal const int Exit = 140;
+    internal const int Rise = 8;
     // Palette pairs (light, dark), radius (panel, control, micro), size (height, padding), opacity (%).
     internal static readonly int[][] Colors = {
         new[] { 0xF8FBFD, 0xFFFFFF, 0x202B3B, 0x334256, 0xDCE6EF, 0x43556A, 0x20577F, 0xFFFFFF, 0xEDF5FA, 0x77324E, 0x07553D, 0xEAF6F0, 0x693900, 0xFFF4DF, 0x891939, 0xFFF0F2, 0xFFFFFF, 0xCBE7F5, 0xE5DFF0, 0xF3D5DE, 0xD6EAF2, 0x042A53, 0x245F91, 0x98425E, 0x1E6A62, 0x53506F },
