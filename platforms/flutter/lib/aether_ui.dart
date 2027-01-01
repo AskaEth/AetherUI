@@ -2,3 +2,4 @@
 export 'src/tokens.dart' hide AetherTokens;
 export 'src/theme.dart';
 export 'src/widgets.dart';
+export 'src/interaction.dart';
