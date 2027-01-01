@@ -1,0 +1,12 @@
+name: aether_ui_example
+publish_to: none
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+dependencies:
+  material_ui: ^1.14.0
+  flutter:
+    sdk: flutter
+  aether_ui:
+    path: ..
+flutter:
+  uses-material-design: true
